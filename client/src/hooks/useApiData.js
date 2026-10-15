@@ -23,9 +23,10 @@ export function useApiData(load) {
   }, [load, version]);
 
   // Mark as loading whenever the request changes (new filters, reload).
-  const [lastLoad, setLastLoad] = useState(load);
+  // Functions are wrapped in () => … because useState would otherwise call them instead of storing them.
+  const [lastLoad, setLastLoad] = useState(() => load);
   if (lastLoad !== load) {
-    setLastLoad(load);
+    setLastLoad(() => load);
     setState((prev) => ({ ...prev, loading: true }));
   }
 
