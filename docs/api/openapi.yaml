@@ -1,18 +1,26 @@
 openapi: 3.1.0
 info:
   title: OlivePulse API
-  version: 0.1.0
+  version: 0.2.0
   description: |
     REST API for OlivePulse (OliveSoft). All endpoints live under /api/v1.
     Success responses use { success, data, meta, message }.
     Error responses use { success: false, error: { code, message, details? }, requestId }.
     Every response carries an X-Request-Id header that matches requestId in errors and the server log.
+
+    Authentication: a session cookie (op_session, HttpOnly) set by POST /auth/login.
+    CSRF: every POST/PATCH/PUT/DELETE must send the X-CSRF-Token header with the value of the
+    op_csrf cookie (get one from GET /auth/csrf). Requests from other websites are rejected.
 servers:
   - url: http://localhost:4000/api/v1
     description: Local development
 tags:
   - name: System
     description: Liveness and readiness checks
+  - name: Auth
+    description: Sign-in, sessions, activation and passwords
+  - name: Profile
+    description: The signed-in user's own profile
 paths:
   /health:
     get:
@@ -20,6 +28,7 @@ paths:
       summary: Liveness check
       description: Confirms the API process is running. Does not check the database.
       operationId: getHealth
+      security: []
       responses:
         '200':
           description: API is running
@@ -36,6 +45,7 @@ paths:
       summary: Readiness check
       description: Confirms the API can serve requests, including a working database connection.
       operationId: getReady
+      security: []
       responses:
         '200':
           description: API and database are ready
@@ -47,16 +57,306 @@ paths:
                 success: true
                 data: { status: ready, database: { status: up, latencyMs: 2 }, timestamp: '2026-10-15T12:00:00.000Z' }
         '503':
-          description: Database is not reachable
+          $ref: '#/components/responses/DatabaseUnavailable'
+
+  /auth/csrf:
+    get:
+      tags: [Auth]
+      summary: Get a CSRF token
+      description: Sets the op_csrf cookie and returns the same value. Send it as X-CSRF-Token on state-changing requests.
+      operationId: getCsrfToken
+      security: []
+      responses:
+        '200':
+          description: Token issued
+          content:
+            application/json:
+              example: { success: true, data: { csrfToken: 'cK3x…' } }
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Sign in
+      description: |
+        Starts a session and sets the op_session cookie. Every failure for an unknown email, wrong password
+        or not-yet-activated account returns the same 401 message. Limited to 10 failed attempts per IP per 15 minutes.
+      operationId: login
+      security: []
+      parameters: [{ $ref: '#/components/parameters/CsrfHeader' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+            example: { email: ada@olivesofts.com, password: Correct-Horse-Battery-42 }
+      responses:
+        '200':
+          description: Signed in. Also returns a fresh csrfToken for the new session.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                allOf:
+                  - $ref: '#/components/schemas/MeResponse'
+              example:
+                success: true
+                message: Signed in.
+                data:
+                  user: { id: 1, email: ada@olivesofts.com, status: ACTIVE, lastLoginAt: '2026-10-15T12:00:00.000Z', passwordChangedAt: '2026-10-15T11:58:00.000Z' }
+                  employee: { id: 1, employeeCode: EMP-0001, firstName: Ada, lastName: Lovelace, displayName: Ada Lovelace, jobTitle: null, manager: null }
+                  role: { code: ADMIN, name: Admin, dataScope: ALL }
+                  permissions: [access.configure, access.view, audit.view, employees.view]
+                  session: { id: 12, expiresAt: '2026-10-16T00:00:00.000Z', endsAt: '2026-10-15T14:00:00.000Z', idleTimeoutMinutes: 120 }
+                  csrfToken: 'Nw9…'
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401':
+          description: Wrong email or password
+          content:
+            application/json:
+              example: { success: false, error: { code: INVALID_CREDENTIALS, message: Email or password is incorrect. }, requestId: '…' }
+        '403':
+          description: Correct password but the account or employee is not active (ACCOUNT_DISABLED), or CSRF_INVALID
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /auth/activate:
+    post:
+      tags: [Auth]
+      summary: Activate an invited account
+      description: Sets the first password using the one-time token from the activation link. The token cannot be reused.
+      operationId: activateAccount
+      security: []
+      parameters: [{ $ref: '#/components/parameters/CsrfHeader' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, password]
+              properties:
+                token: { type: string }
+                password: { type: string, minLength: 12, maxLength: 128 }
+      responses:
+        '200':
+          description: Account activated
+          content:
+            application/json:
+              example: { success: true, data: null, message: Your account is active. You can now sign in. }
+        '400':
+          description: INVALID_TOKEN (unknown, used or expired link) or VALIDATION_ERROR (password policy)
+          content:
+            application/json:
               example:
                 success: false
-                error: { code: DATABASE_UNAVAILABLE, message: The database is not reachable }
-                requestId: 3f6c1d2e-8a4b-4c1e-9f7a-1b2c3d4e5f60
+                error:
+                  code: VALIDATION_ERROR
+                  message: Some fields are not valid.
+                  details: [{ field: password, message: Use at least 12 characters. }]
+                requestId: '…'
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Current user, role, permissions and session
+      operationId: getMe
+      responses:
+        '200':
+          description: The signed-in user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MeResponse' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Sign out this device
+      operationId: logout
+      parameters: [{ $ref: '#/components/parameters/CsrfHeader' }]
+      responses:
+        '200': { description: Signed out; the session cookie is cleared }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /auth/logout-all:
+    post:
+      tags: [Auth]
+      summary: Sign out every device, including this one
+      operationId: logoutAll
+      parameters: [{ $ref: '#/components/parameters/CsrfHeader' }]
+      responses:
+        '200':
+          description: All sessions revoked
+          content:
+            application/json:
+              example: { success: true, data: { revoked: 3 }, message: Signed out on all devices. }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /auth/change-password:
+    post:
+      tags: [Auth]
+      summary: Change own password
+      description: Requires the current password. Signs out all other devices.
+      operationId: changePassword
+      parameters: [{ $ref: '#/components/parameters/CsrfHeader' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [currentPassword, newPassword]
+              properties:
+                currentPassword: { type: string }
+                newPassword: { type: string, minLength: 12, maxLength: 128 }
+      responses:
+        '200':
+          description: Password changed
+          content:
+            application/json:
+              example: { success: true, data: { otherSessionsRevoked: 1 }, message: Password changed. Your other devices were signed out. }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /auth/sessions:
+    get:
+      tags: [Auth]
+      summary: List own active sessions
+      description: 'Permission: sessions.view_own'
+      operationId: listSessions
+      responses:
+        '200':
+          description: Active sessions, most recently used first
+          content:
+            application/json:
+              example:
+                success: true
+                data:
+                  - { id: 12, deviceLabel: Chrome on Windows, createdAt: '2026-10-15T08:00:00.000Z', lastSeenAt: '2026-10-15T12:00:00.000Z', expiresAt: '2026-10-15T20:00:00.000Z', current: true }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /auth/sessions/revoke-others:
+    post:
+      tags: [Auth]
+      summary: Sign out all other devices
+      description: 'Permission: sessions.revoke_own'
+      operationId: revokeOtherSessions
+      parameters: [{ $ref: '#/components/parameters/CsrfHeader' }]
+      responses:
+        '200':
+          description: Other sessions revoked
+          content:
+            application/json:
+              example: { success: true, data: { revoked: 2 }, message: Other devices signed out. }
+  /auth/sessions/{id}:
+    delete:
+      tags: [Auth]
+      summary: Sign out one of own sessions
+      description: "Permission: sessions.revoke_own. Another user's session ID returns 404."
+      operationId: revokeSession
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { $ref: '#/components/parameters/CsrfHeader' }
+      responses:
+        '200':
+          description: Session revoked. data.current is true when it was this device (cookie cleared).
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /me/profile:
+    get:
+      tags: [Profile]
+      summary: Own profile
+      operationId: getProfile
+      responses:
+        '200':
+          description: Profile
+          content:
+            application/json:
+              example:
+                success: true
+                data:
+                  employeeCode: EMP-0001
+                  firstName: Ada
+                  lastName: Lovelace
+                  displayName: Ada Lovelace
+                  phone: null
+                  jobTitle: null
+                  hiredOn: null
+                  email: ada@olivesofts.com
+                  role: { code: ADMIN, name: Admin }
+                  manager: null
+                  editableFields: [displayName, phone]
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+    patch:
+      tags: [Profile]
+      summary: Edit own safe fields
+      description: 'Permission: profile.update_own. Only displayName and phone; any other field is rejected (400).'
+      operationId: updateProfile
+      parameters: [{ $ref: '#/components/parameters/CsrfHeader' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                displayName: { type: string, minLength: 1, maxLength: 150 }
+                phone: { type: [string, 'null'], maxLength: 30 }
+      responses:
+        '200': { description: Saved; returns the updated profile }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
 components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: op_session
+  parameters:
+    CsrfHeader:
+      name: X-CSRF-Token
+      in: header
+      required: true
+      description: Value of the op_csrf cookie
+      schema: { type: string }
+  responses:
+    ValidationError:
+      description: One or more fields are invalid
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          example:
+            success: false
+            error: { code: VALIDATION_ERROR, message: Some fields are not valid., details: [{ field: email, message: Enter a valid email address. }] }
+            requestId: '…'
+    Unauthenticated:
+      description: Not signed in, or the session has ended
+      content:
+        application/json:
+          example: { success: false, error: { code: UNAUTHENTICATED, message: Please sign in to continue. }, requestId: '…' }
+    Forbidden:
+      description: Signed in but missing the required permission (FORBIDDEN), or CSRF_INVALID
+      content:
+        application/json:
+          example: { success: false, error: { code: FORBIDDEN, message: You do not have permission to do this. }, requestId: '…' }
+    NotFound:
+      description: The record does not exist or is outside your scope
+      content:
+        application/json:
+          example: { success: false, error: { code: NOT_FOUND, message: Session not found. }, requestId: '…' }
+    RateLimited:
+      description: Too many attempts
+      content:
+        application/json:
+          example: { success: false, error: { code: RATE_LIMITED, message: Too many attempts. Please wait 15 minutes and try again. }, requestId: '…' }
+    DatabaseUnavailable:
+      description: Database is not reachable
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          example:
+            success: false
+            error: { code: DATABASE_UNAVAILABLE, message: The database is not reachable }
+            requestId: 3f6c1d2e-8a4b-4c1e-9f7a-1b2c3d4e5f60
   schemas:
     HealthResponse:
       type: object
@@ -87,6 +387,53 @@ components:
                 status: { type: string, const: up }
                 latencyMs: { type: integer }
             timestamp: { type: string, format: date-time }
+    MeResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success: { type: boolean, const: true }
+        data:
+          type: object
+          required: [user, employee, role, permissions, session]
+          properties:
+            user:
+              type: object
+              properties:
+                id: { type: integer }
+                email: { type: string }
+                status: { type: string, enum: [INVITED, ACTIVE, DISABLED] }
+                lastLoginAt: { type: [string, 'null'], format: date-time }
+                passwordChangedAt: { type: [string, 'null'], format: date-time }
+            employee:
+              type: object
+              properties:
+                id: { type: integer }
+                employeeCode: { type: string }
+                firstName: { type: string }
+                lastName: { type: string }
+                displayName: { type: string }
+                jobTitle: { type: [string, 'null'] }
+                manager:
+                  type: [object, 'null']
+                  properties:
+                    id: { type: integer }
+                    displayName: { type: string }
+            role:
+              type: object
+              properties:
+                code: { type: string, enum: [ADMIN, MANAGER, EMPLOYEE] }
+                name: { type: string }
+                dataScope: { type: string, enum: [ALL, SELF_AND_DESCENDANTS, SELF] }
+            permissions:
+              type: array
+              items: { type: string, description: 'Permission key, e.g. employees.view' }
+            session:
+              type: object
+              properties:
+                id: { type: integer }
+                expiresAt: { type: string, format: date-time, description: Absolute end of the session }
+                endsAt: { type: string, format: date-time, description: When the session ends if the user stays inactive }
+                idleTimeoutMinutes: { type: integer }
     ErrorResponse:
       type: object
       required: [success, error, requestId]
@@ -98,5 +445,14 @@ components:
           properties:
             code: { type: string, description: Machine-readable error code, e.g. NOT_FOUND }
             message: { type: string, description: Safe human-readable message }
-            details: { description: Optional extra information, used for validation errors }
+            details:
+              description: Field errors for VALIDATION_ERROR
+              type: array
+              items:
+                type: object
+                properties:
+                  field: { type: string }
+                  message: { type: string }
         requestId: { type: string }
+security:
+  - sessionCookie: []

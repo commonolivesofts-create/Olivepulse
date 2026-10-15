@@ -35,7 +35,16 @@ Built in three checkpoints ([D-20](open-decisions.md#d-20)). Each ends with: cha
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_SECURE` | — | Only when `MAIL_TRANSPORT=smtp` |
 | `TEST_DB_NAME` | `olivepulse_test` | Database used by integration tests (must end in `_test`) |
 
-## Checkpoint 2A — Sign-in foundation
+## Checkpoint 2A — Sign-in foundation ✅ built 15 Oct 2026
+
+Differences from the plan below (same behaviour, fewer files):
+- `requireAuth` and `requirePermission` live in `middleware/authenticate.js`; the profile routes are one file, `modules/profile/profile.module.js`.
+- Models are grouped: `models/Employee.js`, `User.js`, `access.js`, `auth.js`, `system.js`, plus `jsonColumn.js` (MariaDB JSON helper).
+- One seeder for roles + catalog + grants (`…140000-access-catalog.js`) instead of three.
+- Added: `modules/auth/auth.presenter.js`, `utils/deviceLabel.js`, `modules/employees/employeeCode.js` (moved forward from 2B for `admin:create`), `POST /auth/sessions/revoke-others`, permission `system.view_status`.
+- Client: `TextField`/`PasswordField`/`Panel`/`Badge` instead of `Input`/`Field`/`Select`/`Skeleton`/`EmptyState` (those come when a screen needs them); guards in `features/auth/guards.jsx`; `hooks/useApiData.js`.
+- New env settings `AUTH_HASH_SECRET` (required) and `TRUST_PROXY`.
+- Login rate limit counts **failed** attempts only, so many colleagues behind one office IP can sign in.
 
 ### Database — `server/src/database/`
 

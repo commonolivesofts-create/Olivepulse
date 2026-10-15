@@ -25,3 +25,8 @@ OlivePulse is an employee task, project and daily-report management system. The 
 - Never put real passwords or secrets in code. Use .env (git-ignored) and keep .env.example up to date.
 - UI follows the design tokens in Section 7.2: shadowless, thin borders, 6–10px radius.
 - No fake data or placeholder dashboards in the final screens.
+- Database schema: the approved design is docs/database/schema-blueprint.md. Ask me before adding any table or column that is not in it, and update the blueprint once I approve.
+
+## Testing and databases
+- Automated tests must only ever use the olivepulse_test database (TEST_DB_NAME). Never run tests, test scripts or experiments against olivepulse_dev.
+- Before running tests or starting any server for testing, check whether a dev server is already running (ports 4000 and 5173) and which database it uses. Never send test requests to a server pointed at olivepulse_dev; use separate ports with DB_NAME=olivepulse_test instead.

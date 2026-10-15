@@ -3,8 +3,14 @@ node_modules/
 
 # Environment files (secrets)
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+
+# Development emails written by the API (contain activation/reset links)
+server/.mail/
+
+# Test coverage reports
+coverage/
 
 # Build output
 dist/

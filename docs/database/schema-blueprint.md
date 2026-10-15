@@ -31,9 +31,9 @@ Source: requirements Section 9 (33 tables), master prompt "Normalized MySQL desi
 | 4 | `user_roles` | PK(`user_id`,`role_id`) | users N–M roles |
 | 5 | `modules` | `code` UQ, `title`, `sort_order`, `active` | — |
 | 6 | `resources` | `module_id`, `parent_resource_id` NULL, `code` UQ, `type` (PAGE/FORM/WIDGET/REPORT/API/ACTION), `label`, `active` | module 1–N resources; self-FK parent |
-| 7 | `permissions` | `resource_id`, `action_code`, UQ(`resource_id`,`action_code`) | resource 1–N permissions |
+| 7 | `permissions` | `resource_id`, `action_code`, **`description`** ➕, UQ(`resource_id`,`action_code`) | resource 1–N permissions |
 | 8 | `role_permissions` | PK(`role_id`,`permission_id`) | roles N–M permissions |
-| 9 | `auth_sessions` | `user_id`, `session_token_hash` UQ, `expires_at`, **`last_seen_at`** ➕, `revoked_at` NULL, `user_agent_hash`, `ip_hash` | user 1–N sessions |
+| 9 | `auth_sessions` | `user_id`, `session_token_hash` UQ, `expires_at`, **`last_seen_at`** ➕, `revoked_at` NULL, **`revoked_reason`** ➕, **`device_label`** ➕, `user_agent_hash`, `ip_hash` | user 1–N sessions |
 | 10 | `password_reset_tokens` | `user_id`, `token_hash` UQ, `expires_at`, `used_at` NULL | user 1–N |
 | 11 | `email_verification_tokens` | `user_id`, `token_hash` UQ, `expires_at`, `used_at` NULL | user 1–N (activation links) |
 | 12 | `audit_logs` | `actor_user_id` NULL, `action`, `resource_type`, `resource_id`, `old_value_json`, `new_value_json`, `reason`, `request_id`, `created_at` | user 1–N (append-only) |
@@ -78,6 +78,7 @@ Source: requirements Section 9 (33 tables), master prompt "Normalized MySQL desi
 
 - `roles.data_scope` — the spec defines scopes (3.2) but no column to store them.
 - `auth_sessions.last_seen_at` — needed to enforce the idle timeout (AUTH-001).
+- `auth_sessions.revoked_reason`, `auth_sessions.device_label`, `permissions.description` — small additions made while building Stage 2A (see [stage-2-tables.md](stage-2-tables.md)).
 - `daily_reports.is_late`, `daily_reports.cutoff_at` — DAY-006 says "store lateness"; saving the cutoff that applied at submission keeps old reports correct if the Admin later changes the cutoff time.
 
 ## ER diagrams
@@ -349,7 +350,7 @@ erDiagram
 
 ## Integrity rules
 
-- `employees.manager_employee_id <> id` (CHECK); deeper loops are prevented in the service, inside a transaction.
+- An employee cannot manage themselves, and loops are prevented in the service inside a transaction. (This cannot be a CHECK constraint: MySQL 8 forbids CHECK constraints that reference an AUTO_INCREMENT column, although MariaDB allows it.)
 - `users.employee_id` is NOT NULL and UNIQUE: every login belongs to exactly one employee.
 - CHECK constraints for every status / enum column (supported and enforced on MariaDB 10.4 and MySQL ≥ 8.0.16).
 - `tasks.row_version` increases on every update; updates use `WHERE id = ? AND row_version = ?` to detect concurrent edits.

@@ -1,50 +1,105 @@
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
+const CSRF_COOKIE = 'op_csrf';
+const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+
+/** Fired on window when the API says the session is gone (401), so the app can show the sign-in page. */
+export const UNAUTHORIZED_EVENT = 'olivepulse:unauthorized';
 
 /** Error thrown for any failed API call. `status` is 0 when the server could not be reached. */
 export class ApiError extends Error {
-  constructor({ status, code, message, requestId }) {
+  constructor({ status, code, message, details, requestId }) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
+    this.details = details;
     this.requestId = requestId;
   }
+
+  /** Field errors from a VALIDATION_ERROR as { fieldName: message } (first message per field). */
+  get fieldErrors() {
+    const errors = {};
+    for (const { field, message } of this.details ?? []) {
+      if (field && !errors[field]) errors[field] = message;
+    }
+    return errors;
+  }
+}
+
+function readCookie(name) {
+  const match = document.cookie.split('; ').find((part) => part.startsWith(`${name}=`));
+  return match ? decodeURIComponent(match.slice(name.length + 1)) : null;
+}
+
+let csrfRequest = null;
+
+/** Returns the CSRF token from its cookie, asking the API for a new one when there is none. */
+async function getCsrfToken({ refresh = false } = {}) {
+  const existing = refresh ? null : readCookie(CSRF_COOKIE);
+  if (existing) return existing;
+
+  csrfRequest ??= fetch(`${API_BASE_URL}/auth/csrf`, {
+    credentials: 'include',
+    headers: { Accept: 'application/json' },
+  })
+    .then((response) => response.json())
+    .then((body) => body.data.csrfToken)
+    .finally(() => {
+      csrfRequest = null;
+    });
+  return csrfRequest;
 }
 
 /**
  * Calls the OlivePulse API and returns the parsed success envelope { success, data, meta, message }.
- * Throws ApiError for error envelopes, unreachable servers and non-JSON responses.
- * @param {string} path e.g. "/ready"
- * @param {RequestInit} [options]
+ * Adds the CSRF header to state-changing requests. Throws ApiError for error envelopes,
+ * unreachable servers and non-JSON responses.
+ * @param {string} path e.g. "/auth/me"
+ * @param {{ method?: string, body?: unknown, signal?: AbortSignal }} [options]
  */
-export async function apiRequest(path, options = {}) {
+export async function apiRequest(path, { method = 'GET', body, signal } = {}, isRetry = false) {
+  const headers = { Accept: 'application/json' };
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (UNSAFE_METHODS.has(method)) headers['X-CSRF-Token'] = await getCsrfToken({ refresh: isRetry });
+
   let response;
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
       credentials: 'include',
-      ...options,
-      headers: { Accept: 'application/json', ...options.headers },
+      signal,
     });
-  } catch {
-    throw new ApiError({ status: 0, code: 'NETWORK_ERROR', message: 'Could not reach the server' });
+  } catch (error) {
+    if (error.name === 'AbortError') throw error;
+    throw new ApiError({ status: 0, code: 'NETWORK_ERROR', message: 'Could not reach the server.' });
   }
 
   const isJson = response.headers.get('content-type')?.includes('application/json');
-  const body = isJson ? await response.json().catch(() => null) : null;
+  const payload = isJson ? await response.json().catch(() => null) : null;
 
   // No OlivePulse envelope means something else answered, e.g. the dev proxy when the API is stopped.
-  if (!body || typeof body.success !== 'boolean') {
-    throw new ApiError({ status: 0, code: 'API_UNREACHABLE', message: 'The API server is not responding' });
+  if (!payload || typeof payload.success !== 'boolean') {
+    throw new ApiError({ status: 0, code: 'API_UNREACHABLE', message: 'The API server is not responding.' });
   }
 
-  if (!body.success) {
-    throw new ApiError({
+  if (!payload.success) {
+    const error = new ApiError({
       status: response.status,
-      code: body.error?.code ?? 'UNKNOWN_ERROR',
-      message: body.error?.message ?? 'Request failed',
-      requestId: body.requestId,
+      code: payload.error?.code ?? 'UNKNOWN_ERROR',
+      message: payload.error?.message ?? 'Request failed.',
+      details: payload.error?.details,
+      requestId: payload.requestId,
     });
+
+    // The CSRF token may have expired: get a fresh one and try once more.
+    if (error.code === 'CSRF_INVALID' && !isRetry) {
+      return apiRequest(path, { method, body, signal }, true);
+    }
+    if (error.status === 401) window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+    throw error;
   }
 
-  return body;
+  return payload;
 }

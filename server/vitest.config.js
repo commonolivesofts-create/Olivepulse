@@ -1,15 +1,35 @@
 import { defineConfig } from 'vitest/config';
 
+// Database credentials come from server/.env when it exists (XAMPP root locally);
+// the database name is always the separate test database, which the tests wipe.
+try {
+  process.loadEnvFile();
+} catch {
+  // No .env file (e.g. CI): the defaults below are used.
+}
+
+const testDbName = process.env.TEST_DB_NAME || 'olivepulse_test';
+
 export default defineConfig({
   test: {
     environment: 'node',
     include: ['tests/**/*.test.js'],
-    // Safe values so tests run without a server/.env file. Tests never touch a real database.
+    globalSetup: ['tests/setup/globalSetup.js'],
+    setupFiles: ['tests/setup/perFile.js'],
+    // Test files share one database, so they run one after another.
+    fileParallelism: false,
+    testTimeout: 20000,
+    hookTimeout: 120000,
     env: {
       NODE_ENV: 'test',
-      DB_HOST: '127.0.0.1',
-      DB_NAME: 'olivepulse_test',
-      DB_USER: 'test',
+      DB_HOST: process.env.DB_HOST || '127.0.0.1',
+      DB_PORT: process.env.DB_PORT || '3306',
+      DB_USER: process.env.DB_USER || 'root',
+      DB_PASSWORD: process.env.DB_PASSWORD || '',
+      DB_NAME: testDbName,
+      AUTH_HASH_SECRET: 'test-only-secret-test-only-secret-0123456789',
+      APP_URL: 'http://localhost:5173',
+      CLIENT_ORIGIN: 'http://localhost:5173',
     },
   },
 });

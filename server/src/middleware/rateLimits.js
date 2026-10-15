@@ -1,0 +1,34 @@
+import { rateLimit } from 'express-rate-limit';
+import { AppError } from '../utils/AppError.js';
+
+const FIFTEEN_MINUTES = 15 * 60 * 1000;
+
+export const DEFAULT_RATE_LIMITS = Object.freeze({
+  login: 10, // failed attempts per IP per 15 minutes
+  activate: 10,
+});
+
+/**
+ * Creates the rate limiters for sensitive public endpoints.
+ * Counts are kept in memory: they reset on restart and are per server process (see risk R-18).
+ * @param {Partial<typeof DEFAULT_RATE_LIMITS>} [overrides] lower limits for tests
+ */
+export function createRateLimiters(overrides = {}) {
+  const limits = { ...DEFAULT_RATE_LIMITS, ...overrides };
+  const make = (limit, options = {}) =>
+    rateLimit({
+      windowMs: FIFTEEN_MINUTES,
+      limit,
+      ...options,
+      standardHeaders: 'draft-8',
+      legacyHeaders: false,
+      handler: (req, res, next) =>
+        next(new AppError(429, 'RATE_LIMITED', 'Too many attempts. Please wait 15 minutes and try again.')),
+    });
+
+  return {
+    // Only failed sign-ins count, so many colleagues behind one office IP can still sign in.
+    login: make(limits.login, { skipSuccessfulRequests: true }),
+    activate: make(limits.activate),
+  };
+}

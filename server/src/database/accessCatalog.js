@@ -1,0 +1,99 @@
+/**
+ * The permission catalog: single source of truth for roles, modules, resources, permissions
+ * and the default role → permission mapping. Used by the seeders and the tests.
+ * Documented in docs/architecture/roles-and-access.md — keep both in sync.
+ *
+ * Permission key = "<resource code>.<action code>", e.g. "employees.view".
+ * Later stages add their own modules in a new seeder; never edit a seeder that has already run.
+ */
+
+export const ROLES = [
+  { code: 'ADMIN', name: 'Admin', dataScope: 'ALL' },
+  { code: 'MANAGER', name: 'Manager', dataScope: 'SELF_AND_DESCENDANTS' },
+  { code: 'EMPLOYEE', name: 'Employee', dataScope: 'SELF' },
+];
+
+export const STAGE_2_MODULES = [
+  {
+    code: 'employees',
+    title: 'Employees',
+    sortOrder: 10,
+    resources: [
+      {
+        code: 'employees',
+        type: 'PAGE',
+        label: 'Employees',
+        actions: {
+          view: 'List, search and view employees in scope',
+          create: 'Create an employee and send a login invitation',
+          update: 'Edit employee profile fields',
+          change_manager: 'Change the reporting manager',
+          change_status: 'Activate or deactivate an employee',
+          set_report_policy: 'Set the daily-report requirement override',
+          resend_invite: 'Resend the account activation link',
+          view_tree: 'View the reporting tree',
+        },
+      },
+      {
+        code: 'profile',
+        type: 'PAGE',
+        label: 'My profile',
+        actions: { update_own: 'Edit own safe profile fields' },
+      },
+    ],
+  },
+  {
+    code: 'access',
+    title: 'Access control',
+    sortOrder: 80,
+    resources: [
+      {
+        code: 'access',
+        type: 'PAGE',
+        label: 'Permission matrix',
+        actions: { view: 'View roles and permissions', configure: 'Change role permissions' },
+      },
+      {
+        code: 'users',
+        type: 'ACTION',
+        label: 'User accounts',
+        actions: { change_role: "Change a user's role" },
+      },
+      {
+        code: 'audit',
+        type: 'PAGE',
+        label: 'Audit log',
+        actions: { view: 'View the audit log' },
+      },
+      {
+        code: 'sessions',
+        type: 'PAGE',
+        label: 'Sessions',
+        actions: {
+          view_own: 'View own sessions',
+          revoke_own: 'Sign out own sessions',
+          manage: "View and revoke anyone's sessions",
+        },
+      },
+      {
+        code: 'system',
+        type: 'PAGE',
+        label: 'System status',
+        actions: { view_status: 'View API and database status' },
+      },
+    ],
+  },
+];
+
+/** Default grants. ADMIN receives every permission in the catalog. */
+export const STAGE_2_ROLE_GRANTS = {
+  MANAGER: ['employees.view', 'employees.view_tree', 'profile.update_own', 'sessions.view_own', 'sessions.revoke_own'],
+  EMPLOYEE: ['employees.view', 'profile.update_own', 'sessions.view_own', 'sessions.revoke_own'],
+};
+
+/** All permission keys defined by a list of modules. */
+export function permissionKeys(modules) {
+  return modules.flatMap((module) =>
+    module.resources.flatMap((resource) => Object.keys(resource.actions).map((action) => `${resource.code}.${action}`)),
+  );
+}

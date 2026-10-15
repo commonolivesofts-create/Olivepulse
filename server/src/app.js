@@ -1,26 +1,51 @@
 import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
 import { requestLogger } from './middleware/requestLogger.js';
+import { authenticate } from './middleware/authenticate.js';
+import { csrfProtection } from './middleware/csrf.js';
+import { createRateLimiters } from './middleware/rateLimits.js';
 import { notFound } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { createSystemRouter } from './modules/system/system.routes.js';
+import { createAuthRouter } from './modules/auth/auth.routes.js';
+import { createProfileRouter } from './modules/profile/profile.module.js';
 
 /**
  * Builds the Express app without starting it, so tests can use it directly.
- * @param {{ clientOrigin: string, checkDatabase: () => Promise<{ latencyMs: number }> }} options
+ * @param {{
+ *   clientOrigin: string,
+ *   checkDatabase: () => Promise<{ latencyMs: number }>,
+ *   allowedOrigins?: string[],
+ *   trustProxy?: number,
+ *   rateLimits?: Partial<import('./middleware/rateLimits.js').DEFAULT_RATE_LIMITS>,
+ * }} options
  */
-export function createApp({ clientOrigin, checkDatabase }) {
+export function createApp({
+  clientOrigin,
+  checkDatabase,
+  allowedOrigins = [clientOrigin],
+  trustProxy = 0,
+  rateLimits,
+}) {
   const app = express();
 
   app.disable('x-powered-by');
+  // Needed behind a reverse proxy so req.ip is the real client address (rate limits, session records).
+  app.set('trust proxy', trustProxy);
   app.use(requestLogger);
   app.use(helmet());
   app.use(cors({ origin: clientOrigin, credentials: true }));
   app.use(express.json({ limit: '1mb' }));
+  app.use(cookieParser());
 
   const api = express.Router();
   api.use(createSystemRouter({ checkDatabase }));
+  api.use(csrfProtection(allowedOrigins));
+  api.use(authenticate);
+  api.use(createAuthRouter({ rateLimiters: createRateLimiters(rateLimits) }));
+  api.use(createProfileRouter());
   app.use('/api/v1', api);
 
   app.use(notFound);

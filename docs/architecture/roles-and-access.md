@@ -78,6 +78,7 @@ Manager editing powers come only from explicit grants, never from visibility (EM
 | `audit.view` | View audit log | ✅ | ❌ | ❌ |
 | `sessions.view_own` / `sessions.revoke_own` | Own sessions | ✅ | ✅ | ✅ |
 | `sessions.manage` | View/revoke anyone's sessions | ✅ | ❌ | ❌ |
+| `system.view_status` | System status page (API and database check) | ✅ | ❌ | ❌ |
 
 `access.configure` cannot remove the last Admin's `access.configure` permission (lock-out protection), and role/permission changes are always audited with old and new values (AUTH-003).
 

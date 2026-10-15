@@ -1,0 +1,36 @@
+import { z } from 'zod';
+import { PASSWORD_MAX_LENGTH } from '../../services/password.service.js';
+
+const email = z
+  .string()
+  .trim()
+  .min(1, 'Enter your email address.')
+  .max(254)
+  .pipe(z.email('Enter a valid email address.'));
+// Length and strength rules are checked by the password policy, which gives friendlier messages.
+const newPassword = z.string().max(PASSWORD_MAX_LENGTH, `Use at most ${PASSWORD_MAX_LENGTH} characters.`);
+
+export const loginSchema = {
+  body: z.object({
+    email,
+    password: z.string().min(1, 'Enter your password.').max(PASSWORD_MAX_LENGTH),
+  }),
+};
+
+export const activateSchema = {
+  body: z.object({
+    token: z.string().min(20, 'This activation link is not complete.').max(200),
+    password: newPassword,
+  }),
+};
+
+export const changePasswordSchema = {
+  body: z.object({
+    currentPassword: z.string().min(1, 'Enter your current password.').max(PASSWORD_MAX_LENGTH),
+    newPassword,
+  }),
+};
+
+export const sessionIdSchema = {
+  params: z.object({ id: z.coerce.number().int().positive() }),
+};

@@ -3,7 +3,12 @@ import { logger } from './utils/logger.js';
 import { sequelize, checkDatabaseConnection } from './database/index.js';
 import { createApp } from './app.js';
 
-const app = createApp({ clientOrigin: env.clientOrigin, checkDatabase: checkDatabaseConnection });
+const app = createApp({
+  clientOrigin: env.clientOrigin,
+  allowedOrigins: [...new Set([env.clientOrigin, env.appUrl])],
+  trustProxy: env.trustProxy,
+  checkDatabase: checkDatabaseConnection,
+});
 
 const server = app.listen(env.port, async () => {
   logger.info(`OlivePulse API listening on http://localhost:${env.port}/api/v1 (${env.nodeEnv})`);

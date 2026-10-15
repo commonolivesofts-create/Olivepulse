@@ -12,7 +12,10 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   CLIENT_ORIGIN: z.url().default('http://localhost:5173'),
+  APP_URL: z.url().default('http://localhost:5173'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+  // Set to the number of proxies in front of the API in production (e.g. 1 behind Nginx), so client IPs are correct.
+  TRUST_PROXY: z.coerce.number().int().min(0).default(0),
 
   DB_HOST: z.string().min(1),
   DB_PORT: z.coerce.number().int().min(1).max(65535).default(3306),
@@ -21,6 +24,13 @@ const envSchema = z.object({
   // Empty is allowed only for local XAMPP root; production must use a real password.
   DB_PASSWORD: z.string().default(''),
   DB_LOGGING: z.stringbool().default(false),
+
+  // Secret used to hash IP addresses and browser details stored with sessions.
+  AUTH_HASH_SECRET: z.string().min(32, 'must be at least 32 characters (see server/.env.example)'),
+  SESSION_IDLE_MINUTES: z.coerce.number().int().min(5).max(1440).default(120),
+  SESSION_ABSOLUTE_HOURS: z.coerce.number().int().min(1).max(168).default(12),
+  COOKIE_SECURE: z.stringbool().default(false),
+  INVITE_TTL_HOURS: z.coerce.number().int().min(1).max(336).default(72),
 });
 
 /**
@@ -39,18 +49,21 @@ function loadEnv() {
   }
 
   const env = result.data;
+  const isProduction = env.NODE_ENV === 'production';
 
-  if (env.NODE_ENV === 'production' && env.DB_PASSWORD === '') {
+  if (isProduction && env.DB_PASSWORD === '') {
     console.error('\nDB_PASSWORD must be set in production (use a least-privilege database user).\n');
     process.exit(1);
   }
 
   return Object.freeze({
     nodeEnv: env.NODE_ENV,
-    isProduction: env.NODE_ENV === 'production',
+    isProduction,
     port: env.PORT,
     clientOrigin: env.CLIENT_ORIGIN,
+    appUrl: env.APP_URL.replace(/\/+$/, ''),
     logLevel: env.LOG_LEVEL,
+    trustProxy: env.TRUST_PROXY,
     db: Object.freeze({
       host: env.DB_HOST,
       port: env.DB_PORT,
@@ -58,6 +71,14 @@ function loadEnv() {
       user: env.DB_USER,
       password: env.DB_PASSWORD,
       logging: env.DB_LOGGING,
+    }),
+    auth: Object.freeze({
+      hashSecret: env.AUTH_HASH_SECRET,
+      sessionIdleMinutes: env.SESSION_IDLE_MINUTES,
+      sessionAbsoluteHours: env.SESSION_ABSOLUTE_HOURS,
+      // Cookies are always Secure in production, whatever COOKIE_SECURE says.
+      cookieSecure: isProduction || env.COOKIE_SECURE,
+      inviteTtlHours: env.INVITE_TTL_HOURS,
     }),
   });
 }

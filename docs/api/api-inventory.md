@@ -20,7 +20,7 @@ Common errors: `400 VALIDATION_ERROR` (with `details` per field), `401 UNAUTHENT
 | GET | `/health` | 🔓 | — | — | added (Stage 1) |
 | GET | `/ready` | 🔓 | — | — | added (Stage 1) |
 
-## Auth — Stage 2
+## Auth — Stage 2 (✅ built in 2A)
 
 | Method | Path | Auth | Permission | Scope | Notes | Source |
 |---|---|---|---|---|---|---|
@@ -30,13 +30,14 @@ Common errors: `400 VALIDATION_ERROR` (with `details` per field), `401 UNAUTHENT
 | POST | `/auth/logout-all` | 🔒 | — | SELF | Revokes all own sessions | added |
 | GET | `/auth/me` | 🔒 | — | SELF | User, employee, role, permission keys (drives the menu) | spec |
 | POST | `/auth/activate` | 🔓 | — | — | Token + new password; single use; rate-limited | spec |
-| POST | `/auth/forgot-password` | 🔓 | — | — | Always the same response; rate-limited | spec |
-| POST | `/auth/reset-password` | 🔓 | — | — | Token + new password; revokes all sessions | spec |
+| POST | `/auth/forgot-password` | 🔓 | — | — | Always the same response; rate-limited — **2B** | spec |
+| POST | `/auth/reset-password` | 🔓 | — | — | Token + new password; revokes all sessions — **2B** | spec |
 | GET | `/auth/sessions` | 🔒 | `sessions.view_own` | SELF | Own active sessions | spec |
 | DELETE | `/auth/sessions/:id` | 🔒 | `sessions.revoke_own` | SELF | Sign out one device | added |
+| POST | `/auth/sessions/revoke-others` | 🔒 | `sessions.revoke_own` | SELF | Sign out all other devices, keep this one | added (2A) |
 | POST | `/auth/change-password` | 🔒 | — | SELF | Requires current password; revokes other sessions | added |
 
-## Profile — Stage 2
+## Profile — Stage 2 (✅ built in 2A)
 
 | Method | Path | Auth | Permission | Scope | Source |
 |---|---|---|---|---|---|
