@@ -1,0 +1,137 @@
+# Site map and page list
+
+Source: requirements Section 7.1 (navigation and forms inventory), 6.1 (dashboards), 11 (user flows).
+
+Every page lives in `client/src/features/<feature>/` and has loading, empty and error states. Pages hidden by permission are also blocked by the API — the menu is convenience, not security.
+
+## Navigation structure
+
+```mermaid
+flowchart TB
+  Public["Public pages<br/>(signed out)"] --> Login["/login"]
+  Public --> Activate["/activate"]
+  Public --> Forgot["/forgot-password"]
+  Public --> Reset["/reset-password"]
+
+  App["App shell<br/>(signed in: sidebar + top bar)"] --> Home["Home /"]
+  App --> Emp["Employees"]
+  App --> Prj["Projects"]
+  App --> Tsk["Tasks"]
+  App --> Day["Daily Updates"]
+  App --> Ana["Analytics"]
+  App --> Ntf["Notifications"]
+  App --> Adm["Administration"]
+  App --> Me["My account"]
+```
+
+Sidebar order: Home · Tasks · Daily Updates · Projects · Employees · Analytics · Notifications · Administration. The top bar holds the notification bell (Stage 4) and the account menu (profile, sessions, sign out).
+
+## Page list
+
+Access: **A** Admin · **M** Manager (own + descendants) · **E** Employee (self) · **All** = any signed-in user. "Perm" is the permission key from [roles-and-access.md](roles-and-access.md).
+
+### Public (signed out) — Stage 2
+
+| Page | URL | Purpose |
+|---|---|---|
+| Sign in | `/login` | Email + password; generic error message (no hint whether the email exists) |
+| Activate account | `/activate?token=…` | New employee sets their password from the invitation link |
+| Forgot password | `/forgot-password` | Request a reset link; always shows the same confirmation |
+| Reset password | `/reset-password?token=…` | Set a new password from the link |
+| Not found | `*` | 404 page (exists from Stage 1) |
+
+### Home — dashboards
+
+| Page | URL | Access | Perm | Stage |
+|---|---|---|---|---|
+| Admin dashboard | `/` | A | `reports.view` | Shell 2 → widgets 5 |
+| Manager dashboard | `/` | M | `reports.view` | Shell 2 → widgets 3–5 |
+| My dashboard | `/` | E | — | Shell 2 → widgets 3–4 |
+
+One URL; the content depends on the role. What the Stage 2 "shell" contains is [D-11](open-decisions.md#d-11).
+
+### Employees — Stage 2
+
+| Page | URL | Access | Perm |
+|---|---|---|---|
+| Employee list (search, filter by status/manager/role, pagination) | `/employees` | A, M | `employees.view` |
+| New employee (profile, manager, role, daily-report override, sends invitation) | `/employees/new` | A | `employees.create` |
+| Employee detail (profile, manager chain, direct reports, account status, effective reporting requirement, audit history) | `/employees/:id` | A, M | `employees.view` |
+| Edit employee | `/employees/:id/edit` | A (M if granted) | `employees.update` |
+| Reporting tree | `/employees/tree` | A (whole), M (own subtree) | `employees.view_tree` |
+
+Reporting-requirement controls (INHERIT / REQUIRED / EXEMPT with the effective result) appear on New, Edit and Detail.
+
+### Projects — Stage 3
+
+| Page | URL | Access | Perm |
+|---|---|---|---|
+| Project list | `/projects` | A, M, E (scoped) | `projects.view` |
+| New project | `/projects/new` | A (M if granted) | `projects.create` |
+| Project detail (overview, counts, recent updates) | `/projects/:id` | scoped | `projects.view` |
+| Edit project | `/projects/:id/edit` | A, owner | `projects.update` |
+| Members | `/projects/:id/members` | scoped (edit: A, owner) | `projects.manage_members` |
+| Project tasks | `/projects/:id/tasks` | scoped | `tasks.view` |
+
+### Tasks — Stage 3
+
+| Page | URL | Access | Perm |
+|---|---|---|---|
+| All authorized tasks | `/tasks` | A, M | `tasks.view` |
+| My tasks | `/tasks/mine` | All | `tasks.view` |
+| Team tasks | `/tasks/team` | A, M | `tasks.view` |
+| Board (columns by status) | `/tasks/board` | All (scoped) | `tasks.view` |
+| New task (optional project; assignee limited by matrix) | `/tasks/new` | All | `tasks.create` |
+| Task detail (activity, comments, history, attachments P1) | `/tasks/:id` | scoped | `tasks.view` |
+| Edit task | `/tasks/:id/edit` | scoped | `tasks.update` |
+
+### Daily Updates — Stage 4
+
+| Page | URL | Access | Perm |
+|---|---|---|---|
+| Today's report (draft, entries, submit, "no work" option) | `/daily-updates/today` | All | `daily_reports.submit_own` |
+| My history | `/daily-updates/history` | All | `daily_reports.submit_own` |
+| Report detail (with revisions) | `/daily-updates/:id` | own; A, M scoped | `daily_reports.view` |
+| Team submission monitor (missing / late / excused) | `/daily-updates/team` | A, M | `daily_reports.view_compliance` |
+| Exception register (excused days) | `/daily-updates/exceptions` | A | `daily_reports.manage_exceptions` |
+
+### Analytics — Stage 5
+
+| Page | URL | Access | Perm |
+|---|---|---|---|
+| Employee work summary | `/analytics/employees` | A, M | `reports.view` |
+| Task performance | `/analytics/tasks` | A, M | `reports.view` |
+| Project progress | `/analytics/projects` | A, M | `reports.view` |
+| Team capacity | `/analytics/team` | A, M | `reports.view` |
+| Daily compliance register | `/analytics/daily-compliance` | A, M | `reports.view` |
+| Date-wise / monthly report | `/analytics/periods` | A, M | `reports.view` |
+
+All analytics pages share the date presets (Today, This Week, This Month, Last Month, Custom) and export to CSV with `reports.export`.
+
+### Notifications — Stage 4
+
+| Page | URL | Access | Perm |
+|---|---|---|---|
+| My notifications | `/notifications` | All | `notifications.view_own` |
+| Rules and templates | `/admin/notifications/rules` | A | `notifications.configure_rules` |
+| Delivery monitor | `/admin/notifications/deliveries` | A | `notifications.view_deliveries` |
+
+### Administration
+
+| Page | URL | Access | Perm | Stage |
+|---|---|---|---|---|
+| Permission matrix (roles × resources × actions) | `/admin/permissions` | A | `access.view` / `access.configure` | 2 |
+| Audit log | `/admin/audit` | A | `audit.view` | 2 |
+| Session management (all users) | `/admin/sessions` | A | `sessions.manage` | 2 |
+| Company settings and reporting policy | `/admin/settings` | A | `settings.configure` | 4 |
+| Work calendar (workdays, holidays, time zone) | `/admin/work-calendar` | A | `work_calendar.configure` | 4 |
+| Mail setup + test email | `/admin/email` | A | `email_settings.configure` | 4 |
+
+### My account — Stage 2
+
+| Page | URL | Access | Perm |
+|---|---|---|---|
+| My profile (safe fields only) | `/me/profile` | All | `profile.update_own` |
+| Change password | `/me/password` | All | — |
+| My sessions (sign out other devices) | `/me/sessions` | All | `sessions.view_own` |
+| Preferences (notification preferences) | `/me/preferences` | All | — (Stage 4) |

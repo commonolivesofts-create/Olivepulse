@@ -1,0 +1,145 @@
+# Roles, permissions and data scope
+
+Source: requirements Section 3, Section 4 (EMP/AUTH), Section 10.1 and master prompt "Identity, organization and access".
+
+Access is checked in **two layers**, and both must pass:
+
+1. **Action permission** — *may this role do this kind of thing?* e.g. `employees.update`. Checked by middleware before the controller runs.
+2. **Data scope** — *on which records?* e.g. only yourself and the people below you. Enforced inside the service/query, so lists, counts, dropdowns, search and exports all use the same filter.
+
+Everything not explicitly allowed is denied.
+
+## Roles
+
+| Role | Code | Default data scope | Summary |
+|---|---|---|---|
+| Admin | `ADMIN` | `ALL` | Everything: employees, policies, permissions, settings, all work and reports |
+| Manager | `MANAGER` | `SELF_AND_DESCENDANTS` | Own record plus direct and indirect reports; permitted projects/tasks; no global security settings |
+| Employee | `EMPLOYEE` | `SELF` | Own profile, tasks, daily reports, notifications; projects they are a member of |
+
+Decided ([D-9](open-decisions.md#d-9), [D-16](open-decisions.md#d-16)): each user has **one role in V1**, and the role's default data scope is stored in `roles.data_scope`. The `user_roles` table still allows several roles later.
+
+## Data-scope rules
+
+| Scope | Meaning | How it is computed |
+|---|---|---|
+| `ALL` | Every record | No filter |
+| `SELF_AND_DESCENDANTS` | The user's own employee record plus everyone below them in the reporting tree | Recursive CTE on `employees.manager_employee_id` (works on MariaDB 10.4 and MySQL 8) |
+| `SELF` | Only the user's own employee record and records owned by / assigned to them | `employee_id = me` |
+| `PROJECT_MEMBER` | Extra access to a project, and to tasks inside it, when the user is in `project_members` | Added on top of the role scope for **project and project-task** resources only ([D-10](open-decisions.md#d-10)) |
+
+Rules that apply everywhere:
+
+- **Current hierarchy wins.** If an employee moves to another manager, visibility follows the new tree immediately; the change is audited (3.2).
+- **No loops.** An employee cannot be their own manager, and cannot be given a manager who is one of their own descendants. Checked inside the same transaction as the update.
+- **Project membership never opens personal data.** Being in the same project does not let anyone read another employee's daily reports, profile details or unrelated tasks (3.2).
+- **Out-of-scope = not found.** Asking for a record outside your scope by ID returns `404 NOT_FOUND`, the same as a record that does not exist.
+- **Inactive users** cannot log in, and their sessions are revoked on deactivation (AC-02).
+
+## Task assignment matrix (Section 3.3)
+
+| Actor ↓ / Assignee → | Self | Direct report | Indirect report | Unrelated employee |
+|---|---|---|---|---|
+| Admin | ✅ | ✅ | ✅ | ✅ |
+| Manager | ✅ | ✅ | ✅ | ❌ |
+| Employee | ✅ | ❌ | ❌ | ❌ |
+
+Also required: the assignee is active, the task is not closed, and if the task is in a project the assignee is allowed in that project. Reassignment writes `task_assignment_history` and notifies the new assignee.
+
+## Permission catalog
+
+Permission key format: `<resource>.<action>`. Resources are grouped into modules (Section 3.2: modules → resources → permissions). Resource type is one of `PAGE`, `FORM`, `REPORT`, `WIDGET`, `API`, `ACTION`.
+
+Legend: ✅ allowed (within that role's scope) · ❌ denied · **S** = self only · **G** = can be granted by Admin in the permission matrix (off by default)
+
+### Module: Employees (Stage 2)
+
+| Permission | Meaning | Admin | Manager | Employee |
+|---|---|---|---|---|
+| `employees.view` | List/search/view employees | ✅ all | ✅ self + descendants | S |
+| `employees.create` | Create employee + login invitation | ✅ | ❌ (G) | ❌ |
+| `employees.update` | Edit employee fields (not manager/status/role) | ✅ | ❌ (G) | ❌ |
+| `employees.change_manager` | Change reporting manager | ✅ | ❌ (G) | ❌ |
+| `employees.change_status` | Activate / deactivate | ✅ | ❌ | ❌ |
+| `employees.set_report_policy` | Set INHERIT / REQUIRED / EXEMPT | ✅ | ❌ (G) | ❌ |
+| `employees.resend_invite` | Resend activation link | ✅ | ❌ | ❌ |
+| `employees.view_tree` | See the reporting tree | ✅ whole tree | ✅ own subtree | ❌ |
+| `profile.update_own` | Edit own safe profile fields (display name, phone) | ✅ | ✅ | ✅ |
+
+Manager editing powers come only from explicit grants, never from visibility (EMP-004).
+
+### Module: Access control and audit (Stage 2)
+
+| Permission | Meaning | Admin | Manager | Employee |
+|---|---|---|---|---|
+| `access.view` | View roles, resources, permission matrix | ✅ | ❌ | ❌ |
+| `access.configure` | Change role permissions | ✅ | ❌ | ❌ |
+| `users.change_role` | Change a user's role | ✅ | ❌ | ❌ |
+| `audit.view` | View audit log | ✅ | ❌ | ❌ |
+| `sessions.view_own` / `sessions.revoke_own` | Own sessions | ✅ | ✅ | ✅ |
+| `sessions.manage` | View/revoke anyone's sessions | ✅ | ❌ | ❌ |
+
+`access.configure` cannot remove the last Admin's `access.configure` permission (lock-out protection), and role/permission changes are always audited with old and new values (AUTH-003).
+
+### Module: Projects (Stage 3)
+
+| Permission | Meaning | Admin | Manager | Employee |
+|---|---|---|---|---|
+| `projects.view` | View projects | ✅ all | ✅ owned + member + projects containing descendants' tasks | ✅ member |
+| `projects.create` | Create project | ✅ | ❌ (G) — [D-4](open-decisions.md#d-4) | ❌ |
+| `projects.update` | Edit project | ✅ | ✅ if owner | ❌ |
+| `projects.archive` | Archive project | ✅ | ✅ if owner | ❌ |
+| `projects.manage_members` | Add/remove members | ✅ | ✅ if owner (members limited to own subtree) | ❌ |
+
+### Module: Tasks (Stage 3)
+
+| Permission | Meaning | Admin | Manager | Employee |
+|---|---|---|---|---|
+| `tasks.view` | View tasks | ✅ all | ✅ created by / assigned to self + descendants; project tasks per D-10 | ✅ created by / assigned to self; project tasks per D-10 |
+| `tasks.create` | Create task | ✅ | ✅ | ✅ (assignee = self) |
+| `tasks.update` | Edit task fields | ✅ | ✅ in scope | ✅ own / assigned |
+| `tasks.assign` | Choose / change assignee | ✅ anyone | ✅ self + descendants | S |
+| `tasks.transition` | Change status | ✅ | ✅ in scope | ✅ assigned to self |
+| `tasks.comment` | Comment | ✅ | ✅ in scope | ✅ visible tasks |
+| `tasks.attach` | Upload attachments (P1) | ✅ | ✅ in scope | ✅ visible tasks |
+
+### Module: Daily reports (Stage 4)
+
+| Permission | Meaning | Admin | Manager | Employee |
+|---|---|---|---|---|
+| `daily_reports.submit_own` | Draft/submit/edit own report | ✅ | ✅ | ✅ |
+| `daily_reports.view` | View others' reports | ✅ all | ✅ descendants | ❌ |
+| `daily_reports.correct` | Correct a report with a visible reason | ✅ | ❌ | ❌ |
+| `daily_reports.manage_exceptions` | Excuse a work date | ✅ | ❌ (G) | ❌ |
+| `daily_reports.view_compliance` | Missing-submissions monitor | ✅ all | ✅ descendants | ❌ |
+
+### Module: Notifications (Stage 4)
+
+| Permission | Meaning | Admin | Manager | Employee |
+|---|---|---|---|---|
+| `notifications.view_own` | Own inbox, mark read | ✅ | ✅ | ✅ |
+| `notifications.configure_rules` | Reminder rules and templates | ✅ | ❌ | ❌ |
+| `notifications.view_deliveries` | Delivery monitor | ✅ | ❌ | ❌ |
+
+### Module: Reports and analytics (Stage 5)
+
+| Permission | Meaning | Admin | Manager | Employee |
+|---|---|---|---|---|
+| `reports.view` | Analytics screens | ✅ all | ✅ descendants | S (own summary) |
+| `reports.export` | CSV/XLSX export | ✅ all | ✅ descendants | ❌ |
+
+### Module: Administration (Stages 2 and 4)
+
+| Permission | Meaning | Admin | Manager | Employee |
+|---|---|---|---|---|
+| `settings.view` / `settings.configure` | Company profile, reporting policy | ✅ | ❌ | ❌ |
+| `work_calendar.configure` | Workdays, holidays, time zone | ✅ | ❌ | ❌ |
+| `email_settings.configure` | SMTP setup and test email | ✅ | ❌ | ❌ |
+
+## What gets audited
+
+Every one of these writes an `audit_logs` row with actor, old value, new value, reason (if given) and request ID:
+
+login success/failure, logout, password change/reset, session revocation, employee create/update/deactivate/reactivate, manager change, reporting-policy change, role change, permission change, invite sent/resent, account activated — and from later stages: project/task changes, daily-report submissions/corrections/exceptions, settings changes.
+
+Audit rows are append-only: no update or delete endpoint exists, and FKs never cascade-delete them.

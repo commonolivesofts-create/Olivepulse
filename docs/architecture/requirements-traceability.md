@@ -1,0 +1,141 @@
+# Requirements traceability matrix
+
+Every requirement from the [requirements document](../requirements/OlivePulse_Requirements.md), the stage that delivers it, and its status.
+
+- IDs like `EMP-001` and `AC-01` come from the spec.
+- IDs marked † (e.g. `ACC-01†`) are **derived** in Stage 0 for spec sections that list rules without IDs, so they can be tracked too.
+- **Status:** ✅ Done · 🟡 Partly done · ⬜ Planned · ⏸ Deferred (needs approval) · ⬜ (decided: D-x) = planned, shaped by an approved [decision](open-decisions.md)
+- **Priority** from spec Section 2.3: P0 launch-critical, P1 desirable, P2 later.
+
+Update the Status column at the end of every stage.
+
+## Functional requirements
+
+| ID | Requirement (short) | Spec | Priority | Stage | Status |
+|---|---|---|---|---|---|
+| EMP-001 | Admin creates employee + linked login in one transaction | 4.1 | P0 | 2 | ⬜ |
+| EMP-002 | Activation link to set password; no plaintext passwords emailed; verify/resend/expiry | 4.1 | P0 | 2 | ⬜ (decided: D-12) |
+| EMP-003 | Admin edits data, manager, status, reporting override without losing history; revoke sessions on deactivation | 4.1 | P0 | 2 | ⬜ |
+| EMP-004 | Employees edit safe profile fields only; manager editing only if explicitly granted | 4.1 | P0 | 2 | ⬜ |
+| EMP-005 | Employee list/search/filter, detail, reporting-tree selector | 4.1 | P0 | 2 | ⬜ |
+| EMP-005b | Safe bulk import | 4.1 | P1 | — | ⏸ only if approved |
+| AUTH-001 | Login, logout, idle/absolute expiry, password change, session revocation, secure cookies, hashing, audit, rate limits | 4.2 | P0 | 2 | ⬜ (decided: D-14) |
+| AUTH-002 | Forgot/reset password: uniform response, hashed single-use short-lived tokens, sessions invalidated | 4.2 | P0 | 2 | ⬜ |
+| AUTH-003 | Role changes and sensitive updates: server-side authZ, old/new logged, optional reauth/MFA | 4.2 | P0 | 2 | ⬜ (decided: D-15) |
+| AUTH-004 | SMTP credentials encrypted, never revealed; test email; health visibility | 4.2 | P0 | 4 | ⬜ |
+| PRJ-001 | Create/view/edit/archive projects | 4.3 | P0 | 3 | ⬜ (decided: D-4) |
+| PRJ-002 | Project members and member roles, separate from company RBAC | 4.3 | P0 | 3 | ⬜ (decided: D-10) |
+| PRJ-003 | Project screen: tasks, counts, due workload, recent updates (scoped) | 4.3 | P0 | 3 | ⬜ |
+| PRJ-004 | No deleting projects with tasks; archive; detach/move tasks with history | 4.3 | P0 | 3 | ⬜ |
+| TSK-001 | Create task: title, details, assignee, optional project/priority/dates/estimate | 4.4 | P0 | 3 | ⬜ |
+| TSK-002 | Create from project (prefilled) or directly (project or No Project); one validation service | 4.4 | P0 | 3 | ⬜ |
+| TSK-003 | Status workflow with transition checks, timestamps, blocker reason, completion/reopen history | 4.4 | P0 | 3 | ⬜ (decided: D-8) |
+| TSK-004 | View, edit, comment, activity, reassignment, progress note, attachment permissions | 4.4 | P0/P1 | 3 | ⬜ (attachments P1) |
+| TSK-005 | Task list filters, search, sorting, pagination, scoping | 4.4 | P0 | 3 | ⬜ |
+| TSK-006 | Task completion ≠ daily report; completed task can be a report entry | 4.4 | P0 | 3–4 | ⬜ |
+| DAY-001 | Admin policy: default requirement, time zone, workdays, holidays, reminder time, grace, escalation; versioned | 5.1 | P0 | 4 | ⬜ (decided: D-1, D-2, D-5) |
+| DAY-002 | Per-employee override INHERIT/REQUIRED/EXEMPT; effective value shown | 5.1 | P0 | 2 (field) + 4 (effect) | ⬜ |
+| DAY-003 | Applicability by status, requirement, calendar, excused date | 5.1 | P0 | 4 | ⬜ |
+| DAY-004 | One report per employee per work date; entries; submit needs entry or "no work" statement | 5.1 | P0 | 4 | ⬜ |
+| DAY-005 | Task-linked or ad-hoc entries | 5.1 | P0 | 4 | ⬜ |
+| DAY-006 | Draft/submitted, timestamps, lateness, revisions; edit window; admin correction with reason | 5.1 | P0 | 4 | ⬜ (decided: D-3) |
+| DAY-007 | Missing computed per expected work date; excused/non-working excluded | 5.1 | P0 | 4 | ⬜ |
+| NOT-001 | Background worker, persistent run records, idempotent scheduling | 5.2 | P0 | 4 | ⬜ |
+| NOT-002 | In-app inbox, unread counts, deep links, mark read, email channel, preferences, templates | 5.2 | P0/P1 | 4 | ⬜ |
+| NOT-003 | Delivery failures logged and retried; admin health alerts; no private data in subjects | 5.2 | P0 | 4 | ⬜ (decided: D-6) |
+| NOT-EVT† | Event table: assigned, completed/reopened, due soon, overdue, missing report, escalation — with dedup keys | 5.2 | P0/P1 | 3–4 | ⬜ (decided: D-5) |
+| RPT-001 | Date presets with consistent time-zone boundaries | 6.3 | P0 | 5 | ⬜ |
+| RPT-002 | Drill-down, sorting, stable pagination, CSV export (XLSX/PDF P1) | 6.3 | P0/P1 | 5 | ⬜ (decided: D-7) |
+| RPT-003 | No opaque productivity score; explained indicators only | 6.3 | P0 | 5 | ⬜ |
+
+## Access control (Section 3)
+
+| ID | Requirement (short) | Spec | Stage | Status |
+|---|---|---|---|---|
+| ACC-01† | Action permissions (resource + action) combined with data scope ALL / SELF_AND_DESCENDANTS / SELF / PROJECT_MEMBER | 3.2 | 2 | ⬜ (decided: D-9) |
+| ACC-02† | Seed modules, resources, permissions and default role mappings | 3.2 | 2 | ⬜ |
+| ACC-03† | Same scope logic on detail, count, dropdown, search and export endpoints | 3.2 | 2–5 | ⬜ |
+| ACC-04† | Adjacency hierarchy, recursive CTE, no self-management or loops | 3.2 | 2 | ⬜ |
+| ACC-05† | Visibility follows current hierarchy; manager changes audited | 3.2 | 2 | ⬜ |
+| ACC-06† | Project membership never exposes unrelated employees' daily reports | 3.2 | 3–4 | ⬜ (decided: D-10) |
+| ACC-07† | Assignment matrix (Admin any; Manager self + descendants; Employee self only); active assignee and task | 3.3 | 3 | ⬜ |
+
+## Dashboards and reports (Section 6)
+
+| ID | Requirement (short) | Spec | Stage | Status |
+|---|---|---|---|---|
+| DSH-01† | Admin dashboard | 6.1 | 5 (shell in 2) | ⬜ (decided: D-11) |
+| DSH-02† | Manager dashboard | 6.1 | 5 (shell in 2) | ⬜ (decided: D-11) |
+| DSH-03† | Employee "My dashboard" | 6.1 | 3–4 (shell in 2) | ⬜ (decided: D-11) |
+| REP-01† | Employee work summary report | 6.2 | 5 | ⬜ |
+| REP-02† | Daily submission register | 6.2 | 4–5 | ⬜ |
+| REP-03† | Task performance report | 6.2 | 5 | ⬜ |
+| REP-04† | Project progress report | 6.2 | 5 | ⬜ |
+| REP-05† | Team capacity signal | 6.2 | 5 | ⬜ |
+| REP-06† | Activity/audit report | 6.2 | 2 (log) + 5 (report) | ⬜ |
+| MET-01† | Metric definitions (on-time rate, compliance, cycle time, project completion, hours as self-reported) | 6.3 | 5 | ⬜ |
+| MET-02† | Dashboards, tables and exports share one scoped query layer | 6.3 | 5 | ⬜ |
+
+## UI / UX (Section 7)
+
+| ID | Requirement (short) | Spec | Stage | Status |
+|---|---|---|---|---|
+| UI-01† | Navigation and screen inventory | 7.1 | 2–5 | ⬜ see [site map](sitemap.md) |
+| UI-02† | Design tokens as CSS variables (colors, radius, shadowless) | 7.2 | 1 | ✅ |
+| UI-03† | Responsive sidebar / collapsible mobile nav; 36–40px controls; 44px touch targets | 7.2 | 2 | ⬜ |
+| UI-04† | No placeholder names, fake stats, dead buttons | 7.2 | all | 🟡 ongoing |
+| UI-05† | Focus rings, labels, keyboard paths, screen-reader notices, reduced motion | 7.2 | 1–5 | 🟡 base styles done |
+
+## Architecture, data and security (Sections 8–10)
+
+| ID | Requirement (short) | Spec | Stage | Status |
+|---|---|---|---|---|
+| ARC-01† | Modular monolith: React SPA + Express `/api/v1` + separate worker | 8.1 | 1 + 4 | 🟡 API done, worker Stage 4 |
+| ARC-02† | Transactional outbox for notifications | 8.1 | 4 | ⬜ |
+| ARC-03† | Required folder layout | 8.2 | 1 | ✅ |
+| ARC-04† | JS/JSX only, ES modules, feature modules | 8.3 | 1 | ✅ |
+| ARC-05† | Standard success/error JSON envelope | 8.3, 10.3 | 1 | ✅ |
+| ARC-06† | Request validation, error middleware, OpenAPI docs, deterministic pagination | 8.3 | 1–5 | 🟡 error middleware + OpenAPI started |
+| ARC-07† | Validate environment variables at startup; `.env.example`; no secrets committed | 8.3 | 1 | ✅ |
+| ARC-08† | Migrations, seeders, rollback planning; no sync() | 8.3, 10.2 | 1 | ✅ infrastructure |
+| DB-01† | 33-table normalized schema, BIGINT PKs, UTC DATETIME(3), DATE work dates | 9 | 2–4 | ⬜ see [blueprint](../database/schema-blueprint.md) |
+| DB-02† | Essential indexes, FKs with RESTRICT, no cascade-delete of audit/security records | 9.3 | 2–4 | ⬜ |
+| SEC-01† | Argon2id hashing, invitation/reset security, session invalidation, rate limiting | 10.1 | 2 | ⬜ |
+| SEC-02† | Permission + scope on every path incl. lookups, KPIs, exports, downloads, deep links; deny by default | 10.1 | 2–5 | ⬜ |
+| SEC-03† | Validation, parameterized queries, CSP, CORS allowlist, CSRF | 10.1 | 1–2 | 🟡 helmet + CORS done |
+| SEC-04† | Secrets encrypted / not in Git, logs, web storage or email; least-privilege SQL user; TLS | 10.1 | 1–5 | 🟡 log redaction + .env done |
+| SEC-05† | File upload controls, private storage, signed downloads | 10.1 | 3 (P1) | ⬜ |
+| SEC-06† | Audit login and sensitive actions; request correlation; backups | 10.1 | 2 + 5 | 🟡 request IDs done |
+| NFR-01† | p95 list/report latency < 2 s at 500 employees / 50 users | 10.2 | 5 | ⬜ |
+| NFR-02† | Monitoring, restartable worker, backup/restore docs | 10.2 | 4–5 | ⬜ |
+| NFR-03† | WCAG 2.2 AA-oriented review | 10.2 | 5 | ⬜ |
+| NFR-04† | Idempotent reference seeds | 10.2 | 2 | ⬜ |
+| NFR-05† | English UI, i18n-ready labels, time-zone-aware dates | 10.2 | 2–5 | ⬜ |
+| OPS-01† | Health/readiness endpoints | Master prompt | 1 | ✅ |
+| OPS-02† | ESLint, Prettier, automated tests | Master prompt | 1 | ✅ |
+| OPS-03† | CI checks | Master prompt | later | ⏸ after GitHub setup |
+| OPS-04† | Logging without secrets | Master prompt | 1 | ✅ |
+
+## Acceptance tests (Section 11.4)
+
+| ID | Scenario | Stage | Status |
+|---|---|---|---|
+| AC-01 | Admin creates employee + secure invite; unique fields; no plaintext password emailed | 2 | ⬜ |
+| AC-02 | Inactive employee cannot log in; deactivation kills sessions, keeps history | 2 | ⬜ |
+| AC-03 | Manager sees/assigns own + descendants only; peer IDs denied | 2 (view) + 3 (assign) | ⬜ |
+| AC-04 | Employee can only self-assign, even with forged API input | 3 | ⬜ |
+| AC-05 | Tasks without a project work end-to-end | 3–4 | ⬜ |
+| AC-06 | Project-linked tasks in project views; unlinking keeps history | 3 | ⬜ |
+| AC-07 | Due/overdue/complete notifications once per event key | 4 | ⬜ |
+| AC-08 | Admin sets cutoff/workdays/time zone and employee override (create + edit) | 2 (override) + 4 | ⬜ |
+| AC-09 | Missing-report alert; duplicate scheduler run never duplicates | 4 | ⬜ |
+| AC-10 | Submitted/exempt/excused/non-working days not counted as missing | 4 | ⬜ |
+| AC-11 | Late reports, edits and exceptions keep revision/audit history | 4 | ⬜ |
+| AC-12 | Reports reconcile to source and honor scope on screen and export | 5 | ⬜ |
+| AC-13 | Reset token hashed, single-use, expiring, no account enumeration | 2 | ⬜ |
+| AC-14 | Clean MySQL migration + upgrade without data loss; only reference data seeded | 2–5 (+ MySQL 8 check before launch) | ⬜ |
+| AC-15 | Compact, readable, shadowless UI on desktop/tablet/mobile | 2–5 | ⬜ |
+
+## Out of scope for V1 (Section 2.2)
+
+Departments, designations master, attendance, GPS, activity monitoring, salary, payroll, leave, expenses, recruitment, appraisals, invoicing, multi-company, AI scoring — **not built** without a separate approved change request.

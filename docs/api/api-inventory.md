@@ -1,0 +1,145 @@
+# API inventory
+
+Source: requirements Section 8.4 (indicative list), 3.2, 10.1, 10.3. The formal contract is [openapi.yaml](openapi.yaml), which grows each stage.
+
+## Rules for every route
+
+- Base path `/api/v1`. JSON in, JSON out. Success `{ success, data, meta, message }`; error `{ success: false, error: { code, message, details? }, requestId }`.
+- **Auth:** 🔓 public · 🔒 signed-in session cookie required.
+- **CSRF:** every non-GET 🔒 route needs the `X-CSRF-Token` header. Public POST routes check the `Origin` header and are rate-limited.
+- **Scope** (see [roles-and-access.md](../architecture/roles-and-access.md)): `ALL` Admin · `TREE` self + descendants · `SELF` · `MEMBER` project membership · `—` not record-based. Out-of-scope IDs return `404 NOT_FOUND`.
+- **Lists** accept `page`, `limit` (max 100), `sort`, `order` and return `meta: { page, limit, total }`, with a stable tie-breaker on `id`.
+- **Source:** "spec" = listed in Section 8.4 · "added" = added in Stage 0 because a requirement needs it.
+
+Common errors: `400 VALIDATION_ERROR` (with `details` per field), `401 UNAUTHENTICATED`, `403 FORBIDDEN` (missing permission), `403 CSRF_INVALID`, `404 NOT_FOUND`, `409 CONFLICT` (duplicate or stale `row_version`), `429 RATE_LIMITED`, `500 INTERNAL_ERROR`, `503 DATABASE_UNAVAILABLE`.
+
+## System — Stage 1 ✅
+
+| Method | Path | Auth | Permission | Scope | Source |
+|---|---|---|---|---|---|
+| GET | `/health` | 🔓 | — | — | added (Stage 1) |
+| GET | `/ready` | 🔓 | — | — | added (Stage 1) |
+
+## Auth — Stage 2
+
+| Method | Path | Auth | Permission | Scope | Notes | Source |
+|---|---|---|---|---|---|---|
+| GET | `/auth/csrf` | 🔓 | — | — | Sets CSRF cookie, returns token | added |
+| POST | `/auth/login` | 🔓 | — | — | Rate-limited; generic failure message; sets session cookie; audited | spec |
+| POST | `/auth/logout` | 🔒 | — | SELF | Revokes current session | spec |
+| POST | `/auth/logout-all` | 🔒 | — | SELF | Revokes all own sessions | added |
+| GET | `/auth/me` | 🔒 | — | SELF | User, employee, role, permission keys (drives the menu) | spec |
+| POST | `/auth/activate` | 🔓 | — | — | Token + new password; single use; rate-limited | spec |
+| POST | `/auth/forgot-password` | 🔓 | — | — | Always the same response; rate-limited | spec |
+| POST | `/auth/reset-password` | 🔓 | — | — | Token + new password; revokes all sessions | spec |
+| GET | `/auth/sessions` | 🔒 | `sessions.view_own` | SELF | Own active sessions | spec |
+| DELETE | `/auth/sessions/:id` | 🔒 | `sessions.revoke_own` | SELF | Sign out one device | added |
+| POST | `/auth/change-password` | 🔒 | — | SELF | Requires current password; revokes other sessions | added |
+
+## Profile — Stage 2
+
+| Method | Path | Auth | Permission | Scope | Source |
+|---|---|---|---|---|---|
+| GET | `/me/profile` | 🔒 | — | SELF | added |
+| PATCH | `/me/profile` | 🔒 | `profile.update_own` | SELF (safe fields only) | added |
+
+## Employees — Stage 2
+
+| Method | Path | Auth | Permission | Scope | Notes | Source |
+|---|---|---|---|---|---|---|
+| GET | `/employees` | 🔒 | `employees.view` | ALL / TREE / SELF | Search, filter by status/manager/role | spec |
+| GET | `/employees/options` | 🔒 | `employees.view` | ALL / TREE | Lightweight list for dropdowns (manager / assignee pickers) — same scope filter | added |
+| GET | `/employees/tree` | 🔒 | `employees.view_tree` | ALL / TREE | Nested reporting tree | added |
+| GET | `/employees/:id` | 🔒 | `employees.view` | ALL / TREE / SELF | Includes effective reporting requirement | spec |
+| GET | `/employees/:id/reports-policy` | 🔒 | `employees.view` | ALL / TREE / SELF | Override + effective value + reason | spec |
+| POST | `/employees` | 🔒 | `employees.create` | ALL | Creates employee + user + invitation in one transaction | spec |
+| PATCH | `/employees/:id` | 🔒 | `employees.update` | ALL (TREE if granted) | Profile fields only | spec |
+| PATCH | `/employees/:id/manager` | 🔒 | `employees.change_manager` | ALL (TREE if granted) | Loop check; audited | spec |
+| PATCH | `/employees/:id/status` | 🔒 | `employees.change_status` | ALL | Deactivation revokes sessions | spec |
+| PATCH | `/employees/:id/reports-policy` | 🔒 | `employees.set_report_policy` | ALL (TREE if granted) | INHERIT / REQUIRED / EXEMPT | added |
+| PATCH | `/employees/:id/role` | 🔒 | `users.change_role` | ALL | Audited; cannot demote the last Admin | added |
+| POST | `/employees/:id/resend-invite` | 🔒 | `employees.resend_invite` | ALL | Invalidates older links | added |
+| GET | `/employees/:id/audit` | 🔒 | `audit.view` | ALL | History of this employee | added |
+
+## Access control and audit — Stage 2
+
+| Method | Path | Auth | Permission | Scope | Source |
+|---|---|---|---|---|---|
+| GET | `/access/roles` | 🔒 | `access.view` | — | spec |
+| GET | `/access/resources` | 🔒 | `access.view` | — | spec |
+| GET | `/access/permissions` | 🔒 | `access.view` | — | spec |
+| PATCH | `/access/roles/:id/permissions` | 🔒 | `access.configure` | — | spec |
+| GET | `/admin/audit` | 🔒 | `audit.view` | ALL | spec |
+| GET | `/admin/sessions` | 🔒 | `sessions.manage` | ALL | added |
+| DELETE | `/admin/sessions/:id` | 🔒 | `sessions.manage` | ALL | added |
+
+## Projects — Stage 3
+
+| Method | Path | Auth | Permission | Scope | Source |
+|---|---|---|---|---|---|
+| GET | `/projects` | 🔒 | `projects.view` | ALL / owner + MEMBER + TREE | spec |
+| GET | `/projects/:id` | 🔒 | `projects.view` | same | spec |
+| GET | `/projects/:id/tasks` | 🔒 | `tasks.view` | project scope ∩ task scope (D-10) | spec |
+| POST | `/projects` | 🔒 | `projects.create` | — | spec |
+| PATCH | `/projects/:id` | 🔒 | `projects.update` | ALL / owner | spec |
+| POST | `/projects/:id/archive` | 🔒 | `projects.archive` | ALL / owner | added |
+| POST | `/projects/:id/members` | 🔒 | `projects.manage_members` | ALL / owner (members from own TREE) | spec |
+| DELETE | `/projects/:id/members/:employeeId` | 🔒 | `projects.manage_members` | ALL / owner | added |
+
+## Tasks — Stage 3
+
+| Method | Path | Auth | Permission | Scope | Source |
+|---|---|---|---|---|---|
+| GET | `/tasks` | 🔒 | `tasks.view` | ALL / TREE / SELF (+ MEMBER per D-10) | spec |
+| GET | `/tasks/:id` | 🔒 | `tasks.view` | same | spec |
+| POST | `/tasks` | 🔒 | `tasks.create` (+ `tasks.assign` for others) | assignment matrix | spec |
+| PATCH | `/tasks/:id` | 🔒 | `tasks.update` | scoped; `row_version` required | spec |
+| POST | `/tasks/:id/assign` | 🔒 | `tasks.assign` | assignment matrix | added |
+| POST | `/tasks/:id/transition` | 🔒 | `tasks.transition` | scoped; transition rules (D-8) | spec |
+| GET | `/tasks/:id/activity` | 🔒 | `tasks.view` | scoped | added |
+| POST | `/tasks/:id/comments` | 🔒 | `tasks.comment` | scoped | spec |
+| POST | `/tasks/:id/attachments` (P1) | 🔒 | `tasks.attach` | scoped | added |
+| GET | `/tasks/:id/attachments/:attId` (P1) | 🔒 | `tasks.view` | scoped; signed download | added |
+
+## Daily reports — Stage 4
+
+| Method | Path | Auth | Permission | Scope | Source |
+|---|---|---|---|---|---|
+| GET | `/daily-reports/mine` | 🔒 | `daily_reports.submit_own` | SELF | spec |
+| GET | `/daily-reports/expected` | 🔒 | `daily_reports.submit_own` | SELF | spec |
+| GET | `/daily-reports/team` | 🔒 | `daily_reports.view_compliance` | ALL / TREE | spec |
+| GET | `/daily-reports/:id` | 🔒 | own, or `daily_reports.view` | SELF / ALL / TREE | added |
+| POST | `/daily-reports/draft` | 🔒 | `daily_reports.submit_own` | SELF | spec |
+| PATCH | `/daily-reports/:id` | 🔒 | own within edit window, or `daily_reports.correct` with reason | SELF / ALL | spec |
+| POST | `/daily-reports/:id/submit` | 🔒 | `daily_reports.submit_own` | SELF | spec |
+| GET / POST / DELETE | `/daily-reports/exceptions` | 🔒 | `daily_reports.manage_exceptions` | ALL | added |
+
+## Notifications — Stage 4
+
+| Method | Path | Auth | Permission | Scope | Source |
+|---|---|---|---|---|---|
+| GET | `/notifications/mine` | 🔒 | `notifications.view_own` | SELF | spec |
+| GET | `/notifications/unread-count` | 🔒 | `notifications.view_own` | SELF | added |
+| PATCH | `/notifications/:id/read` | 🔒 | `notifications.view_own` | SELF | spec |
+| POST | `/notifications/read-all` | 🔒 | `notifications.view_own` | SELF | added |
+| GET / PATCH | `/notifications/settings/rules` | 🔒 | `notifications.configure_rules` | — | spec |
+| GET | `/notifications/deliveries` | 🔒 | `notifications.view_deliveries` | ALL | added |
+
+## Reports — Stage 5
+
+| Method | Path | Auth | Permission | Scope | Source |
+|---|---|---|---|---|---|
+| GET | `/reports/employees` | 🔒 | `reports.view` | ALL / TREE / SELF | spec |
+| GET | `/reports/tasks` | 🔒 | `reports.view` | ALL / TREE | spec |
+| GET | `/reports/projects` | 🔒 | `reports.view` | ALL / TREE + MEMBER | spec |
+| GET | `/reports/daily-compliance` | 🔒 | `reports.view` | ALL / TREE | spec |
+| POST | `/reports/exports` | 🔒 | `reports.export` | same query + scope as the screen | spec |
+
+## Administration — Stage 4
+
+| Method | Path | Auth | Permission | Scope | Source |
+|---|---|---|---|---|---|
+| GET / PATCH | `/admin/settings` | 🔒 | `settings.view` / `settings.configure` | — | spec |
+| GET / PATCH | `/admin/email-settings` | 🔒 | `email_settings.configure` | — (password never returned) | spec |
+| POST | `/admin/email-settings/test` | 🔒 | `email_settings.configure` | — | added |
+| GET / PATCH | `/admin/work-calendar` | 🔒 | `work_calendar.configure` | — | spec |

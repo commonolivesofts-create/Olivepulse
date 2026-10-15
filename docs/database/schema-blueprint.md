@@ -1,0 +1,367 @@
+# Database blueprint
+
+Source: requirements Section 9 (33 tables), master prompt "Normalized MySQL design expectations". Status: **approved 15 October 2026** (including the additions in D-21).
+
+## Conventions (all tables)
+
+| Rule | Value |
+|---|---|
+| Engine / charset / collation | InnoDB, `utf8mb4`, `utf8mb4_unicode_ci` (works on MariaDB 10.4 and MySQL 8) |
+| Primary keys | `id BIGINT UNSIGNED AUTO_INCREMENT` (join tables use a composite PK) |
+| Naming | `snake_case` tables and columns, plural table names; FK columns end in `_id` |
+| Instants | `DATETIME(3)`, always UTC (`created_at`, `updated_at`, `*_at`) |
+| Local work dates | `DATE` in the company time zone (`work_date`, `hired_on`, `due_on`) |
+| Enums | `VARCHAR` + `CHECK` constraint (easier to extend by migration than `ENUM`); values in UPPER_SNAKE_CASE |
+| JSON columns (`*_json`) | Declared `JSON`. MariaDB stores it as `LONGTEXT` with a validity check and returns a **string**, so models parse it in a getter. Never queried inside SQL. |
+| Foreign keys | `ON DELETE RESTRICT` by default; never cascade-delete history, audit or security rows |
+| Deletes | Business records are deactivated/archived/cancelled, not deleted |
+| Tokens | Only SHA-256 hashes are stored, never raw tokens |
+
+## Table list
+
+**Stage** = the stage whose migrations create the table.
+
+### Identity and access — Stage 2
+
+| # | Table | Key columns | Relationships |
+|---|---|---|---|
+| 1 | `employees` | `employee_code` UQ, `first_name`, `last_name`, `display_name`, `phone` NULL, `job_title` NULL, `hired_on`, `status` (ACTIVE/INACTIVE), `manager_employee_id` NULL, `daily_requirement_override` (INHERIT/REQUIRED/EXEMPT) | self-FK `manager_employee_id → employees.id` (reporting tree) |
+| 2 | `users` | `employee_id` UQ, `email` UQ, `password_hash` NULL until activated, `status` (INVITED/ACTIVE/DISABLED), `email_verified_at`, `password_changed_at`, `last_login_at` | 1–1 with `employees` |
+| 3 | `roles` | `code` UQ (ADMIN/MANAGER/EMPLOYEE), `name`, `is_system`, **`data_scope`** ➕ | — |
+| 4 | `user_roles` | PK(`user_id`,`role_id`) | users N–M roles |
+| 5 | `modules` | `code` UQ, `title`, `sort_order`, `active` | — |
+| 6 | `resources` | `module_id`, `parent_resource_id` NULL, `code` UQ, `type` (PAGE/FORM/WIDGET/REPORT/API/ACTION), `label`, `active` | module 1–N resources; self-FK parent |
+| 7 | `permissions` | `resource_id`, `action_code`, UQ(`resource_id`,`action_code`) | resource 1–N permissions |
+| 8 | `role_permissions` | PK(`role_id`,`permission_id`) | roles N–M permissions |
+| 9 | `auth_sessions` | `user_id`, `session_token_hash` UQ, `expires_at`, **`last_seen_at`** ➕, `revoked_at` NULL, `user_agent_hash`, `ip_hash` | user 1–N sessions |
+| 10 | `password_reset_tokens` | `user_id`, `token_hash` UQ, `expires_at`, `used_at` NULL | user 1–N |
+| 11 | `email_verification_tokens` | `user_id`, `token_hash` UQ, `expires_at`, `used_at` NULL | user 1–N (activation links) |
+| 12 | `audit_logs` | `actor_user_id` NULL, `action`, `resource_type`, `resource_id`, `old_value_json`, `new_value_json`, `reason`, `request_id`, `created_at` | user 1–N (append-only) |
+| 13 | `system_settings` | `setting_key` PK, `value_json`, `changed_by_user_id` NULL, `updated_at` | Created in Stage 2 so the effective daily-report requirement can be shown; filled out in Stage 4 |
+
+### Projects and tasks — Stage 3
+
+| # | Table | Key columns | Relationships |
+|---|---|---|---|
+| 14 | `projects` | `project_code` UQ, `name`, `description`, `owner_employee_id`, `status`, `priority`, `planned_start_on`, `due_on`, `archived_at` NULL | employee 1–N owned projects |
+| 15 | `project_members` | PK(`project_id`,`employee_id`), `member_role` (LEAD/MEMBER), `joined_at` | projects N–M employees |
+| 16 | `tasks` | `task_no` UQ, `project_id` NULL, `title`, `description`, `creator_user_id`, `assignee_employee_id`, `status`, `priority`, `start_on` NULL, `due_at` NULL, `estimated_minutes` NULL, `completed_at` NULL, `row_version` | project 1–N (optional); employee 1–N assigned; user 1–N created |
+| 17 | `task_status_history` | `task_id`, `from_status`, `to_status`, `changed_by_user_id`, `reason`, `changed_at` | task 1–N (immutable) |
+| 18 | `task_assignment_history` | `task_id`, `from_employee_id` NULL, `to_employee_id`, `actor_user_id`, `changed_at` | task 1–N |
+| 19 | `task_comments` | `task_id`, `author_user_id`, `body`, `created_at`, `edited_at` NULL, `deleted_at` NULL | task 1–N |
+| 20 | `task_attachments` (P1) | `task_id`, `uploaded_by_user_id`, `storage_key`, `original_name`, `mime_type`, `byte_size`, `checksum` | task 1–N |
+
+### Daily reporting and calendar — Stage 4
+
+| # | Table | Key columns | Relationships |
+|---|---|---|---|
+| 21 | `work_calendars` | `name`, `timezone`, `active_from`, `active_to` NULL, `is_default` | — |
+| 22 | `work_calendar_days` | PK(`calendar_id`,`weekday_iso` 1–7), `is_working` | calendar 1–7 days |
+| 23 | `calendar_holidays` | `calendar_id`, `holiday_date`, `name`, `is_working_override`, UQ(`calendar_id`,`holiday_date`) | calendar 1–N |
+| 24 | `daily_reports` | `employee_id`, `work_date`, `status` (DRAFT/SUBMITTED), `summary`, `blockers`, `next_plan`, `no_work_reason`, `submitted_at`, `first_submitted_at`, **`is_late`** ➕, **`cutoff_at`** ➕, UQ(`employee_id`,`work_date`) | employee 1–N |
+| 25 | `daily_report_entries` | `daily_report_id`, `task_id` NULL, `project_id` NULL, `work_type`, `description`, `minutes_spent` NULL, `progress_note`, `sort_order` | report 1–N; task/project optional |
+| 26 | `daily_report_revisions` | `daily_report_id`, `actor_user_id`, `revision_no`, `changed_at`, `change_reason`, `before_json`, `after_json` | report 1–N |
+| 27 | `daily_report_exceptions` | `employee_id`, `work_date`, `reason_code`, `note`, `approved_by_user_id`, UQ(`employee_id`,`work_date`) | employee 1–N excused days |
+
+### Notifications and operations — Stage 4
+
+| # | Table | Key columns | Relationships |
+|---|---|---|---|
+| 28 | `notification_rules` | `event_code` UQ, `enabled`, `lead_minutes`, `grace_minutes`, `escalation_minutes`, `channel_config_json` | — |
+| 29 | `notifications` | `recipient_user_id`, `event_code`, `entity_type`, `entity_id`, `title`, `body`, `read_at` NULL, `idempotency_key` UQ | user 1–N |
+| 30 | `notification_deliveries` | `notification_id`, `channel`, `attempt_no`, `status`, `error_code`, `sent_at`, `attempted_at` | notification 1–N |
+| 31 | `notification_outbox` | `event_type`, `aggregate_type`, `aggregate_id`, `event_payload_json`, `event_key` UQ, `available_at`, `dispatched_at` NULL | written in the same transaction as the business change |
+| 32 | `job_executions` | `job_code`, `logical_key` UQ, `scheduled_for`, `started_at`, `finished_at`, `status`, `detail_json` | scheduler lock + idempotency |
+| 33 | `email_settings` | `provider`, `from_name`, `from_address`, `host`, `port`, `username`, `encrypted_secret_ref`, `tls_mode`, `active` | — |
+
+➕ = column **added** to the spec's table dictionary in Stage 0 — approved in ([D-21](../architecture/open-decisions.md#d-21)):
+
+- `roles.data_scope` — the spec defines scopes (3.2) but no column to store them.
+- `auth_sessions.last_seen_at` — needed to enforce the idle timeout (AUTH-001).
+- `daily_reports.is_late`, `daily_reports.cutoff_at` — DAY-006 says "store lateness"; saving the cutoff that applied at submission keeps old reports correct if the Admin later changes the cutoff time.
+
+## ER diagrams
+
+### Identity and access (Stage 2)
+
+```mermaid
+erDiagram
+  employees ||--o{ employees : "manages"
+  employees ||--|| users : "has login"
+  users ||--o{ user_roles : ""
+  roles ||--o{ user_roles : ""
+  roles ||--o{ role_permissions : ""
+  permissions ||--o{ role_permissions : ""
+  modules ||--o{ resources : "contains"
+  resources ||--o{ resources : "parent of"
+  resources ||--o{ permissions : "has actions"
+  users ||--o{ auth_sessions : "signs in"
+  users ||--o{ password_reset_tokens : ""
+  users ||--o{ email_verification_tokens : ""
+  users |o--o{ audit_logs : "acts"
+  users |o--o{ system_settings : "changes"
+
+  employees {
+    bigint id PK
+    varchar employee_code UK
+    varchar display_name
+    varchar status
+    bigint manager_employee_id FK "NULL = top of tree"
+    varchar daily_requirement_override
+  }
+  users {
+    bigint id PK
+    bigint employee_id FK,UK
+    varchar email UK
+    varchar password_hash "NULL until activated"
+    varchar status
+  }
+  roles {
+    bigint id PK
+    varchar code UK
+    varchar data_scope
+  }
+  user_roles {
+    bigint user_id PK,FK
+    bigint role_id PK,FK
+  }
+  modules {
+    bigint id PK
+    varchar code UK
+  }
+  resources {
+    bigint id PK
+    bigint module_id FK
+    bigint parent_resource_id FK
+    varchar code UK
+    varchar type
+  }
+  permissions {
+    bigint id PK
+    bigint resource_id FK
+    varchar action_code
+  }
+  role_permissions {
+    bigint role_id PK,FK
+    bigint permission_id PK,FK
+  }
+  auth_sessions {
+    bigint id PK
+    bigint user_id FK
+    char session_token_hash UK
+    datetime expires_at
+    datetime last_seen_at
+    datetime revoked_at
+  }
+  password_reset_tokens {
+    bigint id PK
+    bigint user_id FK
+    char token_hash UK
+    datetime expires_at
+    datetime used_at
+  }
+  email_verification_tokens {
+    bigint id PK
+    bigint user_id FK
+    char token_hash UK
+    datetime expires_at
+    datetime used_at
+  }
+  audit_logs {
+    bigint id PK
+    bigint actor_user_id FK
+    varchar action
+    varchar resource_type
+    varchar resource_id
+    varchar request_id
+  }
+  system_settings {
+    varchar setting_key PK
+    json value_json
+    bigint changed_by_user_id FK
+  }
+```
+
+### Projects and tasks (Stage 3)
+
+```mermaid
+erDiagram
+  employees ||--o{ projects : "owns"
+  projects ||--o{ project_members : ""
+  employees ||--o{ project_members : ""
+  projects |o--o{ tasks : "optional link"
+  employees ||--o{ tasks : "assigned"
+  users ||--o{ tasks : "created"
+  tasks ||--o{ task_status_history : ""
+  tasks ||--o{ task_assignment_history : ""
+  tasks ||--o{ task_comments : ""
+  tasks ||--o{ task_attachments : ""
+
+  projects {
+    bigint id PK
+    varchar project_code UK
+    bigint owner_employee_id FK
+    varchar status
+    datetime archived_at
+  }
+  project_members {
+    bigint project_id PK,FK
+    bigint employee_id PK,FK
+    varchar member_role
+  }
+  tasks {
+    bigint id PK
+    varchar task_no UK
+    bigint project_id FK "NULL = standalone"
+    bigint creator_user_id FK
+    bigint assignee_employee_id FK
+    varchar status
+    datetime due_at
+    int row_version
+  }
+  task_status_history {
+    bigint id PK
+    bigint task_id FK
+    varchar from_status
+    varchar to_status
+    bigint changed_by_user_id FK
+  }
+  task_assignment_history {
+    bigint id PK
+    bigint task_id FK
+    bigint from_employee_id FK
+    bigint to_employee_id FK
+    bigint actor_user_id FK
+  }
+  task_comments {
+    bigint id PK
+    bigint task_id FK
+    bigint author_user_id FK
+  }
+  task_attachments {
+    bigint id PK
+    bigint task_id FK
+    varchar storage_key
+  }
+```
+
+### Daily reporting, calendar and notifications (Stage 4)
+
+```mermaid
+erDiagram
+  employees ||--o{ daily_reports : "submits"
+  daily_reports ||--o{ daily_report_entries : ""
+  tasks |o--o{ daily_report_entries : "optional"
+  projects |o--o{ daily_report_entries : "optional"
+  daily_reports ||--o{ daily_report_revisions : ""
+  employees ||--o{ daily_report_exceptions : "excused on"
+  work_calendars ||--|{ work_calendar_days : ""
+  work_calendars ||--o{ calendar_holidays : ""
+  users ||--o{ notifications : "receives"
+  notifications ||--o{ notification_deliveries : "attempts"
+
+  daily_reports {
+    bigint id PK
+    bigint employee_id FK
+    date work_date
+    varchar status
+    datetime submitted_at
+    boolean is_late
+  }
+  daily_report_entries {
+    bigint id PK
+    bigint daily_report_id FK
+    bigint task_id FK
+    bigint project_id FK
+    int minutes_spent
+  }
+  daily_report_revisions {
+    bigint id PK
+    bigint daily_report_id FK
+    int revision_no
+  }
+  daily_report_exceptions {
+    bigint id PK
+    bigint employee_id FK
+    date work_date
+  }
+  work_calendars {
+    bigint id PK
+    varchar timezone
+    boolean is_default
+  }
+  work_calendar_days {
+    bigint calendar_id PK,FK
+    tinyint weekday_iso PK
+    boolean is_working
+  }
+  calendar_holidays {
+    bigint id PK
+    bigint calendar_id FK
+    date holiday_date
+  }
+  notifications {
+    bigint id PK
+    bigint recipient_user_id FK
+    varchar idempotency_key UK
+    datetime read_at
+  }
+  notification_deliveries {
+    bigint id PK
+    bigint notification_id FK
+    varchar status
+  }
+  notification_outbox {
+    bigint id PK
+    varchar event_key UK
+    datetime dispatched_at
+  }
+  job_executions {
+    bigint id PK
+    varchar logical_key UK
+    varchar status
+  }
+  notification_rules {
+    bigint id PK
+    varchar event_code UK
+  }
+  email_settings {
+    bigint id PK
+    varchar encrypted_secret_ref
+  }
+```
+
+## Indexes (Section 9.3)
+
+| Table | Index | Purpose |
+|---|---|---|
+| employees | UQ(`employee_code`); (`manager_employee_id`,`status`) | Codes; reporting-tree lookups |
+| users | UQ(`email`); UQ(`employee_id`) | Login; 1–1 link |
+| auth_sessions | UQ(`session_token_hash`); (`user_id`,`revoked_at`) | Session lookup; "log out everywhere" |
+| audit_logs | (`resource_type`,`resource_id`,`created_at`); (`actor_user_id`,`created_at`) | History of one record; actions of one user |
+| tasks | UQ(`task_no`); (`assignee_employee_id`,`status`,`due_at`); (`project_id`,`status`); (`creator_user_id`,`created_at`) | My/team tasks; project views |
+| daily_reports | UQ(`employee_id`,`work_date`); (`work_date`,`status`) | One per day; compliance views |
+| daily_report_entries | (`daily_report_id`,`task_id`) | Entries per report |
+| daily_report_exceptions | UQ(`employee_id`,`work_date`) | One excuse per day |
+| notifications | (`recipient_user_id`,`read_at`,`created_at`); UQ(`idempotency_key`) | Inbox; no duplicates |
+| job_executions | UQ(`logical_key`) | Scheduler idempotency |
+| notification_outbox | UQ(`event_key`); (`dispatched_at`,`available_at`) | Dedup; worker polling |
+
+## Integrity rules
+
+- `employees.manager_employee_id <> id` (CHECK); deeper loops are prevented in the service, inside a transaction.
+- `users.employee_id` is NOT NULL and UNIQUE: every login belongs to exactly one employee.
+- CHECK constraints for every status / enum column (supported and enforced on MariaDB 10.4 and MySQL ≥ 8.0.16).
+- `tasks.row_version` increases on every update; updates use `WHERE id = ? AND row_version = ?` to detect concurrent edits.
+- Cross-table rules (assignee in scope, project membership, report entry task belongs to the same employee's visible work) are enforced in services and covered by tests.
+
+## MariaDB vs MySQL 8 notes for this schema
+
+| Feature used | MariaDB 10.4 | MySQL 8 | Note |
+|---|---|---|---|
+| Recursive CTE (reporting tree) | ✅ | ✅ | Same SQL works on both |
+| CHECK constraints | ✅ enforced | ✅ enforced (8.0.16+) | — |
+| `JSON` column type | Stored as `LONGTEXT` + `json_valid` check | Native JSON | Models parse in getters; no JSON SQL functions used |
+| `DATETIME(3)` | ✅ | ✅ | — |
+| Descending / functional indexes | ❌ | ✅ | Not used |
+| `utf8mb4_0900_ai_ci` collation | ❌ | ✅ | Not used — `utf8mb4_unicode_ci` everywhere |
