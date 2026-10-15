@@ -1,0 +1,102 @@
+openapi: 3.1.0
+info:
+  title: OlivePulse API
+  version: 0.1.0
+  description: |
+    REST API for OlivePulse (OliveSoft). All endpoints live under /api/v1.
+    Success responses use { success, data, meta, message }.
+    Error responses use { success: false, error: { code, message, details? }, requestId }.
+    Every response carries an X-Request-Id header that matches requestId in errors and the server log.
+servers:
+  - url: http://localhost:4000/api/v1
+    description: Local development
+tags:
+  - name: System
+    description: Liveness and readiness checks
+paths:
+  /health:
+    get:
+      tags: [System]
+      summary: Liveness check
+      description: Confirms the API process is running. Does not check the database.
+      operationId: getHealth
+      responses:
+        '200':
+          description: API is running
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+              example:
+                success: true
+                data: { status: ok, uptimeSeconds: 42, timestamp: '2026-10-15T12:00:00.000Z' }
+  /ready:
+    get:
+      tags: [System]
+      summary: Readiness check
+      description: Confirms the API can serve requests, including a working database connection.
+      operationId: getReady
+      responses:
+        '200':
+          description: API and database are ready
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadyResponse'
+              example:
+                success: true
+                data: { status: ready, database: { status: up, latencyMs: 2 }, timestamp: '2026-10-15T12:00:00.000Z' }
+        '503':
+          description: Database is not reachable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                error: { code: DATABASE_UNAVAILABLE, message: The database is not reachable }
+                requestId: 3f6c1d2e-8a4b-4c1e-9f7a-1b2c3d4e5f60
+components:
+  schemas:
+    HealthResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success: { type: boolean, const: true }
+        data:
+          type: object
+          required: [status, uptimeSeconds, timestamp]
+          properties:
+            status: { type: string, const: ok }
+            uptimeSeconds: { type: integer }
+            timestamp: { type: string, format: date-time }
+    ReadyResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success: { type: boolean, const: true }
+        data:
+          type: object
+          required: [status, database, timestamp]
+          properties:
+            status: { type: string, const: ready }
+            database:
+              type: object
+              required: [status, latencyMs]
+              properties:
+                status: { type: string, const: up }
+                latencyMs: { type: integer }
+            timestamp: { type: string, format: date-time }
+    ErrorResponse:
+      type: object
+      required: [success, error, requestId]
+      properties:
+        success: { type: boolean, const: false }
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string, description: Machine-readable error code, e.g. NOT_FOUND }
+            message: { type: string, description: Safe human-readable message }
+            details: { description: Optional extra information, used for validation errors }
+        requestId: { type: string }

@@ -1,0 +1,58 @@
+# Database migrations and seeders
+
+Tables are created and changed **only** by migration files in `server/src/database/migrations/`.
+Never use `sequelize.sync()` and never create or alter tables by hand in phpMyAdmin.
+
+## Commands (run inside `server/`)
+
+| Command | What it does |
+|---|---|
+| `npm run db:migrate` | Applies all migrations that have not run yet |
+| `npm run db:migrate:status` | Lists every migration as `up` (applied) or `down` (pending) |
+| `npm run db:migrate:undo` | Rolls back the most recent migration |
+| `npm run db:seed` | Runs all seeders that have not run yet |
+| `npm run db:seed:undo` | Rolls back all seeders |
+
+Applied migrations are tracked in the `sequelize_meta` table, applied seeders in `sequelize_data`.
+These two tracking tables use `utf8` (the Sequelize CLI always creates them that way); they only store file names.
+
+## Writing a migration
+
+The server uses ES modules, so migration files must use `export`, not `module.exports`.
+`npx sequelize-cli migration:generate` produces the old CommonJS format — convert it, or start from this template:
+
+```js
+// server/src/database/migrations/20261016090000-create-example.js
+/** @param {import('sequelize').QueryInterface} queryInterface @param {typeof import('sequelize')} Sequelize */
+export async function up(queryInterface, Sequelize) {
+  await queryInterface.createTable(
+    'examples',
+    {
+      id: { type: Sequelize.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
+      name: { type: Sequelize.STRING(150), allowNull: false },
+      created_at: { type: Sequelize.DATE(3), allowNull: false, defaultValue: Sequelize.literal('CURRENT_TIMESTAMP(3)') },
+      updated_at: { type: Sequelize.DATE(3), allowNull: false, defaultValue: Sequelize.literal('CURRENT_TIMESTAMP(3)') },
+    },
+    { charset: 'utf8mb4', collate: 'utf8mb4_unicode_ci', engine: 'InnoDB' },
+  );
+}
+
+export async function down(queryInterface) {
+  await queryInterface.dropTable('examples');
+}
+```
+
+## MariaDB (local) vs MySQL 8 (production)
+
+Local development uses XAMPP's MariaDB 10.4; production uses MySQL 8. Every migration must work on both.
+
+- Use collation `utf8mb4_unicode_ci`. MySQL 8's default `utf8mb4_0900_ai_ci` does not exist in MariaDB.
+- Avoid functional indexes and descending indexes (not supported in MariaDB 10.4).
+- `JSON` columns are `LONGTEXT` in MariaDB and may come back as strings — avoid or parse explicitly.
+- CHECK constraints, CTEs and window functions work on both.
+- **Before launch, run all migrations on a clean MySQL 8 database** and roll them back once.
+
+## Rollback cautions
+
+- `db:migrate:undo` runs the migration's `down` function. A `down` that drops a table or column deletes that data.
+- In production, back up the database before migrating, and prefer a new forward migration over undoing one.
