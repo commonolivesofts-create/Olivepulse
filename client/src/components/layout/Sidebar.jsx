@@ -4,11 +4,11 @@ import { visibleSections } from './navItems.js';
 
 /** Navigation links grouped in sections. Used in the desktop sidebar and the mobile drawer. */
 export function SidebarNav({ onNavigate }) {
-  const { hasPermission } = useAuth();
+  const { me, hasPermission } = useAuth();
 
   return (
     <nav aria-label="Main" className="flex flex-col gap-5 px-3 py-4">
-      {visibleSections(hasPermission).map((section) => (
+      {visibleSections(me, hasPermission).map((section) => (
         <div key={section.label ?? 'main'}>
           {section.label && (
             <p className="mb-1 px-2 text-[12px] font-medium tracking-wide text-ink-muted uppercase">{section.label}</p>

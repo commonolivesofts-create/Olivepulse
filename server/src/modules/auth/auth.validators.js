@@ -24,6 +24,17 @@ export const activateSchema = {
   }),
 };
 
+export const forgotPasswordSchema = {
+  body: z.object({ email }),
+};
+
+export const resetPasswordSchema = {
+  body: z.object({
+    token: z.string().min(20, 'This reset link is not complete.').max(200),
+    password: newPassword,
+  }),
+};
+
 export const changePasswordSchema = {
   body: z.object({
     currentPassword: z.string().min(1, 'Enter your current password.').max(PASSWORD_MAX_LENGTH),

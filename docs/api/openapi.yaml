@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: OlivePulse API
-  version: 0.2.0
+  version: 0.3.0
   description: |
     REST API for OlivePulse (OliveSoft). All endpoints live under /api/v1.
     Success responses use { success, data, meta, message }.
@@ -21,6 +21,8 @@ tags:
     description: Sign-in, sessions, activation and passwords
   - name: Profile
     description: The signed-in user's own profile
+  - name: Employees
+    description: Employee records, reporting tree, invitations (scoped by role)
 paths:
   /health:
     get:
@@ -304,6 +306,283 @@ paths:
         '200': { description: Saved; returns the updated profile }
         '400': { $ref: '#/components/responses/ValidationError' }
         '403': { $ref: '#/components/responses/Forbidden' }
+
+  /auth/forgot-password:
+    post:
+      tags: [Auth]
+      summary: Request a password reset link
+      description: |
+        Always returns the same 200 message, whether or not the email has an account (AC-13).
+        Active accounts receive a link valid for RESET_TTL_MINUTES (default 30). At most one email per account every 2 minutes.
+        Limited to 5 requests per IP per 15 minutes.
+      operationId: forgotPassword
+      security: []
+      parameters: [{ $ref: '#/components/parameters/CsrfHeader' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [email], properties: { email: { type: string, format: email } } }
+      responses:
+        '200':
+          description: Same answer for every email
+          content:
+            application/json:
+              example: { success: true, data: null, message: 'If an active account uses this email, a reset link is on its way. Check your inbox in a few minutes.' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /auth/reset-password:
+    post:
+      tags: [Auth]
+      summary: Set a new password with a reset link
+      description: The link works once. All sessions of the user are signed out.
+      operationId: resetPassword
+      security: []
+      parameters: [{ $ref: '#/components/parameters/CsrfHeader' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, password]
+              properties:
+                token: { type: string }
+                password: { type: string, minLength: 12, maxLength: 128 }
+      responses:
+        '200': { description: Password reset }
+        '400': { description: INVALID_TOKEN (unknown, used or expired link) or VALIDATION_ERROR (password policy) }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /employees:
+    get:
+      tags: [Employees]
+      summary: List employees in your scope
+      description: 'Permission: employees.view. Admin sees everyone, Manager self + direct and indirect reports, Employee only self.'
+      operationId: listEmployees
+      parameters:
+        - { name: q, in: query, schema: { type: string }, description: Search name, code or email }
+        - { name: status, in: query, schema: { type: string, enum: [ACTIVE, INACTIVE, ALL], default: ACTIVE } }
+        - { name: role, in: query, schema: { type: string, enum: [ADMIN, MANAGER, EMPLOYEE] } }
+        - { name: managerId, in: query, schema: { type: integer } }
+        - { name: account, in: query, schema: { type: string, enum: [INVITED, ACTIVE, DISABLED] } }
+        - { name: noManager, in: query, schema: { type: boolean } }
+        - { name: sort, in: query, schema: { type: string, enum: [name, code, hiredOn, createdAt], default: name } }
+        - { name: order, in: query, schema: { type: string, enum: [asc, desc], default: asc } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, default: 20, maximum: 100 } }
+      responses:
+        '200':
+          description: One page of employees
+          content:
+            application/json:
+              example:
+                success: true
+                data:
+                  - id: 2
+                    employeeCode: EMP-0002
+                    displayName: Maya Manager
+                    firstName: Maya
+                    lastName: Manager
+                    jobTitle: Team Lead
+                    status: ACTIVE
+                    email: maya@olivesofts.com
+                    accountStatus: ACTIVE
+                    role: { code: MANAGER, name: Manager }
+                    manager: { id: 1, displayName: Ada Lovelace, employeeCode: EMP-0001, status: ACTIVE }
+                meta: { page: 1, limit: 20, total: 1 }
+    post:
+      tags: [Employees]
+      summary: Create an employee and send an invitation (EMP-001)
+      description: |
+        Permission: employees.create. Creates employee, login (INVITED), role and activation link in one transaction,
+        then emails the link (valid INVITE_TTL_HOURS). Choosing a role other than EMPLOYEE also needs users.change_role.
+        The manager must be an active Manager or Admin.
+      operationId: createEmployee
+      parameters: [{ $ref: '#/components/parameters/CsrfHeader' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [firstName, lastName, email]
+              properties:
+                employeeCode: { type: string, description: Optional; next EMP-#### is used when missing }
+                firstName: { type: string }
+                lastName: { type: string }
+                displayName: { type: string }
+                email: { type: string, format: email }
+                phone: { type: [string, 'null'] }
+                jobTitle: { type: [string, 'null'] }
+                hiredOn: { type: [string, 'null'], format: date }
+                managerEmployeeId: { type: [integer, 'null'] }
+                roleCode: { type: string, enum: [ADMIN, MANAGER, EMPLOYEE], default: EMPLOYEE }
+                dailyRequirementOverride: { type: string, enum: [INHERIT, REQUIRED, EXEMPT], default: INHERIT }
+            example: { firstName: Grace, lastName: Hopper, email: grace@olivesofts.com, managerEmployeeId: 2, roleCode: EMPLOYEE, dailyRequirementOverride: INHERIT }
+      responses:
+        '201':
+          description: Created. data is the employee detail plus invitation { sent, expiresAt }.
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { description: 'CONFLICT: email or employee code already used (details.field says which)' }
+  /employees/summary:
+    get:
+      tags: [Employees]
+      summary: Home-page numbers in your scope
+      operationId: getEmployeeSummary
+      responses:
+        '200':
+          description: Counts and direct reports
+          content:
+            application/json:
+              example:
+                success: true
+                data:
+                  counts: { active: 12, inactive: 1, awaitingActivation: 2, withoutManager: 1 }
+                  directReports: [{ id: 5, displayName: Eli Employee, employeeCode: EMP-0005, jobTitle: Analyst }]
+  /employees/form-options:
+    get:
+      tags: [Employees]
+      summary: Data for the New employee form
+      description: 'Permission: employees.create'
+      operationId: getEmployeeFormOptions
+      responses:
+        '200':
+          description: Suggested code, roles you may give, company daily-report default
+          content:
+            application/json:
+              example: { success: true, data: { nextEmployeeCode: EMP-0013, roles: [{ code: ADMIN, name: Admin }, { code: MANAGER, name: Manager }, { code: EMPLOYEE, name: Employee }], companyDailyReportingDefault: true } }
+  /employees/options:
+    get:
+      tags: [Employees]
+      summary: Active employees in scope for dropdowns
+      operationId: getEmployeeOptions
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: managersOnly, in: query, schema: { type: boolean }, description: Only Managers and Admins }
+      responses:
+        '200': { description: 'Up to 50 rows: id, displayName, employeeCode, jobTitle, roleCode' }
+  /employees/tree:
+    get:
+      tags: [Employees]
+      summary: Reporting tree in scope (flat list)
+      description: 'Permission: employees.view_tree. People whose manager is outside your scope have managerId null.'
+      operationId: getReportingTree
+      responses:
+        '200': { description: 'Rows: id, displayName, employeeCode, jobTitle, status, managerId, roleCode, accountStatus' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /employees/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+    get:
+      tags: [Employees]
+      summary: Employee detail
+      description: Out-of-scope IDs return 404, the same as missing ones.
+      operationId: getEmployee
+      responses:
+        '200': { description: 'Row fields plus phone, hiredOn, dailyRequirementOverride, reportingRequirement, account, directReports' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Employees]
+      summary: Edit profile fields
+      description: 'Permission: employees.update. employeeCode and email are Admin-only; email only before activation.'
+      operationId: updateEmployee
+      parameters: [{ $ref: '#/components/parameters/CsrfHeader' }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                employeeCode: { type: string }
+                firstName: { type: string }
+                lastName: { type: string }
+                displayName: { type: string }
+                email: { type: string, format: email }
+                phone: { type: [string, 'null'] }
+                jobTitle: { type: [string, 'null'] }
+                hiredOn: { type: [string, 'null'], format: date }
+      responses:
+        '200': { description: Saved; returns the employee detail }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '409': { description: CONFLICT (code or email already used) }
+  /employees/{id}/manager:
+    patch:
+      tags: [Employees]
+      summary: Change reporting manager
+      description: 'Permission: employees.change_manager. Refuses self, loops, inactive people and non-Manager/Admin roles.'
+      operationId: changeManager
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { $ref: '#/components/parameters/CsrfHeader' }
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, required: [managerEmployeeId], properties: { managerEmployeeId: { type: [integer, 'null'] } } }
+      responses:
+        '200': { description: Changed; returns the employee detail }
+        '400': { $ref: '#/components/responses/ValidationError' }
+  /employees/{id}/status:
+    patch:
+      tags: [Employees]
+      summary: Deactivate or reactivate
+      description: |
+        Permission: employees.change_status. Deactivating revokes all sessions and open links, disables sign-in,
+        and requires moveReportsToEmployeeId when the person has direct reports. You cannot deactivate yourself.
+      operationId: changeEmployeeStatus
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { $ref: '#/components/parameters/CsrfHeader' }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [ACTIVE, INACTIVE] }
+                moveReportsToEmployeeId: { type: [integer, 'null'] }
+                reason: { type: string, maxLength: 500 }
+      responses:
+        '200': { description: Done; returns the employee detail }
+        '400': { description: VALIDATION_ERROR, CANNOT_DEACTIVATE_SELF or LAST_ADMIN }
+  /employees/{id}/reports-policy:
+    parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+    get:
+      tags: [Employees]
+      summary: Daily-report requirement (override and effective value)
+      operationId: getReportsPolicy
+      responses:
+        '200':
+          description: Requirement
+          content:
+            application/json:
+              example: { success: true, data: { override: INHERIT, companyDefault: true, required: true, source: COMPANY_DEFAULT } }
+    patch:
+      tags: [Employees]
+      summary: Set INHERIT / REQUIRED / EXEMPT
+      description: 'Permission: employees.set_report_policy'
+      operationId: setReportsPolicy
+      parameters: [{ $ref: '#/components/parameters/CsrfHeader' }]
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, required: [dailyRequirementOverride], properties: { dailyRequirementOverride: { type: string, enum: [INHERIT, REQUIRED, EXEMPT] } } }
+      responses:
+        '200': { description: Saved; returns the requirement }
+  /employees/{id}/resend-invite:
+    post:
+      tags: [Employees]
+      summary: Send a new activation link
+      description: 'Permission: employees.resend_invite. Only for active employees who have not activated yet. Older links stop working.'
+      operationId: resendInvite
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { $ref: '#/components/parameters/CsrfHeader' }
+      responses:
+        '200': { description: 'data: { sent, expiresAt }' }
+        '400': { description: NOT_INVITED }
 
 components:
   securitySchemes:

@@ -30,8 +30,8 @@ Common errors: `400 VALIDATION_ERROR` (with `details` per field), `401 UNAUTHENT
 | POST | `/auth/logout-all` | 🔒 | — | SELF | Revokes all own sessions | added |
 | GET | `/auth/me` | 🔒 | — | SELF | User, employee, role, permission keys (drives the menu) | spec |
 | POST | `/auth/activate` | 🔓 | — | — | Token + new password; single use; rate-limited | spec |
-| POST | `/auth/forgot-password` | 🔓 | — | — | Always the same response; rate-limited — **2B** | spec |
-| POST | `/auth/reset-password` | 🔓 | — | — | Token + new password; revokes all sessions — **2B** | spec |
+| POST | `/auth/forgot-password` | 🔓 | — | — | Always the same response; work done after the reply; 5 per IP / 15 min (2B ✅) | spec |
+| POST | `/auth/reset-password` | 🔓 | — | — | Token + new password; revokes all sessions; 10 per IP / 15 min (2B ✅) | spec |
 | GET | `/auth/sessions` | 🔒 | `sessions.view_own` | SELF | Own active sessions | spec |
 | DELETE | `/auth/sessions/:id` | 🔒 | `sessions.revoke_own` | SELF | Sign out one device | added |
 | POST | `/auth/sessions/revoke-others` | 🔒 | `sessions.revoke_own` | SELF | Sign out all other devices, keep this one | added (2A) |
@@ -44,19 +44,21 @@ Common errors: `400 VALIDATION_ERROR` (with `details` per field), `401 UNAUTHENT
 | GET | `/me/profile` | 🔒 | — | SELF | added |
 | PATCH | `/me/profile` | 🔒 | `profile.update_own` | SELF (safe fields only) | added |
 
-## Employees — Stage 2
+## Employees — Stage 2 (✅ built in 2B, except `/role` and `/audit` → 2C)
 
 | Method | Path | Auth | Permission | Scope | Notes | Source |
 |---|---|---|---|---|---|---|
-| GET | `/employees` | 🔒 | `employees.view` | ALL / TREE / SELF | Search, filter by status/manager/role | spec |
+| GET | `/employees` | 🔒 | `employees.view` | ALL / TREE / SELF | Search (`q`), `status` (ACTIVE default / INACTIVE / ALL), `role`, `managerId`, `account`, `noManager`, `sort`, `order`, `page`, `limit` | spec |
+| GET | `/employees/summary` | 🔒 | `employees.view` | ALL / TREE | Home-page counts and the caller's direct reports (D-11) | added (2B) |
+| GET | `/employees/form-options` | 🔒 | `employees.create` | — | Next employee code, roles the caller may give, company reporting default | added (2B) |
 | GET | `/employees/options` | 🔒 | `employees.view` | ALL / TREE | Lightweight list for dropdowns (manager / assignee pickers) — same scope filter | added |
 | GET | `/employees/tree` | 🔒 | `employees.view_tree` | ALL / TREE | Nested reporting tree | added |
 | GET | `/employees/:id` | 🔒 | `employees.view` | ALL / TREE / SELF | Includes effective reporting requirement | spec |
 | GET | `/employees/:id/reports-policy` | 🔒 | `employees.view` | ALL / TREE / SELF | Override + effective value + reason | spec |
 | POST | `/employees` | 🔒 | `employees.create` | ALL | Creates employee + user + invitation in one transaction | spec |
-| PATCH | `/employees/:id` | 🔒 | `employees.update` | ALL (TREE if granted) | Profile fields only | spec |
+| PATCH | `/employees/:id` | 🔒 | `employees.update` | ALL (TREE if granted) | Profile fields; code and email Admin-only, email only before activation | spec |
 | PATCH | `/employees/:id/manager` | 🔒 | `employees.change_manager` | ALL (TREE if granted) | Loop check; audited | spec |
-| PATCH | `/employees/:id/status` | 🔒 | `employees.change_status` | ALL | Deactivation revokes sessions | spec |
+| PATCH | `/employees/:id/status` | 🔒 | `employees.change_status` | ALL | Deactivation revokes sessions and open links; direct reports must be moved (`moveReportsToEmployeeId`); not self | spec |
 | PATCH | `/employees/:id/reports-policy` | 🔒 | `employees.set_report_policy` | ALL (TREE if granted) | INHERIT / REQUIRED / EXEMPT | added |
 | PATCH | `/employees/:id/role` | 🔒 | `users.change_role` | ALL | Audited; cannot demote the last Admin | added |
 | POST | `/employees/:id/resend-invite` | 🔒 | `employees.resend_invite` | ALL | Invalidates older links | added |

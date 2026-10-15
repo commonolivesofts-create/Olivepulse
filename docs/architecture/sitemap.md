@@ -30,7 +30,7 @@ Sidebar order: Home · Tasks · Daily Updates · Projects · Employees · Analyt
 
 Access: **A** Admin · **M** Manager (own + descendants) · **E** Employee (self) · **All** = any signed-in user. "Perm" is the permission key from [roles-and-access.md](roles-and-access.md).
 
-### Public (signed out) — Stage 2
+### Public (signed out) — Stage 2 (✅ built in 2A + 2B)
 
 | Page | URL | Purpose |
 |---|---|---|
@@ -50,7 +50,7 @@ Access: **A** Admin · **M** Manager (own + descendants) · **E** Employee (self
 
 One URL; the content depends on the role. What the Stage 2 "shell" contains is [D-11](open-decisions.md#d-11).
 
-### Employees — Stage 2
+### Employees — Stage 2 (✅ built in 2B)
 
 | Page | URL | Access | Perm |
 |---|---|---|---|

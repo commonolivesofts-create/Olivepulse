@@ -8,30 +8,46 @@ try {
   if (error.code !== 'ENOENT') throw error;
 }
 
-const envSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  PORT: z.coerce.number().int().min(1).max(65535).default(4000),
-  CLIENT_ORIGIN: z.url().default('http://localhost:5173'),
-  APP_URL: z.url().default('http://localhost:5173'),
-  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
-  // Set to the number of proxies in front of the API in production (e.g. 1 behind Nginx), so client IPs are correct.
-  TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+const envSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    PORT: z.coerce.number().int().min(1).max(65535).default(4000),
+    CLIENT_ORIGIN: z.url().default('http://localhost:5173'),
+    APP_URL: z.url().default('http://localhost:5173'),
+    LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+    // Set to the number of proxies in front of the API in production (e.g. 1 behind Nginx), so client IPs are correct.
+    TRUST_PROXY: z.coerce.number().int().min(0).default(0),
 
-  DB_HOST: z.string().min(1),
-  DB_PORT: z.coerce.number().int().min(1).max(65535).default(3306),
-  DB_NAME: z.string().min(1),
-  DB_USER: z.string().min(1),
-  // Empty is allowed only for local XAMPP root; production must use a real password.
-  DB_PASSWORD: z.string().default(''),
-  DB_LOGGING: z.stringbool().default(false),
+    DB_HOST: z.string().min(1),
+    DB_PORT: z.coerce.number().int().min(1).max(65535).default(3306),
+    DB_NAME: z.string().min(1),
+    DB_USER: z.string().min(1),
+    // Empty is allowed only for local XAMPP root; production must use a real password.
+    DB_PASSWORD: z.string().default(''),
+    DB_LOGGING: z.stringbool().default(false),
 
-  // Secret used to hash IP addresses and browser details stored with sessions.
-  AUTH_HASH_SECRET: z.string().min(32, 'must be at least 32 characters (see server/.env.example)'),
-  SESSION_IDLE_MINUTES: z.coerce.number().int().min(5).max(1440).default(120),
-  SESSION_ABSOLUTE_HOURS: z.coerce.number().int().min(1).max(168).default(12),
-  COOKIE_SECURE: z.stringbool().default(false),
-  INVITE_TTL_HOURS: z.coerce.number().int().min(1).max(336).default(72),
-});
+    // Secret used to hash IP addresses and browser details stored with sessions.
+    AUTH_HASH_SECRET: z.string().min(32, 'must be at least 32 characters (see server/.env.example)'),
+    SESSION_IDLE_MINUTES: z.coerce.number().int().min(5).max(1440).default(120),
+    SESSION_ABSOLUTE_HOURS: z.coerce.number().int().min(1).max(168).default(12),
+    COOKIE_SECURE: z.stringbool().default(false),
+    INVITE_TTL_HOURS: z.coerce.number().int().min(1).max(336).default(72),
+    RESET_TTL_MINUTES: z.coerce.number().int().min(5).max(240).default(30),
+
+    // Email: "file" saves each email in server/.mail (development), "smtp" sends it, "memory" is for tests.
+    MAIL_TRANSPORT: z.enum(['file', 'smtp', 'memory']).default('file'),
+    MAIL_FROM: z.string().min(3).default('OlivePulse <no-reply@olivepulse.local>'),
+    SMTP_HOST: z.string().optional(),
+    SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
+    SMTP_SECURE: z.stringbool().default(false),
+    SMTP_USER: z.string().optional(),
+    SMTP_PASSWORD: z.string().optional(),
+  })
+  .superRefine((env, ctx) => {
+    if (env.MAIL_TRANSPORT === 'smtp' && !env.SMTP_HOST) {
+      ctx.addIssue({ code: 'custom', path: ['SMTP_HOST'], message: 'is required when MAIL_TRANSPORT=smtp' });
+    }
+  });
 
 /**
  * Validates environment variables and returns a frozen config object.
@@ -79,6 +95,18 @@ function loadEnv() {
       // Cookies are always Secure in production, whatever COOKIE_SECURE says.
       cookieSecure: isProduction || env.COOKIE_SECURE,
       inviteTtlHours: env.INVITE_TTL_HOURS,
+      resetTtlMinutes: env.RESET_TTL_MINUTES,
+    }),
+    mail: Object.freeze({
+      transport: env.MAIL_TRANSPORT,
+      from: env.MAIL_FROM,
+      smtp: Object.freeze({
+        host: env.SMTP_HOST,
+        port: env.SMTP_PORT,
+        secure: env.SMTP_SECURE,
+        user: env.SMTP_USER,
+        password: env.SMTP_PASSWORD,
+      }),
     }),
   });
 }

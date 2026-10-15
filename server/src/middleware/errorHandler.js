@@ -13,6 +13,15 @@ export function errorHandler(err, req, res, next) {
     return sendError(res, { status: err.statusCode, code: err.code, message: err.message, details: err.details });
   }
 
+  // Two requests raced to use the same unique value (e.g. the same email); the database stopped the second one.
+  if (err.name === 'SequelizeUniqueConstraintError') {
+    return sendError(res, {
+      status: 409,
+      code: 'CONFLICT',
+      message: 'This value is already in use. Please refresh and try again.',
+    });
+  }
+
   // Malformed JSON body sent by the client.
   if (err.type === 'entity.parse.failed') {
     return sendError(res, { status: 400, code: 'INVALID_JSON', message: 'Request body is not valid JSON' });

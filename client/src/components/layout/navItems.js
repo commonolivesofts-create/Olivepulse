@@ -1,13 +1,20 @@
-import { Activity, House, KeyRound, MonitorSmartphone, UserRound } from 'lucide-react';
+import { Activity, House, KeyRound, MonitorSmartphone, Network, UserRound, Users } from 'lucide-react';
+
+/** People whose role only lets them see themselves get their own profile instead of an employee list. */
+const seesOthers = (me) => me.role.dataScope !== 'SELF';
 
 /**
- * Sidebar navigation. Items with `permission` are shown only to users who have it.
+ * Sidebar navigation. Items with `permission` are shown only to users who have it; `when` adds extra conditions.
  * Features are added here in the stage that builds them — no links to unbuilt pages (decision D-11).
  */
 export const NAV_SECTIONS = [
   {
     label: null,
-    items: [{ to: '/', label: 'Home', icon: House, end: true }],
+    items: [
+      { to: '/', label: 'Home', icon: House, end: true },
+      { to: '/employees', label: 'Employees', icon: Users, permission: 'employees.view', when: seesOthers, end: true },
+      { to: '/employees/tree', label: 'Reporting tree', icon: Network, permission: 'employees.view_tree' },
+    ],
   },
   {
     label: 'Administration',
@@ -24,9 +31,11 @@ export const NAV_SECTIONS = [
 ];
 
 /** The sections and items this user may see; empty sections are dropped. */
-export function visibleSections(hasPermission) {
+export function visibleSections(me, hasPermission) {
   return NAV_SECTIONS.map((section) => ({
     ...section,
-    items: section.items.filter((item) => !item.permission || hasPermission(item.permission)),
+    items: section.items.filter(
+      (item) => (!item.permission || hasPermission(item.permission)) && (!item.when || item.when(me)),
+    ),
   })).filter((section) => section.items.length > 0);
 }

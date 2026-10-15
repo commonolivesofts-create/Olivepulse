@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate, useSearchParams } from 'react-router';
+import { Link, Navigate, useSearchParams } from 'react-router';
 import { LogIn } from 'lucide-react';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Button } from '../../components/ui/Button.jsx';
@@ -69,6 +69,9 @@ export function LoginPage() {
         <Button type="submit" icon={LogIn} loading={submitting} className="w-full">
           Sign in
         </Button>
+        <Link to="/forgot-password" className="text-center text-[13px] font-medium text-primary hover:underline">
+          Forgot your password?
+        </Link>
       </form>
     </AuthLayout>
   );

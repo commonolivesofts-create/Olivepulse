@@ -11,6 +11,7 @@ import { errorHandler } from './middleware/errorHandler.js';
 import { createSystemRouter } from './modules/system/system.routes.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { createProfileRouter } from './modules/profile/profile.module.js';
+import { createEmployeesRouter } from './modules/employees/employees.routes.js';
 
 /**
  * Builds the Express app without starting it, so tests can use it directly.
@@ -46,6 +47,7 @@ export function createApp({
   api.use(authenticate);
   api.use(createAuthRouter({ rateLimiters: createRateLimiters(rateLimits) }));
   api.use(createProfileRouter());
+  api.use(createEmployeesRouter());
   app.use('/api/v1', api);
 
   app.use(notFound);

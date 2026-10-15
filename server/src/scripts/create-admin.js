@@ -9,11 +9,11 @@
  */
 import { parseArgs } from 'node:util';
 import { createInterface } from 'node:readline/promises';
-import { QueryTypes } from 'sequelize';
 import { z } from 'zod';
 import { env } from '../config/env.js';
 import { sequelize, Employee, User, Role, UserRole, EmailVerificationToken } from '../database/models/index.js';
 import { nextEmployeeCode } from '../modules/employees/employeeCode.js';
+import { countUsableAdmins } from '../modules/employees/hierarchy.service.js';
 import { recordAudit } from '../services/audit.service.js';
 import { generateToken, hashToken } from '../services/token.service.js';
 
@@ -27,20 +27,6 @@ const inputSchema = z.object({
 });
 
 export class CreateAdminError extends Error {}
-
-/** Counts Admin accounts that can still be used (active or waiting for activation). */
-async function countUsableAdmins() {
-  const [row] = await sequelize.query(
-    `SELECT COUNT(*) AS total
-     FROM users u
-     JOIN employees e ON e.id = u.employee_id AND e.status = 'ACTIVE'
-     JOIN user_roles ur ON ur.user_id = u.id
-     JOIN roles r ON r.id = ur.role_id AND r.code = 'ADMIN'
-     WHERE u.status IN ('ACTIVE', 'INVITED')`,
-    { type: QueryTypes.SELECT },
-  );
-  return Number(row.total);
-}
 
 /**
  * Creates the Admin. Exported for tests; the command-line wrapper is at the bottom.

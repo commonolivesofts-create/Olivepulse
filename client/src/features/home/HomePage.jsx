@@ -7,6 +7,7 @@ import { useApiData } from '../../hooks/useApiData.js';
 import { formatDateTime } from '../../utils/format.js';
 import { useAuth } from '../auth/authContext.js';
 import { fetchSessions } from '../profile/profileApi.js';
+import { EmployeeWidgets } from './EmployeeWidgets.jsx';
 
 const loadSessions = () => fetchSessions();
 
@@ -18,6 +19,8 @@ export function HomePage() {
   const { me, hasPermission } = useAuth();
   const { user, employee, role } = me;
   const canSeeSessions = hasPermission('sessions.view_own');
+  // Admins and managers see real employee numbers; employees only see their own account (D-11).
+  const showEmployees = hasPermission('employees.view') && role.dataScope !== 'SELF';
 
   return (
     <>
@@ -65,6 +68,8 @@ export function HomePage() {
             )}
           </div>
         </Panel>
+
+        {showEmployees && <EmployeeWidgets showCounts={role.dataScope === 'ALL'} />}
       </div>
     </>
   );

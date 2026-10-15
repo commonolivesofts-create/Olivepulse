@@ -123,7 +123,14 @@ Differences from the plan below (same behaviour, fewer files):
 | `server/tests/createAdmin.test.js` | Bootstrap, refuses second run |
 | `client/src/features/auth/LoginPage.test.jsx` | Form validation and error display |
 
-## Checkpoint 2B — Employees
+## Checkpoint 2B — Employees ✅ built 15 Oct 2026
+
+Differences from the plan below:
+- Server: routes and controller are one file (`employees.routes.js`); added `invitation.service.js` (shared by create and resend); mail templates are one file (`services/mail/templates.js`); no new tables or columns.
+- Added routes `GET /employees/summary` (home page, D-11) and `GET /employees/form-options` (next code, allowed roles).
+- Client: `ChangeManagerDialog` + `StatusDialog` (with "move direct reports") are in `EmployeeDialogs.jsx`; `MoveReportsDialog` became part of `StatusDialog`; added `EmployeeBadges.jsx`, `buildTree.js`, `reportingPolicy.js`, `home/EmployeeWidgets.jsx`; UI parts `SelectField`, `Dialog`, `Pagination`, `SearchInput`, `EmptyState`, `LinkButton`; hooks `useDocumentTitle`, `useApiData` now keeps `meta`.
+- Tests: `EmployeeFormPage.test.jsx` replaced by `employees.test.jsx` (tree builder + reporting requirement field); the status tests live in `employees.hierarchy.test.js`.
+- Concurrency fixes found by tests: forgot-password cooldown is checked under a row lock; reporting-tree changes take a database lock (`GET_LOCK`, same on MariaDB and MySQL 8).
 
 | File | Purpose |
 |---|---|

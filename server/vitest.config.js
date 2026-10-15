@@ -30,6 +30,8 @@ export default defineConfig({
       AUTH_HASH_SECRET: 'test-only-secret-test-only-secret-0123456789',
       APP_URL: 'http://localhost:5173',
       CLIENT_ORIGIN: 'http://localhost:5173',
+      // Emails are kept in memory (see sentMail in mail.service.js), never written or sent.
+      MAIL_TRANSPORT: 'memory',
     },
   },
 });

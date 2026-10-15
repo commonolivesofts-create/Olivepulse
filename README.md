@@ -70,6 +70,12 @@ Open http://localhost:5173 and sign in.
 
 Stop either one with `Ctrl + C`.
 
+## Emails in development
+
+With `MAIL_TRANSPORT=file` (the default), emails are **not sent**. Each one is saved in `server/.mail/` as an `.eml` file (double-click to open it in Outlook or Mail), and the link inside is also printed in the API terminal. The folder is git-ignored; delete old files whenever you like.
+
+To send real emails, set `MAIL_TRANSPORT=smtp` and fill in the `SMTP_*` settings in `server/.env`, then restart the API.
+
 ## Useful commands
 
 | Where | Command | What it does |

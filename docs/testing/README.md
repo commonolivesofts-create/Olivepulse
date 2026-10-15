@@ -19,8 +19,26 @@ npm test
 | `tests/auth.session.test.js` | Logout, idle and absolute timeouts, disabled account ends sessions, sign out other devices, cannot revoke another user's session, password change, profile safe fields |
 | `tests/auth.activate.test.js` | `admin:create` bootstrap rules, activation link single-use and expiry, password policy |
 | `tests/access.test.js` | Reporting-tree scope (recursive CTE), role → data scope, `requirePermission`, password policy |
+| `tests/auth.reset.test.js` | Forgot/reset password: same answer for any email, hashed single-use expiring link, all sessions revoked, no email flood, rate limit (AC-13) |
+| `tests/employees.create.test.js` | Create employee + invitation email that activates the account, duplicate email/code (409), manager rules, forbidden for non-Admins, resend invitation (AC-01) |
+| `tests/employees.scope.test.js` | Admin/Manager/Employee see exactly their scope in list, search, dropdown, tree and summary; out-of-scope IDs give 404; managers cannot change records (AC-03) |
+| `tests/employees.hierarchy.test.js` | Manager changes with loop protection, deactivation moves direct reports and signs the person out, reactivation, reporting requirement, profile edits (AC-02) |
 
-Helpers in `tests/helpers.js`: `resetData()`, `createPerson({ role, managerEmployeeId, ... })`, `signIn(app, { user })`.
+Helpers in `tests/helpers.js`: `resetData()`, `createPerson({ role, managerEmployeeId, ... })`, `createCompany()` (a small 7-person company), `signIn(app, { user })`, `send(session, method, url)`, `tokenFromLastEmail()`.
+
+Emails: tests run with `MAIL_TRANSPORT=memory`, so nothing is written or sent; tests read the captured emails from `sentMail`.
+
+## Manual end-to-end checks
+
+Never point a manual test at `olivepulse_dev` (see CLAUDE.md). Run a second API and web app on other ports against the test database:
+
+```
+# PowerShell, inside server/
+$env:DB_NAME='olivepulse_test'; $env:PORT='4100'; $env:CLIENT_ORIGIN='http://localhost:5199'; $env:APP_URL='http://localhost:5199'
+node src/index.js
+# second terminal, inside client/
+$env:VITE_API_PROXY_TARGET='http://localhost:4100'; npx vite --port 5199
+```
 
 ## Client tests (`client/`)
 
@@ -34,6 +52,7 @@ Component tests with Vitest, Testing Library and jsdom. No server or database ne
 | File | What it checks |
 |---|---|
 | `src/features/auth/LoginPage.test.jsx` | Required fields, server error display, session-ended message, safe redirect after sign-in |
+| `src/features/employees/employees.test.jsx` | Reporting tree builder; daily-report requirement field shows the effective result |
 
 ## Before committing
 

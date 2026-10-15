@@ -2,7 +2,14 @@ import { Router } from 'express';
 import { requireAuth, requirePermission } from '../../middleware/authenticate.js';
 import { validate } from '../../middleware/validate.js';
 import * as controller from './auth.controller.js';
-import { activateSchema, changePasswordSchema, loginSchema, sessionIdSchema } from './auth.validators.js';
+import {
+  activateSchema,
+  changePasswordSchema,
+  forgotPasswordSchema,
+  loginSchema,
+  resetPasswordSchema,
+  sessionIdSchema,
+} from './auth.validators.js';
 
 /** @param {{ rateLimiters: ReturnType<import('../../middleware/rateLimits.js').createRateLimiters> }} deps */
 export function createAuthRouter({ rateLimiters }) {
@@ -12,6 +19,18 @@ export function createAuthRouter({ rateLimiters }) {
   router.get('/auth/csrf', controller.csrf);
   router.post('/auth/login', rateLimiters.login, validate(loginSchema), controller.login);
   router.post('/auth/activate', rateLimiters.activate, validate(activateSchema), controller.activate);
+  router.post(
+    '/auth/forgot-password',
+    rateLimiters.forgotPassword,
+    validate(forgotPasswordSchema),
+    controller.forgotPassword,
+  );
+  router.post(
+    '/auth/reset-password',
+    rateLimiters.resetPassword,
+    validate(resetPasswordSchema),
+    controller.resetPassword,
+  );
 
   // Signed in
   router.get('/auth/me', requireAuth, controller.me);

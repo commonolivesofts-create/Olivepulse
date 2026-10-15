@@ -13,14 +13,14 @@ Update the Status column at the end of every stage.
 
 | ID | Requirement (short) | Spec | Priority | Stage | Status |
 |---|---|---|---|---|---|
-| EMP-001 | Admin creates employee + linked login in one transaction | 4.1 | P0 | 2 | ⬜ |
-| EMP-002 | Activation link to set password; no plaintext passwords emailed; verify/resend/expiry | 4.1 | P0 | 2 | 🟡 activation + expiry done (2A); email + resend in 2B |
-| EMP-003 | Admin edits data, manager, status, reporting override without losing history; revoke sessions on deactivation | 4.1 | P0 | 2 | ⬜ |
-| EMP-004 | Employees edit safe profile fields only; manager editing only if explicitly granted | 4.1 | P0 | 2 | ⬜ |
-| EMP-005 | Employee list/search/filter, detail, reporting-tree selector | 4.1 | P0 | 2 | ⬜ |
+| EMP-001 | Admin creates employee + linked login in one transaction | 4.1 | P0 | 2 | ✅ (2B) |
+| EMP-002 | Activation link to set password; no plaintext passwords emailed; verify/resend/expiry | 4.1 | P0 | 2 | ✅ (2A + 2B) |
+| EMP-003 | Admin edits data, manager, status, reporting override without losing history; revoke sessions on deactivation | 4.1 | P0 | 2 | ✅ (2B) |
+| EMP-004 | Employees edit safe profile fields only; manager editing only if explicitly granted | 4.1 | P0 | 2 | ✅ (2A + 2B) |
+| EMP-005 | Employee list/search/filter, detail, reporting-tree selector | 4.1 | P0 | 2 | ✅ (2B) |
 | EMP-005b | Safe bulk import | 4.1 | P1 | — | ⏸ only if approved |
 | AUTH-001 | Login, logout, idle/absolute expiry, password change, session revocation, secure cookies, hashing, audit, rate limits | 4.2 | P0 | 2 | ✅ (2A) |
-| AUTH-002 | Forgot/reset password: uniform response, hashed single-use short-lived tokens, sessions invalidated | 4.2 | P0 | 2 | ⬜ |
+| AUTH-002 | Forgot/reset password: uniform response, hashed single-use short-lived tokens, sessions invalidated | 4.2 | P0 | 2 | ✅ (2B) |
 | AUTH-003 | Role changes and sensitive updates: server-side authZ, old/new logged, optional reauth/MFA | 4.2 | P0 | 2 | ⬜ (decided: D-15) |
 | AUTH-004 | SMTP credentials encrypted, never revealed; test email; health visibility | 4.2 | P0 | 4 | ⬜ |
 | PRJ-001 | Create/view/edit/archive projects | 4.3 | P0 | 3 | ⬜ (decided: D-4) |
@@ -34,7 +34,7 @@ Update the Status column at the end of every stage.
 | TSK-005 | Task list filters, search, sorting, pagination, scoping | 4.4 | P0 | 3 | ⬜ |
 | TSK-006 | Task completion ≠ daily report; completed task can be a report entry | 4.4 | P0 | 3–4 | ⬜ |
 | DAY-001 | Admin policy: default requirement, time zone, workdays, holidays, reminder time, grace, escalation; versioned | 5.1 | P0 | 4 | ⬜ (decided: D-1, D-2, D-5) |
-| DAY-002 | Per-employee override INHERIT/REQUIRED/EXEMPT; effective value shown | 5.1 | P0 | 2 (field) + 4 (effect) | ⬜ |
+| DAY-002 | Per-employee override INHERIT/REQUIRED/EXEMPT; effective value shown | 5.1 | P0 | 2 (field) + 4 (effect) | 🟡 set and shown on create/edit/detail (2B); used by reminders in Stage 4 |
 | DAY-003 | Applicability by status, requirement, calendar, excused date | 5.1 | P0 | 4 | ⬜ |
 | DAY-004 | One report per employee per work date; entries; submit needs entry or "no work" statement | 5.1 | P0 | 4 | ⬜ |
 | DAY-005 | Task-linked or ad-hoc entries | 5.1 | P0 | 4 | ⬜ |
@@ -52,11 +52,11 @@ Update the Status column at the end of every stage.
 
 | ID | Requirement (short) | Spec | Stage | Status |
 |---|---|---|---|---|
-| ACC-01† | Action permissions (resource + action) combined with data scope ALL / SELF_AND_DESCENDANTS / SELF / PROJECT_MEMBER | 3.2 | 2 | 🟡 permission middleware + scope service done (2A); used by employee routes in 2B |
+| ACC-01† | Action permissions (resource + action) combined with data scope ALL / SELF_AND_DESCENDANTS / SELF / PROJECT_MEMBER | 3.2 | 2 | 🟡 done for employees (2B); PROJECT_MEMBER in Stage 3 |
 | ACC-02† | Seed modules, resources, permissions and default role mappings | 3.2 | 2 | ✅ (2A) |
-| ACC-03† | Same scope logic on detail, count, dropdown, search and export endpoints | 3.2 | 2–5 | ⬜ |
-| ACC-04† | Adjacency hierarchy, recursive CTE, no self-management or loops | 3.2 | 2 | 🟡 CTE done (2A); loop prevention in 2B |
-| ACC-05† | Visibility follows current hierarchy; manager changes audited | 3.2 | 2 | ⬜ |
+| ACC-03† | Same scope logic on detail, count, dropdown, search and export endpoints | 3.2 | 2–5 | 🟡 employees: list, detail, count, dropdown, search, tree share one filter (2B) |
+| ACC-04† | Adjacency hierarchy, recursive CTE, no self-management or loops | 3.2 | 2 | ✅ (2A + 2B) |
+| ACC-05† | Visibility follows current hierarchy; manager changes audited | 3.2 | 2 | ✅ (2B) |
 | ACC-06† | Project membership never exposes unrelated employees' daily reports | 3.2 | 3–4 | ⬜ (decided: D-10) |
 | ACC-07† | Assignment matrix (Admin any; Manager self + descendants; Employee self only); active assignee and task | 3.3 | 3 | ⬜ |
 
@@ -64,9 +64,9 @@ Update the Status column at the end of every stage.
 
 | ID | Requirement (short) | Spec | Stage | Status |
 |---|---|---|---|---|
-| DSH-01† | Admin dashboard | 6.1 | 5 (shell in 2) | ⬜ (decided: D-11) |
-| DSH-02† | Manager dashboard | 6.1 | 5 (shell in 2) | ⬜ (decided: D-11) |
-| DSH-03† | Employee "My dashboard" | 6.1 | 3–4 (shell in 2) | ⬜ (decided: D-11) |
+| DSH-01† | Admin dashboard | 6.1 | 5 (shell in 2) | 🟡 shell + real employee counts (2B) |
+| DSH-02† | Manager dashboard | 6.1 | 5 (shell in 2) | 🟡 shell + direct reports (2B) |
+| DSH-03† | Employee "My dashboard" | 6.1 | 3–4 (shell in 2) | 🟡 shell (2A) |
 | REP-01† | Employee work summary report | 6.2 | 5 | ⬜ |
 | REP-02† | Daily submission register | 6.2 | 4–5 | ⬜ |
 | REP-03† | Task performance report | 6.2 | 5 | ⬜ |
@@ -100,7 +100,7 @@ Update the Status column at the end of every stage.
 | ARC-08† | Migrations, seeders, rollback planning; no sync() | 8.3, 10.2 | 1 | ✅ infrastructure |
 | DB-01† | 33-table normalized schema, BIGINT PKs, UTC DATETIME(3), DATE work dates | 9 | 2–4 | ⬜ see [blueprint](../database/schema-blueprint.md) |
 | DB-02† | Essential indexes, FKs with RESTRICT, no cascade-delete of audit/security records | 9.3 | 2–4 | ⬜ |
-| SEC-01† | Argon2id hashing, invitation/reset security, session invalidation, rate limiting | 10.1 | 2 | 🟡 all but password reset (2B) |
+| SEC-01† | Argon2id hashing, invitation/reset security, session invalidation, rate limiting | 10.1 | 2 | ✅ (2A + 2B) |
 | SEC-02† | Permission + scope on every path incl. lookups, KPIs, exports, downloads, deep links; deny by default | 10.1 | 2–5 | ⬜ |
 | SEC-03† | Validation, parameterized queries, CSP, CORS allowlist, CSRF | 10.1 | 1–2 | ✅ (CSRF + validation in 2A) |
 | SEC-04† | Secrets encrypted / not in Git, logs, web storage or email; least-privilege SQL user; TLS | 10.1 | 1–5 | 🟡 log redaction + .env done |
@@ -120,9 +120,9 @@ Update the Status column at the end of every stage.
 
 | ID | Scenario | Stage | Status |
 |---|---|---|---|
-| AC-01 | Admin creates employee + secure invite; unique fields; no plaintext password emailed | 2 | ⬜ |
-| AC-02 | Inactive employee cannot log in; deactivation kills sessions, keeps history | 2 | 🟡 login refused + sessions end (2A); deactivate screen in 2B |
-| AC-03 | Manager sees/assigns own + descendants only; peer IDs denied | 2 (view) + 3 (assign) | ⬜ |
+| AC-01 | Admin creates employee + secure invite; unique fields; no plaintext password emailed | 2 | ✅ tested (2B) |
+| AC-02 | Inactive employee cannot log in; deactivation kills sessions, keeps history | 2 | ✅ tested (2A + 2B) |
+| AC-03 | Manager sees/assigns own + descendants only; peer IDs denied | 2 (view) + 3 (assign) | 🟡 view part tested (2B); assignment in Stage 3 |
 | AC-04 | Employee can only self-assign, even with forged API input | 3 | ⬜ |
 | AC-05 | Tasks without a project work end-to-end | 3–4 | ⬜ |
 | AC-06 | Project-linked tasks in project views; unlinking keeps history | 3 | ⬜ |
@@ -132,7 +132,7 @@ Update the Status column at the end of every stage.
 | AC-10 | Submitted/exempt/excused/non-working days not counted as missing | 4 | ⬜ |
 | AC-11 | Late reports, edits and exceptions keep revision/audit history | 4 | ⬜ |
 | AC-12 | Reports reconcile to source and honor scope on screen and export | 5 | ⬜ |
-| AC-13 | Reset token hashed, single-use, expiring, no account enumeration | 2 | ⬜ |
+| AC-13 | Reset token hashed, single-use, expiring, no account enumeration | 2 | ✅ tested (2B) |
 | AC-14 | Clean MySQL migration + upgrade without data loss; only reference data seeded | 2–5 (+ MySQL 8 check before launch) | ⬜ |
 | AC-15 | Compact, readable, shadowless UI on desktop/tablet/mobile | 2–5 | ⬜ |
 

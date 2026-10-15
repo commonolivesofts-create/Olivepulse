@@ -2,6 +2,9 @@ import request from 'supertest';
 import { createApp } from '../src/app.js';
 import { sequelize, Employee, User, Role, UserRole } from '../src/database/models/index.js';
 import { hashPassword } from '../src/services/password.service.js';
+import { sentMail } from '../src/services/mail/mail.service.js';
+
+export { sentMail };
 
 export const ORIGIN = 'http://localhost:5173';
 export const PASSWORD = 'Correct-Horse-Battery-42';
@@ -17,8 +20,9 @@ const DATA_TABLES = [
   'employees',
 ];
 
-/** Removes all test data so every test starts from an empty company. */
+/** Removes all test data (and captured emails) so every test starts from an empty company. */
 export async function resetData() {
+  sentMail.length = 0;
   await sequelize.transaction(async (transaction) => {
     await sequelize.query('SET FOREIGN_KEY_CHECKS = 0', { transaction });
     for (const table of DATA_TABLES) {
@@ -65,6 +69,39 @@ export async function createPerson({
   const roleRow = await Role.findOne({ where: { code: role } });
   await UserRole.create({ userId: user.id, roleId: roleRow.id });
   return { employee, user, password };
+}
+
+/**
+ * Small company for scope tests:
+ *   admin (ADMIN, top)
+ *   ├─ manager (MANAGER)
+ *   │   ├─ report (EMPLOYEE)
+ *   │   └─ subManager (MANAGER)
+ *   │       └─ indirect (EMPLOYEE)
+ *   └─ peerManager (MANAGER)
+ *       └─ peerReport (EMPLOYEE)
+ */
+export async function createCompany() {
+  const admin = await createPerson({ role: 'ADMIN' });
+  const manager = await createPerson({ role: 'MANAGER', managerEmployeeId: admin.employee.id });
+  const report = await createPerson({ managerEmployeeId: manager.employee.id });
+  const subManager = await createPerson({ role: 'MANAGER', managerEmployeeId: manager.employee.id });
+  const indirect = await createPerson({ managerEmployeeId: subManager.employee.id });
+  const peerManager = await createPerson({ role: 'MANAGER', managerEmployeeId: admin.employee.id });
+  const peerReport = await createPerson({ managerEmployeeId: peerManager.employee.id });
+  return { admin, manager, report, subManager, indirect, peerManager, peerReport };
+}
+
+/** Sends a state-changing request with the headers a browser would send. */
+export function send(session, method, url) {
+  return session.agent[method](url).set('Origin', ORIGIN).set('X-CSRF-Token', session.csrfToken);
+}
+
+/** Pulls the token out of the link in the newest captured email. */
+export function tokenFromLastEmail() {
+  const last = sentMail.at(-1);
+  if (!last) throw new Error('No email was sent');
+  return last.text.match(/token=([A-Za-z0-9_-]+)/)[1];
 }
 
 /** A supertest agent (keeps cookies like a browser) with a CSRF token ready. */

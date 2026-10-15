@@ -3,17 +3,28 @@ import { AppShell } from '../components/layout/AppShell.jsx';
 import { RequireAuth, RequirePermission } from '../features/auth/guards.jsx';
 import { LoginPage } from '../features/auth/LoginPage.jsx';
 import { ActivatePage } from '../features/auth/ActivatePage.jsx';
+import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage.jsx';
+import { ResetPasswordPage } from '../features/auth/ResetPasswordPage.jsx';
 import { HomePage } from '../features/home/HomePage.jsx';
+import { EmployeeListPage } from '../features/employees/EmployeeListPage.jsx';
+import { EditEmployeePage, NewEmployeePage } from '../features/employees/EmployeeFormPage.jsx';
+import { EmployeeDetailPage } from '../features/employees/EmployeeDetailPage.jsx';
+import { ReportingTreePage } from '../features/employees/ReportingTreePage.jsx';
 import { ProfilePage } from '../features/profile/ProfilePage.jsx';
 import { ChangePasswordPage } from '../features/profile/ChangePasswordPage.jsx';
 import { SessionsPage } from '../features/profile/SessionsPage.jsx';
 import { SystemStatusPage } from '../features/system/SystemStatusPage.jsx';
 import { NotFoundPage } from '../features/system/NotFoundPage.jsx';
 
+/** Routes that need a permission. The API checks the same permission on every request. */
+const guarded = (permission, children) => ({ element: <RequirePermission permission={permission} />, children });
+
 export const router = createBrowserRouter([
   // Signed out
   { path: '/login', element: <LoginPage /> },
   { path: '/activate', element: <ActivatePage /> },
+  { path: '/forgot-password', element: <ForgotPasswordPage /> },
+  { path: '/reset-password', element: <ResetPasswordPage /> },
 
   // Signed in
   {
@@ -23,16 +34,19 @@ export const router = createBrowserRouter([
         element: <AppShell />,
         children: [
           { index: true, element: <HomePage /> },
+
+          guarded('employees.view', [
+            { path: 'employees', element: <EmployeeListPage /> },
+            { path: 'employees/:id', element: <EmployeeDetailPage /> },
+          ]),
+          guarded('employees.create', [{ path: 'employees/new', element: <NewEmployeePage /> }]),
+          guarded('employees.update', [{ path: 'employees/:id/edit', element: <EditEmployeePage /> }]),
+          guarded('employees.view_tree', [{ path: 'employees/tree', element: <ReportingTreePage /> }]),
+
           { path: 'me/profile', element: <ProfilePage /> },
           { path: 'me/password', element: <ChangePasswordPage /> },
-          {
-            element: <RequirePermission permission="sessions.view_own" />,
-            children: [{ path: 'me/sessions', element: <SessionsPage /> }],
-          },
-          {
-            element: <RequirePermission permission="system.view_status" />,
-            children: [{ path: 'system/status', element: <SystemStatusPage /> }],
-          },
+          guarded('sessions.view_own', [{ path: 'me/sessions', element: <SessionsPage /> }]),
+          guarded('system.view_status', [{ path: 'system/status', element: <SystemStatusPage /> }]),
         ],
       },
     ],

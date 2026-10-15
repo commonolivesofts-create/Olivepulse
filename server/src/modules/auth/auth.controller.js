@@ -6,6 +6,7 @@ import { recordAudit, auditContext } from '../../services/audit.service.js';
 import * as authService from './auth.service.js';
 import { clearSessionCookie, listActiveSessions, revokeSession, setSessionCookie } from './session.service.js';
 import { presentAuth, presentSession } from './auth.presenter.js';
+import { requestPasswordResetInBackground, resetPassword as resetPasswordWithToken } from './passwordReset.service.js';
 
 export async function csrf(req, res) {
   const csrfToken = issueCsrfToken(res);
@@ -39,6 +40,20 @@ export async function me(req, res) {
 export async function activate(req, res) {
   await authService.activateAccount(req.validated.body, req);
   return sendSuccess(res, { message: 'Your account is active. You can now sign in.' });
+}
+
+const FORGOT_PASSWORD_MESSAGE =
+  'If an active account uses this email, a reset link is on its way. Check your inbox in a few minutes.';
+
+export async function forgotPassword(req, res) {
+  // Same answer for every email; the actual work happens after the response.
+  requestPasswordResetInBackground(req.validated.body.email, { requestId: req.id });
+  return sendSuccess(res, { message: FORGOT_PASSWORD_MESSAGE });
+}
+
+export async function resetPassword(req, res) {
+  await resetPasswordWithToken(req.validated.body, req);
+  return sendSuccess(res, { message: 'Your password has been reset. You can now sign in.' });
 }
 
 export async function changePassword(req, res) {

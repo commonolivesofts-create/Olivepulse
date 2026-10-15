@@ -6,6 +6,8 @@ const FIFTEEN_MINUTES = 15 * 60 * 1000;
 export const DEFAULT_RATE_LIMITS = Object.freeze({
   login: 10, // failed attempts per IP per 15 minutes
   activate: 10,
+  forgotPassword: 5,
+  resetPassword: 10,
 });
 
 /**
@@ -30,5 +32,7 @@ export function createRateLimiters(overrides = {}) {
     // Only failed sign-ins count, so many colleagues behind one office IP can still sign in.
     login: make(limits.login, { skipSuccessfulRequests: true }),
     activate: make(limits.activate),
+    forgotPassword: make(limits.forgotPassword),
+    resetPassword: make(limits.resetPassword),
   };
 }
