@@ -1,42 +1,67 @@
 @import 'tailwindcss';
 
 /*
- * OlivePulse design tokens — Section 7.2 of the requirements.
+ * OlivePulse design tokens — "Field Studio" with the deep-ink console sidebar (chosen 15 Oct 2026).
+ * Base: requirements Section 7.2 (evergreen/ink, shadowless, thin borders, compact controls),
+ * with the approved amendment: warm sand surfaces, pill badges and round initials.
+ * Full reference: docs/architecture/design-system.md and the Admin style guide (/style-guide).
+ *
  * Everything in @theme becomes both a CSS variable (var(--color-primary))
- * and a Tailwind utility (bg-primary, text-ink, border-line, rounded-md ...).
+ * and a Tailwind utility (bg-primary, text-ink, border-line, rounded-lg ...).
+ * "static" keeps every token in the CSS even when no component uses it yet (e.g. accent).
  */
-@theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+@theme static {
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Bricolage Grotesque Variable', 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
 
-  /* Brand and semantic colors */
-  --color-primary: #136c65; /* Primary evergreen: nav active, primary buttons, links, selected */
+  /* Brand */
+  --color-primary: #136c65; /* Primary evergreen: primary buttons, links, selected states */
   --color-primary-hover: #0f5a54;
-  --color-primary-soft: #e3f0ee;
-  --color-ink: #223848; /* Deep ink: headings, emphasis */
-  --color-ink-muted: #5a6b78; /* Secondary text */
-  --color-info: #3663a4; /* Information blue */
-  --color-info-soft: #e7eef8;
-  --color-success: #2f8767; /* Success jade */
+  --color-primary-press: #0b4743;
+  --color-primary-soft: #e3efe9;
+  --color-accent: #d9a441; /* Pollen: small highlights only, never text */
+
+  /* Text */
+  --color-ink: #22313a; /* Headings and body text */
+  --color-ink-muted: #5f6a70; /* Secondary text (4.9:1 on the app background) */
+
+  /* Semantic colours (Section 7.2). *-text variants are darker so small text on *-soft passes WCAG AA. */
+  --color-info: #3663a4;
+  --color-info-soft: #e8eef8;
+  --color-success: #2f8767;
   --color-success-soft: #e4f2ec;
-  --color-warning: #a66d24; /* Warning ochre: due / at risk */
-  --color-warning-soft: #f6eedf;
-  --color-danger: #bd5552; /* Error terracotta: overdue, validation, destructive */
-  --color-danger-soft: #f8e7e6;
+  --color-success-text: #23704f;
+  --color-warning: #a66d24;
+  --color-warning-soft: #f7eedf;
+  --color-warning-text: #85561a;
+  --color-danger: #bd5552;
+  --color-danger-soft: #f9e8e7;
+  --color-danger-text: #a0403d;
 
-  /* Neutrals */
-  --color-app: #f4f7f8; /* App background: soft cool gray */
-  --color-surface: #ffffff; /* Panels, drawers, tables */
-  --color-surface-alt: #f9fbfa;
-  --color-line: #dde4e8; /* Hairline borders */
-  --color-line-strong: #c7d1d7;
+  /* Surfaces (warm sand) */
+  --color-app: #f5f2ea; /* App background */
+  --color-surface: #fffdf8; /* Panels, tables, dialogs */
+  --color-surface-alt: #f8f4ea; /* Table headers, hover rows, subtle fills */
+  --color-line: #e7e1d4; /* Hairline dividers (decorative) */
+  --color-line-strong: #cfc7b6; /* Stronger dividers */
+  --color-field: #8f8672; /* Input and control borders (3:1 contrast, WCAG 1.4.11) */
 
-  /* Shape: conservative 6–10px radius */
+  /* Deep-ink sidebar */
+  --color-side: #14242f;
+  --color-side-line: #22394a;
+  --color-side-text: #c3d0d8;
+  --color-side-muted: #7f95a3;
+  --color-side-active: #1f3a45;
+  --color-side-accent: #4fb3a6; /* Active icon and focus ring on the dark sidebar */
+
+  /* Shape: 6–10px radius; badges and initials are fully round (approved exception) */
   --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 10px;
 
-  /* Compact controls: 36–40px */
+  /* Compact controls: 38px (36–40px rule); 44px on small screens for touch */
   --spacing-control: 2.375rem;
+  --spacing-touch: 2.75rem;
 
   /* Shadowless system: remove Tailwind's shadow utilities entirely */
   --shadow-*: initial;
@@ -53,9 +78,27 @@
     @apply bg-app font-sans text-ink antialiased;
   }
 
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.01em;
+  }
+
+  /* Numbers line up in tables and counters. */
+  td,
+  dd {
+    font-variant-numeric: tabular-nums;
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-primary-soft);
+    color: var(--color-ink);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -63,6 +106,7 @@
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
   }

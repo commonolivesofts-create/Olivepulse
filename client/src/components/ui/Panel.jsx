@@ -1,18 +1,27 @@
+import { ICON } from './iconSizes.js';
+
 /**
- * Bordered, shadowless content section with an optional header.
- * @param {{ title?: string, description?: string, actions?: import('react').ReactNode,
+ * Bordered, shadowless content section with an optional header and icon tile.
+ * @param {{ title?: string, description?: string, icon?: import('react').ElementType, actions?: import('react').ReactNode,
  *           children: import('react').ReactNode, className?: string, bodyClassName?: string }} props
  */
-export function Panel({ title, description, actions, children, className = '', bodyClassName = 'p-4' }) {
+export function Panel({ title, description, icon: Icon, actions, children, className = '', bodyClassName = 'p-4' }) {
   return (
     <section className={`rounded-lg border border-line bg-surface ${className}`}>
       {(title || actions) && (
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
-          <div className="min-w-0">
-            {title && <h2 className="font-semibold text-ink">{title}</h2>}
-            {description && <p className="text-[13px] text-ink-muted">{description}</p>}
+          <div className="flex min-w-0 items-center gap-2.5">
+            {Icon && (
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary">
+                <Icon size={ICON.nav} aria-hidden="true" />
+              </span>
+            )}
+            <div className="min-w-0">
+              {title && <h2 className="text-[15px] font-semibold text-ink">{title}</h2>}
+              {description && <p className="text-[13px] text-ink-muted">{description}</p>}
+            </div>
           </div>
-          {actions && <div className="flex items-center gap-2">{actions}</div>}
+          {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
         </header>
       )}
       <div className={bodyClassName}>{children}</div>

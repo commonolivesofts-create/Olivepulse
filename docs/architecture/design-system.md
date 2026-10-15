@@ -1,0 +1,90 @@
+# OlivePulse design system
+
+Direction: **"Field Studio" with the deep-ink console sidebar** — chosen 15 October 2026. Base rules: requirements Section 7.2 plus [Amendment 7.2-A](../requirements/OlivePulse_Requirements.md).
+
+- **Source of truth:** tokens in [`client/src/styles/index.css`](../../client/src/styles/index.css); components in [`client/src/components/ui`](../../client/src/components/ui) and [`components/layout`](../../client/src/components/layout).
+- **Live reference:** the Admin-only style guide at `/style-guide` (sidebar → Administration → Style guide). It renders the real components and reads token values from the live CSS.
+- **Rule for new screens:** build them from the shared components. Do not hand-style buttons, inputs, tables or panels inside a page; if something is missing, add it to `components/ui` and show it in the style guide.
+
+## Fonts (self-hosted)
+
+| Use | Font | Package |
+|---|---|---|
+| Headings (h1–h3, panel titles, big numbers) | Bricolage Grotesque (variable) | `@fontsource-variable/bricolage-grotesque` |
+| Everything else | Figtree (variable) | `@fontsource-variable/figtree` |
+
+Both are bundled with the app; there are no requests to Google Fonts. Tailwind: `font-sans` (default) and `font-heading`.
+
+| Text | Size |
+|---|---|
+| Page title | 24px heading |
+| Panel / dialog title | 15–16px heading |
+| Body | 14px |
+| Secondary, hints, table cells | 13px |
+| Badges | 12px |
+| Table header, section labels | 11px uppercase, wide tracking |
+
+## Colours
+
+| Token | Hex | Use |
+|---|---|---|
+| `primary` | `#136C65` | Primary buttons, links, selected states |
+| `primary-hover` / `primary-press` | `#0F5A54` / `#0B4743` | Button hover / pressed, primary button edge |
+| `primary-soft` | `#E3EFE9` | Selected backgrounds, icon tiles, initials |
+| `accent` | `#D9A441` | Small highlights only — never text |
+| `ink` / `ink-muted` | `#22313A` / `#5F6A70` | Text / secondary text (4.9:1 on `app`) |
+| `app` | `#F5F2EA` | Page background (sand) |
+| `surface` / `surface-alt` | `#FFFDF8` / `#F8F4EA` | Panels, tables / table headers, hover rows |
+| `line` / `line-strong` | `#E7E1D4` / `#CFC7B6` | Decorative dividers |
+| `field` | `#8F8672` | Input and control borders (3.5:1, WCAG 1.4.11) |
+| `side`, `side-active`, `side-line` | `#14242F`, `#1F3A45`, `#22394A` | Sidebar background, active item, dividers |
+| `side-text`, `side-muted`, `side-accent` | `#C3D0D8`, `#7F95A3`, `#4FB3A6` | Sidebar text, labels, active icon and focus ring |
+| `success` / `-text` / `-soft` | `#2F8767` / `#23704F` / `#E4F2EC` | Completed, active |
+| `warning` / `-text` / `-soft` | `#A66D24` / `#85561A` / `#F7EEDF` | Due, invited, at risk |
+| `danger` / `-text` / `-soft` | `#BD5552` / `#A0403D` / `#F9E8E7` | Overdue, errors, destructive |
+| `info` / `-soft` | `#3663A4` / `#E8EEF8` | Information |
+
+**Contrast rule:** small text on a `*-soft` background uses the `*-text` shade (≥ 5:1). The base status colour is for icons, dots and borders.
+
+## Shape, spacing, elevation
+
+- Radius: `rounded-sm` 6px (chips) · `rounded-md` 8px (tiles) · `rounded-lg` 10px (buttons, inputs, panels, dialogs) · `rounded-full` for badges and initials only (Amendment 7.2-A).
+- Controls: `h-control` 38px; `h-touch` 44px on phones (`max-sm:`), applied automatically by buttons and inputs.
+- **No shadows.** Tailwind's shadow utilities are removed. Separate things with 1px borders and surface tints. Dialog backdrop: `bg-side/45`.
+
+## Icons (lucide-react)
+
+`LucideProvider` in `App.jsx` sets **stroke 1.75** and **16px** for every icon. Sizes come from [`iconSizes.js`](../../client/src/components/ui/iconSizes.js):
+
+| Name | Size | Where |
+|---|---|---|
+| `ICON.inline` | 14 | Next to small text links ("← Employees", "Change") |
+| `ICON.control` | 16 (default) | Inside buttons, inputs, badges, alerts |
+| `ICON.nav` | 18 | Sidebar items, panel title tiles, list tiles |
+| `ICON.feature` | 20 | Empty states, top-bar menu button |
+| `ICON.hero` | 28 | Full-page messages |
+
+Placement: icons sit **before** the label in buttons and links, always with `aria-hidden="true"`. Icon-only buttons need a `label` (screen readers + tooltip).
+
+## Components
+
+| Component | File | Notes |
+|---|---|---|
+| Button | `ui/Button.jsx` | `primary` / `secondary` / `ghost` / `danger`; `icon`, `iconOnly` + `label`, `loading`, `disabled`. States: hover, pressed (darker + 1px nudge), focus ring, loading (spinner + `aria-busy`) |
+| LinkButton | `ui/LinkButton.jsx` | A router link that looks like a Button |
+| TextField, PasswordField, SelectField, FilterSelect, SearchInput | `ui/*` | Label, hint and error wired for screen readers |
+| Panel, DetailList | `ui/Panel.jsx` | Optional `icon` tile in the header |
+| Table, TableHead, Th, TableBody, Tr, Td, CodeChip | `ui/Table.jsx` | 44px rows, scrolls sideways on phones |
+| Badge | `ui/Badge.jsx` | Pills; tones `success`, `warning`, `danger`, `info`, `primary`, `neutral` |
+| Avatar | `ui/Avatar.jsx` | Round initials; decorative (name always shown next to it) |
+| PersonList | `ui/PersonList.jsx` | Initials + linked name + detail |
+| Alert, EmptyState, Spinner, Pagination, Dialog, PageHeader, BackLink | `ui/*` | |
+| AppShell, Sidebar, Brand, navItems | `layout/*` | Deep-ink sidebar ≥ 1024px; drawer below |
+
+## Accessibility checklist for new screens
+
+- Keyboard: every action reachable with Tab; visible focus ring (2px evergreen; teal on the sidebar).
+- Touch: 44px targets on phones (built into the shared components).
+- Motion: no essential animation; `prefers-reduced-motion` disables transitions and the pressed nudge.
+- Text contrast ≥ 4.5:1; control borders ≥ 3:1 — use the tokens above.
+- Errors use `role="alert"`; loading uses `role="status"` / `aria-busy`.

@@ -1,8 +1,12 @@
 import { NavLink } from 'react-router';
 import { useAuth } from '../../features/auth/authContext.js';
+import { ICON } from '../ui/iconSizes.js';
 import { visibleSections } from './navItems.js';
 
-/** Navigation links grouped in sections. Used in the desktop sidebar and the mobile drawer. */
+/**
+ * Navigation links grouped in sections, on the deep-ink sidebar.
+ * Used in the desktop sidebar and the mobile drawer. Items are 36px high (44px on touch screens).
+ */
 export function SidebarNav({ onNavigate }) {
   const { me, hasPermission } = useAuth();
 
@@ -11,7 +15,9 @@ export function SidebarNav({ onNavigate }) {
       {visibleSections(me, hasPermission).map((section) => (
         <div key={section.label ?? 'main'}>
           {section.label && (
-            <p className="mb-1 px-2 text-[12px] font-medium tracking-wide text-ink-muted uppercase">{section.label}</p>
+            <p className="mb-1.5 px-2.5 text-[11px] font-semibold tracking-widest text-side-muted uppercase">
+              {section.label}
+            </p>
           )}
           <ul className="flex flex-col gap-0.5">
             {section.items.map(({ to, label, icon: Icon, end }) => (
@@ -21,13 +27,21 @@ export function SidebarNav({ onNavigate }) {
                   end={end}
                   onClick={onNavigate}
                   className={({ isActive }) =>
-                    `flex h-9 items-center gap-2.5 rounded-md px-2 font-medium transition-colors max-lg:h-11 ${
-                      isActive ? 'bg-primary-soft text-primary' : 'text-ink-muted hover:bg-surface-alt hover:text-ink'
+                    `group flex h-9 items-center gap-3 rounded-lg px-2.5 font-medium transition-colors max-lg:h-touch focus-visible:outline-side-accent ${
+                      isActive ? 'bg-side-active text-white' : 'text-side-text hover:bg-side-active/60 hover:text-white'
                     }`
                   }
                 >
-                  <Icon size={17} strokeWidth={1.75} aria-hidden="true" />
-                  {label}
+                  {({ isActive }) => (
+                    <>
+                      <Icon
+                        size={ICON.nav}
+                        aria-hidden="true"
+                        className={isActive ? 'text-side-accent' : 'text-side-muted group-hover:text-side-text'}
+                      />
+                      {label}
+                    </>
+                  )}
                 </NavLink>
               </li>
             ))}

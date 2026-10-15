@@ -15,6 +15,7 @@ import { ChangePasswordPage } from '../features/profile/ChangePasswordPage.jsx';
 import { SessionsPage } from '../features/profile/SessionsPage.jsx';
 import { SystemStatusPage } from '../features/system/SystemStatusPage.jsx';
 import { NotFoundPage } from '../features/system/NotFoundPage.jsx';
+import { StyleGuidePage } from '../features/styleGuide/StyleGuidePage.jsx';
 
 /** Routes that need a permission. The API checks the same permission on every request. */
 const guarded = (permission, children) => ({ element: <RequirePermission permission={permission} />, children });
@@ -46,7 +47,11 @@ export const router = createBrowserRouter([
           { path: 'me/profile', element: <ProfilePage /> },
           { path: 'me/password', element: <ChangePasswordPage /> },
           guarded('sessions.view_own', [{ path: 'me/sessions', element: <SessionsPage /> }]),
-          guarded('system.view_status', [{ path: 'system/status', element: <SystemStatusPage /> }]),
+          guarded('system.view_status', [
+            { path: 'system/status', element: <SystemStatusPage /> },
+            // Admin-only style guide: the reference for future screens.
+            { path: 'style-guide', element: <StyleGuidePage /> },
+          ]),
         ],
       },
     ],

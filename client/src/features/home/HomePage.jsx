@@ -1,5 +1,5 @@
-import { Link } from 'react-router';
-import { KeyRound, MonitorSmartphone } from 'lucide-react';
+import { KeyRound, MonitorSmartphone, ShieldCheck, UserRound } from 'lucide-react';
+import { LinkButton } from '../../components/ui/LinkButton.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
 import { DetailList, Panel } from '../../components/ui/Panel.jsx';
 import { Spinner } from '../../components/ui/Spinner.jsx';
@@ -27,7 +27,7 @@ export function HomePage() {
       <PageHeader title={`Welcome, ${employee.displayName}`} description={`${role.name} · ${employee.employeeCode}`} />
 
       <div className="grid gap-4 md:grid-cols-2">
-        <Panel title="Your account">
+        <Panel title="Your account" icon={UserRound}>
           <DetailList
             items={[
               { label: 'Email', value: user.email },
@@ -41,7 +41,7 @@ export function HomePage() {
           />
         </Panel>
 
-        <Panel title="Security">
+        <Panel title="Security" icon={ShieldCheck}>
           <DetailList
             items={[
               { label: 'Last sign-in', value: formatDateTime(user.lastLoginAt) },
@@ -50,21 +50,13 @@ export function HomePage() {
             ]}
           />
           <div className="mt-4 flex flex-wrap gap-2">
-            <Link
-              to="/me/password"
-              className="inline-flex h-control items-center gap-2 rounded-md border border-line-strong px-3 font-medium text-ink hover:bg-surface-alt"
-            >
-              <KeyRound size={16} aria-hidden="true" />
+            <LinkButton to="/me/password" icon={KeyRound}>
               Change password
-            </Link>
+            </LinkButton>
             {canSeeSessions && (
-              <Link
-                to="/me/sessions"
-                className="inline-flex h-control items-center gap-2 rounded-md border border-line-strong px-3 font-medium text-ink hover:bg-surface-alt"
-              >
-                <MonitorSmartphone size={16} aria-hidden="true" />
+              <LinkButton to="/me/sessions" icon={MonitorSmartphone}>
                 Manage sessions
-              </Link>
+              </LinkButton>
             )}
           </div>
         </Panel>
@@ -78,6 +70,6 @@ export function HomePage() {
 function SessionCount() {
   const { data, error, loading } = useApiData(loadSessions);
   if (loading) return <Spinner label="Loading…" />;
-  if (error) return <span className="text-danger">Could not load</span>;
+  if (error) return <span className="text-danger-text">Could not load</span>;
   return data.length === 1 ? '1 (this device)' : `${data.length} devices`;
 }

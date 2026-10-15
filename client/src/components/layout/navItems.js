@@ -1,4 +1,4 @@
-import { Activity, House, KeyRound, MonitorSmartphone, Network, UserRound, Users } from 'lucide-react';
+import { Activity, House, KeyRound, MonitorSmartphone, Network, Palette, UserRound, Users } from 'lucide-react';
 
 /** People whose role only lets them see themselves get their own profile instead of an employee list. */
 const seesOthers = (me) => me.role.dataScope !== 'SELF';
@@ -18,7 +18,10 @@ export const NAV_SECTIONS = [
   },
   {
     label: 'Administration',
-    items: [{ to: '/system/status', label: 'System status', icon: Activity, permission: 'system.view_status' }],
+    items: [
+      { to: '/system/status', label: 'System status', icon: Activity, permission: 'system.view_status' },
+      { to: '/style-guide', label: 'Style guide', icon: Palette, permission: 'system.view_status' },
+    ],
   },
   {
     label: 'My account',

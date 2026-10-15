@@ -2,6 +2,8 @@ import { useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Network, UserPlus, Users } from 'lucide-react';
 import { Alert } from '../../components/ui/Alert.jsx';
+import { Avatar } from '../../components/ui/Avatar.jsx';
+import { CodeChip, Table, TableBody, TableHead, Td, Th, Tr } from '../../components/ui/Table.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
 import { LinkButton } from '../../components/ui/LinkButton.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
@@ -150,50 +152,43 @@ export function EmployeeListPage() {
 
 function EmployeeTable({ rows, loading }) {
   return (
-    <div className={`overflow-x-auto ${loading ? 'opacity-60' : ''}`} aria-busy={loading}>
-      <table className="w-full min-w-160 text-left">
-        <thead className="bg-surface-alt text-[12px] tracking-wide text-ink-muted uppercase">
-          <tr>
-            <th scope="col" className="px-4 py-2 font-medium">
-              Name
-            </th>
-            <th scope="col" className="px-4 py-2 font-medium">
-              Job title
-            </th>
-            <th scope="col" className="px-4 py-2 font-medium">
-              Manager
-            </th>
-            <th scope="col" className="px-4 py-2 font-medium">
-              Role
-            </th>
-            <th scope="col" className="px-4 py-2 font-medium">
-              Status
-            </th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-line">
-          {rows.map((row) => (
-            <tr key={row.id} className="hover:bg-surface-alt/60">
-              <td className="px-4 py-2.5">
-                <Link to={`/employees/${row.id}`} className="font-medium text-ink hover:text-primary hover:underline">
-                  {row.displayName}
-                </Link>
-                <p className="text-[12px] text-ink-muted">
-                  {row.employeeCode} · {row.email}
-                </p>
-              </td>
-              <td className="px-4 py-2.5 text-ink-muted">{row.jobTitle || '—'}</td>
-              <td className="px-4 py-2.5 text-ink-muted">{row.manager?.displayName ?? '—'}</td>
-              <td className="px-4 py-2.5">
-                <RoleBadge role={row.role} />
-              </td>
-              <td className="px-4 py-2.5">
-                <EmployeeStatusBadge status={row.status} accountStatus={row.accountStatus} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <Table busy={loading}>
+      <TableHead>
+        <Th>Name</Th>
+        <Th>Code</Th>
+        <Th>Job title</Th>
+        <Th>Manager</Th>
+        <Th>Role</Th>
+        <Th>Status</Th>
+      </TableHead>
+      <TableBody>
+        {rows.map((row) => (
+          <Tr key={row.id}>
+            <Td>
+              <span className="flex items-center gap-2.5">
+                <Avatar name={row.displayName} muted={row.status === 'INACTIVE'} />
+                <span className="min-w-0">
+                  <Link to={`/employees/${row.id}`} className="font-medium text-ink hover:text-primary hover:underline">
+                    {row.displayName}
+                  </Link>
+                  <span className="block truncate text-[12px] text-ink-muted">{row.email}</span>
+                </span>
+              </span>
+            </Td>
+            <Td>
+              <CodeChip>{row.employeeCode}</CodeChip>
+            </Td>
+            <Td className="text-ink-muted">{row.jobTitle || '—'}</Td>
+            <Td className="text-ink-muted">{row.manager?.displayName ?? '—'}</Td>
+            <Td>
+              <RoleBadge role={row.role} />
+            </Td>
+            <Td>
+              <EmployeeStatusBadge status={row.status} accountStatus={row.accountStatus} />
+            </Td>
+          </Tr>
+        ))}
+      </TableBody>
+    </Table>
   );
 }

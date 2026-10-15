@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
+import { LinkButton } from '../../components/ui/LinkButton.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { PasswordField } from '../../components/ui/PasswordField.jsx';
@@ -24,12 +25,9 @@ export function ActivatePage() {
     return (
       <AuthLayout title="Account activated">
         <Alert tone="success">Your password is set. You can now sign in.</Alert>
-        <Link
-          to="/login"
-          className="mt-4 inline-flex h-control w-full items-center justify-center rounded-md bg-primary font-medium text-white hover:bg-primary-hover"
-        >
+        <LinkButton to="/login" variant="primary" className="mt-4 w-full">
           Go to sign in
-        </Link>
+        </LinkButton>
       </AuthLayout>
     );
   }

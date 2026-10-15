@@ -6,6 +6,11 @@ export function formatDateTime(value) {
   return value ? dateTime.format(new Date(value)) : '—';
 }
 
+/** "1 person", "3 people" — the right word for a count. */
+export function countLabel(count, singular, plural) {
+  return `${count} ${count === 1 ? singular : plural}`;
+}
+
 /** "15 Oct 2026" for a DATE value such as "2026-10-15" (not shifted by time zone). */
 export function formatDate(value) {
   if (!value) return '—';

@@ -611,6 +611,15 @@ Panels, drawers, tables; thin borders and no shadows
 
 •  Use accessible focus rings, labels, keyboard paths, screen reader notices for async actions and reduced\-motion preference\.
 
+> **Amendment 7.2‑A (approved 15 October 2026 — UI refresh, direction "Field Studio with the deep‑ink sidebar")**
+>
+> 1. **Radius exception:** status badges are fully rounded **pills** and person initials are **circles**. All other elements keep the 6–10px radius (chips 6, tiles 8, controls and panels 10).
+> 2. **Surfaces:** the app background is warm sand `#F5F2EA` (instead of cool gray `#F4F7F8`) and surfaces are warm white `#FFFDF8` / `#F8F4EA` (instead of `#FFFFFF` / `#F9FBFA`). Primary evergreen `#136C65`, the semantic colours and the shadowless, thin‑border rules are unchanged.
+> 3. **Navigation:** the sidebar is deep ink `#14242F` with a teal `#4FB3A6` active icon.
+> 4. **Accessibility additions:** darker text shades for small status text on light backgrounds (`#23704F`, `#85561A`, `#A0403D`, all ≥ 5:1) and a 3:1 input border `#8F8672`.
+>
+> Full token list and usage rules: `docs/architecture/design-system.md`; live reference: the Admin style guide at `/style-guide`.
+
 # 8  Technical architecture and project structure
 
 ## 8\.1  Platform architecture

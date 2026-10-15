@@ -1,0 +1,372 @@
+/**
+ * Admin-only style guide (/style-guide): the OlivePulse design system rendered with the real shared
+ * components from components/ui. Future screens should be built from these parts and match this page.
+ * Written reference: docs/architecture/design-system.md.
+ */
+import { useState } from 'react';
+import {
+  Component,
+  Inbox,
+  LayoutPanelTop,
+  Mail,
+  Palette,
+  Pencil,
+  Plus,
+  Save,
+  Shapes,
+  SquareMousePointer,
+  Table2,
+  Trash2,
+  Type,
+  Users,
+} from 'lucide-react';
+import { Alert } from '../../components/ui/Alert.jsx';
+import { Avatar } from '../../components/ui/Avatar.jsx';
+import { Badge } from '../../components/ui/Badge.jsx';
+import { Button } from '../../components/ui/Button.jsx';
+import { Dialog } from '../../components/ui/Dialog.jsx';
+import { EmptyState } from '../../components/ui/EmptyState.jsx';
+import { ICON } from '../../components/ui/iconSizes.js';
+import { LinkButton } from '../../components/ui/LinkButton.jsx';
+import { PageHeader } from '../../components/ui/PageHeader.jsx';
+import { Pagination } from '../../components/ui/Pagination.jsx';
+import { DetailList, Panel } from '../../components/ui/Panel.jsx';
+import { PasswordField } from '../../components/ui/PasswordField.jsx';
+import { PersonList } from '../../components/ui/PersonList.jsx';
+import { SearchInput } from '../../components/ui/SearchInput.jsx';
+import { FilterSelect, SelectField } from '../../components/ui/SelectField.jsx';
+import { Spinner } from '../../components/ui/Spinner.jsx';
+import { CodeChip, Table, TableBody, TableHead, Td, Th, Tr } from '../../components/ui/Table.jsx';
+import { TextField } from '../../components/ui/TextField.jsx';
+import { useApiData } from '../../hooks/useApiData.js';
+import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
+import { EmployeeStatusBadge, RoleBadge } from '../employees/EmployeeBadges.jsx';
+import { ReportingPolicyField } from '../employees/ReportingPolicyField.jsx';
+import { listEmployees } from '../employees/employeesApi.js';
+
+// Token names only; the values are read from the live CSS, so this page always matches styles/index.css.
+const COLOR_GROUPS = [
+  ['Brand', ['primary', 'primary-hover', 'primary-press', 'primary-soft', 'accent']],
+  ['Text', ['ink', 'ink-muted']],
+  ['Surfaces', ['app', 'surface', 'surface-alt', 'line', 'line-strong', 'field']],
+  ['Sidebar', ['side', 'side-active', 'side-line', 'side-text', 'side-muted', 'side-accent']],
+  ['Status', ['success', 'success-text', 'success-soft', 'warning', 'warning-text', 'warning-soft']],
+  ['Status (cont.)', ['danger', 'danger-text', 'danger-soft', 'info', 'info-soft']],
+];
+
+const STATES = [
+  ['Normal', undefined],
+  ['Hover', 'hover'],
+  ['Pressed', 'pressed'],
+  ['Keyboard focus', 'focus'],
+];
+
+// Real people from the database, so the table shows real data.
+const loadRows = (signal) => listEmployees({ limit: 3, status: 'ALL' }, signal);
+
+function tokenValue(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(`--color-${name}`).trim();
+}
+
+export function StyleGuidePage() {
+  useDocumentTitle('Style guide');
+  const { data: rows } = useApiData(loadRows);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [policy, setPolicy] = useState('INHERIT');
+
+  return (
+    <>
+      <PageHeader
+        title="Style guide"
+        description="The OlivePulse design system, drawn with the real shared components. Build new screens from these parts."
+      />
+
+      <div className="flex flex-col gap-4">
+        <Panel title="Colours" description="Tokens from styles/index.css" icon={Palette}>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {COLOR_GROUPS.map(([group, names]) => (
+              <div key={group}>
+                <h3 className="mb-2 text-[13px] font-semibold text-ink">{group}</h3>
+                <ul className="flex flex-col gap-1.5">
+                  {names.map((name) => (
+                    <li key={name} className="flex items-center gap-2 text-[13px]">
+                      <span
+                        className="size-6 shrink-0 rounded-md border border-line-strong"
+                        style={{ background: `var(--color-${name})` }}
+                      />
+                      <span className="font-medium">{name}</span>
+                      <span className="ml-auto text-ink-muted tabular-nums">{tokenValue(name)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <p className="mt-4 text-[13px] text-ink-muted">
+            Use <code>*-text</code> for small status text on <code>*-soft</code> backgrounds (WCAG AA). The base status
+            colours are for icons, borders and dots. Pollen <code>accent</code> is for small highlights only, never
+            text.
+          </p>
+        </Panel>
+
+        <Panel title="Type, icons and shape" icon={Type}>
+          <div className="grid gap-6 lg:grid-cols-3">
+            <div className="flex flex-col gap-2">
+              <p className="font-heading text-[24px] leading-tight font-semibold">Page title · Bricolage 24</p>
+              <p className="font-heading text-[15px] font-semibold">Panel title · Bricolage 15</p>
+              <p>Body text · Figtree 14. The quick brown fox reports on time.</p>
+              <p className="text-[13px] text-ink-muted">Secondary text · Figtree 13</p>
+              <p className="text-[11px] font-semibold tracking-wider text-ink-muted uppercase">
+                Table header · 11 caps
+              </p>
+            </div>
+            <div>
+              <p className="mb-2 text-[13px] text-ink-muted">Icon scale (lucide, stroke 1.75)</p>
+              <ul className="flex flex-col gap-2 text-[13px]">
+                {Object.entries(ICON).map(([name, size]) => (
+                  <li key={name} className="flex items-center gap-3">
+                    <Users size={size} aria-hidden="true" />
+                    <span>
+                      <strong>{name}</strong> · {size}px
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="flex flex-col gap-3 text-[13px]">
+              <p className="text-ink-muted">
+                Radius: 6 (chips) · 8 (tiles) · 10 (controls, panels); badges and initials round
+              </p>
+              <div className="flex items-center gap-2">
+                <span className="size-10 rounded-sm border border-field bg-surface" />
+                <span className="size-10 rounded-md border border-field bg-surface" />
+                <span className="size-10 rounded-lg border border-field bg-surface" />
+                <Badge tone="primary">Pill</Badge>
+                <Avatar name="Ada Lovelace" size="md" />
+              </div>
+              <p className="text-ink-muted">Shadowless: separation by 1px borders and surface tints only.</p>
+            </div>
+          </div>
+        </Panel>
+
+        <Panel
+          title="Buttons"
+          description="Every variant and state. Hover, press and Tab through the first row."
+          icon={SquareMousePointer}
+        >
+          <div className="flex flex-col gap-4">
+            {STATES.map(([label, force]) => (
+              <div key={label}>
+                <p className="mb-1.5 text-[11px] font-semibold tracking-wider text-ink-muted uppercase">{label}</p>
+                <div className="flex flex-wrap gap-2">
+                  <Button icon={Plus} data-force={force}>
+                    Primary
+                  </Button>
+                  <Button variant="secondary" icon={Pencil} data-force={force}>
+                    Secondary
+                  </Button>
+                  <Button variant="ghost" data-force={force}>
+                    Ghost
+                  </Button>
+                  <Button variant="danger" icon={Trash2} data-force={force}>
+                    Danger
+                  </Button>
+                  <Button variant="secondary" icon={Pencil} iconOnly label="Edit" data-force={force} />
+                </div>
+              </div>
+            ))}
+            <div>
+              <p className="mb-1.5 text-[11px] font-semibold tracking-wider text-ink-muted uppercase">
+                Loading, disabled and links
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <Button loading>Saving</Button>
+                <Button variant="secondary" loading>
+                  Loading
+                </Button>
+                <Button icon={Save} disabled>
+                  Disabled
+                </Button>
+                <Button variant="secondary" disabled>
+                  Disabled
+                </Button>
+                <LinkButton to="/style-guide" icon={Mail}>
+                  Link styled as button
+                </LinkButton>
+              </div>
+            </div>
+            <p className="text-[13px] text-ink-muted">
+              38px high (44px on phones). Pressed moves 1px down unless reduced motion is on. Icon-only buttons always
+              have a label for screen readers and a tooltip.
+            </p>
+          </div>
+        </Panel>
+
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Panel title="Form fields" icon={Pencil}>
+            <div className="flex flex-col gap-4">
+              <TextField label="Display name" placeholder="e.g. Sam Khan" hint="How colleagues see your name." />
+              <TextField label="With an error" defaultValue="not-an-email" error="Enter a valid email address." />
+              <TextField label="Disabled" defaultValue="EMP-0001" disabled />
+              <PasswordField label="Password" defaultValue="example-passphrase" />
+              <SelectField
+                label="Role"
+                options={[
+                  { value: 'EMPLOYEE', label: 'Employee' },
+                  { value: 'MANAGER', label: 'Manager' },
+                ]}
+              />
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <SearchInput value="" onChange={() => {}} placeholder="Search name, code or email…" />
+                <FilterSelect
+                  label="Status"
+                  value="ACTIVE"
+                  onChange={() => {}}
+                  options={[
+                    { value: 'ACTIVE', label: 'Active' },
+                    { value: 'ALL', label: 'All statuses' },
+                  ]}
+                />
+              </div>
+              <ReportingPolicyField value={policy} onChange={setPolicy} companyDefault />
+            </div>
+          </Panel>
+
+          <div className="flex flex-col gap-4">
+            <Panel title="Badges, alerts and people" icon={Shapes}>
+              <div className="flex flex-wrap gap-1.5">
+                <Badge tone="success">Active</Badge>
+                <Badge tone="warning">Invited</Badge>
+                <Badge tone="danger">Overdue</Badge>
+                <Badge tone="info">In review</Badge>
+                <Badge tone="primary">Manager</Badge>
+                <Badge>Inactive</Badge>
+              </div>
+              <div className="mt-4 flex flex-col gap-2">
+                <Alert tone="success">Employee saved.</Alert>
+                <Alert tone="warning">The invitation email could not be sent.</Alert>
+                <Alert tone="error" title="Could not save">
+                  Some fields are not valid.
+                </Alert>
+                <Alert tone="info">Your session has ended. Please sign in again.</Alert>
+              </div>
+            </Panel>
+
+            <Panel title="Panel with details" description="Panel + DetailList" icon={LayoutPanelTop}>
+              <DetailList
+                items={[
+                  { label: 'Status', value: <EmployeeStatusBadge status="ACTIVE" accountStatus="ACTIVE" /> },
+                  { label: 'Role', value: <RoleBadge role={{ code: 'MANAGER', name: 'Manager' }} /> },
+                  { label: 'Code', value: <CodeChip>EMP-0001</CodeChip> },
+                ]}
+              />
+            </Panel>
+          </div>
+        </div>
+
+        <Panel
+          title="Table"
+          description="Real employees from the database (first three)"
+          icon={Table2}
+          bodyClassName=""
+        >
+          {rows === null ? (
+            <Spinner className="p-4" />
+          ) : rows.length === 0 ? (
+            <EmptyState icon={Users} title="No employees yet" />
+          ) : (
+            <>
+              <Table>
+                <TableHead>
+                  <Th>Name</Th>
+                  <Th>Code</Th>
+                  <Th>Role</Th>
+                  <Th>Status</Th>
+                </TableHead>
+                <TableBody>
+                  {rows.map((row) => (
+                    <Tr key={row.id}>
+                      <Td>
+                        <span className="flex items-center gap-2.5">
+                          <Avatar name={row.displayName} muted={row.status === 'INACTIVE'} />
+                          <span className="font-medium">{row.displayName}</span>
+                        </span>
+                      </Td>
+                      <Td>
+                        <CodeChip>{row.employeeCode}</CodeChip>
+                      </Td>
+                      <Td>
+                        <RoleBadge role={row.role} />
+                      </Td>
+                      <Td>
+                        <EmployeeStatusBadge status={row.status} accountStatus={row.accountStatus} />
+                      </Td>
+                    </Tr>
+                  ))}
+                </TableBody>
+              </Table>
+              <div className="border-t border-line">
+                <Pagination page={1} limit={3} total={rows.length} onPageChange={() => {}} />
+              </div>
+            </>
+          )}
+        </Panel>
+
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Panel title="Empty state" icon={Inbox} bodyClassName="">
+            <EmptyState
+              icon={Users}
+              title="No employees found"
+              action={<Button variant="secondary">Clear filters</Button>}
+            >
+              Try a different search or filter.
+            </EmptyState>
+          </Panel>
+
+          <Panel title="People list, dialog and loading" icon={Component}>
+            {rows?.length > 0 && (
+              <PersonList
+                people={rows.map((row) => ({
+                  id: row.id,
+                  name: row.displayName,
+                  to: `/employees/${row.id}`,
+                  detail: row.employeeCode,
+                }))}
+              />
+            )}
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <Button variant="secondary" onClick={() => setDialogOpen(true)}>
+                Open a dialog
+              </Button>
+              <Spinner />
+            </div>
+          </Panel>
+        </div>
+
+        <Panel title="Sidebar" description="The deep-ink sidebar on the left of this page is the real component.">
+          <p className="text-[13px] text-ink-muted">
+            Active item: filled ink-teal block, white text, teal icon. Section labels in small caps. On phones it opens
+            as a drawer from the menu button, with 44px touch targets.
+          </p>
+        </Panel>
+      </div>
+
+      <Dialog
+        open={dialogOpen}
+        onClose={() => setDialogOpen(false)}
+        title="Example dialog"
+        description="Native dialog: focus stays inside and Escape closes it."
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={() => setDialogOpen(false)}>Confirm</Button>
+          </>
+        }
+      >
+        <p className="text-ink-muted">Dialogs have a thin border and a dimmed backdrop — no shadow.</p>
+      </Dialog>
+    </>
+  );
+}

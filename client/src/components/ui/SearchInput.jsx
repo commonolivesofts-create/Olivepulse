@@ -19,7 +19,6 @@ export function SearchInput({ value, onChange, label = 'Search', placeholder = '
     <label className="relative block min-w-0 flex-1">
       <span className="sr-only">{label}</span>
       <Search
-        size={16}
         className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-muted"
         aria-hidden="true"
       />
@@ -28,7 +27,7 @@ export function SearchInput({ value, onChange, label = 'Search', placeholder = '
         value={text}
         onChange={(e) => setText(e.target.value)}
         placeholder={placeholder}
-        className={`${inputClassName} border-line-strong pl-9`}
+        className={`${inputClassName} border-field pl-9`}
       />
     </label>
   );

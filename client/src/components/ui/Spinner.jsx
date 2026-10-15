@@ -1,10 +1,11 @@
 import { LoaderCircle } from 'lucide-react';
+import { ICON } from './iconSizes.js';
 
 /** Loading indicator with an accessible label. */
 export function Spinner({ label = 'Loading…', className = '' }) {
   return (
     <div role="status" className={`flex items-center gap-2 text-ink-muted ${className}`}>
-      <LoaderCircle size={18} strokeWidth={2} className="animate-spin" aria-hidden="true" />
+      <LoaderCircle size={ICON.nav} className="animate-spin text-primary" aria-hidden="true" />
       <span>{label}</span>
     </div>
   );

@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
-import { ArrowLeft, Save, UserPlus } from 'lucide-react';
+import { useNavigate, useParams } from 'react-router';
+import { Save, UserPlus } from 'lucide-react';
+import { BackLink } from '../../components/ui/BackLink.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
@@ -88,18 +89,6 @@ export function EditEmployeePage() {
         />
       )}
     </>
-  );
-}
-
-function BackLink({ to, children }) {
-  return (
-    <Link
-      to={to}
-      className="mb-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-muted hover:text-primary"
-    >
-      <ArrowLeft size={14} aria-hidden="true" />
-      {children}
-    </Link>
   );
 }
 

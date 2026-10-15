@@ -1,10 +1,15 @@
 import { CircleAlert, CircleCheck, Info, TriangleAlert } from 'lucide-react';
 
 const TONES = {
-  error: { icon: CircleAlert, className: 'border-danger/30 bg-danger-soft text-danger', role: 'alert' },
-  success: { icon: CircleCheck, className: 'border-success/30 bg-success-soft text-success', role: 'status' },
-  warning: { icon: TriangleAlert, className: 'border-warning/30 bg-warning-soft text-warning', role: 'status' },
-  info: { icon: Info, className: 'border-info/30 bg-info-soft text-info', role: 'status' },
+  error: { icon: CircleAlert, box: 'border-danger/35 bg-danger-soft', title: 'text-danger-text', role: 'alert' },
+  success: { icon: CircleCheck, box: 'border-success/35 bg-success-soft', title: 'text-success-text', role: 'status' },
+  warning: {
+    icon: TriangleAlert,
+    box: 'border-warning/35 bg-warning-soft',
+    title: 'text-warning-text',
+    role: 'status',
+  },
+  info: { icon: Info, box: 'border-info/35 bg-info-soft', title: 'text-info', role: 'status' },
 };
 
 /**
@@ -12,12 +17,12 @@ const TONES = {
  * @param {{ tone?: keyof TONES, title?: string, children?: import('react').ReactNode, className?: string }} props
  */
 export function Alert({ tone = 'info', title, children, className = '' }) {
-  const { icon: Icon, className: toneClass, role } = TONES[tone];
+  const { icon: Icon, box, title: titleClass, role } = TONES[tone];
   return (
-    <div role={role} className={`flex gap-2.5 rounded-md border px-3 py-2.5 text-[13px] ${toneClass} ${className}`}>
-      <Icon size={16} strokeWidth={2} className="mt-px shrink-0" aria-hidden="true" />
+    <div role={role} className={`flex gap-2.5 rounded-lg border px-3 py-2.5 text-[13px] ${box} ${className}`}>
+      <Icon className={`mt-px shrink-0 ${titleClass}`} aria-hidden="true" />
       <div className="min-w-0">
-        {title && <p className="font-semibold">{title}</p>}
+        {title && <p className={`font-semibold ${titleClass}`}>{title}</p>}
         {children && <div className="text-ink">{children}</div>}
       </div>
     </div>

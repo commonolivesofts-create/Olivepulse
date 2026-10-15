@@ -1,4 +1,4 @@
-import { Database, Monitor, RefreshCw, Server } from 'lucide-react';
+import { Activity, Database, Monitor, RefreshCw, Server } from 'lucide-react';
 import { StatusRow } from '../../components/StatusRow.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
@@ -22,6 +22,7 @@ export function SystemStatusPage() {
 
       <Panel
         title="Connections"
+        icon={Activity}
         bodyClassName=""
         actions={
           <Button variant="secondary" icon={RefreshCw} onClick={recheck} disabled={isChecking}>
@@ -43,7 +44,7 @@ export function SystemStatusPage() {
 
         {!isChecking && !allUp && detail && (
           <div role="alert" className="border-t border-line bg-danger-soft/50 px-4 py-3 text-[13px]">
-            <p className="font-medium text-danger">{detail.message}</p>
+            <p className="font-medium text-danger-text">{detail.message}</p>
             <p className="mt-0.5 text-ink-muted">
               {api === 'down'
                 ? 'Start the API in a terminal: cd server, then npm run dev.'

@@ -23,7 +23,7 @@ OlivePulse is an employee task, project and daily-report management system. The 
 - After each stage: list every file you created or changed, the commands to run, and a short checklist for me to verify it works.
 - API responses use { success, data, meta, message } and errors use { success: false, error: { code, message }, requestId }.
 - Never put real passwords or secrets in code. Use .env (git-ignored) and keep .env.example up to date.
-- UI follows the design tokens in Section 7.2: shadowless, thin borders, 6–10px radius.
+- UI follows the design tokens in Section 7.2 and Amendment 7.2-A: shadowless, thin borders, 6–10px radius (badges are pills and initials are circles). Build screens only from the shared components in client/src/components/ui and components/layout, as documented in docs/architecture/design-system.md and shown in the Admin style guide (/style-guide). Don't hand-style controls inside pages.
 - No fake data or placeholder dashboards in the final screens.
 - Database schema: the approved design is docs/database/schema-blueprint.md. Ask me before adding any table or column that is not in it, and update the blueprint once I approve.
 

@@ -20,8 +20,8 @@ export function ReportingPolicyField({ value, onChange, companyDefault, disabled
         {CHOICES.map((choice) => (
           <label
             key={choice.value}
-            className={`flex cursor-pointer gap-2 rounded-md border px-3 py-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary ${
-              value === choice.value ? 'border-primary bg-primary-soft' : 'border-line-strong bg-surface'
+            className={`flex cursor-pointer gap-2 rounded-lg border px-3 py-2 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary ${
+              value === choice.value ? 'border-primary bg-primary-soft' : 'border-field bg-surface hover:bg-surface-alt'
             } ${disabled ? 'cursor-not-allowed opacity-70' : ''}`}
           >
             <input
@@ -43,7 +43,7 @@ export function ReportingPolicyField({ value, onChange, companyDefault, disabled
         <span className="text-ink-muted">Effective: </span>
         {effectiveText(value, companyDefault)}
       </p>
-      {error && <p className="mt-1 text-[13px] text-danger">{error}</p>}
+      {error && <p className="mt-1 text-[13px] text-danger-text">{error}</p>}
     </fieldset>
   );
 }

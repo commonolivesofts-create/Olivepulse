@@ -10,15 +10,15 @@ export function PasswordField(props) {
     <TextField {...props}>
       {({ className, ...controlProps }) => (
         <div className="relative">
-          <input {...controlProps} type={visible ? 'text' : 'password'} className={`${className} pr-10`} />
+          <input {...controlProps} type={visible ? 'text' : 'password'} className={`${className} pr-11`} />
           <button
             type="button"
             onClick={() => setVisible((v) => !v)}
             aria-label={visible ? 'Hide password' : 'Show password'}
             aria-pressed={visible}
-            className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-md text-ink-muted hover:text-ink"
+            className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-ink-muted hover:text-ink"
           >
-            {visible ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
+            {visible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
           </button>
         </div>
       )}

@@ -1,6 +1,9 @@
 import { useCallback, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
-import { ArrowLeft, Mail, Pencil, Power, Save, UserCog } from 'lucide-react';
+import { CalendarCheck, IdCard, KeyRound, Mail, Pencil, Power, Save, UserCog, Users } from 'lucide-react';
+import { PersonList } from '../../components/ui/PersonList.jsx';
+import { BackLink } from '../../components/ui/BackLink.jsx';
+import { ICON } from '../../components/ui/iconSizes.js';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { LinkButton } from '../../components/ui/LinkButton.jsx';
@@ -9,7 +12,7 @@ import { DetailList, Panel } from '../../components/ui/Panel.jsx';
 import { Spinner } from '../../components/ui/Spinner.jsx';
 import { useApiData } from '../../hooks/useApiData.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
-import { formatDate, formatDateTime } from '../../utils/format.js';
+import { countLabel, formatDate, formatDateTime } from '../../utils/format.js';
 import { useAuth } from '../auth/authContext.js';
 import { ChangeManagerDialog, StatusDialog } from './EmployeeDialogs.jsx';
 import { EmployeeStatusBadge, RoleBadge } from './EmployeeBadges.jsx';
@@ -105,7 +108,7 @@ function EmployeeDetail({ id }) {
       )}
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Panel title="Details">
+        <Panel title="Details" icon={IdCard}>
           <DetailList
             items={[
               {
@@ -134,7 +137,7 @@ function EmployeeDetail({ id }) {
                         onClick={() => setDialog('manager')}
                         className="inline-flex items-center gap-1 text-[13px] font-medium text-primary hover:underline"
                       >
-                        <UserCog size={14} aria-hidden="true" />
+                        <UserCog size={ICON.inline} aria-hidden="true" />
                         Change
                       </button>
                     )}
@@ -145,7 +148,7 @@ function EmployeeDetail({ id }) {
           />
         </Panel>
 
-        <Panel title="Account">
+        <Panel title="Account" icon={KeyRound}>
           <DetailList
             items={[
               { label: 'Sign-in', value: ACCOUNT_LABELS[employee.account?.status] ?? '—' },
@@ -169,25 +172,23 @@ function EmployeeDetail({ id }) {
           }}
         />
 
-        <Panel title="Direct reports" description={`${employee.directReports.length} people`}>
+        <Panel
+          title="Direct reports"
+          description={countLabel(employee.directReports.length, 'person', 'people')}
+          icon={Users}
+        >
           {employee.directReports.length === 0 ? (
             <Muted>Nobody reports to {employee.firstName}.</Muted>
           ) : (
-            <ul className="divide-y divide-line">
-              {employee.directReports.map((report) => (
-                <li key={report.id} className="flex items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
-                  <Link
-                    to={`/employees/${report.id}`}
-                    className="font-medium text-ink hover:text-primary hover:underline"
-                  >
-                    {report.displayName}
-                  </Link>
-                  <span className="text-[13px] text-ink-muted">
-                    {report.status === 'INACTIVE' ? 'Inactive' : report.jobTitle || report.employeeCode}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <PersonList
+              people={employee.directReports.map((report) => ({
+                id: report.id,
+                name: report.displayName,
+                to: `/employees/${report.id}`,
+                inactive: report.status === 'INACTIVE',
+                detail: report.status === 'INACTIVE' ? 'Inactive' : report.jobTitle || report.employeeCode,
+              }))}
+            />
           )}
         </Panel>
       </div>
@@ -222,7 +223,11 @@ function ReportingPanel({ employee, canEdit, onSaved }) {
   };
 
   return (
-    <Panel title="Daily reporting" description="Whether this person must submit a daily work report.">
+    <Panel
+      title="Daily reporting"
+      icon={CalendarCheck}
+      description="Whether this person must submit a daily work report."
+    >
       {canEdit ? (
         <div className="flex flex-col gap-3">
           <ReportingPolicyField
@@ -251,15 +256,7 @@ function ReportingPanel({ employee, canEdit, onSaved }) {
 }
 
 function BackToList() {
-  return (
-    <Link
-      to="/employees"
-      className="mb-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-muted hover:text-primary"
-    >
-      <ArrowLeft size={14} aria-hidden="true" />
-      Employees
-    </Link>
-  );
+  return <BackLink to="/employees">Employees</BackLink>;
 }
 
 function Muted({ children }) {

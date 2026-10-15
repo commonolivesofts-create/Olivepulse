@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Save } from 'lucide-react';
+import { IdCard, Save, UserRound } from 'lucide-react';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
@@ -23,7 +23,7 @@ export function ProfilePage() {
       {error && <Alert tone="error">{error.message}</Alert>}
       {profile && (
         <div className="grid gap-4 lg:grid-cols-2">
-          <Panel title="Details" description="Managed by your administrator.">
+          <Panel title="Details" description="Managed by your administrator." icon={IdCard}>
             <DetailList
               items={[
                 { label: 'Name', value: `${profile.firstName} ${profile.lastName}` },
@@ -78,7 +78,7 @@ function EditableFields({ profile, onSaved }) {
   };
 
   return (
-    <Panel title="Your settings" description="You can change these yourself.">
+    <Panel title="Your settings" description="You can change these yourself." icon={UserRound}>
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
         {result && <Alert tone={result.tone}>{result.message}</Alert>}
         <TextField

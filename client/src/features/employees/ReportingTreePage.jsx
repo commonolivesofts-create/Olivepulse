@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { ArrowLeft, ChevronDown, ChevronRight, Network } from 'lucide-react';
+import { ChevronDown, ChevronRight, Network } from 'lucide-react';
+import { BackLink } from '../../components/ui/BackLink.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';
@@ -32,13 +33,7 @@ export function ReportingTreePage() {
 
   return (
     <>
-      <Link
-        to="/employees"
-        className="mb-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-muted hover:text-primary"
-      >
-        <ArrowLeft size={14} aria-hidden="true" />
-        Employees
-      </Link>
+      <BackLink to="/employees">Employees</BackLink>
       <PageHeader
         title="Reporting tree"
         description="Who reports to whom."
@@ -88,9 +83,9 @@ function TreeNode({ node, depth, collapsed, onToggle }) {
             type="button"
             onClick={() => onToggle(node.id)}
             aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${node.displayName}'s team`}
-            className="flex size-7 shrink-0 items-center justify-center rounded-md text-ink-muted hover:bg-line/50"
+            className="flex size-8 shrink-0 items-center justify-center rounded-md text-ink-muted hover:bg-line/60 max-sm:size-touch"
           >
-            {isOpen ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
+            {isOpen ? <ChevronDown aria-hidden="true" /> : <ChevronRight aria-hidden="true" />}
           </button>
         ) : (
           <span className="size-7 shrink-0" aria-hidden="true" />

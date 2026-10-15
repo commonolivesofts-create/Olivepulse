@@ -6,6 +6,7 @@ import { Button } from '../../components/ui/Button.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
 import { Panel } from '../../components/ui/Panel.jsx';
 import { Spinner } from '../../components/ui/Spinner.jsx';
+import { ICON } from '../../components/ui/iconSizes.js';
 import { useApiData } from '../../hooks/useApiData.js';
 import { formatDateTime } from '../../utils/format.js';
 import { useAuth } from '../auth/authContext.js';
@@ -81,8 +82,8 @@ export function SessionsPage() {
           <ul className="divide-y divide-line">
             {sessions.map((session) => (
               <li key={session.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-md border border-line bg-surface-alt text-ink-muted">
-                  <MonitorSmartphone size={18} strokeWidth={1.75} aria-hidden="true" />
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-alt text-ink-muted">
+                  <MonitorSmartphone size={ICON.nav} aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-2 font-medium text-ink">
