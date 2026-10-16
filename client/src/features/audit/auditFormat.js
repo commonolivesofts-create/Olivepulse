@@ -48,6 +48,9 @@ const ACTION_LABELS = {
   DAILY_REPORT_EDITED: 'Daily report changed',
   DAILY_REPORT_CORRECTED: 'Daily report corrected by Admin',
   NOTIFICATION_RULE_CHANGED: 'Reminder rule changed',
+  EMAIL_SETTINGS_CHANGED: 'Email settings changed',
+  EMAIL_TEST_SENT: 'Test email sent',
+  EMAIL_TEST_FAILED: 'Test email failed',
   REPORTING_POLICY_CHANGED: 'Reporting policy changed',
   WORK_CALENDAR_CREATED: 'Work calendar set up',
   WORK_CALENDAR_CHANGED: 'Work calendar changed',
@@ -57,7 +60,7 @@ const ACTION_LABELS = {
   EXCUSED_DAY_REMOVED: 'Excused day removed',
 };
 
-const FAILURE_ACTIONS = new Set(['LOGIN_FAILED', 'REAUTH_FAILED', 'INVITATION_FAILED']);
+const FAILURE_ACTIONS = new Set(['LOGIN_FAILED', 'REAUTH_FAILED', 'INVITATION_FAILED', 'EMAIL_TEST_FAILED']);
 const SECURITY_ACTIONS = new Set([
   'ROLE_CHANGED',
   'ROLE_PERMISSIONS_CHANGED',
@@ -70,6 +73,7 @@ const SECURITY_ACTIONS = new Set([
   'REPORTING_POLICY_CHANGED',
   'WORK_CALENDAR_CHANGED',
   'DAILY_REPORT_CORRECTED',
+  'EMAIL_SETTINGS_CHANGED',
 ]);
 
 export function actionLabel(action) {

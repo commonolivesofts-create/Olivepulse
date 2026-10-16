@@ -43,6 +43,15 @@ const envSchema = z
     SMTP_USER: z.string().optional(),
     SMTP_PASSWORD: z.string().optional(),
 
+    // Key that encrypts the SMTP password saved in Administration → Email (AES-256-GCM). 32 random bytes,
+    // base64-encoded. Without it the email screen works but cannot save a password.
+    EMAIL_SECRET_KEY: z
+      .string()
+      .optional()
+      .refine((value) => !value || Buffer.from(value, 'base64').length === 32, {
+        message: 'must be 32 random bytes in base64 (see server/.env.example)',
+      }),
+
     // Background worker (npm run worker): how often it looks for work, in seconds.
     WORKER_INTERVAL_SECONDS: z.coerce.number().int().min(5).max(600).default(30),
   })
@@ -111,6 +120,7 @@ function loadEnv() {
         password: env.SMTP_PASSWORD,
       }),
     }),
+    emailSecretKey: env.EMAIL_SECRET_KEY ? Buffer.from(env.EMAIL_SECRET_KEY, 'base64') : null,
     worker: Object.freeze({ intervalSeconds: env.WORKER_INTERVAL_SECONDS }),
   });
 }

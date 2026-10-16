@@ -31,6 +31,7 @@ npm test
 | `tests/dailyReports.test.js` | Work-day rules (weekends, holidays, working-day overrides, cutoff + grace in a time zone, edit window), calendar set-up and policy with history, Admin-only settings, drafts and submission rules (entries or "no work", time spent, 24 h limit), task entries and visibility, lateness of backfills, future/before-start dates, revisions, stale tabs, locked reports, my days (missing / excused / day off / exempt), excused days (working days only, no duplicates, Managers own team only) |
 | `tests/dailyReports.team.test.js` | Team monitor for one day and a period (tree only, never yourself, drafts hidden, most urgent first, search, 31-day limit), home summary, a person's days in and out of scope, reading others' submitted reports, Admin correction (reason required, submission time and late flag kept, shown as a correction, stale versions, drafts private, tasks checked against the author) |
 | `tests/notifications.test.js` | Outbox written with the change; assignment, completion, reopening and comment notifications to the right people (never the actor, never inactive people, off rules skipped); no duplicates when dispatched twice; due soon / overdue (once a day, optional manager); missing daily update after deadline + grace (submitted, exempt, excused not reminded; nothing without a deadline); escalation off by default, then once; scheduler slots run once; worker rounds; inbox, unread count, mark read, rules (Admin only, audited), worker status |
+| `tests/email.test.js` | SMTP password encrypted, needs password confirmation, never returned or audited; test email to yourself only; email health; notification emails to one person with no private details, once; skipped when off (rule or personal choice); retries 1/5/30/120 min then gave up; no double sending; Admin alert when the last 3 attempts failed; safe template placeholders, edit and reset; email log Admin-only |
 | `tests/schema.test.js` | Every unique constraint from the blueprint exists in the database; automatic created_at / updated_at keep milliseconds (DATETIME(3)) |
 | `tests/employees.hierarchy.test.js` | Manager changes with loop protection, deactivation moves direct reports and signs the person out, reactivation, reporting requirement, profile edits (AC-02) |
 
@@ -74,7 +75,7 @@ Component tests with Vitest, Testing Library and jsdom. No server or database ne
 | `src/features/projects/projects.test.jsx` | Project status/priority/role labels, archived badge, TextAreaField |
 | `src/features/tasks/tasks.test.jsx` | Status and move labels, estimate format, due date/time conversion (D-34), Tabs, StatGrid links and tones, Board columns |
 | `src/features/dailyReports/dailyReports.test.jsx` | Day-state, entry-type and excuse labels, days off, read-only report view, report form state (editor and correction) |
-| `src/features/notifications/notifications.test.jsx` | Inbox list (unread for screen readers, keyboard), rule texts |
+| `src/features/notifications/notifications.test.jsx` | Inbox list (unread for screen readers, keyboard), rule texts, email log labels |
 | `src/features/employees/employees.test.jsx` | Reporting tree builder; daily-report requirement field shows the effective result |
 
 ## Continuous integration (GitHub Actions)

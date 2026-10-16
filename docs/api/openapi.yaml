@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: OlivePulse API
-  version: 0.10.0
+  version: 0.11.0
   description: |
     REST API for OlivePulse (OliveSoft). All endpoints live under /api/v1.
     Success responses use { success, data, meta, message }.
@@ -1510,6 +1510,91 @@ paths:
       operationId: workerStatus
       responses:
         '200': { description: '{ healthy, lastRun: { at, status, detail, key } | null, pendingEvents, oldestPendingAt, failedLast24h }' }
+
+  /admin/email-settings:
+    get:
+      tags: [Email]
+      summary: The SMTP settings without the password, and where emails go now (D-64, D-69)
+      operationId: getEmailSettings
+      responses:
+        '200': { description: '{ settings: { fromName, fromAddress, host, port, username, tlsMode, active, hasPassword, passwordReadable } | null, transport: { kind, label }, canStorePassword }' }
+    put:
+      tags: [Email]
+      summary: Save the SMTP settings (password confirmation required)
+      operationId: saveEmailSettings
+      parameters:
+        - { $ref: '#/components/parameters/CsrfHeader' }
+        - { $ref: '#/components/parameters/ReauthHeader' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fromName, fromAddress, host, port, tlsMode, active]
+              properties:
+                fromName: { type: string }
+                fromAddress: { type: string, format: email }
+                host: { type: string }
+                port: { type: integer }
+                username: { type: string, nullable: true }
+                password: { type: string, writeOnly: true, description: 'Only when changing it; empty or missing keeps the stored one' }
+                clearPassword: { type: boolean }
+                tlsMode: { type: string, enum: [STARTTLS, TLS, NONE] }
+                active: { type: boolean }
+      responses:
+        '200': { description: Saved; same shape as GET }
+        '403': { description: REAUTH_REQUIRED }
+  /admin/email-settings/test:
+    post:
+      tags: [Email]
+      summary: Send a test email to your own address
+      operationId: sendTestEmail
+      parameters: [{ $ref: '#/components/parameters/CsrfHeader' }]
+      responses:
+        '200': { description: '{ sent: true, transport, to }' }
+        '400': { description: 'EMAIL_TEST_FAILED with the error code' }
+  /admin/email-status:
+    get:
+      tags: [Email]
+      summary: Email health for System status
+      operationId: emailStatus
+      responses:
+        '200': { description: '{ status: up | down | unknown, transport, lastSentAt, lastFailure, sent24h, failed24h, gaveUp24h }' }
+  /notifications/deliveries:
+    get:
+      tags: [Email]
+      summary: Email log — every send attempt (NOT-003)
+      operationId: listDeliveries
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [SENDING, SENT, FAILED, GAVE_UP, SKIPPED] } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, default: 25, maximum: 100 } }
+      responses:
+        '200': { description: '[{ id, eventCode, recipient, attemptNo, status, errorCode, attemptedAt, sentAt }]' }
+  /notifications/preferences:
+    get:
+      tags: [Notifications]
+      summary: My email choices (D-67)
+      operationId: myPreferences
+      responses:
+        '200': { description: '[{ eventCode, emailAvailable, emailEnabled }]' }
+    put:
+      tags: [Notifications]
+      summary: Save my email choices
+      operationId: saveMyPreferences
+      parameters: [{ $ref: '#/components/parameters/CsrfHeader' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [preferences]
+              properties:
+                preferences: { type: array, items: { type: object, properties: { eventCode: { type: string }, emailEnabled: { type: boolean } } } }
+      responses:
+        '200': { description: '{ saved }' }
 
 components:
   securitySchemes:

@@ -21,6 +21,9 @@ import {
   Notification,
   NotificationOutbox,
   JobExecution,
+  EmailSettings,
+  NotificationDelivery,
+  NotificationPreference,
   initNotificationModels,
 } from './notifications.js';
 
@@ -97,6 +100,8 @@ DailyReportException.belongsTo(User, { as: 'approvedBy', foreignKey: 'approvedBy
 
 // Notifications (Stage 4C)
 Notification.belongsTo(User, { as: 'recipient', foreignKey: 'recipientUserId' });
+Notification.hasMany(NotificationDelivery, { as: 'deliveries', foreignKey: 'notificationId' });
+NotificationDelivery.belongsTo(Notification, { as: 'notification', foreignKey: 'notificationId' });
 
 export {
   sequelize,
@@ -117,6 +122,9 @@ export {
   Notification,
   NotificationOutbox,
   JobExecution,
+  EmailSettings,
+  NotificationDelivery,
+  NotificationPreference,
   Employee,
   User,
   Role,

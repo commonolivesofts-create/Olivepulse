@@ -4,7 +4,8 @@
  * Every WORKER_INTERVAL_SECONDS it:
  *   1. sends queued events from the outbox as in-app notifications (task assigned, completed, …);
  *   2. once per 5-minute slot, checks reminders (due soon, overdue, missing daily updates, escalation);
- *   3. once per day, removes old job records.
+ *   3. sends emails for new notifications (with retries), and warns Admins in the app when email keeps failing;
+ *   4. once per day, removes old job records.
  * It never needs a browser to be open (NOT-001). Several workers can run at once without duplicates.
  *
  * Options:
@@ -16,6 +17,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { env } from './config/env.js';
 import { sequelize } from './database/index.js';
+import { alertAdminsIfEmailFailing, sendPendingEmails } from './jobs/emailSender.js';
 import { dispatchOutbox } from './jobs/outboxDispatcher.js';
 import { runReminders } from './jobs/reminders.js';
 import { housekeeping, runOnce, slotStart } from './jobs/scheduler.js';
@@ -42,7 +44,10 @@ export async function tick({ now = new Date(), manual = false } = {}) {
   const reminders = await runOnce('REMINDERS', key, manual ? now : slot, () => runReminders({ now }));
   const day = now.toISOString().slice(0, 10);
   await runOnce('HOUSEKEEPING', `HOUSEKEEPING:${day}`, new Date(`${day}T00:00:00Z`), () => housekeeping(now));
-  return { sent, reminders };
+  // Emails always use the real time (only reminder checks can pretend, with --now).
+  const emails = await sendPendingEmails({ now: new Date() });
+  await alertAdminsIfEmailFailing({ now: new Date() });
+  return { sent, reminders, emails };
 }
 
 async function main() {
@@ -64,7 +69,12 @@ async function main() {
     busy = true;
     try {
       const result = await tick({ now: pretendNow ?? new Date() });
-      if (result.sent.events || (result.reminders.detail && Object.values(result.reminders.detail).some(Boolean))) {
+      const emailed = result.emails.sent || result.emails.failed;
+      if (
+        result.sent.events ||
+        emailed ||
+        (result.reminders.detail && Object.values(result.reminders.detail).some(Boolean))
+      ) {
         logger.info({ result }, 'Worker round');
       }
     } catch (err) {

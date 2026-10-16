@@ -73,12 +73,16 @@ Source: requirements Section 9 (33 tables), master prompt "Normalized MySQL desi
 | 31 | `notification_outbox` | `event_type`, `aggregate_type`, `aggregate_id`, `event_payload_json`, `event_key` UQ, `available_at`, `dispatched_at` NULL | written in the same transaction as the business change |
 | 32 | `job_executions` | `job_code`, `logical_key` UQ, `scheduled_for`, `started_at`, `finished_at`, `status`, `detail_json` | scheduler lock + idempotency |
 | 33 | `email_settings` | `provider`, `from_name`, `from_address`, `host`, `port`, `username`, `encrypted_secret_ref`, `tls_mode`, `active` | — |
+| 34 ➕ | `notification_preferences` | PK(`user_id`,`event_code`), `email_enabled`, `updated_at` | user 1–N; no row = email on (D-67) |
+
+Built in 4D (migration `20261016235000-create-email.js`): `email_settings`, `notification_deliveries` (UQ(`notification_id`,`channel`,`attempt_no`) so two workers cannot send one email twice) and `notification_preferences`. Email templates are stored in `notification_rules.channel_config_json` (`email`, `emailSubject`, `emailBody`). `encrypted_secret_ref` holds the AES-256-GCM-encrypted SMTP password (`v1:iv:tag:data`); the key is `EMAIL_SECRET_KEY` in `server/.env`, never in the database.
 
 ➕ = column **added** to the spec's table dictionary in Stage 0 — approved in ([D-21](../architecture/open-decisions.md#d-21)):
 
 - `roles.data_scope` — the spec defines scopes (3.2) but no column to store them.
 - `auth_sessions.last_seen_at` — needed to enforce the idle timeout (AUTH-001).
 - `auth_sessions.revoked_reason`, `auth_sessions.device_label`, `permissions.description` — small additions made while building Stage 2A (see [stage-2-tables.md](stage-2-tables.md)).
+- `notification_preferences` (table 34) — NOT-002 asks for personal notification preferences and the spec has no table for them; approved by the product owner on 2026-10-16.
 - `daily_reports.is_late`, `daily_reports.cutoff_at` — DAY-006 says "store lateness"; saving the cutoff that applied at submission keeps old reports correct if the Admin later changes the cutoff time.
 
 ## ER diagrams

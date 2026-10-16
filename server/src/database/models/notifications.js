@@ -23,6 +23,12 @@ export class NotificationRule extends Model {}
 export class Notification extends Model {}
 export class NotificationOutbox extends Model {}
 export class JobExecution extends Model {}
+export class EmailSettings extends Model {}
+export class NotificationDelivery extends Model {}
+export class NotificationPreference extends Model {}
+
+export const DELIVERY_STATUSES = ['SENDING', 'SENT', 'FAILED', 'GAVE_UP', 'SKIPPED'];
+export const TLS_MODES = ['STARTTLS', 'TLS', 'NONE'];
 
 /** @param {import('sequelize').Sequelize} sequelize */
 export function initNotificationModels(sequelize) {
@@ -82,5 +88,44 @@ export function initNotificationModels(sequelize) {
       detailJson: jsonColumn('detailJson'),
     },
     { sequelize, tableName: 'job_executions', modelName: 'JobExecution', updatedAt: false },
+  );
+
+  EmailSettings.init(
+    {
+      id,
+      provider: { type: DataTypes.STRING(30), allowNull: false, defaultValue: 'SMTP' },
+      fromName: { type: DataTypes.STRING(100), allowNull: false },
+      fromAddress: { type: DataTypes.STRING(254), allowNull: false },
+      host: { type: DataTypes.STRING(255), allowNull: false },
+      port: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false },
+      username: { type: DataTypes.STRING(255), allowNull: true },
+      encryptedSecretRef: { type: DataTypes.TEXT, allowNull: true },
+      tlsMode: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'STARTTLS' },
+      active: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+    },
+    { sequelize, tableName: 'email_settings', modelName: 'EmailSettings' },
+  );
+
+  NotificationDelivery.init(
+    {
+      id,
+      notificationId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+      channel: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'EMAIL' },
+      attemptNo: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false },
+      status: { type: DataTypes.STRING(20), allowNull: false },
+      errorCode: { type: DataTypes.STRING(100), allowNull: true },
+      sentAt: { type: DataTypes.DATE(3), allowNull: true },
+      attemptedAt: { type: DataTypes.DATE(3), allowNull: false, defaultValue: DataTypes.NOW },
+    },
+    { sequelize, tableName: 'notification_deliveries', modelName: 'NotificationDelivery', timestamps: false },
+  );
+
+  NotificationPreference.init(
+    {
+      userId: { type: DataTypes.BIGINT.UNSIGNED, primaryKey: true },
+      eventCode: { type: DataTypes.STRING(50), primaryKey: true },
+      emailEnabled: { type: DataTypes.BOOLEAN, allowNull: false },
+    },
+    { sequelize, tableName: 'notification_preferences', modelName: 'NotificationPreference', createdAt: false },
   );
 }

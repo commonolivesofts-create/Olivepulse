@@ -36,6 +36,9 @@ import { CorrectReportPage } from '../features/dailyReports/CorrectReportPage.js
 import { SettingsPage } from '../features/settings/SettingsPage.jsx';
 import { NotificationsPage } from '../features/notifications/NotificationsPage.jsx';
 import { NotificationRulesPage } from '../features/notifications/NotificationRulesPage.jsx';
+import { EmailSettingsPage } from '../features/notifications/EmailSettingsPage.jsx';
+import { DeliveryLogPage } from '../features/notifications/DeliveryLogPage.jsx';
+import { EmailChoicesPage } from '../features/notifications/EmailChoicesPage.jsx';
 import { WorkCalendarPage } from '../features/settings/WorkCalendarPage.jsx';
 import { AuditLogPage } from '../features/audit/AuditLogPage.jsx';
 import { SessionsAdminPage } from '../features/admin/SessionsAdminPage.jsx';
@@ -104,7 +107,14 @@ export const router = createBrowserRouter([
           guarded('projects.update', [{ path: 'projects/:id/edit', element: <EditProjectPage /> }]),
           guarded('access.view', [{ path: 'admin/permissions', element: <PermissionMatrixPage /> }]),
           guarded('settings.view', [{ path: 'admin/settings', element: <SettingsPage /> }]),
-          guarded('notifications.view_own', [{ path: 'notifications', element: <NotificationsPage /> }]),
+          guarded('notifications.view_own', [
+            { path: 'notifications', element: <NotificationsPage /> },
+            { path: 'me/notifications', element: <EmailChoicesPage /> },
+          ]),
+          guarded('email_settings.configure', [{ path: 'admin/email', element: <EmailSettingsPage /> }]),
+          guarded('notifications.view_deliveries', [
+            { path: 'admin/notifications/deliveries', element: <DeliveryLogPage /> },
+          ]),
           guarded('notifications.configure_rules', [
             { path: 'admin/notifications/rules', element: <NotificationRulesPage /> },
           ]),

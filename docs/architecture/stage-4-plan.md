@@ -65,6 +65,38 @@ No table or column was added; 4B reads the 4A tables. The "expected / missing" r
 <a id="d-57"></a>
 **D-57 · Home widget for Managers and Admins** — "Team daily updates": submitted today, still due today, missing today and missing in the last 7 days. Every number opens the monitor with the same filter.
 
+## 4D decisions (✅ confirmed 2026-10-16)
+
+Tables: `email_settings` and `notification_deliveries` exactly as in the blueprint, and **`notification_preferences`** — a new table, **approved by the product owner on 2026-10-16** for NOT-002 personal preferences. Email templates live in the existing `notification_rules.channel_config_json` (no new column). Two rules on existing columns: one email attempt row per notification and attempt number (unique), and CHECK lists for statuses and connection security.
+
+<a id="d-64"></a>
+**D-64 · Where emails go** — checked for every email, so a change applies at once (also in the worker): (1) `MAIL_TRANSPORT=memory` (the tests) always wins; (2) otherwise the SMTP server an Admin saved **and switched on** in Administration → Email; (3) otherwise `MAIL_TRANSPORT` from `server/.env` — in development `file`, so emails are only **saved in `server/.mail`** and nothing is sent. This also applies to invitation and password-reset emails.
+
+<a id="d-65"></a>
+**D-65 · Which notifications are emailed** — by default: new task, task due soon, task overdue, daily update missing and the manager escalation. Not by default (in the app only): task completed, reopened and comments. Per notification the Admin can switch email on or off and edit its subject and text, or reset them to the default.
+
+<a id="d-66"></a>
+**D-66 · Privacy in emails (NOT-003)** — subjects may only use `{{appName}}`; texts may use `{{firstName}}`, `{{link}}`, `{{appName}}` and `{{workDate}}`. Task titles, other people's names, comments and report contents are **never** put in an email — the link opens them after signing in. Each email goes to **one person** (only "To", never a list, never CC/BCC). A fixed footer says why it was sent and links to Email choices.
+
+<a id="d-67"></a>
+**D-67 · Personal email choices (NOT-002)** — My account → Email choices: each person can turn off the email of any notification for themselves (default: on). In-app notifications always stay on. An email the Admin switched off for everyone cannot be switched on by a person.
+
+<a id="d-68"></a>
+**D-68 · Sending and retries (NOT-003)** — the worker sends the emails (every 30 s). A failed email is tried again after **1, 5, 30 and 120 minutes**; after 5 failed tries it is marked *Gave up*. Every try is logged (Administration → Email → Email log). Emails not sent on purpose are logged as *Not sent* with the reason. Only notifications from the last 48 hours are emailed, so switching email on never sends a backlog. Two workers can never send the same email twice.
+
+<a id="d-69"></a>
+**D-69 · Email security and health (AUTH-004)** — the SMTP password is encrypted (AES-256-GCM) with `EMAIL_SECRET_KEY` from `server/.env`, never sent back to the browser, never logged or audited. Saving the email settings needs a **password confirmation** (as D-15). *Send test email* goes to the Admin's **own** address only. System status shows email as *Sending*, *Failing* or *No emails yet* with the last success and failure. When the **last 3 attempts all failed**, every Admin gets an in-app alert (at most once every 6 hours) — not an email, because email is what is broken.
+
+## Who may do what (4D)
+
+| Action | Admin | Manager | Employee |
+|---|---|---|---|
+| Email server, test email (`email_settings.configure`) | ✅ (password confirmation to save) | ❌ | ❌ |
+| Email log (`notifications.view_deliveries`) | ✅ | ❌ | ❌ |
+| Email health on System status (`system.view_status`) | ✅ | ❌ | ❌ |
+| Email templates (`notifications.configure_rules`) | ✅ | ❌ | ❌ |
+| Own email choices (`notifications.view_own`) | ✅ | ✅ | ✅ |
+
 ## 4C decisions (✅ confirmed 2026-10-16)
 
 Four blueprint tables are added exactly as listed (`notification_rules`, `notifications`, `notification_outbox`, `job_executions`); no column was added. `notification_rules.grace_minutes` stays unused: the grace period already lives in the reporting policy (D-46), so there is one place to set it. How the worker works and how to test it: [worker guide](../deployment/worker.md).

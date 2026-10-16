@@ -17,6 +17,16 @@ What it does, every 30 seconds (`WORKER_INTERVAL_SECONDS` in `server/.env`):
 2. once per **5-minute slot**, checks reminders: tasks due soon, overdue tasks, missing daily updates and — if switched on — the escalation to the manager. Each slot is recorded in `job_executions`;
 3. once a day, deletes job records and sent events older than 30 days (notifications themselves are kept).
 
+## Email (Stage 4D)
+
+The worker also sends the **emails**. Where they go (decision D-64):
+
+- **Development (default):** `MAIL_TRANSPORT=file` in `server/.env` — every email is saved as an `.eml` file in `server/.mail/` (double-click to open it in Outlook or Mail). Nothing leaves your computer.
+- **Real sending:** Administration → **Email** → fill in your SMTP server, tick *Send real emails with this server* and save (it asks for your password). From then on, emails really go out. Untick it to go back to the `server/.mail` folder.
+- Saving an SMTP password needs `EMAIL_SECRET_KEY` in `server/.env` (see `.env.example`). Keep the same value: if it changes, type the SMTP password again.
+
+Failed emails are retried after 1, 5, 30 and 120 minutes; Administration → Email → **Email log** shows every try, and System status shows whether email is working.
+
 ## Starting it (a third terminal)
 
 Keep the API (terminal 1: `cd server`, `npm run dev`) and the web app (terminal 2: `cd client`, `npm run dev`) running, and open **terminal 3**:

@@ -32,6 +32,8 @@ export default defineConfig({
       CLIENT_ORIGIN: 'http://localhost:5173',
       // Emails are kept in memory (see sentMail in mail.service.js), never written or sent.
       MAIL_TRANSPORT: 'memory',
+      // Test-only key for the encrypted SMTP password (32 bytes of zeros, base64).
+      EMAIL_SECRET_KEY: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=',
     },
   },
 });

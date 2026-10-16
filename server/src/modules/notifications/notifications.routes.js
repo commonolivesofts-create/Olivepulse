@@ -6,6 +6,7 @@ import {
   JobExecution,
   Notification,
   NotificationOutbox,
+  NotificationPreference,
   NotificationRule,
 } from '../../database/models/index.js';
 import { EVENT_CODES } from '../../database/models/notifications.js';
@@ -13,6 +14,7 @@ import { requirePermission } from '../../middleware/authenticate.js';
 import { validate } from '../../middleware/validate.js';
 import { recordAudit } from '../../services/audit.service.js';
 import { notificationLink } from '../../services/notifications.service.js';
+import { DEFAULT_EMAILS, templateErrors } from '../../services/emailTemplates.js';
 import { AppError } from '../../utils/AppError.js';
 import { sendSuccess } from '../../utils/response.js';
 
@@ -37,8 +39,20 @@ const ruleSchema = {
       leadMinutes: minutes,
       escalationMinutes: minutes,
       notifyManager: z.boolean(),
+      // Email (4D, D-65): on/off and the template; resetEmail puts the default text back.
+      email: z.boolean(),
+      emailSubject: z.string().trim().min(1, 'Enter a subject.').max(150, 'Use at most 150 characters.'),
+      emailBody: z.string().trim().min(1, 'Enter the email text.').max(4000, 'Use at most 4000 characters.'),
+      resetEmail: z.boolean(),
     })
     .partial()
+    .strict(),
+};
+const preferencesSchema = {
+  body: z
+    .object({
+      preferences: z.array(z.object({ eventCode: z.enum(EVENT_CODES), emailEnabled: z.boolean() }).strict()).max(20),
+    })
     .strict(),
 };
 
@@ -58,6 +72,9 @@ const presentRule = (rule) => ({
   leadMinutes: rule.leadMinutes,
   escalationMinutes: rule.escalationMinutes,
   notifyManager: Boolean(rule.channelConfigJson?.notifyManager),
+  email: Boolean(rule.channelConfigJson?.email),
+  emailSubject: rule.channelConfigJson?.emailSubject ?? DEFAULT_EMAILS[rule.eventCode]?.subject ?? '',
+  emailBody: rule.channelConfigJson?.emailBody ?? DEFAULT_EMAILS[rule.eventCode]?.body ?? '',
 });
 
 /** /notifications (Stage 4C): your inbox, the reminder rules (Admin) and the worker status. */
@@ -108,6 +125,41 @@ export function createNotificationsRouter() {
     sendSuccess(res, { data: { marked: count }, message: count ? 'All marked as read.' : 'Nothing new.' });
   });
 
+  // ---------- My email preferences (NOT-002, D-67) ----------
+  router.get('/notifications/preferences', requirePermission('notifications.view_own'), async (req, res) => {
+    const [rules, mine] = await Promise.all([
+      NotificationRule.findAll(),
+      NotificationPreference.findAll({ where: { userId: req.auth.user.id } }),
+    ]);
+    const byCode = new Map(rules.map((r) => [r.eventCode, r]));
+    const prefs = new Map(mine.map((p) => [p.eventCode, p.emailEnabled]));
+    sendSuccess(res, {
+      data: EVENT_CODES.filter((code) => byCode.has(code)).map((code) => {
+        const rule = byCode.get(code);
+        return {
+          eventCode: code,
+          // The company decides whether an email exists at all; the person can only turn it off for themselves.
+          emailAvailable: Boolean(rule.enabled) && Boolean(rule.channelConfigJson?.email),
+          emailEnabled: prefs.has(code) ? Boolean(prefs.get(code)) : true,
+        };
+      }),
+    });
+  });
+
+  router.put(
+    '/notifications/preferences',
+    requirePermission('notifications.view_own'),
+    validate(preferencesSchema),
+    async (req, res) => {
+      await sequelize.transaction(async (transaction) => {
+        for (const { eventCode, emailEnabled } of v(req).body.preferences) {
+          await NotificationPreference.upsert({ userId: req.auth.user.id, eventCode, emailEnabled }, { transaction });
+        }
+      });
+      sendSuccess(res, { data: { saved: v(req).body.preferences.length }, message: 'Your email choices are saved.' });
+    },
+  );
+
   // ---------- Reminder rules (Admin) ----------
   router.get('/notifications/settings/rules', requirePermission('notifications.configure_rules'), async (req, res) => {
     const rules = await NotificationRule.findAll();
@@ -130,9 +182,30 @@ export function createNotificationsRouter() {
       if (body.enabled !== undefined) changes.enabled = body.enabled;
       if (body.leadMinutes !== undefined) changes.leadMinutes = body.leadMinutes;
       if (body.escalationMinutes !== undefined) changes.escalationMinutes = body.escalationMinutes;
-      if (body.notifyManager !== undefined) {
-        changes.channelConfigJson = { ...(rule.channelConfigJson ?? {}), notifyManager: body.notifyManager };
+      // Everything else lives in channel_config_json (no extra columns).
+      const config = { ...(rule.channelConfigJson ?? {}) };
+      if (body.notifyManager !== undefined) config.notifyManager = body.notifyManager;
+      if (body.email !== undefined) config.email = body.email;
+      if (body.resetEmail) {
+        config.emailSubject = DEFAULT_EMAILS[params.eventCode].subject;
+        config.emailBody = DEFAULT_EMAILS[params.eventCode].body;
+      } else {
+        if (body.emailSubject !== undefined) config.emailSubject = body.emailSubject;
+        if (body.emailBody !== undefined) config.emailBody = body.emailBody;
       }
+      const errors = templateErrors({
+        subject: config.emailSubject ?? DEFAULT_EMAILS[params.eventCode].subject,
+        body: config.emailBody ?? DEFAULT_EMAILS[params.eventCode].body,
+      });
+      if (Object.keys(errors).length) {
+        throw new AppError(
+          400,
+          'VALIDATION_ERROR',
+          'Some fields are not valid.',
+          Object.entries(errors).map(([field, message]) => ({ field, message })),
+        );
+      }
+      changes.channelConfigJson = config;
       await sequelize.transaction(async (transaction) => {
         await rule.update(changes, { transaction });
         const after = presentRule(rule);

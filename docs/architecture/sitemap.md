@@ -112,13 +112,14 @@ Reporting-requirement controls (INHERIT / REQUIRED / EXEMPT with the effective r
 
 All analytics pages share the date presets (Today, This Week, This Month, Last Month, Custom) and export to CSV with `reports.export`.
 
-### Notifications — Stage 4 (✅ inbox, bell and rules in 4C; delivery monitor in 4D)
+### Notifications — Stage 4 (✅ inbox, bell and rules in 4C; email log, templates and email choices in 4D)
 
 | Page | URL | Access | Perm |
 |---|---|---|---|
 | My notifications | `/notifications` | All | `notifications.view_own` |
-| Rules (templates in 4D) | `/admin/notifications/rules` | A | `notifications.configure_rules` |
-| Delivery monitor | `/admin/notifications/deliveries` | A | `notifications.view_deliveries` |
+| Rules and email templates | `/admin/notifications/rules` | A | `notifications.configure_rules` |
+| My email choices | `/me/notifications` | All | `notifications.view_own` |
+| Email log (delivery monitor) | `/admin/notifications/deliveries` | A | `notifications.view_deliveries` |
 
 ### Administration
 
@@ -130,7 +131,7 @@ All analytics pages share the date presets (Today, This Week, This Month, Last M
 | System status (API + database) | `/system/status` | A | `system.view_status` | 2 ✅ |
 | Company settings and reporting policy | `/admin/settings` | A | `settings.view` / `settings.configure` | 4 ✅ |
 | Work calendar (workdays, holidays, time zone) | `/admin/work-calendar` | A | `work_calendar.configure` | 4 ✅ |
-| Mail setup + test email | `/admin/email` | A | `email_settings.configure` | 4 |
+| Mail setup + test email | `/admin/email` | A | `email_settings.configure` | 4 ✅ |
 
 ### My account — Stage 2
 

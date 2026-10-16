@@ -124,9 +124,9 @@ Rules enforced by the server (built in 2C):
 
 | Permission | Meaning | Admin | Manager | Employee |
 |---|---|---|---|---|
-| `notifications.view_own` | Own inbox, mark read | ✅ | ✅ | ✅ |
-| `notifications.configure_rules` | Reminder rules (4C); email templates (4D) | ✅ | ❌ | ❌ |
-| `notifications.view_deliveries` | Delivery monitor (seeded in 4D) | ✅ | ❌ | ❌ |
+| `notifications.view_own` | Own inbox, mark read, own email choices | ✅ | ✅ | ✅ |
+| `notifications.configure_rules` | Reminder rules and email templates | ✅ | ❌ | ❌ |
+| `notifications.view_deliveries` | Email log (every send attempt) | ✅ | ❌ | ❌ |
 
 ### Module: Reports and analytics (Stage 5)
 
@@ -141,7 +141,7 @@ Rules enforced by the server (built in 2C):
 |---|---|---|---|---|
 | `settings.view` / `settings.configure` | Company profile, reporting policy | ✅ | ❌ | ❌ |
 | `work_calendar.configure` | Workdays, holidays, time zone | ✅ | ❌ | ❌ |
-| `email_settings.configure` | SMTP setup and test email | ✅ | ❌ | ❌ |
+| `email_settings.configure` | SMTP setup (password confirmation to save) and test email to yourself | ✅ | ❌ | ❌ |
 
 ## What gets audited
 

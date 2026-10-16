@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { InboxItem, InboxList } from '../../components/ui/InboxList.jsx';
-import { RULE_TEXT } from './notificationLabels.js';
+import { DELIVERY_STATUS, RULE_TEXT, SKIP_REASONS } from './notificationLabels.js';
 
 describe('InboxList', () => {
   it('marks unread items for screen readers and opens an item on click or Enter', async () => {
@@ -37,5 +37,14 @@ describe('reminder rule texts', () => {
     expect(RULE_TEXT.TASK_DUE_SOON.lead).toBe(true);
     expect(RULE_TEXT.DAILY_REPORT_ESCALATION.escalation).toBe(true);
     expect(RULE_TEXT.TASK_OVERDUE.manager).toBe(true);
+  });
+});
+
+describe('email labels (4D)', () => {
+  it('names every delivery result and explains skip reasons in words', () => {
+    expect(Object.keys(DELIVERY_STATUS).sort()).toEqual(['FAILED', 'GAVE_UP', 'SENDING', 'SENT', 'SKIPPED']);
+    expect(DELIVERY_STATUS.GAVE_UP.tone).toBe('danger');
+    expect(SKIP_REASONS.PREFERENCE_OFF).toMatch(/chose no email/);
+    expect(SKIP_REASONS.EAUTH).toMatch(/user name or password/);
   });
 });

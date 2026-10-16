@@ -33,7 +33,7 @@ export function ConfirmPasswordDialog({ onConfirmed, onCancel }) {
       open
       onClose={onCancel}
       title="Confirm your password"
-      description="Changing roles or permissions needs your password. You won't be asked again for 15 minutes."
+      description="This change needs your password (roles, permissions, email server). You won't be asked again for 15 minutes."
       footer={
         <>
           <Button variant="secondary" onClick={onCancel} disabled={checking}>

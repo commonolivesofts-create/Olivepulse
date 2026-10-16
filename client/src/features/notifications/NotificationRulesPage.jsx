@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { BellRing, Save } from 'lucide-react';
+import { BellRing, RotateCcw, Save } from 'lucide-react';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Checkbox } from '../../components/ui/Checkbox.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
 import { Panel } from '../../components/ui/Panel.jsx';
 import { Spinner } from '../../components/ui/Spinner.jsx';
+import { TextAreaField } from '../../components/ui/TextAreaField.jsx';
 import { TextField } from '../../components/ui/TextField.jsx';
 import { useApiData } from '../../hooks/useApiData.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
@@ -36,7 +37,7 @@ export function NotificationRulesPage() {
     <>
       <PageHeader
         title="Reminders and alerts"
-        description="In-app notifications sent by the background worker. Email follows in a later stage."
+        description="Sent by the background worker in the app, and by email where switched on. People can turn emails off for themselves."
       />
       {loading && !rules && <Spinner />}
       {error && <Alert tone="error">{error.message}</Alert>}
@@ -65,29 +66,40 @@ function RuleForm({ rule, onSaved }) {
     leadMinutes: rule.leadMinutes ?? '',
     escalationMinutes: rule.escalationMinutes ?? '',
     notifyManager: rule.notifyManager,
+    email: rule.email,
+    emailSubject: rule.emailSubject,
+    emailBody: rule.emailBody,
   });
   const [errors, setErrors] = useState({});
   const [flash, setFlash] = useState(null);
   const [saving, setSaving] = useState(false);
 
-  const save = async (event) => {
-    event.preventDefault();
+  const submit = async (extra = {}) => {
     setSaving(true);
     setErrors({});
     setFlash(null);
-    const body = { enabled: values.enabled };
+    const body = { enabled: values.enabled, email: values.email, ...extra };
+    if (!extra.resetEmail) {
+      body.emailSubject = values.emailSubject;
+      body.emailBody = values.emailBody;
+    }
     if (text.lead) body.leadMinutes = Number(values.leadMinutes);
     if (text.escalation) body.escalationMinutes = Number(values.escalationMinutes);
     if (text.manager) body.notifyManager = values.notifyManager;
     try {
       const { data, message } = await saveRule(rule.eventCode, body);
       onSaved(data);
+      setValues((prev) => ({ ...prev, emailSubject: data.emailSubject, emailBody: data.emailBody }));
       setFlash({ tone: 'success', message });
     } catch (err) {
       setErrors(err.fieldErrors ?? {});
       setFlash({ tone: 'error', message: err.message });
     }
     setSaving(false);
+  };
+  const save = (event) => {
+    event.preventDefault();
+    submit();
   };
 
   return (
@@ -134,10 +146,41 @@ function RuleForm({ rule, onSaved }) {
               onChange={(notifyManager) => setValues((prev) => ({ ...prev, notifyManager }))}
             />
           )}
-          <div>
+          <Checkbox
+            label="Also send by email"
+            checked={values.email}
+            onChange={(email) => setValues((prev) => ({ ...prev, email }))}
+          />
+          {values.email && (
+            <>
+              <TextField
+                label="Email subject"
+                value={values.emailSubject}
+                onChange={(e) => setValues((prev) => ({ ...prev, emailSubject: e.target.value }))}
+                error={errors.emailSubject}
+                maxLength={150}
+                hint="Only {{appName}} can be used here, so subjects never show private details."
+              />
+              <TextAreaField
+                label="Email text"
+                value={values.emailBody}
+                onChange={(e) => setValues((prev) => ({ ...prev, emailBody: e.target.value }))}
+                error={errors.emailBody}
+                maxLength={4000}
+                rows={5}
+                hint="You can use {{firstName}}, {{link}}, {{appName}} and {{workDate}}. Task names and other people are never put in emails."
+              />
+            </>
+          )}
+          <div className="flex flex-wrap gap-2">
             <Button type="submit" variant="secondary" icon={Save} loading={saving}>
               Save
             </Button>
+            {values.email && (
+              <Button variant="ghost" icon={RotateCcw} onClick={() => submit({ resetEmail: true })} disabled={saving}>
+                Reset email text
+              </Button>
+            )}
           </div>
         </div>
       </Panel>

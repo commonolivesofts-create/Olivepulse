@@ -44,3 +44,27 @@ export const RULE_TEXT = {
     escalation: true,
   },
 };
+
+/** Email attempt results in the email log (NOT-003). */
+export const DELIVERY_STATUS = {
+  SENT: { label: 'Sent', tone: 'success' },
+  SENDING: { label: 'Sending', tone: 'info' },
+  FAILED: { label: 'Failed — will retry', tone: 'warning' },
+  GAVE_UP: { label: 'Gave up', tone: 'danger' },
+  SKIPPED: { label: 'Not sent', tone: 'neutral' },
+};
+
+/** Why an email was not sent, or a known error. */
+export const SKIP_REASONS = {
+  EMAIL_OFF: 'Email is off for this notification',
+  PREFERENCE_OFF: 'The person chose no email for this',
+  RECIPIENT_INACTIVE: 'The person is inactive',
+  INTERRUPTED: 'The worker stopped while sending',
+  EAUTH: 'The mail server refused the user name or password (EAUTH)',
+  ECONNECTION: 'Could not connect to the mail server (ECONNECTION)',
+  ETIMEDOUT: 'The mail server did not answer in time (ETIMEDOUT)',
+  ESOCKET: 'The connection to the mail server failed — check the server, port and security (ESOCKET)',
+  EDNS: 'The mail server name could not be found (EDNS)',
+  EENVELOPE: 'The mail server refused the sender or recipient address (EENVELOPE)',
+  EMESSAGE: 'The mail server refused the message (EMESSAGE)',
+};

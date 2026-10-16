@@ -1,4 +1,5 @@
 import { apiRequest } from '../../services/apiClient.js';
+import { reauthHeader } from '../auth/reauthStore.js';
 
 const toQuery = (params) => {
   const search = new URLSearchParams();
@@ -22,3 +23,15 @@ export const fetchRules = (signal) => apiRequest('/notifications/settings/rules'
 export const saveRule = (eventCode, body) =>
   apiRequest(`/notifications/settings/rules/${eventCode}`, { method: 'PATCH', body });
 export const fetchWorkerStatus = (signal) => apiRequest('/admin/worker-status', { signal });
+
+// Email (4D)
+export const fetchEmailSettings = (signal) => apiRequest('/admin/email-settings', { signal });
+/** Needs a password confirmation token (D-15). */
+export const saveEmailSettings = (body, reauthToken) =>
+  apiRequest('/admin/email-settings', { method: 'PUT', body, headers: reauthHeader(reauthToken) });
+export const sendTestEmail = () => apiRequest('/admin/email-settings/test', { method: 'POST' });
+export const fetchEmailStatus = (signal) => apiRequest('/admin/email-status', { signal });
+export const listDeliveries = (params, signal) => apiRequest(`/notifications/deliveries${toQuery(params)}`, { signal });
+export const fetchPreferences = (signal) => apiRequest('/notifications/preferences', { signal });
+export const savePreferences = (preferences) =>
+  apiRequest('/notifications/preferences', { method: 'PUT', body: { preferences } });

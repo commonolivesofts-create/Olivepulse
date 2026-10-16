@@ -22,7 +22,7 @@ Update the Status column at the end of every stage.
 | AUTH-001 | Login, logout, idle/absolute expiry, password change, session revocation, secure cookies, hashing, audit, rate limits | 4.2 | P0 | 2 | ✅ (2A) |
 | AUTH-002 | Forgot/reset password: uniform response, hashed single-use short-lived tokens, sessions invalidated | 4.2 | P0 | 2 | ✅ (2B) |
 | AUTH-003 | Role changes and sensitive updates: server-side authZ, old/new logged, optional reauth/MFA | 4.2 | P0 | 2 | ✅ (2C: password confirmation; MFA planned for Stage 5) |
-| AUTH-004 | SMTP credentials encrypted, never revealed; test email; health visibility | 4.2 | P0 | 4 | ⬜ |
+| AUTH-004 | SMTP credentials encrypted, never revealed; test email; health visibility | 4.2 | P0 | 4 | ✅ (4D, D-69) |
 | PRJ-001 | Create/view/edit/archive projects | 4.3 | P0 | 3 | ✅ (3A) |
 | PRJ-002 | Project members and member roles, separate from company RBAC | 4.3 | P0 | 3 | ✅ (3A) |
 | PRJ-003 | Project screen: tasks, counts, due workload, recent updates (scoped) | 4.3 | P0 | 3 | ✅ (3A screen; 3C task list, counts, due workload, recent updates — D-40) |
@@ -41,8 +41,8 @@ Update the Status column at the end of every stage.
 | DAY-006 | Draft/submitted, timestamps, lateness, revisions; edit window; admin correction with reason | 5.1 | P0 | 4 | ✅ (4A, D-49, D-50; Admin correction 4B, D-55) |
 | DAY-007 | Missing computed per expected work date; excused/non-working excluded | 5.1 | P0 | 4 | ✅ (4A own days; 4B team monitor and person days — one shared rule) |
 | NOT-001 | Background worker, persistent run records, idempotent scheduling | 5.2 | P0 | 4 | ✅ (4C, D-62: `npm run worker`, `job_executions`, outbox, idempotency keys) |
-| NOT-002 | In-app inbox, unread counts, deep links, mark read, email channel, preferences, templates | 5.2 | P0/P1 | 4 | 🟡 inbox, bell, deep links, mark read (4C, D-63); email, preferences, templates in 4D |
-| NOT-003 | Delivery failures logged and retried; admin health alerts; no private data in subjects | 5.2 | P0 | 4 | ⬜ (decided: D-6) |
+| NOT-002 | In-app inbox, unread counts, deep links, mark read, email channel, preferences, templates | 5.2 | P0/P1 | 4 | ✅ (4C in-app; 4D email, templates, personal email choices) |
+| NOT-003 | Delivery failures logged and retried; admin health alerts; no private data in subjects | 5.2 | P0 | 4 | ✅ (4D, D-66, D-68, D-69) |
 | NOT-EVT† | Event table: assigned, completed/reopened, due soon, overdue, missing report, escalation — with dedup keys | 5.2 | P0/P1 | 3–4 | ⬜ (decided: D-5) |
 | RPT-001 | Date presets with consistent time-zone boundaries | 6.3 | P0 | 5 | ⬜ |
 | RPT-002 | Drill-down, sorting, stable pagination, CSV export (XLSX/PDF P1) | 6.3 | P0/P1 | 5 | ⬜ (decided: D-7) |
@@ -126,7 +126,7 @@ Update the Status column at the end of every stage.
 | AC-04 | Employee can only self-assign, even with forged API input | 3 | ✅ (3B tests) |
 | AC-05 | Tasks without a project work end-to-end | 3–4 | 🟡 create/edit/complete (3B); reporting in Stage 4 |
 | AC-06 | Project-linked tasks in project views; unlinking keeps history | 3 | ✅ (3B history; 3C project task list) |
-| AC-07 | Due/overdue/complete notifications once per event key | 4 | ✅ (in-app, 4C tests); email in 4D |
+| AC-07 | Due/overdue/complete notifications once per event key | 4 | ✅ (4C in-app, 4D email — tests) |
 | AC-08 | Admin sets cutoff/workdays/time zone and employee override (create + edit) | 2 (override) + 4 | ✅ (2B override; 4A policy and calendar) |
 | AC-09 | Missing-report alert; duplicate scheduler run never duplicates | 4 | ✅ (4C tests) |
 | AC-10 | Submitted/exempt/excused/non-working days not counted as missing | 4 | ✅ (4A tests) |

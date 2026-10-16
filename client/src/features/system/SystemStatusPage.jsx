@@ -1,14 +1,17 @@
-import { Activity, Cog, Database, Monitor, RefreshCw, Server } from 'lucide-react';
+import { Activity, Cog, Database, Mail, Monitor, RefreshCw, Server } from 'lucide-react';
 import { StatusRow } from '../../components/StatusRow.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
 import { Panel } from '../../components/ui/Panel.jsx';
 import { useReadiness } from './useReadiness.js';
 import { useApiData } from '../../hooks/useApiData.js';
-import { fetchWorkerStatus } from '../notifications/notificationsApi.js';
+import { fetchEmailStatus, fetchWorkerStatus } from '../notifications/notificationsApi.js';
+import { SKIP_REASONS } from '../notifications/notificationLabels.js';
+import { LinkButton } from '../../components/ui/LinkButton.jsx';
 import { formatDateTime } from '../../utils/format.js';
 
 const loadWorker = (signal) => fetchWorkerStatus(signal);
+const loadEmail = (signal) => fetchEmailStatus(signal);
 
 const timeFormat = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
@@ -67,6 +70,7 @@ export function SystemStatusPage() {
       </Panel>
 
       <WorkerStatus />
+      <EmailStatus />
     </>
   );
 }
@@ -104,6 +108,49 @@ function WorkerStatus() {
             : 'Not running (no run in the last 15 minutes). Start it in a separate terminal: cd server, then npm run worker.'}
           {data.failedLast24h > 0 &&
             ` ${data.failedLast24h} failed runs in the last 24 hours — see the worker terminal.`}
+        </p>
+      )}
+    </Panel>
+  );
+}
+
+/** Email health (NOT-003): where emails go, and whether the last ones were sent. */
+function EmailStatus() {
+  const { data, error, reload } = useApiData(loadEmail);
+  const status = error ? 'unknown' : !data ? 'checking' : data.status;
+  const labels = { up: 'Sending', down: 'Failing', unknown: 'No emails yet' };
+  return (
+    <Panel
+      title="Email"
+      icon={Mail}
+      bodyClassName=""
+      className="mt-4"
+      actions={
+        <>
+          <LinkButton to="/admin/email" icon={Mail}>
+            Email settings
+          </LinkButton>
+          <Button variant="secondary" icon={RefreshCw} onClick={reload}>
+            Check again
+          </Button>
+        </>
+      }
+    >
+      <ul className="divide-y divide-line" aria-live="polite">
+        <StatusRow
+          icon={Mail}
+          name="Email delivery"
+          description={data?.transport.label ?? 'Checking…'}
+          status={status === 'unknown' && data ? 'unknown' : status}
+          label={data ? labels[data.status] : undefined}
+          extra={data?.lastSentAt ? `Last sent ${formatDateTime(data.lastSentAt)}` : undefined}
+        />
+      </ul>
+      {data && (
+        <p className="border-t border-line px-4 py-2 text-[13px] text-ink-muted">
+          Last 24 hours: {data.sent24h} sent, {data.failed24h} failed (will retry), {data.gaveUp24h} given up.
+          {data.lastFailure &&
+            ` Last failure ${formatDateTime(data.lastFailure.at)}: ${SKIP_REASONS[data.lastFailure.errorCode] ?? data.lastFailure.errorCode}.`}
         </p>
       )}
     </Panel>

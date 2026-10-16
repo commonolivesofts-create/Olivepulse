@@ -51,6 +51,8 @@ export function notificationLink(entityType, entityId) {
       return `/daily-updates/day/${entityId}`;
     case 'employee_days':
       return `/daily-updates/people/${entityId}`;
+    case 'email_settings':
+      return '/admin/email';
     default:
       return null;
   }

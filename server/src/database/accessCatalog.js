@@ -275,6 +275,36 @@ export const STAGE_4C_ROLE_GRANTS = {
   EMPLOYEE: ['notifications.view_own'],
 };
 
+/** Stage 4D: email server set-up and the delivery log (Admin only). Seeded by …-email-catalog.js. */
+export const STAGE_4D_MODULES = [
+  {
+    code: 'notifications',
+    title: 'Notifications',
+    sortOrder: 50,
+    resources: [
+      {
+        code: 'notifications',
+        type: 'PAGE',
+        label: 'Notifications',
+        actions: { view_deliveries: 'See the email delivery log' },
+      },
+    ],
+  },
+  {
+    code: 'settings',
+    title: 'Company settings',
+    sortOrder: 70,
+    resources: [
+      {
+        code: 'email_settings',
+        type: 'PAGE',
+        label: 'Email server',
+        actions: { configure: 'Set up the email server and send a test email' },
+      },
+    ],
+  },
+];
+
 /**
  * Which permissions the permission matrix may turn on for each non-Admin role
  * (docs/architecture/roles-and-access.md: the defaults plus the ones marked "G" = can be granted).

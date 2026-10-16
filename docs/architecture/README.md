@@ -14,6 +14,7 @@ Stage 0 turns the requirements into concrete plans before any business code is w
 | [Site map](sitemap.md) | Every page, its URL, who sees it and which stage builds it |
 | [API inventory](../api/api-inventory.md) | Every route with its permission and data-scope rule |
 | [Risk log](risk-log.md) | What could go wrong and how we prevent it |
+| [Future ideas](future-ideas.md) | Improvements noticed while building, not planned yet |
 | [Open decisions](open-decisions.md) | Decisions D-1…D-21 (Section 12.2 + gaps found in Stage 0) — all approved |
 | [Stage 2 file plan](stage-2-file-plan.md) | Every file Stage 2 will create or change |
 

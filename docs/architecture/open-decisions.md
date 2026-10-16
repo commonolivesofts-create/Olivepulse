@@ -80,6 +80,8 @@ Every move is saved in the status history with who, when and why.
 
 **D-58 to D-63** (what creates notifications, task reminders, reminder rules, missing-update reminder and escalation, the worker, inbox and bell) are listed in [stage-4-plan.md](stage-4-plan.md#d-58). ✅ Confirmed by the product owner on 2026-10-16, as built in 4C.
 
+**D-64 to D-69** (where emails go, which notifications are emailed, privacy in emails, personal email choices, sending and retries, email security and health) are listed in [stage-4-plan.md](stage-4-plan.md#d-64). ✅ Confirmed by the product owner on 2026-10-16, as built in 4D. The new table `notification_preferences` was approved on 2026-10-16.
+
 ## Gaps found in Stage 0
 
 <a id="d-9"></a>
