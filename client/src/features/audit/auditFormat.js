@@ -44,6 +44,15 @@ const ACTION_LABELS = {
   TASK_COMMENT_ADDED: 'Comment added',
   TASK_COMMENT_EDITED: 'Comment edited',
   TASK_COMMENT_DELETED: 'Comment deleted',
+  DAILY_REPORT_SUBMITTED: 'Daily report submitted',
+  DAILY_REPORT_EDITED: 'Daily report changed',
+  REPORTING_POLICY_CHANGED: 'Reporting policy changed',
+  WORK_CALENDAR_CREATED: 'Work calendar set up',
+  WORK_CALENDAR_CHANGED: 'Work calendar changed',
+  HOLIDAY_ADDED: 'Holiday added',
+  HOLIDAY_REMOVED: 'Holiday removed',
+  DAYS_EXCUSED: 'Days excused',
+  EXCUSED_DAY_REMOVED: 'Excused day removed',
 };
 
 const FAILURE_ACTIONS = new Set(['LOGIN_FAILED', 'REAUTH_FAILED', 'INVITATION_FAILED']);
@@ -56,6 +65,8 @@ const SECURITY_ACTIONS = new Set([
   'PASSWORD_RESET_COMPLETED',
   'PROJECT_OWNER_CHANGED',
   'PROJECT_ARCHIVED',
+  'REPORTING_POLICY_CHANGED',
+  'WORK_CALENDAR_CHANGED',
 ]);
 
 export function actionLabel(action) {

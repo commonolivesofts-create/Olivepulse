@@ -15,6 +15,7 @@ import { createEmployeesRouter } from './modules/employees/employees.routes.js';
 import { createAccessRouter } from './modules/access/access.routes.js';
 import { createProjectsRouter } from './modules/projects/projects.routes.js';
 import { createTasksRouter } from './modules/tasks/tasks.routes.js';
+import { createDailyReportsRouter } from './modules/dailyReports/dailyReports.routes.js';
 import { createAuditRouter } from './modules/audit/audit.module.js';
 import { createAdminSessionsRouter } from './modules/admin/sessions.module.js';
 
@@ -58,6 +59,7 @@ export function createApp({
   api.use(createEmployeesRouter());
   api.use(createProjectsRouter());
   api.use(createTasksRouter());
+  api.use(createDailyReportsRouter());
   app.use('/api/v1', api);
 
   app.use(notFound);

@@ -1,0 +1,56 @@
+# Stage 4 plan — Daily reporting and alerts
+
+Source: requirements 5.1 (DAY-001…007), 5.2 (reminder rules, NOT-001…003), 5.3 (workday logic), 4.2 AUTH-004, 6.1, AC-07…AC-10; decisions D-1, D-2, D-3, D-5, D-6, D-11, D-12.
+
+## Split into checkpoints
+
+| Part | Contents | Tables |
+|---|---|---|
+| **4A — Policy, calendar and my daily report** | Reporting policy settings with change history (DAY-001), the company work calendar (time zone, working weekdays, holidays — D-1), excused days register, which dates are expected (DAY-003, DAY-007, 5.3), Today's report with entries / "no work" / submit (DAY-004, DAY-005), lateness, edit window and revisions (DAY-006, D-3), my history with missing days, home "Today's update" widget | `work_calendars`, `work_calendar_days`, `calendar_holidays`, `daily_reports`, `daily_report_entries`, `daily_report_revisions`, `daily_report_exceptions` |
+| **4B — Team oversight** | Team submission monitor (missing / late / excused / submitted, scoped), managers and Admins reading reports in scope, Admin correction after the edit window with a visible reason (D-3), manager and Admin home compliance widgets | — (uses 4A tables) |
+| **4C — Notifications** | Background worker (separate process), `job_executions` scheduler lock and idempotency (NOT-001), transactional outbox, in-app inbox with unread count and bell (NOT-002), task events (assigned, reassigned, completed, reopened, due soon, overdue — D-35), missing-report reminder and optional escalation (5.3, D-2, D-5), reminder rules screen | `notification_rules`, `notifications`, `notification_outbox`, `job_executions` |
+| **4D — Email** | SMTP settings stored encrypted in the database, never shown again, with a test email (AUTH-004, D-6); email channel with retries and backoff, delivery monitor, configuration health alerts (NOT-003), templates | `notification_deliveries`, `email_settings` |
+
+Each part ends with a test stop and a commit. Missing-report reminders (4C) can only be correct once 4A defines exactly which dates are expected, which is why 4A comes first.
+
+## 4A decisions (✅ confirmed 2026-10-16; D-45 accepted as a known limitation — risk R-21)
+
+All seven tables are in the approved blueprint (tables 21–27); no table or column was added. Policy values are rows in the existing `system_settings` table.
+
+<a id="d-44"></a>
+**D-44 · Setting up the work calendar** — nothing is guessed in code (like D-2): no calendar is seeded. The Admin chooses the **time zone, working weekdays and the date reporting starts** once on Administration → Work calendar (the form suggests the browser's time zone and Monday–Friday). Until then, Today's report says "Daily reporting is not set up yet" and the Admin home page shows a reminder.
+
+<a id="d-45"></a>
+**D-45 · One calendar, current rules** — V1 has one company calendar (D-1). Changing the time zone, weekdays or holidays applies to every date, including past ones; submitted reports keep the cutoff and lateness stored when they were submitted. An employee's requirement and active status are also taken as they are now. ("As of that date" history is a future enhancement, as spec 3.2 says for managers.) Reports are never expected before the calendar's start date. **Accepted for now as a known limitation ([R-21](risk-log.md)): decide before the Stage 5 reports whether past compliance must be frozen.**
+
+<a id="d-46"></a>
+**D-46 · Reporting policy (DAY-001)** — Administration → Settings holds: the company default (required or not, from Stage 2), the **daily cutoff time** (optional; empty = not set, so no reminders, D-2), a **grace period** (default 0 minutes), the **edit window** in working days after the work date (default 1 = until the end of the next working day, D-3) and whether **time spent is required** (default optional). Every change is audited and shown as the policy's history.
+
+<a id="d-47"></a>
+**D-47 · Which dates are expected (DAY-003, 5.3)** — a date is expected from an employee when it is a working day in the calendar (a working weekday that is not a holiday, or a holiday marked "working day"), the employee is active and **required** to report, the date is not **excused**, and it is on or after both the calendar start date and the employee's joining date (or account creation date). It counts as **missing** only after that day's cutoff plus grace (or after the end of the day when no cutoff is set); before that it is "due today".
+
+<a id="d-48"></a>
+**D-48 · What a report contains (DAY-004, DAY-005)** — optional summary, blockers and plan for the next day, plus up to 50 entries. Entry types: **Task** (a task you can see; its project is filled in automatically), **Project work** (a project you can see, no task), **Meeting**, **Support**, **Admin**, **Learning**, **Other**. Each entry needs a description; time spent (0–1440 minutes, at most 1440 per day) is optional unless the policy requires it; a progress note is optional. To submit you need at least one entry **or** tick "No work to report" and write why.
+
+<a id="d-49"></a>
+**D-49 · Report dates and lateness** — you can report for any date from the calendar start to today (not the future), also non-working days (optional). A report is **late** when it is first submitted after that day's cutoff plus grace (after the end of the day when no cutoff is set), so backfilled days are marked late (D-3). Lateness and the cutoff used are saved at first submission and never recalculated.
+
+<a id="d-50"></a>
+**D-50 · Editing and revisions (DAY-006, D-3)** — drafts can be changed freely. After submitting, you can still edit until the end of the edit window (counted in working days after the work date, in the company time zone); every such edit saves a **revision** with the before and after versions and an optional reason. After the window the report is read-only for you (Admin correction with a reason comes in 4B). Reports are never deleted or un-submitted. Two tabs editing the same report: the second save is refused with "changed elsewhere — reload".
+
+<a id="d-51"></a>
+**D-51 · Excused days** — an Admin records for one employee a single date or a date range with a reason (**Leave, Sick, Business trip, Training, Other**) and an optional note; one row per date (dates already excused are skipped). Excused dates are never missing. Removing an excused day is allowed and audited. A Manager can be granted this permission in the matrix; then only for their own team.
+
+<a id="d-52"></a>
+**D-52 · Choosing tasks for entries (TSK-006)** — the picker lists tasks **assigned to you** that are open or were completed in the last 14 days; the server accepts any task you can see (D-30). Reporting on a task never changes the task's status — completing a task and reporting work are separate (TSK-006).
+
+**Time zones on MariaDB and MySQL** — all "local date in the company time zone" calculations happen in Node with the built-in `Intl` time-zone data, not in SQL (`CONVERT_TZ` needs time-zone tables that XAMPP's MariaDB does not load by default). Dates are stored as `DATE` (local work date) and instants as UTC `DATETIME(3)`, so both databases behave the same.
+
+## Who may do what (4A)
+
+| Action | Admin | Manager | Employee |
+|---|---|---|---|
+| Own reports: draft, submit, edit in window (`daily_reports.submit_own`) | ✅ | ✅ | ✅ |
+| Reporting policy (`settings.view` / `settings.configure`) | ✅ | ❌ | ❌ |
+| Work calendar (`work_calendar.configure`) | ✅ | ❌ | ❌ |
+| Excused days (`daily_reports.manage_exceptions`) | ✅ all | G (own team) | ❌ |

@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router';
+import { Navigate, createBrowserRouter } from 'react-router';
 import { AppShell } from '../components/layout/AppShell.jsx';
 import { RequireAuth, RequirePermission } from '../features/auth/guards.jsx';
 import { LoginPage } from '../features/auth/LoginPage.jsx';
@@ -26,6 +26,12 @@ import { EditTaskPage, NewTaskPage } from '../features/tasks/TaskFormPage.jsx';
 import { TasksIndexPage } from '../features/tasks/TasksIndexPage.jsx';
 import { TaskBoardPage } from '../features/tasks/TaskBoardPage.jsx';
 import { ProjectTasksPage } from '../features/projects/ProjectTasksPage.jsx';
+import { DailyReportPage } from '../features/dailyReports/DailyReportPage.jsx';
+import { DailyHistoryPage } from '../features/dailyReports/DailyHistoryPage.jsx';
+import { ReportDetailPage } from '../features/dailyReports/ReportDetailPage.jsx';
+import { ExceptionsPage } from '../features/dailyReports/ExceptionsPage.jsx';
+import { SettingsPage } from '../features/settings/SettingsPage.jsx';
+import { WorkCalendarPage } from '../features/settings/WorkCalendarPage.jsx';
 import { AuditLogPage } from '../features/audit/AuditLogPage.jsx';
 import { SessionsAdminPage } from '../features/admin/SessionsAdminPage.jsx';
 
@@ -68,6 +74,16 @@ export const router = createBrowserRouter([
           ]),
           guarded('tasks.create', [{ path: 'tasks/new', element: <NewTaskPage /> }]),
           guarded('tasks.update', [{ path: 'tasks/:id/edit', element: <EditTaskPage /> }]),
+          guarded('daily_reports.submit_own', [
+            { path: 'daily-updates', element: <Navigate to="/daily-updates/today" replace /> },
+            { path: 'daily-updates/today', element: <DailyReportPage /> },
+            { path: 'daily-updates/day/:date', element: <DailyReportPage /> },
+            { path: 'daily-updates/history', element: <DailyHistoryPage /> },
+            { path: 'daily-updates/:id', element: <ReportDetailPage /> },
+          ]),
+          guarded('daily_reports.manage_exceptions', [
+            { path: 'daily-updates/exceptions', element: <ExceptionsPage /> },
+          ]),
           guarded('projects.view', [
             { path: 'projects', element: <ProjectListPage /> },
             { path: 'projects/:id', element: <ProjectDetailPage /> },
@@ -76,6 +92,8 @@ export const router = createBrowserRouter([
           guarded('projects.create', [{ path: 'projects/new', element: <NewProjectPage /> }]),
           guarded('projects.update', [{ path: 'projects/:id/edit', element: <EditProjectPage /> }]),
           guarded('access.view', [{ path: 'admin/permissions', element: <PermissionMatrixPage /> }]),
+          guarded('settings.view', [{ path: 'admin/settings', element: <SettingsPage /> }]),
+          guarded('work_calendar.configure', [{ path: 'admin/work-calendar', element: <WorkCalendarPage /> }]),
           guarded('audit.view', [{ path: 'admin/audit', element: <AuditLogPage /> }]),
           guarded('sessions.manage', [{ path: 'admin/sessions', element: <SessionsAdminPage /> }]),
           guarded('system.view_status', [

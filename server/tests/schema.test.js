@@ -19,6 +19,9 @@ const EXPECTED_UNIQUE = [
   ['email_verification_tokens', 'token_hash'],
   ['projects', 'project_code'],
   ['tasks', 'task_no'],
+  ['calendar_holidays', 'calendar_id,holiday_date'],
+  ['daily_reports', 'employee_id,work_date'],
+  ['daily_report_exceptions', 'employee_id,work_date'],
 ];
 
 describe('database schema', () => {

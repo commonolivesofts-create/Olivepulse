@@ -72,6 +72,10 @@ Every move is saved in the status history with who, when and why.
 
 **D-38 to D-43** (comments, board, project task counts, project visibility through tasks, members with open tasks, home task widgets) are listed in [stage-3-plan.md](stage-3-plan.md#d-38). ✅ Confirmed by the product owner on 2026-10-16, as built in 3C.
 
+## Stage 4 decisions
+
+**D-44 to D-52** (setting up the work calendar, one calendar with current rules, reporting policy, which dates are expected, report contents, dates and lateness, editing and revisions, excused days, choosing tasks) are listed in [stage-4-plan.md](stage-4-plan.md#d-44). ✅ Confirmed by the product owner on 2026-10-16. D-45 is accepted for now as a known limitation (risk [R-21](risk-log.md)); the unique rule on report revisions is approved.
+
 ## Gaps found in Stage 0
 
 <a id="d-9"></a>

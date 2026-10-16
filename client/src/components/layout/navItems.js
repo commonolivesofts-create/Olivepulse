@@ -1,15 +1,18 @@
 import {
   Activity,
+  CalendarCog,
   FolderKanban,
   House,
   KeyRound,
   ListChecks,
   MonitorCog,
   MonitorSmartphone,
+  NotebookPen,
   Network,
   Palette,
   ScrollText,
   ShieldCheck,
+  SlidersHorizontal,
   UserRound,
   Users,
 } from 'lucide-react';
@@ -27,6 +30,7 @@ export const NAV_SECTIONS = [
     items: [
       { to: '/', label: 'Home', icon: House, end: true },
       { to: '/tasks', label: 'Tasks', icon: ListChecks, permission: 'tasks.view' },
+      { to: '/daily-updates', label: 'Daily updates', icon: NotebookPen, permission: 'daily_reports.submit_own' },
       { to: '/employees', label: 'Employees', icon: Users, permission: 'employees.view', when: seesOthers, end: true },
       { to: '/projects', label: 'Projects', icon: FolderKanban, permission: 'projects.view' },
       { to: '/employees/tree', label: 'Reporting tree', icon: Network, permission: 'employees.view_tree' },
@@ -35,6 +39,8 @@ export const NAV_SECTIONS = [
   {
     label: 'Administration',
     items: [
+      { to: '/admin/settings', label: 'Settings', icon: SlidersHorizontal, permission: 'settings.view' },
+      { to: '/admin/work-calendar', label: 'Work calendar', icon: CalendarCog, permission: 'work_calendar.configure' },
       { to: '/admin/permissions', label: 'Permissions', icon: ShieldCheck, permission: 'access.view' },
       { to: '/admin/audit', label: 'Audit log', icon: ScrollText, permission: 'audit.view' },
       { to: '/admin/sessions', label: 'All sessions', icon: MonitorCog, permission: 'sessions.manage' },

@@ -1,0 +1,444 @@
+import { Op, UniqueConstraintError } from 'sequelize';
+import {
+  sequelize,
+  DailyReport,
+  DailyReportEntry,
+  DailyReportException,
+  DailyReportRevision,
+  Employee,
+  Project,
+  Task,
+  User,
+} from '../../database/models/index.js';
+import { MAX_DAY_MINUTES } from '../../database/models/dailyReports.js';
+import { AppError } from '../../utils/AppError.js';
+import { recordAudit } from '../../services/audit.service.js';
+import { getEmployeeScope } from '../../services/scope.service.js';
+import { addDays, datesBetween, daysBetween } from '../../utils/workTime.js';
+import { effectiveRequirement } from '../employees/reportingPolicy.js';
+import { isProjectVisible } from '../projects/projects.repository.js';
+import { findTaskPage, isTaskVisible, loadTasks } from '../tasks/tasks.repository.js';
+import { getCalendar, getPolicy } from './policy.service.js';
+import { cutoffFor, dayState, editWindowEnd, reportingStart, todayIn } from './workdays.js';
+
+const HISTORY_DAYS = 30;
+const MAX_RANGE_DAYS = 92;
+const RECENT_COMPLETED_DAYS = 14;
+
+const notFound = () => new AppError(404, 'NOT_FOUND', 'Report not found.');
+const fieldError = (field, message) =>
+  new AppError(400, 'VALIDATION_ERROR', 'Some fields are not valid.', [{ field, message }]);
+const changedError = () =>
+  new AppError(
+    409,
+    'REPORT_CHANGED',
+    'This report was changed in another tab or window. Reload to see the latest version.',
+  );
+const audit = (req, entry, transaction) =>
+  recordAudit(
+    { actorUserId: req.auth.user.id, requestId: req.id, resourceType: 'daily_report', ...entry },
+    transaction,
+  );
+
+/** Everything the rules need about the signed-in employee, loaded once per request. */
+async function loadContext(auth) {
+  const [calendar, policy, employee] = await Promise.all([
+    getCalendar(),
+    getPolicy(),
+    Employee.findByPk(auth.employee.id),
+  ]);
+  if (!calendar) return { setup: false };
+  return {
+    setup: true,
+    calendar,
+    policy,
+    employee,
+    start: reportingStart(calendar, employee),
+    required: effectiveRequirement(employee.dailyRequirementOverride, policy.defaultRequired).required,
+    active: employee.status === 'ACTIVE',
+    today: todayIn(calendar),
+  };
+}
+
+const notSetUp = () =>
+  new AppError(
+    409,
+    'CALENDAR_NOT_SET_UP',
+    'Daily reporting is not set up yet. An Admin needs to set up the work calendar.',
+  );
+
+function dayInfo(ctx, date, report, exception, now = new Date()) {
+  const { state, expected, kind } = dayState({
+    calendar: ctx.calendar,
+    policy: ctx.policy,
+    date,
+    start: ctx.start,
+    required: ctx.required,
+    active: ctx.active,
+    report,
+    exception,
+    now,
+  });
+  return {
+    date,
+    state,
+    expected,
+    kind,
+    holidayName: ctx.calendar.holidays.get(date)?.name ?? null,
+    excuse: exception ? { reasonCode: exception.reasonCode, note: exception.note } : null,
+    report: report
+      ? { id: Number(report.id), status: report.status, submittedAt: report.submittedAt, isLate: report.isLate }
+      : null,
+  };
+}
+
+// ---------- Reading ----------
+
+/** My days with their state (D-47), newest first: default the last 30 days up to today. */
+export async function getMyDays(auth, { from, to }) {
+  const ctx = await loadContext(auth);
+  if (!ctx.setup) return { setup: false, days: [], summary: null };
+  const last = to && to < ctx.today ? to : ctx.today;
+  const first = from ?? addDays(last, -(HISTORY_DAYS - 1));
+  if (first > last) return { setup: true, today: ctx.today, days: [], summary: summarize([]) };
+  if (daysBetween(first, last) >= MAX_RANGE_DAYS) throw fieldError('from', `Choose at most ${MAX_RANGE_DAYS} days.`);
+
+  const where = { employeeId: auth.employee.id, workDate: { [Op.between]: [first, last] } };
+  const [reports, exceptions] = await Promise.all([
+    DailyReport.findAll({ where }),
+    DailyReportException.findAll({ where }),
+  ]);
+  const reportByDate = new Map(reports.map((r) => [r.workDate, r]));
+  const exceptionByDate = new Map(exceptions.map((e) => [e.workDate, e]));
+  const now = new Date();
+  const days = datesBetween(first, last)
+    .reverse()
+    .map((date) => dayInfo(ctx, date, reportByDate.get(date), exceptionByDate.get(date), now));
+  return { setup: true, today: ctx.today, start: ctx.start, required: ctx.required, days, summary: summarize(days) };
+}
+
+function summarize(days) {
+  const count = (...states) => days.filter((d) => states.includes(d.state)).length;
+  return {
+    expected: days.filter((d) => d.expected).length,
+    submitted: count('SUBMITTED', 'SUBMITTED_LATE'),
+    late: count('SUBMITTED_LATE'),
+    missing: count('MISSING'),
+    excused: count('EXCUSED'),
+  };
+}
+
+const TASK_ATTRS = ['id', 'taskNo', 'title', 'status'];
+const PROJECT_ATTRS = ['id', 'projectCode', 'name'];
+
+function loadReport(where, { transaction, lock } = {}) {
+  return DailyReport.findOne({
+    where,
+    include: [
+      {
+        model: DailyReportEntry,
+        as: 'entries',
+        include: [
+          { model: Task, as: 'task', attributes: TASK_ATTRS },
+          { model: Project, as: 'project', attributes: PROJECT_ATTRS },
+        ],
+      },
+    ],
+    order: [[{ model: DailyReportEntry, as: 'entries' }, 'sortOrder', 'ASC']],
+    transaction,
+    lock,
+  });
+}
+
+/** The report's content, used for the screen and for revision snapshots (before / after). */
+function snapshot(report) {
+  return {
+    summary: report.summary,
+    blockers: report.blockers,
+    nextPlan: report.nextPlan,
+    noWorkReason: report.noWorkReason,
+    entries: (report.entries ?? [])
+      .slice()
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .map((entry) => ({
+        workType: entry.workType,
+        task: entry.task
+          ? { id: Number(entry.task.id), taskNo: entry.task.taskNo, title: entry.task.title, status: entry.task.status }
+          : null,
+        project: entry.project
+          ? { id: Number(entry.project.id), projectCode: entry.project.projectCode, name: entry.project.name }
+          : null,
+        description: entry.description,
+        minutesSpent: entry.minutesSpent,
+        progressNote: entry.progressNote,
+      })),
+  };
+}
+
+function presentReport(report) {
+  const content = snapshot(report);
+  return {
+    id: Number(report.id),
+    workDate: report.workDate,
+    status: report.status,
+    ...content,
+    noWork: report.noWorkReason !== null,
+    totalMinutes: content.entries.reduce((sum, e) => sum + (e.minutesSpent ?? 0), 0),
+    submittedAt: report.submittedAt,
+    firstSubmittedAt: report.firstSubmittedAt,
+    isLate: report.isLate,
+    cutoffAt: report.cutoffAt,
+    updatedAt: report.updatedAt,
+  };
+}
+
+/** One day for the Today / backfill screen: its state, the report (if any) and what may be done. */
+async function buildDay(auth, ctx, date) {
+  const [report, exception] = await Promise.all([
+    loadReport({ employeeId: auth.employee.id, workDate: date }),
+    DailyReportException.findOne({ where: { employeeId: auth.employee.id, workDate: date } }),
+  ]);
+  const now = new Date();
+  const submitted = report?.status === 'SUBMITTED';
+  const editUntil = submitted ? editWindowEnd(ctx.policy, ctx.calendar, date) : null;
+  const open = !submitted || now < editUntil;
+  return {
+    setup: true,
+    today: ctx.today,
+    ...dayInfo(ctx, date, report, exception, now),
+    report: report ? presentReport(report) : null,
+    cutoffAt: cutoffFor(ctx.policy, ctx.calendar, date),
+    editUntil,
+    policy: { requireMinutes: ctx.policy.requireMinutes },
+    can: { edit: open, submit: open && !submitted },
+  };
+}
+
+function assertDateAllowed(ctx, date) {
+  if (date > ctx.today) throw fieldError('date', 'You cannot report for a future date.');
+  if (date < ctx.start) throw fieldError('date', `Reports start on ${ctx.start}.`);
+}
+
+export async function getMyDay(auth, date) {
+  const ctx = await loadContext(auth);
+  if (!ctx.setup) return { setup: false, date };
+  const day = date === 'today' ? ctx.today : date;
+  assertDateAllowed(ctx, day);
+  return buildDay(auth, ctx, day);
+}
+
+/** A report with its revisions. In 4A only your own; 4B adds managers and Admins in scope. */
+export async function getReport(auth, id) {
+  const report = await loadReport({ id });
+  if (!report || Number(report.employeeId) !== Number(auth.employee.id)) throw notFound();
+  const revisions = await DailyReportRevision.findAll({
+    where: { dailyReportId: id },
+    include: [
+      {
+        model: User,
+        as: 'actor',
+        attributes: ['id'],
+        include: [{ model: Employee, as: 'employee', attributes: ['displayName'] }],
+      },
+    ],
+    order: [['revisionNo', 'DESC']],
+  });
+  return {
+    ...presentReport(report),
+    revisions: revisions.map((rev) => ({
+      revisionNo: rev.revisionNo,
+      changedAt: rev.changedAt,
+      actor: rev.actor?.employee?.displayName ?? null,
+      changeReason: rev.changeReason,
+      before: rev.beforeJson,
+      after: rev.afterJson,
+    })),
+  };
+}
+
+/** Tasks for the entry picker (D-52): assigned to me, open or completed in the last 14 days. */
+export async function getTaskOptions(auth) {
+  const scope = await getEmployeeScope(auth);
+  const now = new Date();
+  const base = { scope, viewerEmployeeId: auth.employee.id, assigneeIds: [Number(auth.employee.id)], now };
+  const [open, done] = await Promise.all([
+    findTaskPage({ ...base, status: 'open' }, { sort: 'dueAt', order: 'asc', limit: 100, offset: 0 }),
+    findTaskPage(
+      { ...base, status: 'COMPLETED', completedFrom: new Date(now.getTime() - RECENT_COMPLETED_DAYS * 86400000) },
+      { sort: 'completedAt', order: 'desc', limit: 50, offset: 0 },
+    ),
+  ]);
+  const tasks = await loadTasks([...open.ids, ...done.ids]);
+  return tasks.map((task) => ({
+    id: Number(task.id),
+    taskNo: task.taskNo,
+    title: task.title,
+    status: task.status,
+    project: task.project ? { id: Number(task.project.id), projectCode: task.project.projectCode } : null,
+  }));
+}
+
+// ---------- Saving and submitting ----------
+
+/** Checks every entry and fills in the project of task entries (D-48, D-52). */
+async function resolveEntries(auth, entries, { transaction }) {
+  const scope = await getEmployeeScope(auth);
+  const resolved = [];
+  for (const [index, entry] of entries.entries()) {
+    const field = (name) => `entries.${index}.${name}`;
+    let projectId = entry.projectId ?? null;
+    let taskId = null;
+    if (entry.workType === 'TASK') {
+      if (!entry.taskId) throw fieldError(field('taskId'), 'Choose a task.');
+      if (!(await isTaskVisible(scope, auth.employee.id, entry.taskId))) {
+        throw fieldError(field('taskId'), 'Choose a task you can see.');
+      }
+      const task = await Task.findByPk(entry.taskId, { transaction });
+      taskId = Number(task.id);
+      projectId = task.projectId ? Number(task.projectId) : null;
+    } else {
+      if (entry.taskId) throw fieldError(field('taskId'), 'Only task entries can have a task.');
+      if (entry.workType === 'PROJECT' && !projectId) throw fieldError(field('projectId'), 'Choose a project.');
+      if (projectId && !(await isProjectVisible(scope, projectId))) {
+        throw fieldError(field('projectId'), 'Choose a project you can see.');
+      }
+    }
+    resolved.push({
+      workType: entry.workType,
+      taskId,
+      projectId,
+      description: entry.description ?? '',
+      minutesSpent: entry.minutesSpent ?? null,
+      progressNote: entry.progressNote ?? null,
+      sortOrder: index,
+    });
+  }
+  const total = resolved.reduce((sum, e) => sum + (e.minutesSpent ?? 0), 0);
+  if (total > MAX_DAY_MINUTES) throw fieldError('entries', 'The time spent adds up to more than 24 hours.');
+  return resolved;
+}
+
+/** What a submitted report must contain (DAY-004): real entries, or "no work" with a reason. */
+function assertSubmittable(input, entries, policy) {
+  if (input.noWork) {
+    if (entries.length > 0) throw fieldError('noWork', 'Remove the entries, or untick "No work to report".');
+    if (!input.noWorkReason) throw fieldError('noWorkReason', 'Say why there is no work to report.');
+    return;
+  }
+  if (entries.length === 0) {
+    throw fieldError('entries', 'Add at least one entry, or tick "No work to report" and say why.');
+  }
+  entries.forEach((entry, index) => {
+    if (!entry.description.trim()) throw fieldError(`entries.${index}.description`, 'Describe the work.');
+    if (policy.requireMinutes && entry.minutesSpent === null) {
+      throw fieldError(`entries.${index}.minutesSpent`, 'Enter the time spent.');
+    }
+  });
+}
+
+/**
+ * Saves the report for one date (creating the draft if needed) and optionally submits it.
+ * Once submitted, a save is an edit inside the window and stores a revision (D-50).
+ */
+export async function saveMyDay(auth, date, input, { submit }, req) {
+  const ctx = await loadContext(auth);
+  if (!ctx.setup) throw notSetUp();
+  assertDateAllowed(ctx, date);
+
+  try {
+    await sequelize.transaction(async (transaction) => {
+      const existing = await loadReport(
+        { employeeId: auth.employee.id, workDate: date },
+        { transaction, lock: transaction.LOCK.UPDATE },
+      );
+      // Optimistic check: the caller must have seen the latest version (two tabs, D-50).
+      if (existing && (!input.updatedAt || new Date(input.updatedAt).getTime() !== existing.updatedAt.getTime())) {
+        throw changedError();
+      }
+      const wasSubmitted = existing?.status === 'SUBMITTED';
+      const now = new Date();
+      if (wasSubmitted && now >= editWindowEnd(ctx.policy, ctx.calendar, date)) {
+        throw new AppError(
+          409,
+          'REPORT_LOCKED',
+          'The time to edit this report has ended. Ask an Admin if it needs a correction.',
+        );
+      }
+
+      const entries = await resolveEntries(auth, input.entries ?? [], { transaction });
+      if (submit || wasSubmitted) assertSubmittable(input, entries, ctx.policy);
+
+      const header = {
+        summary: input.summary ?? null,
+        blockers: input.blockers ?? null,
+        nextPlan: input.nextPlan ?? null,
+        noWorkReason: input.noWork ? input.noWorkReason : null,
+      };
+      const before = existing ? snapshot(existing) : null;
+
+      const report =
+        existing ??
+        (await DailyReport.create({ employeeId: auth.employee.id, workDate: date, ...header }, { transaction }));
+      await DailyReportEntry.destroy({ where: { dailyReportId: report.id }, transaction });
+      await DailyReportEntry.bulkCreate(
+        entries.map((entry) => ({ ...entry, dailyReportId: report.id })),
+        { transaction },
+      );
+
+      if (submit && !wasSubmitted) {
+        // First submission: lateness and the cutoff that applied are stored and never recalculated (D-49).
+        const cutoffAt = cutoffFor(ctx.policy, ctx.calendar, date);
+        await report.update(
+          { ...header, status: 'SUBMITTED', submittedAt: now, firstSubmittedAt: now, cutoffAt, isLate: now > cutoffAt },
+          { transaction },
+        );
+        await audit(
+          req,
+          {
+            action: 'DAILY_REPORT_SUBMITTED',
+            resourceId: report.id,
+            newValue: { workDate: date, late: now > cutoffAt },
+          },
+          transaction,
+        );
+        return;
+      }
+
+      // Model.update always sets updated_at, even when only the entries changed, so other tabs notice.
+      await DailyReport.update(header, { where: { id: report.id }, transaction });
+
+      if (wasSubmitted) {
+        const after = snapshot(await loadReport({ id: report.id }, { transaction }));
+        if (JSON.stringify(after) === JSON.stringify(before)) return;
+        const last = await DailyReportRevision.max('revisionNo', { where: { dailyReportId: report.id }, transaction });
+        await DailyReportRevision.create(
+          {
+            dailyReportId: report.id,
+            actorUserId: auth.user.id,
+            revisionNo: (last ?? 0) + 1,
+            changeReason: input.changeReason ?? null,
+            beforeJson: before,
+            afterJson: after,
+          },
+          { transaction },
+        );
+        await report.update({ submittedAt: now }, { transaction });
+        await audit(
+          req,
+          {
+            action: 'DAILY_REPORT_EDITED',
+            resourceId: report.id,
+            newValue: { workDate: date },
+            reason: input.changeReason ?? null,
+          },
+          transaction,
+        );
+      }
+    });
+  } catch (error) {
+    // Two first saves of the same day at once: the unique key (employee, date) stops the second one.
+    if (error instanceof UniqueConstraintError) throw changedError();
+    throw error;
+  }
+  return buildDay(auth, ctx, date);
+}

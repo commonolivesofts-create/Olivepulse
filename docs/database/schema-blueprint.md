@@ -51,7 +51,7 @@ Source: requirements Section 9 (33 tables), master prompt "Normalized MySQL desi
 | 19 | `task_comments` | `task_id`, `author_user_id`, `body`, `created_at`, `edited_at` NULL, `deleted_at` NULL | task 1–N |
 | 20 | `task_attachments` (P1) | `task_id`, `uploaded_by_user_id`, `storage_key`, `original_name`, `mime_type`, `byte_size`, `checksum` | task 1–N |
 
-### Daily reporting and calendar — Stage 4
+### Daily reporting and calendar — Stage 4 (all seven built in 4A exactly as listed — migration `20261016190000-create-daily-reporting.js`; policy values are rows in `system_settings`)
 
 | # | Table | Key columns | Relationships |
 |---|---|---|---|
@@ -344,6 +344,8 @@ erDiagram
 | daily_reports | UQ(`employee_id`,`work_date`); (`work_date`,`status`) | One per day; compliance views |
 | daily_report_entries | (`daily_report_id`,`task_id`) | Entries per report |
 | daily_report_exceptions | UQ(`employee_id`,`work_date`) | One excuse per day |
+| daily_report_revisions | UQ(`daily_report_id`,`revision_no`) (4A) | Two saves can never get the same revision number |
+| calendar_holidays | UQ(`calendar_id`,`holiday_date`) | One entry per date |
 | notifications | (`recipient_user_id`,`read_at`,`created_at`); UQ(`idempotency_key`) | Inbox; no duplicates |
 | job_executions | UQ(`logical_key`) | Scheduler idempotency |
 | notification_outbox | UQ(`event_key`); (`dispatched_at`,`available_at`) | Dedup; worker polling |

@@ -6,6 +6,16 @@ import { AuthSession, PasswordResetToken, EmailVerificationToken, initAuthModels
 import { AuditLog, SystemSetting, initSystemModels } from './system.js';
 import { Project, ProjectMember, initProjectModels } from './projects.js';
 import { Task, TaskStatusHistory, TaskAssignmentHistory, TaskComment, initTaskModels } from './tasks.js';
+import {
+  WorkCalendar,
+  WorkCalendarDay,
+  CalendarHoliday,
+  DailyReport,
+  DailyReportEntry,
+  DailyReportRevision,
+  DailyReportException,
+  initDailyReportModels,
+} from './dailyReports.js';
 
 initEmployee(sequelize);
 initUser(sequelize);
@@ -14,6 +24,7 @@ initAuthModels(sequelize);
 initSystemModels(sequelize);
 initProjectModels(sequelize);
 initTaskModels(sequelize);
+initDailyReportModels(sequelize);
 
 // Reporting tree
 Employee.belongsTo(Employee, { as: 'manager', foreignKey: 'managerEmployeeId' });
@@ -64,6 +75,18 @@ Task.hasMany(TaskAssignmentHistory, { as: 'assignmentHistory', foreignKey: 'task
 Task.hasMany(TaskComment, { as: 'comments', foreignKey: 'taskId' });
 TaskComment.belongsTo(User, { as: 'author', foreignKey: 'authorUserId' });
 
+// Work calendar and daily reports (Stage 4A)
+WorkCalendar.hasMany(WorkCalendarDay, { as: 'days', foreignKey: 'calendarId' });
+WorkCalendar.hasMany(CalendarHoliday, { as: 'holidays', foreignKey: 'calendarId' });
+DailyReport.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
+DailyReport.hasMany(DailyReportEntry, { as: 'entries', foreignKey: 'dailyReportId' });
+DailyReport.hasMany(DailyReportRevision, { as: 'revisions', foreignKey: 'dailyReportId' });
+DailyReportEntry.belongsTo(Task, { as: 'task', foreignKey: 'taskId' });
+DailyReportEntry.belongsTo(Project, { as: 'project', foreignKey: 'projectId' });
+DailyReportRevision.belongsTo(User, { as: 'actor', foreignKey: 'actorUserId' });
+DailyReportException.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
+DailyReportException.belongsTo(User, { as: 'approvedBy', foreignKey: 'approvedByUserId' });
+
 export {
   sequelize,
   Project,
@@ -72,6 +95,13 @@ export {
   TaskStatusHistory,
   TaskAssignmentHistory,
   TaskComment,
+  WorkCalendar,
+  WorkCalendarDay,
+  CalendarHoliday,
+  DailyReport,
+  DailyReportEntry,
+  DailyReportRevision,
+  DailyReportException,
   Employee,
   User,
   Role,

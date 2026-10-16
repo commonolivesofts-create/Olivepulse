@@ -9,12 +9,13 @@ import { useAuth } from '../auth/authContext.js';
 import { fetchSessions } from '../profile/profileApi.js';
 import { EmployeeWidgets } from './EmployeeWidgets.jsx';
 import { TaskWidgets } from './TaskWidgets.jsx';
+import { DailyUpdateWidget } from './DailyUpdateWidget.jsx';
 
 const loadSessions = () => fetchSessions();
 
 /**
  * Role-based home page. Shows only real data that exists at this stage (decision D-11):
- * task widgets come first (Stage 3C); report widgets are added in Stage 4.
+ * today's update (Stage 4A) and task widgets (Stage 3C) come first; team compliance follows in 4B.
  */
 export function HomePage() {
   const { me, hasPermission } = useAuth();
@@ -28,6 +29,7 @@ export function HomePage() {
       <PageHeader title={`Welcome, ${employee.displayName}`} description={`${role.name} · ${employee.employeeCode}`} />
 
       <div className="grid gap-4 md:grid-cols-2">
+        {hasPermission('daily_reports.submit_own') && <DailyUpdateWidget />}
         {hasPermission('tasks.view') && <TaskWidgets />}
 
         <Panel title="Your account" icon={UserRound}>

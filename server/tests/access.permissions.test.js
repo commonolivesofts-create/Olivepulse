@@ -129,7 +129,14 @@ describe('PATCH /access/roles/:id/permissions', () => {
     expect(byCode.ADMIN.editableKeys).not.toContain('access.configure');
     expect(byCode.MANAGER.editableKeys).toContain('employees.create');
     expect(byCode.MANAGER.editableKeys).not.toContain('audit.view');
-    expect(res.body.data.modules.map((m) => m.code)).toEqual(['employees', 'projects', 'tasks', 'access']);
+    expect(res.body.data.modules.map((m) => m.code)).toEqual([
+      'employees',
+      'projects',
+      'tasks',
+      'daily_reports',
+      'settings',
+      'access',
+    ]);
     expect(byCode.MANAGER.editableKeys).toContain('projects.create'); // D-4: grantable, off by default
     expect(byCode.MANAGER.permissionKeys).not.toContain('projects.create');
     expect(byCode.EMPLOYEE.editableKeys).not.toContain('projects.create');

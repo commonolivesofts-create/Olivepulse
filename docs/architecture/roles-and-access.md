@@ -117,7 +117,7 @@ Rules enforced by the server (built in 2C):
 | `daily_reports.submit_own` | Draft/submit/edit own report | ✅ | ✅ | ✅ |
 | `daily_reports.view` | View others' reports | ✅ all | ✅ descendants | ❌ |
 | `daily_reports.correct` | Correct a report with a visible reason | ✅ | ❌ | ❌ |
-| `daily_reports.manage_exceptions` | Excuse a work date | ✅ | ❌ (G) | ❌ |
+| `daily_reports.manage_exceptions` | Excuse work dates (D-51) | ✅ | ❌ (G: own team, never themselves) | ❌ |
 | `daily_reports.view_compliance` | Missing-submissions monitor | ✅ all | ✅ descendants | ❌ |
 
 ### Module: Notifications (Stage 4)

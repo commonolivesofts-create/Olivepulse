@@ -172,6 +172,53 @@ export const STAGE_3C_ROLE_GRANTS = {
 };
 
 /**
+ * Stage 4A: daily reports and company settings (docs/architecture/stage-4-plan.md). Seeded by
+ * …-daily-reporting-catalog.js. 4B adds viewing others' reports, compliance and corrections; 4D adds email.
+ */
+export const STAGE_4A_MODULES = [
+  {
+    code: 'daily_reports',
+    title: 'Daily updates',
+    sortOrder: 40,
+    resources: [
+      {
+        code: 'daily_reports',
+        type: 'PAGE',
+        label: 'Daily updates',
+        actions: {
+          submit_own: 'Write, submit and edit own daily reports',
+          manage_exceptions: 'Record excused days (Managers: own team only)',
+        },
+      },
+    ],
+  },
+  {
+    code: 'settings',
+    title: 'Company settings',
+    sortOrder: 70,
+    resources: [
+      {
+        code: 'settings',
+        type: 'PAGE',
+        label: 'Company settings and reporting policy',
+        actions: { view: 'View company settings', configure: 'Change company settings and reporting policy' },
+      },
+      {
+        code: 'work_calendar',
+        type: 'PAGE',
+        label: 'Work calendar',
+        actions: { configure: 'Change the time zone, working days and holidays' },
+      },
+    ],
+  },
+];
+
+export const STAGE_4A_ROLE_GRANTS = {
+  MANAGER: ['daily_reports.submit_own'],
+  EMPLOYEE: ['daily_reports.submit_own'],
+};
+
+/**
  * Which permissions the permission matrix may turn on for each non-Admin role
  * (docs/architecture/roles-and-access.md: the defaults plus the ones marked "G" = can be granted).
  * Everything else is Admin-only, so nobody can be given power over security settings by accident.
@@ -187,12 +234,15 @@ export const GRANTABLE = {
     'projects.create', // D-4: off by default, Admin may grant it
     ...STAGE_3B_ROLE_GRANTS.MANAGER,
     ...STAGE_3C_ROLE_GRANTS.MANAGER,
+    ...STAGE_4A_ROLE_GRANTS.MANAGER,
+    'daily_reports.manage_exceptions', // G: own team only
   ],
   EMPLOYEE: [
     ...STAGE_2_ROLE_GRANTS.EMPLOYEE,
     ...STAGE_3A_ROLE_GRANTS.EMPLOYEE,
     ...STAGE_3B_ROLE_GRANTS.EMPLOYEE,
     ...STAGE_3C_ROLE_GRANTS.EMPLOYEE,
+    ...STAGE_4A_ROLE_GRANTS.EMPLOYEE,
   ],
 };
 

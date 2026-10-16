@@ -1,0 +1,31 @@
+import { apiRequest } from '../../services/apiClient.js';
+
+const toQuery = (params) => {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null && value !== '') search.set(key, value);
+  }
+  const text = search.toString();
+  return text ? `?${text}` : '';
+};
+
+// My reports
+export const fetchMyDays = (params, signal) => apiRequest(`/daily-reports/days${toQuery(params)}`, { signal });
+export const fetchMyDay = (date, signal) => apiRequest(`/daily-reports/days/${date}`, { signal });
+export const saveMyDay = (date, body) => apiRequest(`/daily-reports/days/${date}`, { method: 'PUT', body });
+export const submitMyDay = (date, body) => apiRequest(`/daily-reports/days/${date}/submit`, { method: 'POST', body });
+export const fetchReport = (id, signal) => apiRequest(`/daily-reports/${id}`, { signal });
+export const fetchReportTaskOptions = (signal) => apiRequest('/daily-reports/task-options', { signal });
+
+// Excused days
+export const listExceptions = (params, signal) => apiRequest(`/daily-reports/exceptions${toQuery(params)}`, { signal });
+export const addExceptions = (body) => apiRequest('/daily-reports/exceptions', { method: 'POST', body });
+export const removeException = (id) => apiRequest(`/daily-reports/exceptions/${id}`, { method: 'DELETE' });
+
+// Settings and calendar
+export const fetchReportingPolicy = (signal) => apiRequest('/admin/settings/reporting-policy', { signal });
+export const saveReportingPolicy = (body) => apiRequest('/admin/settings/reporting-policy', { method: 'PUT', body });
+export const fetchWorkCalendar = (signal) => apiRequest('/admin/work-calendar', { signal });
+export const saveWorkCalendar = (body) => apiRequest('/admin/work-calendar', { method: 'PUT', body });
+export const addHoliday = (body) => apiRequest('/admin/work-calendar/holidays', { method: 'POST', body });
+export const removeHoliday = (id) => apiRequest(`/admin/work-calendar/holidays/${id}`, { method: 'DELETE' });

@@ -1,0 +1,115 @@
+import { DataTypes, Model } from 'sequelize';
+import { jsonColumn } from './jsonColumn.js';
+
+export const REPORT_STATUSES = ['DRAFT', 'SUBMITTED'];
+/** Entry types (decision D-48). TASK needs a task; PROJECT needs a project; the rest need neither. */
+export const WORK_TYPES = ['TASK', 'PROJECT', 'MEETING', 'SUPPORT', 'ADMIN', 'LEARNING', 'OTHER'];
+/** Reasons for excused days (decision D-51). */
+export const EXCUSE_REASONS = ['LEAVE', 'SICK', 'BUSINESS_TRIP', 'TRAINING', 'OTHER'];
+export const MAX_DAY_MINUTES = 1440;
+export const MAX_ENTRIES = 50;
+
+export class WorkCalendar extends Model {}
+export class WorkCalendarDay extends Model {}
+export class CalendarHoliday extends Model {}
+export class DailyReport extends Model {}
+export class DailyReportEntry extends Model {}
+export class DailyReportRevision extends Model {}
+export class DailyReportException extends Model {}
+
+/** @param {import('sequelize').Sequelize} sequelize */
+export function initDailyReportModels(sequelize) {
+  const id = { type: DataTypes.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true };
+  const fk = (allowNull = false) => ({ type: DataTypes.BIGINT.UNSIGNED, allowNull });
+
+  WorkCalendar.init(
+    {
+      id,
+      name: { type: DataTypes.STRING(100), allowNull: false },
+      timezone: { type: DataTypes.STRING(64), allowNull: false },
+      activeFrom: { type: DataTypes.DATEONLY, allowNull: false },
+      activeTo: { type: DataTypes.DATEONLY, allowNull: true },
+      isDefault: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+    },
+    { sequelize, tableName: 'work_calendars', modelName: 'WorkCalendar' },
+  );
+
+  WorkCalendarDay.init(
+    {
+      calendarId: { type: DataTypes.BIGINT.UNSIGNED, primaryKey: true },
+      weekdayIso: { type: DataTypes.TINYINT.UNSIGNED, primaryKey: true },
+      isWorking: { type: DataTypes.BOOLEAN, allowNull: false },
+    },
+    { sequelize, tableName: 'work_calendar_days', modelName: 'WorkCalendarDay', timestamps: false },
+  );
+
+  CalendarHoliday.init(
+    {
+      id,
+      calendarId: fk(),
+      holidayDate: { type: DataTypes.DATEONLY, allowNull: false },
+      name: { type: DataTypes.STRING(100), allowNull: false },
+      isWorkingOverride: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+    },
+    { sequelize, tableName: 'calendar_holidays', modelName: 'CalendarHoliday' },
+  );
+
+  DailyReport.init(
+    {
+      id,
+      employeeId: fk(),
+      workDate: { type: DataTypes.DATEONLY, allowNull: false },
+      status: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'DRAFT' },
+      summary: { type: DataTypes.TEXT, allowNull: true },
+      blockers: { type: DataTypes.TEXT, allowNull: true },
+      nextPlan: { type: DataTypes.TEXT, allowNull: true },
+      noWorkReason: { type: DataTypes.TEXT, allowNull: true },
+      submittedAt: { type: DataTypes.DATE(3), allowNull: true },
+      firstSubmittedAt: { type: DataTypes.DATE(3), allowNull: true },
+      isLate: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+      cutoffAt: { type: DataTypes.DATE(3), allowNull: true },
+    },
+    { sequelize, tableName: 'daily_reports', modelName: 'DailyReport' },
+  );
+
+  DailyReportEntry.init(
+    {
+      id,
+      dailyReportId: fk(),
+      taskId: fk(true),
+      projectId: fk(true),
+      workType: { type: DataTypes.STRING(20), allowNull: false },
+      description: { type: DataTypes.TEXT, allowNull: false },
+      minutesSpent: { type: DataTypes.INTEGER.UNSIGNED, allowNull: true },
+      progressNote: { type: DataTypes.TEXT, allowNull: true },
+      sortOrder: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, defaultValue: 0 },
+    },
+    { sequelize, tableName: 'daily_report_entries', modelName: 'DailyReportEntry', timestamps: false },
+  );
+
+  DailyReportRevision.init(
+    {
+      id,
+      dailyReportId: fk(),
+      actorUserId: fk(),
+      revisionNo: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false },
+      changedAt: { type: DataTypes.DATE(3), allowNull: false, defaultValue: DataTypes.NOW },
+      changeReason: { type: DataTypes.STRING(500), allowNull: true },
+      beforeJson: jsonColumn('beforeJson', { allowNull: false }),
+      afterJson: jsonColumn('afterJson', { allowNull: false }),
+    },
+    { sequelize, tableName: 'daily_report_revisions', modelName: 'DailyReportRevision', timestamps: false },
+  );
+
+  DailyReportException.init(
+    {
+      id,
+      employeeId: fk(),
+      workDate: { type: DataTypes.DATEONLY, allowNull: false },
+      reasonCode: { type: DataTypes.STRING(30), allowNull: false },
+      note: { type: DataTypes.STRING(500), allowNull: true },
+      approvedByUserId: fk(),
+    },
+    { sequelize, tableName: 'daily_report_exceptions', modelName: 'DailyReportException' },
+  );
+}

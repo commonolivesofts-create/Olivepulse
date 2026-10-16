@@ -5,6 +5,7 @@ import {
   STAGE_3A_ROLE_GRANTS,
   STAGE_3B_ROLE_GRANTS,
   STAGE_3C_ROLE_GRANTS,
+  STAGE_4A_ROLE_GRANTS,
 } from '../src/database/accessCatalog.js';
 import { ORIGIN, PASSWORD, buildApp, createPerson, newAgent, resetData, signIn } from './helpers.js';
 
@@ -141,6 +142,7 @@ describe('GET /api/v1/auth/me', () => {
         ...STAGE_3A_ROLE_GRANTS.EMPLOYEE,
         ...STAGE_3B_ROLE_GRANTS.EMPLOYEE,
         ...STAGE_3C_ROLE_GRANTS.EMPLOYEE,
+        ...STAGE_4A_ROLE_GRANTS.EMPLOYEE,
       ].sort(),
     );
   });

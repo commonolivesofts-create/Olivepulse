@@ -18,8 +18,15 @@ const listSchema = {
       .regex(/^[A-Z_]+$/)
       .max(80)
       .optional(),
-    resourceType: z.enum(['employee', 'user', 'role', 'auth_session', 'project', 'task']).optional(),
-    resourceId: z.string().regex(/^\d+$/).max(20).optional(),
+    resourceType: z
+      .enum(['employee', 'user', 'role', 'auth_session', 'project', 'task', 'daily_report', 'setting'])
+      .optional(),
+    // A record ID, or the name of a setting such as "reporting_policy".
+    resourceId: z
+      .string()
+      .regex(/^[A-Za-z0-9_-]+$/)
+      .max(64)
+      .optional(),
     employeeId: z.coerce.number().int().positive().optional(),
     actorUserId: z.coerce.number().int().positive().optional(),
     from: z.iso.datetime({ offset: true }).optional(),

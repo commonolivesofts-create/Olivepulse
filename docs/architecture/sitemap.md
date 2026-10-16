@@ -85,11 +85,12 @@ Reporting-requirement controls (INHERIT / REQUIRED / EXEMPT with the effective r
 | Task detail (activity, comments, history, attachments P1) | `/tasks/:id` | scoped | `tasks.view` |
 | Edit task | `/tasks/:id/edit` | scoped | `tasks.update` |
 
-### Daily Updates — Stage 4
+### Daily Updates — Stage 4 (✅ today / any day, history, report detail and excused days built in 4A; team monitor in 4B)
 
 | Page | URL | Access | Perm |
 |---|---|---|---|
 | Today's report (draft, entries, submit, "no work" option) | `/daily-updates/today` | All | `daily_reports.submit_own` |
+| Report for an earlier day (backfill, marked late) | `/daily-updates/day/:date` | All | `daily_reports.submit_own` |
 | My history | `/daily-updates/history` | All | `daily_reports.submit_own` |
 | Report detail (with revisions) | `/daily-updates/:id` | own; A, M scoped | `daily_reports.view` |
 | Team submission monitor (missing / late / excused) | `/daily-updates/team` | A, M | `daily_reports.view_compliance` |
@@ -124,8 +125,8 @@ All analytics pages share the date presets (Today, This Week, This Month, Last M
 | Audit log | `/admin/audit` | A | `audit.view` | 2 ✅ |
 | Session management (all users) | `/admin/sessions` | A | `sessions.manage` | 2 ✅ |
 | System status (API + database) | `/system/status` | A | `system.view_status` | 2 ✅ |
-| Company settings and reporting policy | `/admin/settings` | A | `settings.configure` | 4 |
-| Work calendar (workdays, holidays, time zone) | `/admin/work-calendar` | A | `work_calendar.configure` | 4 |
+| Company settings and reporting policy | `/admin/settings` | A | `settings.view` / `settings.configure` | 4 ✅ |
+| Work calendar (workdays, holidays, time zone) | `/admin/work-calendar` | A | `work_calendar.configure` | 4 ✅ |
 | Mail setup + test email | `/admin/email` | A | `email_settings.configure` | 4 |
 
 ### My account — Stage 2

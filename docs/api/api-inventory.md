@@ -122,18 +122,22 @@ Scope rule (D-30): Admin all; everyone else tasks assigned to or created by anyo
 | POST | `/tasks/:id/attachments` (P1) | 🔒 | `tasks.attach` | scoped | added |
 | GET | `/tasks/:id/attachments/:attId` (P1) | 🔒 | `tasks.view` | scoped; signed download | added |
 
-## Daily reports — Stage 4
+## Daily reports — Stage 4 (✅ 4A: own reports and excused days; team, viewing others and corrections → 4B)
+
+Reports are addressed by **work date** (one report per employee per date, DAY-004), so the spec's `mine`, `expected`, `draft` and `submit` routes became the "days" routes below. Saving sends `updatedAt` (the version you loaded); a stale one → 409 `REPORT_CHANGED`. After the edit window → 409 `REPORT_LOCKED`. Before the calendar is set up → 409 `CALENDAR_NOT_SET_UP`.
 
 | Method | Path | Auth | Permission | Scope | Source |
 |---|---|---|---|---|---|
-| GET | `/daily-reports/mine` | 🔒 | `daily_reports.submit_own` | SELF | spec |
-| GET | `/daily-reports/expected` | 🔒 | `daily_reports.submit_own` | SELF | spec |
-| GET | `/daily-reports/team` | 🔒 | `daily_reports.view_compliance` | ALL / TREE | spec |
-| GET | `/daily-reports/:id` | 🔒 | own, or `daily_reports.view` | SELF / ALL / TREE | added |
-| POST | `/daily-reports/draft` | 🔒 | `daily_reports.submit_own` | SELF | spec |
-| PATCH | `/daily-reports/:id` | 🔒 | own within edit window, or `daily_reports.correct` with reason | SELF / ALL | spec |
-| POST | `/daily-reports/:id/submit` | 🔒 | `daily_reports.submit_own` | SELF | spec |
-| GET / POST / DELETE | `/daily-reports/exceptions` | 🔒 | `daily_reports.manage_exceptions` | ALL | added |
+| GET | `/daily-reports/days` | 🔒 | `daily_reports.submit_own` | SELF; `from`, `to` (default last 30 days, max 92); each day's state (D-47) and a summary | spec (mine + expected) |
+| GET | `/daily-reports/days/:date` | 🔒 | `daily_reports.submit_own` | SELF; `:date` or `today`; state, report, deadline, edit window, `can` | spec |
+| PUT | `/daily-reports/days/:date` | 🔒 | `daily_reports.submit_own` | SELF; save the draft, or a change within the edit window (stores a revision) | spec (draft) |
+| POST | `/daily-reports/days/:date/submit` | 🔒 | `daily_reports.submit_own` | SELF; save and submit (DAY-004 checks; lateness stored, D-49) | spec |
+| GET | `/daily-reports/task-options` | 🔒 | `daily_reports.submit_own` | my tasks, open or completed in 14 days (D-52) | added (4A) |
+| GET | `/daily-reports/:id` | 🔒 | own (4A); `daily_reports.view` in 4B | SELF; includes revisions | added |
+| GET | `/daily-reports/team` | 🔒 | `daily_reports.view_compliance` | ALL / TREE | spec (4B) |
+| PATCH | `/daily-reports/:id/correct` | 🔒 | `daily_reports.correct` with reason | ALL | spec (4B) |
+| GET / POST | `/daily-reports/exceptions` | 🔒 | `daily_reports.manage_exceptions` | ALL; Managers if granted: own team, not themselves (D-51); POST takes a date range, working days only | added |
+| DELETE | `/daily-reports/exceptions/:id` | 🔒 | `daily_reports.manage_exceptions` | same | added |
 
 ## Notifications — Stage 4
 
@@ -160,7 +164,9 @@ Scope rule (D-30): Admin all; everyone else tasks assigned to or created by anyo
 
 | Method | Path | Auth | Permission | Scope | Source |
 |---|---|---|---|---|---|
-| GET / PATCH | `/admin/settings` | 🔒 | `settings.view` / `settings.configure` | — | spec |
+| GET / PUT | `/admin/settings/reporting-policy` | 🔒 | `settings.view` / `settings.configure` | — (D-46; changes audited as the policy history) | spec (✅ 4A) |
 | GET / PATCH | `/admin/email-settings` | 🔒 | `email_settings.configure` | — (password never returned) | spec |
 | POST | `/admin/email-settings/test` | 🔒 | `email_settings.configure` | — | added |
-| GET / PATCH | `/admin/work-calendar` | 🔒 | `work_calendar.configure` | — | spec |
+| GET / PUT | `/admin/work-calendar` | 🔒 | `settings.view` / `work_calendar.configure` | — (D-44, D-45; the first PUT creates the calendar) | spec (✅ 4A) |
+| POST | `/admin/work-calendar/holidays` | 🔒 | `work_calendar.configure` | — | added (4A) |
+| DELETE | `/admin/work-calendar/holidays/:id` | 🔒 | `work_calendar.configure` | — | added (4A) |

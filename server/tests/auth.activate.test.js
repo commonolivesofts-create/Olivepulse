@@ -6,6 +6,7 @@ import {
   STAGE_3A_MODULES,
   STAGE_3B_MODULES,
   STAGE_3C_MODULES,
+  STAGE_4A_MODULES,
   permissionKeys,
 } from '../src/database/accessCatalog.js';
 import { ORIGIN, buildApp, newAgent, resetData, signIn } from './helpers.js';
@@ -78,7 +79,13 @@ describe('POST /api/v1/auth/activate', () => {
     const { me } = await signIn(app, { user, password: NEW_PASSWORD });
     expect(me.role.code).toBe('ADMIN');
     expect(me.permissions).toHaveLength(
-      permissionKeys([...STAGE_2_MODULES, ...STAGE_3A_MODULES, ...STAGE_3B_MODULES, ...STAGE_3C_MODULES]).length,
+      permissionKeys([
+        ...STAGE_2_MODULES,
+        ...STAGE_3A_MODULES,
+        ...STAGE_3B_MODULES,
+        ...STAGE_3C_MODULES,
+        ...STAGE_4A_MODULES,
+      ]).length,
     );
 
     const reused = await activate(token, 'Another-Strong-Passphrase-2');

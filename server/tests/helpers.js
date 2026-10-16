@@ -7,6 +7,9 @@ import * as accessCatalogSeeder from '../src/database/seeders/20261015140000-acc
 import * as projectsCatalogSeeder from '../src/database/seeders/20261016110100-projects-catalog.js';
 import * as tasksCatalogSeeder from '../src/database/seeders/20261016150100-tasks-catalog.js';
 import * as commentsCatalogSeeder from '../src/database/seeders/20261016170100-task-comments-catalog.js';
+import * as dailyReportingCatalogSeeder from '../src/database/seeders/20261016190100-daily-reporting-catalog.js';
+import * as policySettingsSeeder from '../src/database/seeders/20261016190200-reporting-policy-settings.js';
+import * as systemSettingsSeeder from '../src/database/seeders/20261015140100-system-settings.js';
 
 export { sentMail };
 
@@ -15,6 +18,13 @@ export const PASSWORD = 'Correct-Horse-Battery-42';
 
 // Tables holding test data. Reference data from the seeders (roles, permissions, settings) is kept.
 const DATA_TABLES = [
+  'daily_report_revisions',
+  'daily_report_entries',
+  'daily_reports',
+  'daily_report_exceptions',
+  'calendar_holidays',
+  'work_calendar_days',
+  'work_calendars',
   'task_comments',
   'task_assignment_history',
   'task_status_history',
@@ -46,6 +56,11 @@ export async function resetData() {
   await projectsCatalogSeeder.up(sequelize.getQueryInterface());
   await tasksCatalogSeeder.up(sequelize.getQueryInterface());
   await commentsCatalogSeeder.up(sequelize.getQueryInterface());
+  await dailyReportingCatalogSeeder.up(sequelize.getQueryInterface());
+  // Tests may change the reporting policy: put the defaults back.
+  await sequelize.query('DELETE FROM system_settings');
+  await systemSettingsSeeder.up(sequelize.getQueryInterface());
+  await policySettingsSeeder.up(sequelize.getQueryInterface());
 }
 
 export function buildApp(options = {}) {
