@@ -61,6 +61,11 @@ export async function changePassword(req, res) {
   return sendSuccess(res, { data: result, message: 'Password changed. Your other devices were signed out.' });
 }
 
+export async function reauth(req, res) {
+  const { token, expiresAt } = await authService.confirmPassword(req.validated.body, req);
+  return sendSuccess(res, { data: { reauthToken: token, expiresAt }, message: 'Password confirmed.' });
+}
+
 export async function listSessions(req, res) {
   const sessions = await listActiveSessions(req.auth.user.id);
   return sendSuccess(res, { data: sessions.map((session) => presentSession(session, req.auth.session.id)) });

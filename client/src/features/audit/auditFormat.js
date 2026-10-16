@@ -1,0 +1,91 @@
+import { formatDateTime } from '../../utils/format.js';
+
+/** Readable names for audit actions. Unknown actions fall back to "Some action". */
+const ACTION_LABELS = {
+  ADMIN_BOOTSTRAPPED: 'First Admin created',
+  ACCOUNT_ACTIVATED: 'Account activated',
+  LOGIN_SUCCEEDED: 'Signed in',
+  LOGIN_FAILED: 'Sign-in failed',
+  LOGOUT: 'Signed out',
+  LOGOUT_ALL: 'Signed out everywhere',
+  SESSIONS_REVOKED_OTHERS: 'Signed out other devices',
+  SESSION_REVOKED: 'Signed out a device',
+  SESSION_REVOKED_BY_ADMIN: 'Device signed out by Admin',
+  SESSIONS_REVOKED_BY_ADMIN: 'Signed out everywhere by Admin',
+  PASSWORD_CHANGED: 'Password changed',
+  PASSWORD_RESET_REQUESTED: 'Password reset requested',
+  PASSWORD_RESET_COMPLETED: 'Password reset',
+  PROFILE_UPDATED: 'Profile updated',
+  REAUTH_SUCCEEDED: 'Password confirmed',
+  REAUTH_FAILED: 'Password confirmation failed',
+  EMPLOYEE_CREATED: 'Employee created',
+  EMPLOYEE_UPDATED: 'Employee updated',
+  EMPLOYEE_DEACTIVATED: 'Employee deactivated',
+  EMPLOYEE_REACTIVATED: 'Employee reactivated',
+  MANAGER_CHANGED: 'Manager changed',
+  REPORT_POLICY_CHANGED: 'Daily report requirement changed',
+  INVITATION_SENT: 'Invitation sent',
+  INVITATION_RESENT: 'Invitation resent',
+  INVITATION_FAILED: 'Invitation could not be sent',
+  ROLE_CHANGED: 'Role changed',
+  ROLE_PERMISSIONS_CHANGED: 'Role permissions changed',
+};
+
+const FAILURE_ACTIONS = new Set(['LOGIN_FAILED', 'REAUTH_FAILED', 'INVITATION_FAILED']);
+const SECURITY_ACTIONS = new Set([
+  'ROLE_CHANGED',
+  'ROLE_PERMISSIONS_CHANGED',
+  'EMPLOYEE_DEACTIVATED',
+  'SESSION_REVOKED_BY_ADMIN',
+  'SESSIONS_REVOKED_BY_ADMIN',
+  'PASSWORD_RESET_COMPLETED',
+]);
+
+export function actionLabel(action) {
+  return (
+    ACTION_LABELS[action] ??
+    action
+      .toLowerCase()
+      .replaceAll('_', ' ')
+      .replace(/^./, (c) => c.toUpperCase())
+  );
+}
+
+/** Badge tone for an action: failures red, security changes amber, everything else neutral. */
+export function actionTone(action) {
+  if (FAILURE_ACTIONS.has(action)) return 'danger';
+  if (SECURITY_ACTIONS.has(action)) return 'warning';
+  return 'neutral';
+}
+
+/** "managerEmployeeId" → "Manager employee id". */
+const fieldLabel = (key) =>
+  key
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .toLowerCase()
+    .replace(/^./, (c) => c.toUpperCase());
+
+const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
+
+const show = (value) => {
+  if (value === null || value === undefined || value === '') return '—';
+  if (typeof value === 'string' && ISO_INSTANT.test(value)) return formatDateTime(value);
+  if (Array.isArray(value)) return value.length ? value.join(', ') : '—';
+  if (typeof value === 'object') return JSON.stringify(value);
+  return String(value);
+};
+
+/**
+ * The fields an audit entry changed: [{ field, from, to }].
+ * Entries that only record new information (e.g. a failed sign-in reason) have from = null.
+ */
+export function describeChanges(entry) {
+  const before = entry.oldValue ?? {};
+  const after = entry.newValue ?? {};
+  const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])];
+  return keys.map((key) => ({
+    field: fieldLabel(key),
+    from: key in before ? show(before[key]) : null,
+    to: key in after ? show(after[key]) : null,
+  }));
+}

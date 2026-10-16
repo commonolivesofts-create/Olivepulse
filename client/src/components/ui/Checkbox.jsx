@@ -1,0 +1,61 @@
+import { Check, Lock } from 'lucide-react';
+import { ICON } from './iconSizes.js';
+
+/**
+ * Accessible checkbox: a real <input type="checkbox"> drawn as a 20px box (44px tap area on phones).
+ * `locked` shows a lock instead and cannot be changed; `lockedReason` explains why (tooltip + screen readers).
+ * @param {{ checked: boolean, onChange?: (checked: boolean) => void, label: string, hideLabel?: boolean,
+ *           locked?: boolean, lockedReason?: string, changed?: boolean }} props
+ */
+export function Checkbox({
+  checked,
+  onChange,
+  label,
+  hideLabel = false,
+  locked = false,
+  lockedReason,
+  changed = false,
+}) {
+  return (
+    <label
+      title={locked ? lockedReason : undefined}
+      className={`inline-flex items-center gap-2 max-sm:min-h-touch ${locked ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+    >
+      <span className="relative inline-flex size-5 shrink-0">
+        <input
+          type="checkbox"
+          checked={checked}
+          disabled={locked}
+          onChange={(e) => onChange?.(e.target.checked)}
+          className="peer absolute inset-0 m-0 cursor-[inherit] appearance-none rounded-sm border border-field bg-surface transition-colors checked:border-primary checked:bg-primary hover:border-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:border-line-strong disabled:bg-surface-alt disabled:checked:border-primary/40 disabled:checked:bg-primary-soft"
+        />
+        {checked && !locked && (
+          <Check
+            size={ICON.inline}
+            strokeWidth={3}
+            className="pointer-events-none absolute inset-0 m-auto text-white"
+            aria-hidden="true"
+          />
+        )}
+        {locked && (
+          <Lock
+            size={ICON.inline}
+            className={`pointer-events-none absolute inset-0 m-auto ${checked ? 'text-primary' : 'text-ink-muted'}`}
+            aria-hidden="true"
+          />
+        )}
+        {changed && (
+          <span
+            className="pointer-events-none absolute -top-1 -right-1 size-2 rounded-full bg-accent"
+            aria-hidden="true"
+          />
+        )}
+      </span>
+      <span className={hideLabel ? 'sr-only' : 'text-ink'}>
+        {label}
+        {locked && lockedReason ? ` (${checked ? 'on' : 'off'}, ${lockedReason})` : ''}
+        {changed ? ' (changed)' : ''}
+      </span>
+    </label>
+  );
+}

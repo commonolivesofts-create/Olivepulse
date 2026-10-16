@@ -91,6 +91,25 @@ export const STAGE_2_ROLE_GRANTS = {
   EMPLOYEE: ['employees.view', 'profile.update_own', 'sessions.view_own', 'sessions.revoke_own'],
 };
 
+/**
+ * Which permissions the permission matrix may turn on for each non-Admin role
+ * (docs/architecture/roles-and-access.md: the defaults plus the ones marked "G" = can be granted).
+ * Everything else is Admin-only, so nobody can be given power over security settings by accident.
+ */
+export const GRANTABLE = {
+  MANAGER: [
+    ...STAGE_2_ROLE_GRANTS.MANAGER,
+    'employees.create',
+    'employees.update',
+    'employees.change_manager',
+    'employees.set_report_policy',
+  ],
+  EMPLOYEE: [...STAGE_2_ROLE_GRANTS.EMPLOYEE],
+};
+
+/** Admin permissions that can never be removed, so the permission matrix cannot lock everyone out (risk R-04). */
+export const PROTECTED_ADMIN_PERMISSIONS = ['access.view', 'access.configure', 'users.change_role'];
+
 /** All permission keys defined by a list of modules. */
 export function permissionKeys(modules) {
   return modules.flatMap((module) =>

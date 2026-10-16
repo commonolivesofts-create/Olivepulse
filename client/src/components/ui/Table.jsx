@@ -4,7 +4,8 @@
  */
 export function Table({ children, minWidth = 'min-w-160', busy = false }) {
   return (
-    <div className={`overflow-x-auto ${busy ? 'opacity-60' : ''}`} aria-busy={busy || undefined}>
+    // `relative` keeps hidden screen-reader labels inside the scroll area (otherwise they widen the page on phones).
+    <div className={`relative overflow-x-auto ${busy ? 'opacity-60' : ''}`} aria-busy={busy || undefined}>
       <table className={`w-full ${minWidth} text-left`}>{children}</table>
     </div>
   );
@@ -36,6 +37,17 @@ export function Tr({ children }) {
 
 export function Td({ children, className = '' }) {
   return <td className={`px-4 py-2 ${className}`}>{children}</td>;
+}
+
+/** A heading row that groups the rows below it (e.g. a module in the permission matrix). */
+export function TableGroupRow({ colSpan, children }) {
+  return (
+    <tr className="bg-surface-alt/70">
+      <td colSpan={colSpan} className="px-4 py-2 font-heading font-semibold text-ink">
+        {children}
+      </td>
+    </tr>
+  );
 }
 
 /** Small bordered chip for codes such as EMP-0001. */

@@ -5,7 +5,73 @@ import { Dialog } from '../../components/ui/Dialog.jsx';
 import { TextField } from '../../components/ui/TextField.jsx';
 import { useAuth } from '../auth/authContext.js';
 import { ManagerSelect } from './ManagerSelect.jsx';
-import { changeManager, changeStatus } from './employeesApi.js';
+import { SelectField } from '../../components/ui/SelectField.jsx';
+import { useApiData } from '../../hooks/useApiData.js';
+import { changeEmployeeRole } from '../access/accessApi.js';
+import { ReauthCancelled } from '../auth/reauthStore.js';
+import { useReauth } from '../auth/useReauth.jsx';
+import { changeManager, changeStatus, fetchFormOptions } from './employeesApi.js';
+
+const loadFormOptions = (signal) => fetchFormOptions(signal);
+
+/**
+ * Change an employee's role (one role per user, D-16). Saving asks for the Admin's password (D-15).
+ * The server refuses: your own role, the last Admin, and Employee for someone with direct reports (D-17).
+ */
+export function ChangeRoleDialog({ employee, open, onClose, onSaved }) {
+  const { data: options } = useApiData(loadFormOptions);
+  const { run, dialog } = useReauth();
+  const [roleCode, setRoleCode] = useState(employee.role?.code ?? 'EMPLOYEE');
+  const [error, setError] = useState(null);
+  const [saving, setSaving] = useState(false);
+
+  const save = async () => {
+    setSaving(true);
+    setError(null);
+    try {
+      const { message } = await run((token) => changeEmployeeRole(employee.id, roleCode, token));
+      onSaved(message);
+    } catch (err) {
+      if (!(err instanceof ReauthCancelled)) setError(err.fieldErrors?.roleCode ?? err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <>
+      <Dialog
+        open={open}
+        onClose={onClose}
+        title="Change role"
+        description={`The role decides what ${employee.firstName} can do and whose records they see.`}
+        footer={
+          <>
+            <Button variant="secondary" onClick={onClose} disabled={saving}>
+              Cancel
+            </Button>
+            <Button onClick={save} loading={saving} disabled={roleCode === employee.role?.code}>
+              Save role
+            </Button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-3">
+          {error && <Alert tone="error">{error}</Alert>}
+          <SelectField
+            label="Role"
+            value={roleCode}
+            onChange={(e) => setRoleCode(e.target.value)}
+            options={(options?.roles ?? []).map((role) => ({ value: role.code, label: role.name }))}
+            disabled={!options}
+            hint="Takes effect on their next click. You will be asked for your password."
+          />
+        </div>
+      </Dialog>
+      {dialog}
+    </>
+  );
+}
 
 /** Change who an employee reports to. The server blocks loops and invalid managers (D-17). */
 export function ChangeManagerDialog({ employee, open, onClose, onSaved }) {

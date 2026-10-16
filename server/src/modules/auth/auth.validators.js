@@ -42,6 +42,10 @@ export const changePasswordSchema = {
   }),
 };
 
+export const reauthSchema = {
+  body: z.object({ password: z.string().min(1, 'Enter your password.').max(PASSWORD_MAX_LENGTH) }),
+};
+
 export const sessionIdSchema = {
   params: z.object({ id: z.coerce.number().int().positive() }),
 };

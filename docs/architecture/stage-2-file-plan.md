@@ -153,7 +153,14 @@ Differences from the plan below:
 
 Tests (2B): `employees.create.test.js` (transaction, unique email/code, invite sent, AC-01), `employees.scope.test.js` (manager sees self + descendants; peer/unrelated IDs → 404; employee sees self only — AC-03), `employees.hierarchy.test.js` (self-manager, loops, D-17 rules), `employees.status.test.js` (deactivate revokes sessions — AC-02), `auth.reset.test.js` (uniform response, hashed single-use expiring token, sessions revoked — AC-13), `EmployeeFormPage.test.jsx`.
 
-## Checkpoint 2C — Access control and audit
+## Checkpoint 2C — Access control and audit ✅ built 16 Oct 2026
+
+Differences from the plan below:
+- **Password confirmation without a new column:** `POST /auth/reauth` returns a signed 15-minute token bound to the current session (HMAC with `AUTH_HASH_SECRET`); `requireRecentAuth` checks the `X-Reauth-Token` header. The client keeps it in memory only (`reauthStore.js`, `useReauth.jsx`, `ConfirmPasswordDialog.jsx`), so a full page reload asks again.
+- **Escalation guards:** Admin-only permissions cannot be granted to other roles (`GRANTABLE` in `accessCatalog.js`); `access.view`, `access.configure`, `users.change_role` cannot be removed from Admin; only Admins give or remove the Admin role or create Admins.
+- Routes are `modules/access/access.routes.js` + `access.service.js`, `modules/audit/audit.module.js`, `modules/admin/sessions.module.js`. Added `GET /admin/audit/actions` and `POST /employees/:id/revoke-sessions`.
+- Client: `PermissionMatrixPage`, `AuditLogPage`, `SessionsAdminPage`, `EmployeeHistory` (on the employee page), `ChangeRoleDialog`; new shared UI `Checkbox`, `TextButton`, `TableGroupRow`.
+- **Fixes found while building 2C:** missing unique constraints (new migration `20261016090000-add-missing-unique-constraints.js` + `schema.test.js`); unique dialog title ids; tables keep hidden labels inside their scroll area on phones.
 
 | File | Purpose |
 |---|---|

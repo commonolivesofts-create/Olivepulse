@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { UNAUTHORIZED_EVENT } from '../../services/apiClient.js';
 import { AuthContext } from './authContext.js';
 import * as authApi from './authApi.js';
+import { clearReauthToken } from './reauthStore.js';
 
 const INITIAL = { status: 'loading', me: null, sessionExpired: false, error: null };
 
@@ -42,6 +43,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   const logout = useCallback(async () => {
+    clearReauthToken();
     try {
       await authApi.logout();
     } finally {

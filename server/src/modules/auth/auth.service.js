@@ -3,6 +3,7 @@ import { sequelize, User, Employee, EmailVerificationToken } from '../../databas
 import { AppError } from '../../utils/AppError.js';
 import { recordAudit, auditContext } from '../../services/audit.service.js';
 import { hashToken } from '../../services/token.service.js';
+import { issueReauthToken } from '../../services/reauth.service.js';
 import {
   checkPasswordPolicy,
   hashPassword,
@@ -166,6 +167,27 @@ export async function activateAccount({ token, password }, req) {
       transaction,
     );
   });
+}
+
+/**
+ * Confirms the signed-in user's password before a sensitive change (decision D-15)
+ * and returns a 15-minute confirmation token for this session.
+ */
+export async function confirmPassword({ password }, req) {
+  const user = await User.findByPk(req.auth.user.id);
+  const ok = await verifyPassword(user.passwordHash, password);
+  await recordAudit({
+    ...auditContext(req),
+    action: ok ? 'REAUTH_SUCCEEDED' : 'REAUTH_FAILED',
+    resourceType: 'user',
+    resourceId: user.id,
+  });
+  if (!ok) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Some fields are not valid.', [
+      { field: 'password', message: 'This password is not correct.' },
+    ]);
+  }
+  return issueReauthToken(req.auth.session.id);
 }
 
 /** Changes the signed-in user's password and signs out their other devices. */

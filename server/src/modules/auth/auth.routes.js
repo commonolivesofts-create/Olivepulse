@@ -7,6 +7,7 @@ import {
   changePasswordSchema,
   forgotPasswordSchema,
   loginSchema,
+  reauthSchema,
   resetPasswordSchema,
   sessionIdSchema,
 } from './auth.validators.js';
@@ -37,6 +38,7 @@ export function createAuthRouter({ rateLimiters }) {
   router.post('/auth/logout', requireAuth, controller.logout);
   router.post('/auth/logout-all', requireAuth, controller.logoutAll);
   router.post('/auth/change-password', requireAuth, validate(changePasswordSchema), controller.changePassword);
+  router.post('/auth/reauth', requireAuth, rateLimiters.reauth, validate(reauthSchema), controller.reauth);
   router.get('/auth/sessions', requirePermission('sessions.view_own'), controller.listSessions);
   router.post('/auth/sessions/revoke-others', requirePermission('sessions.revoke_own'), controller.revokeOtherSessions);
   router.delete(

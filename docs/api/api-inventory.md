@@ -36,6 +36,7 @@ Common errors: `400 VALIDATION_ERROR` (with `details` per field), `401 UNAUTHENT
 | DELETE | `/auth/sessions/:id` | 🔒 | `sessions.revoke_own` | SELF | Sign out one device | added |
 | POST | `/auth/sessions/revoke-others` | 🔒 | `sessions.revoke_own` | SELF | Sign out all other devices, keep this one | added (2A) |
 | POST | `/auth/change-password` | 🔒 | — | SELF | Requires current password; revokes other sessions | added |
+| POST | `/auth/reauth` | 🔒 | — | SELF | Confirm password → 15-minute `X-Reauth-Token` for role and permission changes (D-15); failed attempts rate-limited | added (2C) |
 
 ## Profile — Stage 2 (✅ built in 2A)
 
@@ -60,19 +61,21 @@ Common errors: `400 VALIDATION_ERROR` (with `details` per field), `401 UNAUTHENT
 | PATCH | `/employees/:id/manager` | 🔒 | `employees.change_manager` | ALL (TREE if granted) | Loop check; audited | spec |
 | PATCH | `/employees/:id/status` | 🔒 | `employees.change_status` | ALL | Deactivation revokes sessions and open links; direct reports must be moved (`moveReportsToEmployeeId`); not self | spec |
 | PATCH | `/employees/:id/reports-policy` | 🔒 | `employees.set_report_policy` | ALL (TREE if granted) | INHERIT / REQUIRED / EXEMPT | added |
-| PATCH | `/employees/:id/role` | 🔒 | `users.change_role` | ALL | Audited; cannot demote the last Admin | added |
+| PATCH | `/employees/:id/role` | 🔒 | `users.change_role` + password confirmation | ALL | Not your own role; not the last Admin; only Admins give/remove Admin; no Employee role while managing people (D-17); audited (2C ✅) | added |
 | POST | `/employees/:id/resend-invite` | 🔒 | `employees.resend_invite` | ALL | Invalidates older links | added |
-| GET | `/employees/:id/audit` | 🔒 | `audit.view` | ALL | History of this employee | added |
+| GET | `/employees/:id/audit` | 🔒 | `audit.view` | ALL | History of this employee (employee record + login) (2C ✅) | added |
+| POST | `/employees/:id/revoke-sessions` | 🔒 | `sessions.manage` | ALL | Sign a person out of every device (not yourself) (2C ✅) | added |
 
-## Access control and audit — Stage 2
+## Access control and audit — Stage 2 (✅ built in 2C)
 
 | Method | Path | Auth | Permission | Scope | Source |
 |---|---|---|---|---|---|
 | GET | `/access/roles` | 🔒 | `access.view` | — | spec |
 | GET | `/access/resources` | 🔒 | `access.view` | — | spec |
 | GET | `/access/permissions` | 🔒 | `access.view` | — | spec |
-| PATCH | `/access/roles/:id/permissions` | 🔒 | `access.configure` | — | spec |
-| GET | `/admin/audit` | 🔒 | `audit.view` | ALL | spec |
+| PATCH | `/access/roles/:id/permissions` | 🔒 | `access.configure` + password confirmation | — (only cells marked editable; see roles-and-access.md) | spec |
+| GET | `/admin/audit` | 🔒 | `audit.view` | ALL (filters: `action`, `resourceType`, `employeeId`, `actorUserId`, `from`, `to`, `page`, `limit`) | spec |
+| GET | `/admin/audit/actions` | 🔒 | `audit.view` | — (list for the filter) | added (2C) |
 | GET | `/admin/sessions` | 🔒 | `sessions.manage` | ALL | added |
 | DELETE | `/admin/sessions/:id` | 🔒 | `sessions.manage` | ALL | added |
 

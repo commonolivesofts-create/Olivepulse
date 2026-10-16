@@ -3,6 +3,7 @@ import { createApp } from '../src/app.js';
 import { sequelize, Employee, User, Role, UserRole } from '../src/database/models/index.js';
 import { hashPassword } from '../src/services/password.service.js';
 import { sentMail } from '../src/services/mail/mail.service.js';
+import * as accessCatalogSeeder from '../src/database/seeders/20261015140000-access-catalog.js';
 
 export { sentMail };
 
@@ -30,6 +31,9 @@ export async function resetData() {
     }
     await sequelize.query('SET FOREIGN_KEY_CHECKS = 1', { transaction });
   });
+  // Tests may change the permission matrix: put the default grants back (the seeder is idempotent).
+  await sequelize.query('DELETE FROM role_permissions');
+  await accessCatalogSeeder.up(sequelize.getQueryInterface());
 }
 
 export function buildApp(options = {}) {

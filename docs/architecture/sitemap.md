@@ -120,9 +120,9 @@ All analytics pages share the date presets (Today, This Week, This Month, Last M
 
 | Page | URL | Access | Perm | Stage |
 |---|---|---|---|---|
-| Permission matrix (roles × resources × actions) | `/admin/permissions` | A | `access.view` / `access.configure` | 2 |
-| Audit log | `/admin/audit` | A | `audit.view` | 2 |
-| Session management (all users) | `/admin/sessions` | A | `sessions.manage` | 2 |
+| Permission matrix (roles × resources × actions) | `/admin/permissions` | A | `access.view` / `access.configure` | 2 ✅ |
+| Audit log | `/admin/audit` | A | `audit.view` | 2 ✅ |
+| Session management (all users) | `/admin/sessions` | A | `sessions.manage` | 2 ✅ |
 | System status (API + database) | `/system/status` | A | `system.view_status` | 2 ✅ |
 | Company settings and reporting policy | `/admin/settings` | A | `settings.configure` | 4 |
 | Work calendar (workdays, holidays, time zone) | `/admin/work-calendar` | A | `work_calendar.configure` | 4 |

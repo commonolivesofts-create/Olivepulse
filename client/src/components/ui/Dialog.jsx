@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { X } from 'lucide-react';
 import { Button } from './Button.jsx';
 
@@ -10,6 +10,8 @@ import { Button } from './Button.jsx';
  */
 export function Dialog({ open, onClose, title, description, children, footer }) {
   const ref = useRef(null);
+  // Unique per dialog: a password dialog can open on top of another dialog.
+  const titleId = useId();
 
   useEffect(() => {
     const dialog = ref.current;
@@ -26,14 +28,14 @@ export function Dialog({ open, onClose, title, description, children, footer }) 
         event.preventDefault();
         onClose();
       }}
-      aria-labelledby="dialog-title"
+      aria-labelledby={titleId}
       className="m-auto w-[calc(100%-2rem)] max-w-md rounded-lg border border-line bg-surface p-0 text-ink backdrop:bg-side/45"
     >
       {open && (
         <div>
           <header className="flex items-start justify-between gap-3 border-b border-line px-4 py-3">
             <div>
-              <h2 id="dialog-title" className="text-[16px] font-semibold">
+              <h2 id={titleId} className="text-[16px] font-semibold">
                 {title}
               </h2>
               {description && <p className="text-[13px] text-ink-muted">{description}</p>}

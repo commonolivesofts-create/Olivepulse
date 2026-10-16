@@ -36,7 +36,10 @@ import { PersonList } from '../../components/ui/PersonList.jsx';
 import { SearchInput } from '../../components/ui/SearchInput.jsx';
 import { FilterSelect, SelectField } from '../../components/ui/SelectField.jsx';
 import { Spinner } from '../../components/ui/Spinner.jsx';
-import { CodeChip, Table, TableBody, TableHead, Td, Th, Tr } from '../../components/ui/Table.jsx';
+import { CodeChip, Table, TableBody, TableGroupRow, TableHead, Td, Th, Tr } from '../../components/ui/Table.jsx';
+import { Checkbox } from '../../components/ui/Checkbox.jsx';
+import { TextButton } from '../../components/ui/TextButton.jsx';
+import { ConfirmPasswordDialog } from '../auth/ConfirmPasswordDialog.jsx';
 import { TextField } from '../../components/ui/TextField.jsx';
 import { useApiData } from '../../hooks/useApiData.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
@@ -73,6 +76,8 @@ export function StyleGuidePage() {
   const { data: rows } = useApiData(loadRows);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [policy, setPolicy] = useState('INHERIT');
+  const [checked, setChecked] = useState(true);
+  const [reauthOpen, setReauthOpen] = useState(false);
 
   return (
     <>
@@ -229,6 +234,14 @@ export function StyleGuidePage() {
                 />
               </div>
               <ReportingPolicyField value={policy} onChange={setPolicy} companyDefault />
+              <div className="flex flex-wrap items-center gap-4">
+                <Checkbox checked={checked} onChange={setChecked} label="Checkbox" />
+                <Checkbox checked onChange={() => {}} label="Changed, not saved" changed />
+                <Checkbox checked locked lockedReason="Admin only" label="Locked" />
+                <TextButton icon={Pencil} onClick={() => setReauthOpen(true)}>
+                  Text button (opens the password dialog)
+                </TextButton>
+              </div>
             </div>
           </Panel>
 
@@ -284,6 +297,7 @@ export function StyleGuidePage() {
                   <Th>Status</Th>
                 </TableHead>
                 <TableBody>
+                  <TableGroupRow colSpan={4}>Group row (TableGroupRow)</TableGroupRow>
                   {rows.map((row) => (
                     <Tr key={row.id}>
                       <Td>
@@ -367,6 +381,9 @@ export function StyleGuidePage() {
       >
         <p className="text-ink-muted">Dialogs have a thin border and a dimmed backdrop — no shadow.</p>
       </Dialog>
+      {reauthOpen && (
+        <ConfirmPasswordDialog onConfirmed={() => setReauthOpen(false)} onCancel={() => setReauthOpen(false)} />
+      )}
     </>
   );
 }

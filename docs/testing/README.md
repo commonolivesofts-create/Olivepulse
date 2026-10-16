@@ -22,7 +22,13 @@ npm test
 | `tests/auth.reset.test.js` | Forgot/reset password: same answer for any email, hashed single-use expiring link, all sessions revoked, no email flood, rate limit (AC-13) |
 | `tests/employees.create.test.js` | Create employee + invitation email that activates the account, duplicate email/code (409), manager rules, forbidden for non-Admins, resend invitation (AC-01) |
 | `tests/employees.scope.test.js` | Admin/Manager/Employee see exactly their scope in list, search, dropdown, tree and summary; out-of-scope IDs give 404; managers cannot change records (AC-03) |
+| `tests/access.permissions.test.js` | Password confirmation (valid, wrong, expired, forged, other session), permission matrix changes take effect, locked/protected permissions, role changes and their guards |
+| `tests/access.negative.test.js` | Every Admin-only route refused for Manager and Employee (403), out-of-scope IDs (404), signed-out callers (401) |
+| `tests/audit.sessions.test.js` | Audit list, filters and one employee's history; admin listing and revoking of sessions |
+| `tests/schema.test.js` | Every unique constraint from the blueprint exists in the database |
 | `tests/employees.hierarchy.test.js` | Manager changes with loop protection, deactivation moves direct reports and signs the person out, reactivation, reporting requirement, profile edits (AC-02) |
+
+`resetData()` also restores the default permission grants, because some tests change the matrix.
 
 Helpers in `tests/helpers.js`: `resetData()`, `createPerson({ role, managerEmployeeId, ... })`, `createCompany()` (a small 7-person company), `signIn(app, { user })`, `send(session, method, url)`, `tokenFromLastEmail()`.
 
@@ -52,6 +58,9 @@ Component tests with Vitest, Testing Library and jsdom. No server or database ne
 | File | What it checks |
 |---|---|
 | `src/features/auth/LoginPage.test.jsx` | Required fields, server error display, session-ended message, safe redirect after sign-in |
+| `src/features/access/access.test.jsx` | Checkbox (locked/toggle), audit action labels and change lists, password-confirmation token lifetime |
+| `src/components/ui/Button.test.jsx` | Button keyboard use, loading, icon-only label, touch size |
+| `src/hooks/useApiData.test.jsx` | Loads once, reloads on new filters, shows errors |
 | `src/features/employees/employees.test.jsx` | Reporting tree builder; daily-report requirement field shows the effective result |
 
 ## Before committing

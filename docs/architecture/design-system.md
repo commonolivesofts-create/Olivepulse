@@ -78,7 +78,10 @@ Placement: icons sit **before** the label in buttons and links, always with `ari
 | Badge | `ui/Badge.jsx` | Pills; tones `success`, `warning`, `danger`, `info`, `primary`, `neutral` |
 | Avatar | `ui/Avatar.jsx` | Round initials; decorative (name always shown next to it) |
 | PersonList | `ui/PersonList.jsx` | Initials + linked name + detail |
-| Alert, EmptyState, Spinner, Pagination, Dialog, PageHeader, BackLink | `ui/*` | |
+| Checkbox | `ui/Checkbox.jsx` | Real checkbox; `locked` + `lockedReason` (lock icon, green when on); `changed` shows a pollen dot |
+| TextButton | `ui/TextButton.jsx` | Small link-style action inside text ("Change") |
+| TableGroupRow | `ui/Table.jsx` | Heading row grouping table rows |
+| Alert, EmptyState, Spinner, Pagination, Dialog, PageHeader, BackLink | `ui/*` | Dialog titles get unique ids (dialogs can stack) |
 | AppShell, Sidebar, Brand, navItems | `layout/*` | Deep-ink sidebar ≥ 1024px; drawer below |
 
 ## Accessibility checklist for new screens

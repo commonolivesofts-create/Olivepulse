@@ -55,10 +55,10 @@ async function getCsrfToken({ refresh = false } = {}) {
  * Adds the CSRF header to state-changing requests. Throws ApiError for error envelopes,
  * unreachable servers and non-JSON responses.
  * @param {string} path e.g. "/auth/me"
- * @param {{ method?: string, body?: unknown, signal?: AbortSignal }} [options]
+ * @param {{ method?: string, body?: unknown, signal?: AbortSignal, headers?: Record<string, string> }} [options]
  */
-export async function apiRequest(path, { method = 'GET', body, signal } = {}, isRetry = false) {
-  const headers = { Accept: 'application/json' };
+export async function apiRequest(path, { method = 'GET', body, signal, headers: extraHeaders } = {}, isRetry = false) {
+  const headers = { Accept: 'application/json', ...extraHeaders };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (UNSAFE_METHODS.has(method)) headers['X-CSRF-Token'] = await getCsrfToken({ refresh: isRetry });
 
@@ -95,7 +95,7 @@ export async function apiRequest(path, { method = 'GET', body, signal } = {}, is
 
     // The CSRF token may have expired: get a fresh one and try once more.
     if (error.code === 'CSRF_INVALID' && !isRetry) {
-      return apiRequest(path, { method, body, signal }, true);
+      return apiRequest(path, { method, body, signal, headers: extraHeaders }, true);
     }
     if (error.status === 401) window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
     throw error;

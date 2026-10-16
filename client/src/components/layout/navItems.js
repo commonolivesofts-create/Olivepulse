@@ -1,4 +1,16 @@
-import { Activity, House, KeyRound, MonitorSmartphone, Network, Palette, UserRound, Users } from 'lucide-react';
+import {
+  Activity,
+  House,
+  KeyRound,
+  MonitorCog,
+  MonitorSmartphone,
+  Network,
+  Palette,
+  ScrollText,
+  ShieldCheck,
+  UserRound,
+  Users,
+} from 'lucide-react';
 
 /** People whose role only lets them see themselves get their own profile instead of an employee list. */
 const seesOthers = (me) => me.role.dataScope !== 'SELF';
@@ -19,6 +31,9 @@ export const NAV_SECTIONS = [
   {
     label: 'Administration',
     items: [
+      { to: '/admin/permissions', label: 'Permissions', icon: ShieldCheck, permission: 'access.view' },
+      { to: '/admin/audit', label: 'Audit log', icon: ScrollText, permission: 'audit.view' },
+      { to: '/admin/sessions', label: 'All sessions', icon: MonitorCog, permission: 'sessions.manage' },
       { to: '/system/status', label: 'System status', icon: Activity, permission: 'system.view_status' },
       { to: '/style-guide', label: 'Style guide', icon: Palette, permission: 'system.view_status' },
     ],

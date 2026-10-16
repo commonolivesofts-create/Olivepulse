@@ -12,6 +12,9 @@ import { createSystemRouter } from './modules/system/system.routes.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { createProfileRouter } from './modules/profile/profile.module.js';
 import { createEmployeesRouter } from './modules/employees/employees.routes.js';
+import { createAccessRouter } from './modules/access/access.routes.js';
+import { createAuditRouter } from './modules/audit/audit.module.js';
+import { createAdminSessionsRouter } from './modules/admin/sessions.module.js';
 
 /**
  * Builds the Express app without starting it, so tests can use it directly.
@@ -47,6 +50,9 @@ export function createApp({
   api.use(authenticate);
   api.use(createAuthRouter({ rateLimiters: createRateLimiters(rateLimits) }));
   api.use(createProfileRouter());
+  api.use(createAccessRouter());
+  api.use(createAuditRouter());
+  api.use(createAdminSessionsRouter());
   api.use(createEmployeesRouter());
   app.use('/api/v1', api);
 

@@ -42,6 +42,16 @@ export async function down(queryInterface) {
 }
 ```
 
+## Unique constraints — use addConstraint
+
+`unique: 'uq_name'` inside `createTable()` is **silently ignored** by Sequelize's queryInterface on MySQL/MariaDB (Stage 2A shipped without most unique indexes because of this; fixed by `20261016090000-add-missing-unique-constraints.js`). Always add unique keys like this:
+
+```js
+await queryInterface.addConstraint('users', { type: 'unique', fields: ['email'], name: 'uq_users_email' });
+```
+
+`tests/schema.test.js` lists every unique constraint the blueprint requires — add new ones there too. In `down`, if a foreign key uses the unique index, add a plain index before removing it.
+
 ## MariaDB (local) vs MySQL 8 (production)
 
 Local development uses XAMPP's MariaDB 10.4; production uses MySQL 8. Every migration must work on both.

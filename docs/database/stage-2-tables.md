@@ -31,6 +31,8 @@ Created by the migrations in `server/src/database/migrations/` (2A: `20261015130
 
 ## Differences from the blueprint
 
+- **Unique constraints were missing until 16 Oct 2026.** The 2A migrations declared them in a form Sequelize ignores; migration `20261016090000-add-missing-unique-constraints.js` adds all nine (`employees.employee_code`, `users.employee_id`, `users.email`, `roles.code`, `modules.code`, `resources.code` and the three token hashes). `tests/schema.test.js` now checks them.
+
 - **No `CHECK (manager_employee_id <> id)`.** MySQL 8 does not allow a CHECK constraint on a column that refers to an AUTO_INCREMENT column (MariaDB does). "No self-manager / no loops" is enforced in the employee service (Stage 2B) instead.
 - **Added columns:** `auth_sessions.revoked_reason` (why a session ended: LOGOUT, IDLE_TIMEOUT, PASSWORD_CHANGED, …) and `auth_sessions.device_label` (e.g. "Chrome on Windows", shown on "My sessions"; the full browser string is only stored as a hash); `permissions.description` (shown in the permission matrix in 2C).
 

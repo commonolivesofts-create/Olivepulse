@@ -8,6 +8,7 @@ export const DEFAULT_RATE_LIMITS = Object.freeze({
   activate: 10,
   forgotPassword: 5,
   resetPassword: 10,
+  reauth: 10, // failed password confirmations per IP per 15 minutes
 });
 
 /**
@@ -34,5 +35,6 @@ export function createRateLimiters(overrides = {}) {
     activate: make(limits.activate),
     forgotPassword: make(limits.forgotPassword),
     resetPassword: make(limits.resetPassword),
+    reauth: make(limits.reauth, { skipSuccessfulRequests: true }),
   };
 }

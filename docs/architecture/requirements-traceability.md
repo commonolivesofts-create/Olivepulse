@@ -21,7 +21,7 @@ Update the Status column at the end of every stage.
 | EMP-005b | Safe bulk import | 4.1 | P1 | — | ⏸ only if approved |
 | AUTH-001 | Login, logout, idle/absolute expiry, password change, session revocation, secure cookies, hashing, audit, rate limits | 4.2 | P0 | 2 | ✅ (2A) |
 | AUTH-002 | Forgot/reset password: uniform response, hashed single-use short-lived tokens, sessions invalidated | 4.2 | P0 | 2 | ✅ (2B) |
-| AUTH-003 | Role changes and sensitive updates: server-side authZ, old/new logged, optional reauth/MFA | 4.2 | P0 | 2 | ⬜ (decided: D-15) |
+| AUTH-003 | Role changes and sensitive updates: server-side authZ, old/new logged, optional reauth/MFA | 4.2 | P0 | 2 | ✅ (2C: password confirmation; MFA planned for Stage 5) |
 | AUTH-004 | SMTP credentials encrypted, never revealed; test email; health visibility | 4.2 | P0 | 4 | ⬜ |
 | PRJ-001 | Create/view/edit/archive projects | 4.3 | P0 | 3 | ⬜ (decided: D-4) |
 | PRJ-002 | Project members and member roles, separate from company RBAC | 4.3 | P0 | 3 | ⬜ (decided: D-10) |
@@ -52,7 +52,7 @@ Update the Status column at the end of every stage.
 
 | ID | Requirement (short) | Spec | Stage | Status |
 |---|---|---|---|---|
-| ACC-01† | Action permissions (resource + action) combined with data scope ALL / SELF_AND_DESCENDANTS / SELF / PROJECT_MEMBER | 3.2 | 2 | 🟡 done for employees (2B); PROJECT_MEMBER in Stage 3 |
+| ACC-01† | Action permissions (resource + action) combined with data scope ALL / SELF_AND_DESCENDANTS / SELF / PROJECT_MEMBER | 3.2 | 2 | 🟡 done incl. permission matrix (2C); PROJECT_MEMBER in Stage 3 |
 | ACC-02† | Seed modules, resources, permissions and default role mappings | 3.2 | 2 | ✅ (2A) |
 | ACC-03† | Same scope logic on detail, count, dropdown, search and export endpoints | 3.2 | 2–5 | 🟡 employees: list, detail, count, dropdown, search, tree share one filter (2B) |
 | ACC-04† | Adjacency hierarchy, recursive CTE, no self-management or loops | 3.2 | 2 | ✅ (2A + 2B) |
@@ -72,7 +72,7 @@ Update the Status column at the end of every stage.
 | REP-03† | Task performance report | 6.2 | 5 | ⬜ |
 | REP-04† | Project progress report | 6.2 | 5 | ⬜ |
 | REP-05† | Team capacity signal | 6.2 | 5 | ⬜ |
-| REP-06† | Activity/audit report | 6.2 | 2 (log) + 5 (report) | ⬜ |
+| REP-06† | Activity/audit report | 6.2 | 2 (log) + 5 (report) | 🟡 audit log screen with filters (2C); export in Stage 5 |
 | MET-01† | Metric definitions (on-time rate, compliance, cycle time, project completion, hours as self-reported) | 6.3 | 5 | ⬜ |
 | MET-02† | Dashboards, tables and exports share one scoped query layer | 6.3 | 5 | ⬜ |
 
@@ -99,13 +99,13 @@ Update the Status column at the end of every stage.
 | ARC-07† | Validate environment variables at startup; `.env.example`; no secrets committed | 8.3 | 1 | ✅ |
 | ARC-08† | Migrations, seeders, rollback planning; no sync() | 8.3, 10.2 | 1 | ✅ infrastructure |
 | DB-01† | 33-table normalized schema, BIGINT PKs, UTC DATETIME(3), DATE work dates | 9 | 2–4 | ⬜ see [blueprint](../database/schema-blueprint.md) |
-| DB-02† | Essential indexes, FKs with RESTRICT, no cascade-delete of audit/security records | 9.3 | 2–4 | ⬜ |
+| DB-02† | Essential indexes, FKs with RESTRICT, no cascade-delete of audit/security records | 9.3 | 2–4 | 🟡 Stage 2 tables complete; missing unique constraints added in 2C and guarded by a schema test |
 | SEC-01† | Argon2id hashing, invitation/reset security, session invalidation, rate limiting | 10.1 | 2 | ✅ (2A + 2B) |
-| SEC-02† | Permission + scope on every path incl. lookups, KPIs, exports, downloads, deep links; deny by default | 10.1 | 2–5 | ⬜ |
+| SEC-02† | Permission + scope on every path incl. lookups, KPIs, exports, downloads, deep links; deny by default | 10.1 | 2–5 | 🟡 all Stage 2 routes, with negative-permission suite (2C) |
 | SEC-03† | Validation, parameterized queries, CSP, CORS allowlist, CSRF | 10.1 | 1–2 | ✅ (CSRF + validation in 2A) |
 | SEC-04† | Secrets encrypted / not in Git, logs, web storage or email; least-privilege SQL user; TLS | 10.1 | 1–5 | 🟡 log redaction + .env done |
 | SEC-05† | File upload controls, private storage, signed downloads | 10.1 | 3 (P1) | ⬜ |
-| SEC-06† | Audit login and sensitive actions; request correlation; backups | 10.1 | 2 + 5 | 🟡 login/session/password audit done (2A); backups Stage 5 |
+| SEC-06† | Audit login and sensitive actions; request correlation; backups | 10.1 | 2 + 5 | 🟡 audit of all Stage 2 actions + audit screen (2C); backups Stage 5 |
 | NFR-01† | p95 list/report latency < 2 s at 500 employees / 50 users | 10.2 | 5 | ⬜ |
 | NFR-02† | Monitoring, restartable worker, backup/restore docs | 10.2 | 4–5 | ⬜ |
 | NFR-03† | WCAG 2.2 AA-oriented review | 10.2 | 5 | ⬜ |

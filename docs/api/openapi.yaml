@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: OlivePulse API
-  version: 0.3.0
+  version: 0.4.0
   description: |
     REST API for OlivePulse (OliveSoft). All endpoints live under /api/v1.
     Success responses use { success, data, meta, message }.
@@ -23,6 +23,12 @@ tags:
     description: The signed-in user's own profile
   - name: Employees
     description: Employee records, reporting tree, invitations (scoped by role)
+  - name: Access
+    description: Roles, permission matrix and role changes (Admin)
+  - name: Audit
+    description: Append-only audit log (Admin)
+  - name: Sessions
+    description: Everyone's signed-in devices (Admin)
 paths:
   /health:
     get:
@@ -73,7 +79,7 @@ paths:
           description: Token issued
           content:
             application/json:
-              example: { success: true, data: { csrfToken: 'cK3x…' } }
+              example: { success: true, data: { csrfToken: 'cK3xâ€¦' } }
   /auth/login:
     post:
       tags: [Auth]
@@ -112,13 +118,13 @@ paths:
                   role: { code: ADMIN, name: Admin, dataScope: ALL }
                   permissions: [access.configure, access.view, audit.view, employees.view]
                   session: { id: 12, expiresAt: '2026-10-16T00:00:00.000Z', endsAt: '2026-10-15T14:00:00.000Z', idleTimeoutMinutes: 120 }
-                  csrfToken: 'Nw9…'
+                  csrfToken: 'Nw9â€¦'
         '400': { $ref: '#/components/responses/ValidationError' }
         '401':
           description: Wrong email or password
           content:
             application/json:
-              example: { success: false, error: { code: INVALID_CREDENTIALS, message: Email or password is incorrect. }, requestId: '…' }
+              example: { success: false, error: { code: INVALID_CREDENTIALS, message: Email or password is incorrect. }, requestId: 'â€¦' }
         '403':
           description: Correct password but the account or employee is not active (ACCOUNT_DISABLED), or CSRF_INVALID
         '429': { $ref: '#/components/responses/RateLimited' }
@@ -156,7 +162,7 @@ paths:
                   code: VALIDATION_ERROR
                   message: Some fields are not valid.
                   details: [{ field: password, message: Use at least 12 characters. }]
-                requestId: '…'
+                requestId: 'â€¦'
         '429': { $ref: '#/components/responses/RateLimited' }
   /auth/me:
     get:
@@ -584,6 +590,203 @@ paths:
         '200': { description: 'data: { sent, expiresAt }' }
         '400': { description: NOT_INVITED }
 
+  /auth/reauth:
+    post:
+      tags: [Auth]
+      summary: Confirm your password before a sensitive change (D-15)
+      description: |
+        Returns a token valid for 15 minutes, tied to the current session. Send it as the X-Reauth-Token header
+        on role and permission changes. Failed attempts are limited to 10 per IP per 15 minutes.
+      operationId: reauth
+      parameters: [{ $ref: '#/components/parameters/CsrfHeader' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [password], properties: { password: { type: string } } }
+      responses:
+        '200':
+          description: Password confirmed
+          content:
+            application/json:
+              example: { success: true, data: { reauthToken: '12.1792072209013.Xk9â€¦', expiresAt: '2026-10-16T09:15:00.000Z' }, message: Password confirmed. }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /access/roles:
+    get:
+      tags: [Access]
+      summary: Roles with data scope, permission and user counts
+      description: 'Permission: access.view'
+      operationId: listRoles
+      responses:
+        '200': { description: 'Rows: id, code, name, dataScope, permissionCount, userCount' }
+  /access/resources:
+    get:
+      tags: [Access]
+      summary: Modules â†’ resources â†’ permissions
+      description: 'Permission: access.view'
+      operationId: listResources
+      responses:
+        '200': { description: 'Rows: code, title, resources[{ code, label, type, permissions[{ key, actionCode, description }] }]' }
+  /access/permissions:
+    get:
+      tags: [Access]
+      summary: The permission matrix
+      description: 'Permission: access.view. Each role lists permissionKeys (granted) and editableKeys (cells the matrix may change).'
+      operationId: getPermissionMatrix
+      responses:
+        '200':
+          description: Roles and modules
+          content:
+            application/json:
+              example:
+                success: true
+                data:
+                  roles:
+                    - { id: 2, code: MANAGER, name: Manager, dataScope: SELF_AND_DESCENDANTS, permissionCount: 5, userCount: 3, permissionKeys: [employees.view, employees.view_tree], editableKeys: [employees.view, employees.create] }
+                  modules: [{ code: employees, title: Employees, resources: [] }]
+  /access/roles/{id}/permissions:
+    patch:
+      tags: [Access]
+      summary: Replace a role's permissions
+      description: |
+        Permission: access.configure, plus a recent password confirmation (X-Reauth-Token).
+        Only editable keys may change; Admin-only permissions cannot be granted to other roles, and
+        access.view / access.configure / users.change_role cannot be removed from Admin.
+      operationId: setRolePermissions
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { $ref: '#/components/parameters/CsrfHeader' }
+        - { $ref: '#/components/parameters/ReauthHeader' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [permissionKeys], properties: { permissionKeys: { type: array, items: { type: string } } } }
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              example: { success: true, data: { added: [employees.create], removed: [] }, message: Permissions saved. }
+        '400': { description: VALIDATION_ERROR (unknown key) or PERMISSION_LOCKED }
+        '403': { description: FORBIDDEN or REAUTH_REQUIRED }
+  /employees/{id}/role:
+    patch:
+      tags: [Access]
+      summary: Change an employee's role
+      description: |
+        Permission: users.change_role, plus a recent password confirmation (X-Reauth-Token).
+        Refuses: your own role (CANNOT_CHANGE_OWN_ROLE), the last Admin (LAST_ADMIN), Admin role changes by non-Admins,
+        and the Employee role for someone with direct reports.
+      operationId: changeEmployeeRole
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { $ref: '#/components/parameters/CsrfHeader' }
+        - { $ref: '#/components/parameters/ReauthHeader' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [roleCode], properties: { roleCode: { type: string, enum: [ADMIN, MANAGER, EMPLOYEE] } } }
+      responses:
+        '200':
+          description: Changed
+          content:
+            application/json:
+              example: { success: true, data: { oldRole: EMPLOYEE, newRole: MANAGER }, message: Role changed. }
+        '400': { description: VALIDATION_ERROR, CANNOT_CHANGE_OWN_ROLE or LAST_ADMIN }
+        '403': { description: FORBIDDEN or REAUTH_REQUIRED }
+
+  /admin/audit:
+    get:
+      tags: [Audit]
+      summary: Audit log, newest first
+      description: 'Permission: audit.view. Append-only; there are no edit or delete routes.'
+      operationId: listAudit
+      parameters:
+        - { name: action, in: query, schema: { type: string } }
+        - { name: resourceType, in: query, schema: { type: string, enum: [employee, user, role, auth_session] } }
+        - { name: employeeId, in: query, schema: { type: integer }, description: Everything that happened to this employee }
+        - { name: actorUserId, in: query, schema: { type: integer } }
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, default: 25, maximum: 100 } }
+      responses:
+        '200':
+          description: One page of audit records
+          content:
+            application/json:
+              example:
+                success: true
+                data:
+                  - id: 41
+                    action: ROLE_CHANGED
+                    createdAt: '2026-10-16T09:02:11.000Z'
+                    actor: { userId: 1, employeeId: 1, name: Ada Lovelace, email: ada@olivesofts.com }
+                    resource: { type: employee, id: '5', label: Eli Khan, employeeId: 5 }
+                    oldValue: { role: EMPLOYEE }
+                    newValue: { role: MANAGER }
+                    reason: null
+                    requestId: 3f6c1d2e-8a4b-4c1e-9f7a-1b2c3d4e5f60
+                meta: { page: 1, limit: 25, total: 1 }
+  /admin/audit/actions:
+    get:
+      tags: [Audit]
+      summary: Actions that appear in the audit log (for the filter)
+      operationId: listAuditActions
+      responses:
+        '200': { description: 'data: array of action codes' }
+  /employees/{id}/audit:
+    get:
+      tags: [Audit]
+      summary: One employee's history
+      description: 'Permission: audit.view. Same filters as /admin/audit.'
+      operationId: getEmployeeAudit
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses:
+        '200': { description: Same shape as /admin/audit }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /admin/sessions:
+    get:
+      tags: [Sessions]
+      summary: Everyone's active sessions
+      description: 'Permission: sessions.manage. Search q matches name, employee code or email.'
+      operationId: listAllSessions
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, default: 25, maximum: 100 } }
+      responses:
+        '200': { description: 'Rows: id, deviceLabel, createdAt, lastSeenAt, expiresAt, current, user { id, email }, employee { id, displayName, employeeCode }' }
+  /admin/sessions/{id}:
+    delete:
+      tags: [Sessions]
+      summary: Sign out one session
+      description: 'Permission: sessions.manage. Audited.'
+      operationId: revokeAnySession
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { $ref: '#/components/parameters/CsrfHeader' }
+      responses:
+        '200': { description: 'data.current is true when it was your own device' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /employees/{id}/revoke-sessions:
+    post:
+      tags: [Sessions]
+      summary: Sign a person out of every device
+      description: 'Permission: sessions.manage. Not for yourself (use My sessions). Audited.'
+      operationId: revokeEmployeeSessions
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { $ref: '#/components/parameters/CsrfHeader' }
+      responses:
+        '200': { description: 'data: { revoked }' }
+        '400': { description: USE_OWN_SESSIONS }
+
 components:
   securitySchemes:
     sessionCookie:
@@ -597,6 +800,12 @@ components:
       required: true
       description: Value of the op_csrf cookie
       schema: { type: string }
+    ReauthHeader:
+      name: X-Reauth-Token
+      in: header
+      required: true
+      description: Token from POST /auth/reauth (valid 15 minutes, this session only)
+      schema: { type: string }
   responses:
     ValidationError:
       description: One or more fields are invalid
@@ -606,27 +815,27 @@ components:
           example:
             success: false
             error: { code: VALIDATION_ERROR, message: Some fields are not valid., details: [{ field: email, message: Enter a valid email address. }] }
-            requestId: '…'
+            requestId: 'â€¦'
     Unauthenticated:
       description: Not signed in, or the session has ended
       content:
         application/json:
-          example: { success: false, error: { code: UNAUTHENTICATED, message: Please sign in to continue. }, requestId: '…' }
+          example: { success: false, error: { code: UNAUTHENTICATED, message: Please sign in to continue. }, requestId: 'â€¦' }
     Forbidden:
       description: Signed in but missing the required permission (FORBIDDEN), or CSRF_INVALID
       content:
         application/json:
-          example: { success: false, error: { code: FORBIDDEN, message: You do not have permission to do this. }, requestId: '…' }
+          example: { success: false, error: { code: FORBIDDEN, message: You do not have permission to do this. }, requestId: 'â€¦' }
     NotFound:
       description: The record does not exist or is outside your scope
       content:
         application/json:
-          example: { success: false, error: { code: NOT_FOUND, message: Session not found. }, requestId: '…' }
+          example: { success: false, error: { code: NOT_FOUND, message: Session not found. }, requestId: 'â€¦' }
     RateLimited:
       description: Too many attempts
       content:
         application/json:
-          example: { success: false, error: { code: RATE_LIMITED, message: Too many attempts. Please wait 15 minutes and try again. }, requestId: '…' }
+          example: { success: false, error: { code: RATE_LIMITED, message: Too many attempts. Please wait 15 minutes and try again. }, requestId: 'â€¦' }
     DatabaseUnavailable:
       description: Database is not reachable
       content:

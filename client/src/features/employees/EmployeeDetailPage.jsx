@@ -1,9 +1,20 @@
 import { useCallback, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
-import { CalendarCheck, IdCard, KeyRound, Mail, Pencil, Power, Save, UserCog, Users } from 'lucide-react';
+import {
+  CalendarCheck,
+  IdCard,
+  KeyRound,
+  LogOut,
+  Mail,
+  Pencil,
+  Power,
+  Save,
+  ShieldCheck,
+  UserCog,
+  Users,
+} from 'lucide-react';
 import { PersonList } from '../../components/ui/PersonList.jsx';
 import { BackLink } from '../../components/ui/BackLink.jsx';
-import { ICON } from '../../components/ui/iconSizes.js';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { LinkButton } from '../../components/ui/LinkButton.jsx';
@@ -14,7 +25,10 @@ import { useApiData } from '../../hooks/useApiData.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { countLabel, formatDate, formatDateTime } from '../../utils/format.js';
 import { useAuth } from '../auth/authContext.js';
-import { ChangeManagerDialog, StatusDialog } from './EmployeeDialogs.jsx';
+import { ChangeManagerDialog, ChangeRoleDialog, StatusDialog } from './EmployeeDialogs.jsx';
+import { TextButton } from '../../components/ui/TextButton.jsx';
+import { EmployeeHistory } from '../audit/EmployeeHistory.jsx';
+import { revokeEmployeeSessions } from '../admin/adminApi.js';
 import { EmployeeStatusBadge, RoleBadge } from './EmployeeBadges.jsx';
 import { ReportingPolicyField } from './ReportingPolicyField.jsx';
 import { effectiveText } from './reportingPolicy.js';
@@ -34,12 +48,13 @@ export function EmployeeDetailPage() {
 
 function EmployeeDetail({ id }) {
   const location = useLocation();
-  const { hasPermission } = useAuth();
+  const { me, hasPermission } = useAuth();
   const load = useCallback((signal) => fetchEmployee(id, signal), [id]);
-  const { data: employee, error, loading, setData } = useApiData(load);
+  const { data: employee, error, loading, setData, reload } = useApiData(load);
   const [flash, setFlash] = useState(location.state?.flash ?? null);
   const [dialog, setDialog] = useState(null);
   const [resending, setResending] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   useDocumentTitle(employee?.displayName ?? 'Employee');
 
   if (loading && !employee) return <Spinner />;
@@ -71,6 +86,22 @@ function EmployeeDetail({ id }) {
       setResending(false);
     }
   };
+
+  const handleSignOutEverywhere = async () => {
+    setSigningOut(true);
+    try {
+      const { message } = await revokeEmployeeSessions(employee.id);
+      setFlash({ tone: 'success', message });
+    } catch (err) {
+      setFlash({ tone: 'error', message: err.message });
+    } finally {
+      setSigningOut(false);
+    }
+  };
+
+  const isSelf = Number(employee.id) === Number(me.employee.id);
+  const canChangeRole = hasPermission('users.change_role') && !isSelf;
+  const canSignOut = hasPermission('sessions.manage') && !isSelf && employee.account?.status === 'ACTIVE';
 
   const canResend =
     hasPermission('employees.resend_invite') && employee.status === 'ACTIVE' && employee.accountStatus === 'INVITED';
@@ -116,7 +147,19 @@ function EmployeeDetail({ id }) {
                 value: <EmployeeStatusBadge status={employee.status} accountStatus={employee.accountStatus} />,
               },
               { label: 'Email', value: employee.email },
-              { label: 'Role', value: <RoleBadge role={employee.role} /> },
+              {
+                label: 'Role',
+                value: (
+                  <span className="flex flex-wrap items-center gap-2">
+                    <RoleBadge role={employee.role} />
+                    {canChangeRole && (
+                      <TextButton icon={ShieldCheck} onClick={() => setDialog('role')} label="Change role">
+                        Change
+                      </TextButton>
+                    )}
+                  </span>
+                ),
+              },
               { label: 'Phone', value: employee.phone || <Muted>Not set</Muted> },
               { label: 'Joined', value: formatDate(employee.hiredOn) },
               {
@@ -132,14 +175,9 @@ function EmployeeDetail({ id }) {
                     )}
                     {employee.manager?.status === 'INACTIVE' && <Muted>(inactive)</Muted>}
                     {hasPermission('employees.change_manager') && employee.status === 'ACTIVE' && (
-                      <button
-                        type="button"
-                        onClick={() => setDialog('manager')}
-                        className="inline-flex items-center gap-1 text-[13px] font-medium text-primary hover:underline"
-                      >
-                        <UserCog size={ICON.inline} aria-hidden="true" />
+                      <TextButton icon={UserCog} onClick={() => setDialog('manager')} label="Change manager">
                         Change
-                      </button>
+                      </TextButton>
                     )}
                   </span>
                 ),
@@ -156,10 +194,19 @@ function EmployeeDetail({ id }) {
               { label: 'Activated', value: formatDateTime(employee.account?.emailVerifiedAt) },
             ]}
           />
-          {canResend && (
-            <Button variant="secondary" icon={Mail} loading={resending} onClick={handleResend} className="mt-4">
-              Resend invitation
-            </Button>
+          {(canResend || canSignOut) && (
+            <div className="mt-4 flex flex-wrap gap-2">
+              {canResend && (
+                <Button variant="secondary" icon={Mail} loading={resending} onClick={handleResend}>
+                  Resend invitation
+                </Button>
+              )}
+              {canSignOut && (
+                <Button variant="secondary" icon={LogOut} loading={signingOut} onClick={handleSignOutEverywhere}>
+                  Sign out everywhere
+                </Button>
+              )}
+            </div>
           )}
         </Panel>
 
@@ -191,8 +238,22 @@ function EmployeeDetail({ id }) {
             />
           )}
         </Panel>
+
+        {hasPermission('audit.view') && <EmployeeHistory employeeId={employee.id} className="lg:col-span-2" />}
       </div>
 
+      {dialog === 'role' && (
+        <ChangeRoleDialog
+          employee={employee}
+          open
+          onClose={() => setDialog(null)}
+          onSaved={(message) => {
+            setDialog(null);
+            setFlash({ tone: 'success', message });
+            reload();
+          }}
+        />
+      )}
       {dialog === 'manager' && (
         <ChangeManagerDialog employee={employee} open onClose={() => setDialog(null)} onSaved={onSaved} />
       )}

@@ -80,7 +80,13 @@ Manager editing powers come only from explicit grants, never from visibility (EM
 | `sessions.manage` | View/revoke anyone's sessions | ✅ | ❌ | ❌ |
 | `system.view_status` | System status page (API and database check) | ✅ | ❌ | ❌ |
 
-`access.configure` cannot remove the last Admin's `access.configure` permission (lock-out protection), and role/permission changes are always audited with old and new values (AUTH-003).
+Rules enforced by the server (built in 2C):
+
+- **Protected Admin permissions:** `access.view`, `access.configure` and `users.change_role` cannot be removed from the Admin role (lock-out protection, risk R-04).
+- **Grantable permissions:** only the cells marked **G** above (plus each role's defaults) can be switched on for Managers; Employee can only have its defaults. Everything else is Admin-only and shown locked in the matrix.
+- **Role changes:** not your own role; not the last Admin; only an Admin gives or removes the Admin role (or creates an Admin); a person who manages others cannot become an Employee (D-17).
+- **Password confirmation (D-15):** changing permissions or roles needs the password re-entered within the last 15 minutes.
+- Every role and permission change is audited with old and new values (AUTH-003).
 
 ### Module: Projects (Stage 3)
 

@@ -125,7 +125,8 @@ export async function getFormOptions(auth) {
   return {
     nextEmployeeCode: await nextEmployeeCode(),
     roles: roles
-      .filter((role) => canChooseRole || role.code === 'EMPLOYEE')
+      // Only Admins can create Admins (no role escalation).
+      .filter((role) => (canChooseRole || role.code === 'EMPLOYEE') && (role.code !== 'ADMIN' || isAdmin(auth)))
       .map((role) => ({ code: role.code, name: role.name })),
     companyDailyReportingDefault: await getCompanyDailyReportingDefault(),
   };
@@ -141,6 +142,9 @@ export async function createEmployee(auth, input, req) {
   const roleCode = input.roleCode ?? 'EMPLOYEE';
   if (roleCode !== 'EMPLOYEE' && !auth.permissions.has('users.change_role')) {
     throw new AppError(403, 'FORBIDDEN', 'You do not have permission to give this role.');
+  }
+  if (roleCode === 'ADMIN' && !isAdmin(auth)) {
+    throw new AppError(403, 'FORBIDDEN', 'Only an Admin can create another Admin.');
   }
   const role = await Role.findOne({ where: { code: roleCode } });
   if (!role) throw fieldError('roleCode', 'Choose a valid role.');
