@@ -92,10 +92,10 @@ Rules enforced by the server (built in 2C):
 
 | Permission | Meaning | Admin | Manager | Employee |
 |---|---|---|---|---|
-| `projects.view` | View projects | ✅ all | ✅ owned + member + projects containing descendants' tasks | ✅ member |
+| `projects.view` | View projects | ✅ all | ✅ projects owned by or including anyone in their team (D-27); 3C adds projects containing their team's tasks | ✅ projects they own or belong to |
 | `projects.create` | Create project | ✅ | ❌ (G) — [D-4](open-decisions.md#d-4) | ❌ |
-| `projects.update` | Edit project | ✅ | ✅ if owner | ❌ |
-| `projects.archive` | Archive project | ✅ | ✅ if owner | ❌ |
+| `projects.update` | Edit project details (code and owner: Admin only) | ✅ | ✅ if owner | ❌ |
+| `projects.archive` | Archive and restore project | ✅ | ✅ if owner | ❌ |
 | `projects.manage_members` | Add/remove members | ✅ | ✅ if owner (members limited to own subtree) | ❌ |
 
 ### Module: Tasks (Stage 3)

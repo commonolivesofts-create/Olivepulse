@@ -39,6 +39,8 @@ import { Spinner } from '../../components/ui/Spinner.jsx';
 import { CodeChip, Table, TableBody, TableGroupRow, TableHead, Td, Th, Tr } from '../../components/ui/Table.jsx';
 import { Checkbox } from '../../components/ui/Checkbox.jsx';
 import { TextButton } from '../../components/ui/TextButton.jsx';
+import { TextAreaField } from '../../components/ui/TextAreaField.jsx';
+import { PriorityBadge, ProjectStatusBadge } from '../projects/ProjectBadges.jsx';
 import { ConfirmPasswordDialog } from '../auth/ConfirmPasswordDialog.jsx';
 import { TextField } from '../../components/ui/TextField.jsx';
 import { useApiData } from '../../hooks/useApiData.js';
@@ -214,6 +216,15 @@ export function StyleGuidePage() {
               <TextField label="With an error" defaultValue="not-an-email" error="Enter a valid email address." />
               <TextField label="Disabled" defaultValue="EMP-0001" disabled />
               <PasswordField label="Password" defaultValue="example-passphrase" />
+              <TextAreaField label="Text area (TextAreaField)" placeholder="Longer text, e.g. a project description" />
+              <div className="flex flex-wrap gap-1.5">
+                <ProjectStatusBadge status="ACTIVE" />
+                <ProjectStatusBadge status="ON_HOLD" />
+                <ProjectStatusBadge status="ACTIVE" archived />
+                <PriorityBadge value="LOW" />
+                <PriorityBadge value="HIGH" />
+                <PriorityBadge value="CRITICAL" />
+              </div>
               <SelectField
                 label="Role"
                 options={[

@@ -78,7 +78,8 @@ export async function findEmployeePage(filters, { sort = 'name', order = 'asc', 
 }
 
 /** Lightweight list for dropdowns (manager picker). Active employees only. */
-export function findEmployeeOptions({ scope, q, managersOnly, limit = 50 }) {
+// Up to 500 rows: the spec's baseline company size (10.2), so every person can be picked.
+export function findEmployeeOptions({ scope, q, managersOnly, limit = 500 }) {
   const where = buildWhere({ scope, q, managersOnly, status: 'ACTIVE' });
   return sequelize.query(
     `SELECT e.id, e.display_name AS displayName, e.employee_code AS employeeCode, e.job_title AS jobTitle,

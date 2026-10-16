@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { AuditLog, EmailVerificationToken, User } from '../src/database/models/index.js';
 import { createAdmin, CreateAdminError } from '../src/scripts/create-admin.js';
+import { STAGE_2_MODULES, STAGE_3A_MODULES, permissionKeys } from '../src/database/accessCatalog.js';
 import { ORIGIN, buildApp, newAgent, resetData, signIn } from './helpers.js';
 
 const app = buildApp();
@@ -70,7 +71,7 @@ describe('POST /api/v1/auth/activate', () => {
 
     const { me } = await signIn(app, { user, password: NEW_PASSWORD });
     expect(me.role.code).toBe('ADMIN');
-    expect(me.permissions).toHaveLength(17);
+    expect(me.permissions).toHaveLength(permissionKeys([...STAGE_2_MODULES, ...STAGE_3A_MODULES]).length);
 
     const reused = await activate(token, 'Another-Strong-Passphrase-2');
     expect(reused.status).toBe(400);

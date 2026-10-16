@@ -91,6 +91,35 @@ export const STAGE_2_ROLE_GRANTS = {
   EMPLOYEE: ['employees.view', 'profile.update_own', 'sessions.view_own', 'sessions.revoke_own'],
 };
 
+/** Stage 3A: projects (docs/architecture/stage-3-plan.md). Seeded by …-projects-catalog.js. */
+export const STAGE_3A_MODULES = [
+  {
+    code: 'projects',
+    title: 'Projects',
+    sortOrder: 20,
+    resources: [
+      {
+        code: 'projects',
+        type: 'PAGE',
+        label: 'Projects',
+        actions: {
+          view: 'View projects in scope',
+          create: 'Create a project',
+          update: 'Edit details of own projects (Admin: all)',
+          archive: 'Archive or restore own projects (Admin: all)',
+          manage_members: 'Add or remove members of own projects (Admin: all)',
+        },
+      },
+    ],
+  },
+];
+
+/** Default grants for Stage 3A. ADMIN receives every permission. Owner-only rules are enforced in the service. */
+export const STAGE_3A_ROLE_GRANTS = {
+  MANAGER: ['projects.view', 'projects.update', 'projects.archive', 'projects.manage_members'],
+  EMPLOYEE: ['projects.view'],
+};
+
 /**
  * Which permissions the permission matrix may turn on for each non-Admin role
  * (docs/architecture/roles-and-access.md: the defaults plus the ones marked "G" = can be granted).
@@ -103,8 +132,10 @@ export const GRANTABLE = {
     'employees.update',
     'employees.change_manager',
     'employees.set_report_policy',
+    ...STAGE_3A_ROLE_GRANTS.MANAGER,
+    'projects.create', // D-4: off by default, Admin may grant it
   ],
-  EMPLOYEE: [...STAGE_2_ROLE_GRANTS.EMPLOYEE],
+  EMPLOYEE: [...STAGE_2_ROLE_GRANTS.EMPLOYEE, ...STAGE_3A_ROLE_GRANTS.EMPLOYEE],
 };
 
 /** Admin permissions that can never be removed, so the permission matrix cannot lock everyone out (risk R-04). */

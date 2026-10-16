@@ -4,6 +4,7 @@ import { sequelize, Employee, User, Role, UserRole } from '../src/database/model
 import { hashPassword } from '../src/services/password.service.js';
 import { sentMail } from '../src/services/mail/mail.service.js';
 import * as accessCatalogSeeder from '../src/database/seeders/20261015140000-access-catalog.js';
+import * as projectsCatalogSeeder from '../src/database/seeders/20261016110100-projects-catalog.js';
 
 export { sentMail };
 
@@ -12,6 +13,8 @@ export const PASSWORD = 'Correct-Horse-Battery-42';
 
 // Tables holding test data. Reference data from the seeders (roles, permissions, settings) is kept.
 const DATA_TABLES = [
+  'project_members',
+  'projects',
   'auth_sessions',
   'email_verification_tokens',
   'password_reset_tokens',
@@ -31,9 +34,10 @@ export async function resetData() {
     }
     await sequelize.query('SET FOREIGN_KEY_CHECKS = 1', { transaction });
   });
-  // Tests may change the permission matrix: put the default grants back (the seeder is idempotent).
+  // Tests may change the permission matrix: put the default grants back (the seeders are idempotent).
   await sequelize.query('DELETE FROM role_permissions');
   await accessCatalogSeeder.up(sequelize.getQueryInterface());
+  await projectsCatalogSeeder.up(sequelize.getQueryInterface());
 }
 
 export function buildApp(options = {}) {

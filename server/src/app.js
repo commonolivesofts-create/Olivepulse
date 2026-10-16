@@ -13,6 +13,7 @@ import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { createProfileRouter } from './modules/profile/profile.module.js';
 import { createEmployeesRouter } from './modules/employees/employees.routes.js';
 import { createAccessRouter } from './modules/access/access.routes.js';
+import { createProjectsRouter } from './modules/projects/projects.routes.js';
 import { createAuditRouter } from './modules/audit/audit.module.js';
 import { createAdminSessionsRouter } from './modules/admin/sessions.module.js';
 
@@ -54,6 +55,7 @@ export function createApp({
   api.use(createAuditRouter());
   api.use(createAdminSessionsRouter());
   api.use(createEmployeesRouter());
+  api.use(createProjectsRouter());
   app.use('/api/v1', api);
 
   app.use(notFound);

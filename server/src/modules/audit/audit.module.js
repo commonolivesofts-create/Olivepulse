@@ -18,7 +18,8 @@ const listSchema = {
       .regex(/^[A-Z_]+$/)
       .max(80)
       .optional(),
-    resourceType: z.enum(['employee', 'user', 'role', 'auth_session']).optional(),
+    resourceType: z.enum(['employee', 'user', 'role', 'auth_session', 'project']).optional(),
+    resourceId: z.string().regex(/^\d+$/).max(20).optional(),
     employeeId: z.coerce.number().int().positive().optional(),
     actorUserId: z.coerce.number().int().positive().optional(),
     from: z.iso.datetime({ offset: true }).optional(),
@@ -32,13 +33,14 @@ const FROM = `FROM audit_logs a
   LEFT JOIN employees res_e ON a.resource_type = 'employee' AND res_e.id = a.resource_id
   LEFT JOIN users res_u ON a.resource_type = 'user' AND res_u.id = a.resource_id
   LEFT JOIN employees res_ue ON res_ue.id = res_u.employee_id
-  LEFT JOIN roles res_r ON a.resource_type = 'role' AND res_r.id = a.resource_id`;
+  LEFT JOIN roles res_r ON a.resource_type = 'role' AND res_r.id = a.resource_id
+  LEFT JOIN projects res_p ON a.resource_type = 'project' AND res_p.id = a.resource_id`;
 
 /**
  * Audit records, newest first, with readable names for the actor and the affected record.
  * `employeeId` = everything that happened to that employee (their employee record or their login).
  */
-async function findAuditPage({ page, limit, action, resourceType, employeeId, actorUserId, from, to }) {
+async function findAuditPage({ page, limit, action, resourceType, resourceId, employeeId, actorUserId, from, to }) {
   const conditions = [];
   const replacements = {};
   if (action) {
@@ -48,6 +50,10 @@ async function findAuditPage({ page, limit, action, resourceType, employeeId, ac
   if (resourceType) {
     conditions.push('a.resource_type = :resourceType');
     replacements.resourceType = resourceType;
+  }
+  if (resourceId) {
+    conditions.push('a.resource_id = :resourceId');
+    replacements.resourceId = resourceId;
   }
   if (employeeId) {
     const user = await User.findOne({ where: { employeeId }, attributes: ['id'] });
@@ -80,7 +86,8 @@ async function findAuditPage({ page, limit, action, resourceType, employeeId, ac
             a.request_id, a.created_at,
             actor.id AS actor_user_id, actor.email AS actor_email, actor_e.id AS actor_employee_id,
             actor_e.display_name AS actor_name,
-            COALESCE(res_e.display_name, res_ue.display_name, res_r.name) AS resource_label,
+            COALESCE(res_e.display_name, res_ue.display_name, res_r.name, res_p.name) AS resource_label,
+            res_p.id AS resource_project_id,
             COALESCE(res_e.id, res_ue.id) AS resource_employee_id
      ${FROM} ${where}
      ORDER BY a.created_at DESC, a.id DESC
@@ -106,6 +113,7 @@ async function findAuditPage({ page, limit, action, resourceType, employeeId, ac
         id: row.resource_id,
         label: row.resource_label,
         employeeId: row.resource_employee_id ? Number(row.resource_employee_id) : null,
+        projectId: row.resource_project_id ? Number(row.resource_project_id) : null,
       },
       oldValue: parseJson(row.old_value_json),
       newValue: parseJson(row.new_value_json),

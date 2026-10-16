@@ -25,6 +25,7 @@ npm test
 | `tests/access.permissions.test.js` | Password confirmation (valid, wrong, expired, forged, other session), permission matrix changes take effect, locked/protected permissions, role changes and their guards |
 | `tests/access.negative.test.js` | Every Admin-only route refused for Manager and Employee (403), out-of-scope IDs (404), signed-out callers (401) |
 | `tests/audit.sessions.test.js` | Audit list, filters and one employee's history; admin listing and revoking of sessions |
+| `tests/projects.test.js` | Project create (code, owner rules, Lead owner), who sees which project (D-27), owner-only editing, owner change, archive/restore read-only, members (own team only, no duplicates, owner protected), project history |
 | `tests/schema.test.js` | Every unique constraint from the blueprint exists in the database |
 | `tests/employees.hierarchy.test.js` | Manager changes with loop protection, deactivation moves direct reports and signs the person out, reactivation, reporting requirement, profile edits (AC-02) |
 
@@ -61,6 +62,7 @@ Component tests with Vitest, Testing Library and jsdom. No server or database ne
 | `src/features/access/access.test.jsx` | Checkbox (locked/toggle), audit action labels and change lists, password-confirmation token lifetime |
 | `src/components/ui/Button.test.jsx` | Button keyboard use, loading, icon-only label, touch size |
 | `src/hooks/useApiData.test.jsx` | Loads once, reloads on new filters, shows errors |
+| `src/features/projects/projects.test.jsx` | Project status/priority/role labels, archived badge, TextAreaField |
 | `src/features/employees/employees.test.jsx` | Reporting tree builder; daily-report requirement field shows the effective result |
 
 ## Continuous integration (GitHub Actions)

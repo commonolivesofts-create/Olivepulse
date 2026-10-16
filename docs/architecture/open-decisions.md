@@ -61,6 +61,10 @@ Status: **all 21 decisions approved on 15 October 2026** (recommended defaults a
 Every move is saved in the status history with who, when and why.
 **Decision:** ✅ Approved 15 Oct 2026 — recommended default.
 
+## Stage 3 decisions
+
+**D-22 to D-28** (project code, statuses, priority, owner, member roles, visibility, no delete) are listed in [stage-3-plan.md](stage-3-plan.md#d-22). ✅ Confirmed by the product owner on 2026-10-16, as built in 3A.
+
 ## Gaps found in Stage 0
 
 <a id="d-9"></a>

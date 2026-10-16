@@ -79,18 +79,23 @@ Common errors: `400 VALIDATION_ERROR` (with `details` per field), `401 UNAUTHENT
 | GET | `/admin/sessions` | 🔒 | `sessions.manage` | ALL | added |
 | DELETE | `/admin/sessions/:id` | 🔒 | `sessions.manage` | ALL | added |
 
-## Projects — Stage 3
+## Projects — Stage 3 (✅ 3A built, except `/projects/:id/tasks` → 3C)
+
+Scope rule (D-27): Admin all; everyone else sees projects **owned by or including anyone in their employee scope**. Out-of-scope IDs → 404. Changes need the owner or an Admin; archived projects → 409 `PROJECT_ARCHIVED`.
 
 | Method | Path | Auth | Permission | Scope | Source |
 |---|---|---|---|---|---|
-| GET | `/projects` | 🔒 | `projects.view` | ALL / owner + MEMBER + TREE | spec |
-| GET | `/projects/:id` | 🔒 | `projects.view` | same | spec |
+| GET | `/projects` | 🔒 | `projects.view` | ALL / D-27 (filters `q`, `status`, `archived` = active · archived · all, `ownerId`, `mine`, `sort`, `order`, `page`, `limit`) | spec |
+| GET | `/projects/next-code` | 🔒 | `projects.create` | — (suggested `PRJ-####`, D-22) | added (3A) |
+| GET | `/projects/:id` | 🔒 | `projects.view` | same; includes members and `can` (what the viewer may do) | spec |
 | GET | `/projects/:id/tasks` | 🔒 | `tasks.view` | project scope ∩ task scope (D-10) | spec |
 | POST | `/projects` | 🔒 | `projects.create` | — | spec |
-| PATCH | `/projects/:id` | 🔒 | `projects.update` | ALL / owner | spec |
+| PATCH | `/projects/:id` | 🔒 | `projects.update` | ALL / owner; code and owner Admin-only | spec |
 | POST | `/projects/:id/archive` | 🔒 | `projects.archive` | ALL / owner | added |
+| POST | `/projects/:id/restore` | 🔒 | `projects.archive` | ALL / owner | added (3A) |
 | POST | `/projects/:id/members` | 🔒 | `projects.manage_members` | ALL / owner (members from own TREE) | spec |
-| DELETE | `/projects/:id/members/:employeeId` | 🔒 | `projects.manage_members` | ALL / owner | added |
+| PATCH | `/projects/:id/members/:employeeId` | 🔒 | `projects.manage_members` | ALL / owner (Lead / Member; owner stays Lead) | added (3A) |
+| DELETE | `/projects/:id/members/:employeeId` | 🔒 | `projects.manage_members` | ALL / owner (not the owner) | added |
 
 ## Tasks — Stage 3
 

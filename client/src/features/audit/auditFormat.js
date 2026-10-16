@@ -29,6 +29,14 @@ const ACTION_LABELS = {
   INVITATION_FAILED: 'Invitation could not be sent',
   ROLE_CHANGED: 'Role changed',
   ROLE_PERMISSIONS_CHANGED: 'Role permissions changed',
+  PROJECT_CREATED: 'Project created',
+  PROJECT_UPDATED: 'Project updated',
+  PROJECT_OWNER_CHANGED: 'Project owner changed',
+  PROJECT_ARCHIVED: 'Project archived',
+  PROJECT_RESTORED: 'Project restored',
+  PROJECT_MEMBER_ADDED: 'Member added',
+  PROJECT_MEMBER_ROLE_CHANGED: 'Member role changed',
+  PROJECT_MEMBER_REMOVED: 'Member removed',
 };
 
 const FAILURE_ACTIONS = new Set(['LOGIN_FAILED', 'REAUTH_FAILED', 'INVITATION_FAILED']);
@@ -39,6 +47,8 @@ const SECURITY_ACTIONS = new Set([
   'SESSION_REVOKED_BY_ADMIN',
   'SESSIONS_REVOKED_BY_ADMIN',
   'PASSWORD_RESET_COMPLETED',
+  'PROJECT_OWNER_CHANGED',
+  'PROJECT_ARCHIVED',
 ]);
 
 export function actionLabel(action) {

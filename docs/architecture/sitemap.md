@@ -62,7 +62,7 @@ One URL; the content depends on the role. What the Stage 2 "shell" contains is [
 
 Reporting-requirement controls (INHERIT / REQUIRED / EXEMPT with the effective result) appear on New, Edit and Detail.
 
-### Projects — Stage 3
+### Projects — Stage 3 (✅ list, new, detail, edit and members built in 3A; project tasks in 3C)
 
 | Page | URL | Access | Perm |
 |---|---|---|---|

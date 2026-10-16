@@ -23,10 +23,10 @@ Update the Status column at the end of every stage.
 | AUTH-002 | Forgot/reset password: uniform response, hashed single-use short-lived tokens, sessions invalidated | 4.2 | P0 | 2 | ✅ (2B) |
 | AUTH-003 | Role changes and sensitive updates: server-side authZ, old/new logged, optional reauth/MFA | 4.2 | P0 | 2 | ✅ (2C: password confirmation; MFA planned for Stage 5) |
 | AUTH-004 | SMTP credentials encrypted, never revealed; test email; health visibility | 4.2 | P0 | 4 | ⬜ |
-| PRJ-001 | Create/view/edit/archive projects | 4.3 | P0 | 3 | ⬜ (decided: D-4) |
-| PRJ-002 | Project members and member roles, separate from company RBAC | 4.3 | P0 | 3 | ⬜ (decided: D-10) |
-| PRJ-003 | Project screen: tasks, counts, due workload, recent updates (scoped) | 4.3 | P0 | 3 | ⬜ |
-| PRJ-004 | No deleting projects with tasks; archive; detach/move tasks with history | 4.3 | P0 | 3 | ⬜ |
+| PRJ-001 | Create/view/edit/archive projects | 4.3 | P0 | 3 | ✅ (3A) |
+| PRJ-002 | Project members and member roles, separate from company RBAC | 4.3 | P0 | 3 | ✅ (3A) |
+| PRJ-003 | Project screen: tasks, counts, due workload, recent updates (scoped) | 4.3 | P0 | 3 | 🟡 project screen + history (3A); tasks and counts in 3C |
+| PRJ-004 | No deleting projects with tasks; archive; detach/move tasks with history | 4.3 | P0 | 3 | 🟡 archive/restore, no delete (3A, D-28); task moves in 3B |
 | TSK-001 | Create task: title, details, assignee, optional project/priority/dates/estimate | 4.4 | P0 | 3 | ⬜ |
 | TSK-002 | Create from project (prefilled) or directly (project or No Project); one validation service | 4.4 | P0 | 3 | ⬜ |
 | TSK-003 | Status workflow with transition checks, timestamps, blocker reason, completion/reopen history | 4.4 | P0 | 3 | ⬜ (decided: D-8) |

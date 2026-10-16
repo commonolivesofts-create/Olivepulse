@@ -79,6 +79,7 @@ Placement: icons sit **before** the label in buttons and links, always with `ari
 | Avatar | `ui/Avatar.jsx` | Round initials; decorative (name always shown next to it) |
 | PersonList | `ui/PersonList.jsx` | Initials + linked name + detail |
 | Checkbox | `ui/Checkbox.jsx` | Real checkbox; `locked` + `lockedReason` (lock icon, green when on); `changed` shows a pollen dot |
+| TextAreaField | `ui/TextAreaField.jsx` | Multi-line text with the same label, hint and error wiring as TextField |
 | TextButton | `ui/TextButton.jsx` | Small link-style action inside text ("Change") |
 | TableGroupRow | `ui/Table.jsx` | Heading row grouping table rows |
 | Alert, EmptyState, Spinner, Pagination, Dialog, PageHeader, BackLink | `ui/*` | Dialog titles get unique ids (dialogs can stack) |

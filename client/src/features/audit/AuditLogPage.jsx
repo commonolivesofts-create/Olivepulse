@@ -45,6 +45,8 @@ export function AuditLogPage() {
         {
           action: params.action,
           employeeId: params.employeeId,
+          resourceType: params.resourceType,
+          resourceId: params.resourceId,
           from: startOfDay(params.from),
           to: startOfNextDay(params.to),
           page: params.page,
@@ -69,7 +71,9 @@ export function AuditLogPage() {
       return next;
     });
 
-  const filtered = ['action', 'from', 'to', 'employeeId'].some((key) => searchParams.get(key));
+  const filtered = ['action', 'from', 'to', 'employeeId', 'resourceType', 'resourceId'].some((key) =>
+    searchParams.get(key),
+  );
 
   return (
     <>
@@ -109,6 +113,11 @@ export function AuditLogPage() {
           )}
         </div>
 
+        {searchParams.get('resourceType') === 'project' && (
+          <p className="border-b border-line bg-info-soft/50 px-4 py-2 text-[13px]">
+            Showing one project's history only.
+          </p>
+        )}
         {searchParams.get('employeeId') && (
           <p className="border-b border-line bg-info-soft/50 px-4 py-2 text-[13px]">
             Showing one employee's history only.
@@ -156,7 +165,14 @@ export function AuditLogPage() {
                       <Badge tone={actionTone(entry.action)}>{actionLabel(entry.action)}</Badge>
                     </Td>
                     <Td>
-                      {entry.resource.employeeId ? (
+                      {entry.resource.projectId ? (
+                        <Link
+                          to={`/projects/${entry.resource.projectId}`}
+                          className="font-medium text-ink hover:text-primary hover:underline"
+                        >
+                          {entry.resource.label}
+                        </Link>
+                      ) : entry.resource.employeeId ? (
                         <Link
                           to={`/employees/${entry.resource.employeeId}`}
                           className="font-medium text-ink hover:text-primary hover:underline"

@@ -17,6 +17,9 @@ import { SystemStatusPage } from '../features/system/SystemStatusPage.jsx';
 import { NotFoundPage } from '../features/system/NotFoundPage.jsx';
 import { StyleGuidePage } from '../features/styleGuide/StyleGuidePage.jsx';
 import { PermissionMatrixPage } from '../features/access/PermissionMatrixPage.jsx';
+import { ProjectListPage } from '../features/projects/ProjectListPage.jsx';
+import { ProjectDetailPage } from '../features/projects/ProjectDetailPage.jsx';
+import { EditProjectPage, NewProjectPage } from '../features/projects/ProjectFormPage.jsx';
 import { AuditLogPage } from '../features/audit/AuditLogPage.jsx';
 import { SessionsAdminPage } from '../features/admin/SessionsAdminPage.jsx';
 
@@ -50,6 +53,12 @@ export const router = createBrowserRouter([
           { path: 'me/profile', element: <ProfilePage /> },
           { path: 'me/password', element: <ChangePasswordPage /> },
           guarded('sessions.view_own', [{ path: 'me/sessions', element: <SessionsPage /> }]),
+          guarded('projects.view', [
+            { path: 'projects', element: <ProjectListPage /> },
+            { path: 'projects/:id', element: <ProjectDetailPage /> },
+          ]),
+          guarded('projects.create', [{ path: 'projects/new', element: <NewProjectPage /> }]),
+          guarded('projects.update', [{ path: 'projects/:id/edit', element: <EditProjectPage /> }]),
           guarded('access.view', [{ path: 'admin/permissions', element: <PermissionMatrixPage /> }]),
           guarded('audit.view', [{ path: 'admin/audit', element: <AuditLogPage /> }]),
           guarded('sessions.manage', [{ path: 'admin/sessions', element: <SessionsAdminPage /> }]),

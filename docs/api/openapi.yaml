@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: OlivePulse API
-  version: 0.4.0
+  version: 0.5.0
   description: |
     REST API for OlivePulse (OliveSoft). All endpoints live under /api/v1.
     Success responses use { success, data, meta, message }.
@@ -25,6 +25,8 @@ tags:
     description: Employee records, reporting tree, invitations (scoped by role)
   - name: Access
     description: Roles, permission matrix and role changes (Admin)
+  - name: Projects
+    description: Projects and members (scoped, D-27)
   - name: Audit
     description: Append-only audit log (Admin)
   - name: Sessions
@@ -786,6 +788,172 @@ paths:
       responses:
         '200': { description: 'data: { revoked }' }
         '400': { description: USE_OWN_SESSIONS }
+
+  /projects:
+    get:
+      tags: [Projects]
+      summary: Projects you may see
+      description: 'Permission: projects.view. Admin all; others see projects owned by or including anyone in their scope (D-27).'
+      operationId: listProjects
+      parameters:
+        - { name: q, in: query, schema: { type: string }, description: Name or code }
+        - { name: status, in: query, schema: { type: string, enum: [PLANNED, ACTIVE, ON_HOLD, COMPLETED, CANCELLED] } }
+        - { name: archived, in: query, schema: { type: string, enum: [active, archived, all], default: active } }
+        - { name: ownerId, in: query, schema: { type: integer } }
+        - { name: mine, in: query, schema: { type: boolean }, description: Only projects I own or belong to }
+        - { name: sort, in: query, schema: { type: string, enum: [name, code, dueOn, createdAt], default: name } }
+        - { name: order, in: query, schema: { type: string, enum: [asc, desc], default: asc } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, default: 20, maximum: 100 } }
+      responses:
+        '200':
+          description: One page of projects
+          content:
+            application/json:
+              example:
+                success: true
+                data:
+                  - id: 1
+                    projectCode: PRJ-0001
+                    name: Website relaunch
+                    status: ACTIVE
+                    priority: HIGH
+                    plannedStartOn: '2026-11-01'
+                    dueOn: '2026-12-15'
+                    archived: false
+                    archivedAt: null
+                    owner: { id: 2, displayName: Maya Rahman, employeeCode: EMP-0002, status: ACTIVE }
+                    memberCount: 2
+                    myRole: LEAD
+                meta: { page: 1, limit: 20, total: 1 }
+    post:
+      tags: [Projects]
+      summary: Create a project
+      description: 'Permission: projects.create (Admin; Managers only if granted, D-4). The owner (Manager or Admin, D-25) becomes a Lead member. Non-Admins always own what they create.'
+      operationId: createProject
+      parameters: [{ $ref: '#/components/parameters/CsrfHeader' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [name]
+              properties:
+                projectCode: { type: string, description: Optional; next PRJ-#### when missing }
+                name: { type: string, maxLength: 150 }
+                description: { type: [string, 'null'], maxLength: 5000 }
+                ownerEmployeeId: { type: integer, description: Admin only; defaults to you }
+                status: { type: string, enum: [PLANNED, ACTIVE, ON_HOLD, COMPLETED, CANCELLED], default: PLANNED }
+                priority: { type: string, enum: [LOW, MEDIUM, HIGH, CRITICAL], default: MEDIUM }
+                plannedStartOn: { type: [string, 'null'], format: date }
+                dueOn: { type: [string, 'null'], format: date }
+      responses:
+        '201': { description: Created; returns the project detail }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { description: CONFLICT (project code already used) }
+  /projects/next-code:
+    get:
+      tags: [Projects]
+      summary: Suggested next project code (PRJ-####)
+      operationId: getNextProjectCode
+      responses:
+        '200': { description: 'data: { nextProjectCode }' }
+  /projects/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+    get:
+      tags: [Projects]
+      summary: Project detail with members
+      description: 'Out-of-scope IDs return 404. `can` tells the viewer which actions they may take.'
+      operationId: getProject
+      responses:
+        '200':
+          description: Project
+          content:
+            application/json:
+              example:
+                success: true
+                data:
+                  id: 1
+                  projectCode: PRJ-0001
+                  name: Website relaunch
+                  description: New public website.
+                  status: ACTIVE
+                  priority: HIGH
+                  owner: { id: 2, displayName: Maya Rahman, employeeCode: EMP-0002, status: ACTIVE }
+                  members:
+                    - { employeeId: 2, displayName: Maya Rahman, employeeCode: EMP-0002, jobTitle: Team Lead, status: ACTIVE, memberRole: LEAD, isOwner: true, joinedAt: '2026-10-16T07:04:00.000Z' }
+                  can: { update: true, archive: true, manageMembers: true, changeOwner: false, changeCode: false }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Projects]
+      summary: Edit a project
+      description: 'Permission: projects.update, and you must own it (or be Admin). projectCode and ownerEmployeeId are Admin-only. Archived → 409 PROJECT_ARCHIVED.'
+      operationId: updateProject
+      parameters: [{ $ref: '#/components/parameters/CsrfHeader' }]
+      responses:
+        '200': { description: Saved; returns the project detail }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { description: PROJECT_ARCHIVED or CONFLICT }
+  /projects/{id}/archive:
+    post:
+      tags: [Projects]
+      summary: Archive (read-only, hidden from the default list)
+      operationId: archiveProject
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { $ref: '#/components/parameters/CsrfHeader' }
+      responses:
+        '200': { description: Archived; returns the project detail }
+  /projects/{id}/restore:
+    post:
+      tags: [Projects]
+      summary: Restore an archived project
+      operationId: restoreProject
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { $ref: '#/components/parameters/CsrfHeader' }
+      responses:
+        '200': { description: Restored; returns the project detail }
+  /projects/{id}/members:
+    post:
+      tags: [Projects]
+      summary: Add a member
+      description: 'Permission: projects.manage_members, owner or Admin. Owner Managers may add only people from their own team.'
+      operationId: addProjectMember
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { $ref: '#/components/parameters/CsrfHeader' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [employeeId], properties: { employeeId: { type: integer }, memberRole: { type: string, enum: [LEAD, MEMBER], default: MEMBER } } }
+      responses:
+        '200': { description: Added; returns the project detail }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '409': { description: Already a member, or PROJECT_ARCHIVED }
+  /projects/{id}/members/{employeeId}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+      - { name: employeeId, in: path, required: true, schema: { type: integer } }
+    patch:
+      tags: [Projects]
+      summary: Change a member's role (Lead / Member)
+      operationId: changeProjectMemberRole
+      parameters: [{ $ref: '#/components/parameters/CsrfHeader' }]
+      responses:
+        '200': { description: Changed; the owner always stays Lead }
+    delete:
+      tags: [Projects]
+      summary: Remove a member
+      operationId: removeProjectMember
+      parameters: [{ $ref: '#/components/parameters/CsrfHeader' }]
+      responses:
+        '200': { description: Removed }
+        '400': { description: CANNOT_REMOVE_OWNER }
 
 components:
   securitySchemes:

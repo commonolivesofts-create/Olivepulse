@@ -17,6 +17,7 @@ const EXPECTED_UNIQUE = [
   ['auth_sessions', 'session_token_hash'],
   ['password_reset_tokens', 'token_hash'],
   ['email_verification_tokens', 'token_hash'],
+  ['projects', 'project_code'],
 ];
 
 describe('database schema', () => {

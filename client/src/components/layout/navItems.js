@@ -1,5 +1,6 @@
 import {
   Activity,
+  FolderKanban,
   House,
   KeyRound,
   MonitorCog,
@@ -25,6 +26,7 @@ export const NAV_SECTIONS = [
     items: [
       { to: '/', label: 'Home', icon: House, end: true },
       { to: '/employees', label: 'Employees', icon: Users, permission: 'employees.view', when: seesOthers, end: true },
+      { to: '/projects', label: 'Projects', icon: FolderKanban, permission: 'projects.view' },
       { to: '/employees/tree', label: 'Reporting tree', icon: Network, permission: 'employees.view_tree' },
     ],
   },

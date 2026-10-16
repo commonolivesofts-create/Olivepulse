@@ -4,12 +4,14 @@ import { User, initUser } from './User.js';
 import { Role, UserRole, AccessModule, Resource, Permission, RolePermission, initAccessModels } from './access.js';
 import { AuthSession, PasswordResetToken, EmailVerificationToken, initAuthModels } from './auth.js';
 import { AuditLog, SystemSetting, initSystemModels } from './system.js';
+import { Project, ProjectMember, initProjectModels } from './projects.js';
 
 initEmployee(sequelize);
 initUser(sequelize);
 initAccessModels(sequelize);
 initAuthModels(sequelize);
 initSystemModels(sequelize);
+initProjectModels(sequelize);
 
 // Reporting tree
 Employee.belongsTo(Employee, { as: 'manager', foreignKey: 'managerEmployeeId' });
@@ -45,8 +47,16 @@ AuthSession.belongsTo(User, { as: 'user', foreignKey: 'userId' });
 EmailVerificationToken.belongsTo(User, { as: 'user', foreignKey: 'userId' });
 PasswordResetToken.belongsTo(User, { as: 'user', foreignKey: 'userId' });
 
+// Projects (Stage 3A)
+Project.belongsTo(Employee, { as: 'owner', foreignKey: 'ownerEmployeeId' });
+Project.hasMany(ProjectMember, { as: 'members', foreignKey: 'projectId' });
+ProjectMember.belongsTo(Project, { as: 'project', foreignKey: 'projectId' });
+ProjectMember.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
+
 export {
   sequelize,
+  Project,
+  ProjectMember,
   Employee,
   User,
   Role,
