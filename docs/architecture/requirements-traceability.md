@@ -113,7 +113,7 @@ Update the Status column at the end of every stage.
 | NFR-05† | English UI, i18n-ready labels, time-zone-aware dates | 10.2 | 2–5 | ⬜ |
 | OPS-01† | Health/readiness endpoints | Master prompt | 1 | ✅ |
 | OPS-02† | ESLint, Prettier, automated tests | Master prompt | 1 | ✅ |
-| OPS-03† | CI checks | Master prompt | later | ⏸ after GitHub setup |
+| OPS-03† | CI checks | Master prompt | 2C+ | ✅ GitHub Actions: lint, format, tests, build; server on MySQL 8.4 with migration round trip |
 | OPS-04† | Logging without secrets | Master prompt | 1 | ✅ |
 
 ## Acceptance tests (Section 11.4)

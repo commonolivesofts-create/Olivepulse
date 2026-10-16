@@ -63,6 +63,19 @@ Component tests with Vitest, Testing Library and jsdom. No server or database ne
 | `src/hooks/useApiData.test.jsx` | Loads once, reloads on new filters, shows errors |
 | `src/features/employees/employees.test.jsx` | Reporting tree builder; daily-report requirement field shows the effective result |
 
+## Continuous integration (GitHub Actions)
+
+[`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) runs on every push and pull request:
+
+| Job | Steps |
+|---|---|
+| **Server (MySQL 8)** | `npm ci` → lint → format check → migrations on a clean **MySQL 8.4** database (up, seed, full rollback, up again, seed) → all server tests against MySQL 8 |
+| **Client** | `npm ci` → lint → format check → tests → production build |
+
+This is the "test migrations on a clean MySQL 8 database" step required before launch (risk R-02, AC-14), now done automatically on every push. The MySQL password in the workflow is for a throwaway database inside the CI machine, not a real secret.
+
+See the results on GitHub: repository → **Actions** tab → the latest run. A green tick next to a commit means both jobs passed.
+
 ## Before committing
 
 Run in both `server/` and `client/`: `npm test`, `npm run lint`, `npm run format:check`.
