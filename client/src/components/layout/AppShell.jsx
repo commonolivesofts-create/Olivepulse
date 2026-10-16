@@ -7,13 +7,14 @@ import { Button } from '../ui/Button.jsx';
 import { ICON } from '../ui/iconSizes.js';
 import { Brand } from './Brand.jsx';
 import { SidebarNav } from './Sidebar.jsx';
+import { NotificationBell } from './NotificationBell.jsx';
 
 /**
  * Signed-in layout: deep-ink sidebar on large screens, slide-in drawer on small screens,
  * and a top bar on the sand background with the signed-in person.
  */
 export function AppShell() {
-  const { me, logout } = useAuth();
+  const { me, logout, hasPermission } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const menuButtonRef = useRef(null);
@@ -100,6 +101,7 @@ export function AppShell() {
           </div>
 
           <div className="ml-auto flex items-center gap-3">
+            {hasPermission('notifications.view_own') && <NotificationBell />}
             <div className="hidden items-center gap-2.5 sm:flex">
               <Avatar name={me.employee.displayName} size="md" />
               <div className="leading-tight">

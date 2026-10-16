@@ -78,6 +78,8 @@ Every move is saved in the status history with who, when and why.
 
 **D-53 to D-57** (who is in the team monitor, reading others' reports, Admin correction, monitor views, home widget) are listed in [stage-4-plan.md](stage-4-plan.md#d-53). ✅ Confirmed by the product owner on 2026-10-16, as built in 4B.
 
+**D-58 to D-63** (what creates notifications, task reminders, reminder rules, missing-update reminder and escalation, the worker, inbox and bell) are listed in [stage-4-plan.md](stage-4-plan.md#d-58). ✅ Confirmed by the product owner on 2026-10-16, as built in 4C.
+
 ## Gaps found in Stage 0
 
 <a id="d-9"></a>

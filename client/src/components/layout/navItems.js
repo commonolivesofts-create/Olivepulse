@@ -1,5 +1,7 @@
 import {
   Activity,
+  Bell,
+  BellRing,
   CalendarCog,
   FolderKanban,
   House,
@@ -34,6 +36,7 @@ export const NAV_SECTIONS = [
       { to: '/employees', label: 'Employees', icon: Users, permission: 'employees.view', when: seesOthers, end: true },
       { to: '/projects', label: 'Projects', icon: FolderKanban, permission: 'projects.view' },
       { to: '/employees/tree', label: 'Reporting tree', icon: Network, permission: 'employees.view_tree' },
+      { to: '/notifications', label: 'Notifications', icon: Bell, permission: 'notifications.view_own' },
     ],
   },
   {
@@ -41,6 +44,12 @@ export const NAV_SECTIONS = [
     items: [
       { to: '/admin/settings', label: 'Settings', icon: SlidersHorizontal, permission: 'settings.view' },
       { to: '/admin/work-calendar', label: 'Work calendar', icon: CalendarCog, permission: 'work_calendar.configure' },
+      {
+        to: '/admin/notifications/rules',
+        label: 'Reminders',
+        icon: BellRing,
+        permission: 'notifications.configure_rules',
+      },
       { to: '/admin/permissions', label: 'Permissions', icon: ShieldCheck, permission: 'access.view' },
       { to: '/admin/audit', label: 'Audit log', icon: ScrollText, permission: 'audit.view' },
       { to: '/admin/sessions', label: 'All sessions', icon: MonitorCog, permission: 'sessions.manage' },

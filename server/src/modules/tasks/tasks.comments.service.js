@@ -1,6 +1,7 @@
 import { sequelize, TaskComment } from '../../database/models/index.js';
 import { AppError } from '../../utils/AppError.js';
 import { recordAudit } from '../../services/audit.service.js';
+import { enqueueEvent } from '../../services/outbox.service.js';
 import { loadVisible } from './tasks.service.js';
 import { findComments } from './tasks.views.repository.js';
 
@@ -53,6 +54,16 @@ export async function addComment(auth, taskId, body, req) {
   await sequelize.transaction(async (transaction) => {
     const comment = await TaskComment.create({ taskId, authorUserId: auth.user.id, body }, { transaction });
     await audit(req, 'TASK_COMMENT_ADDED', taskId, comment.id, transaction);
+    await enqueueEvent(
+      {
+        eventType: 'TASK_COMMENTED',
+        aggregateType: 'task',
+        aggregateId: taskId,
+        eventKey: `TASK_COMMENTED:${comment.id}`,
+        payload: { taskId: Number(taskId), commentId: Number(comment.id), actorUserId: Number(auth.user.id) },
+      },
+      transaction,
+    );
   });
   return listComments(auth, taskId);
 }

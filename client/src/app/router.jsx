@@ -34,6 +34,8 @@ import { TeamDayPage, TeamPeriodPage } from '../features/dailyReports/TeamMonito
 import { PersonDaysPage } from '../features/dailyReports/PersonDaysPage.jsx';
 import { CorrectReportPage } from '../features/dailyReports/CorrectReportPage.jsx';
 import { SettingsPage } from '../features/settings/SettingsPage.jsx';
+import { NotificationsPage } from '../features/notifications/NotificationsPage.jsx';
+import { NotificationRulesPage } from '../features/notifications/NotificationRulesPage.jsx';
 import { WorkCalendarPage } from '../features/settings/WorkCalendarPage.jsx';
 import { AuditLogPage } from '../features/audit/AuditLogPage.jsx';
 import { SessionsAdminPage } from '../features/admin/SessionsAdminPage.jsx';
@@ -102,6 +104,10 @@ export const router = createBrowserRouter([
           guarded('projects.update', [{ path: 'projects/:id/edit', element: <EditProjectPage /> }]),
           guarded('access.view', [{ path: 'admin/permissions', element: <PermissionMatrixPage /> }]),
           guarded('settings.view', [{ path: 'admin/settings', element: <SettingsPage /> }]),
+          guarded('notifications.view_own', [{ path: 'notifications', element: <NotificationsPage /> }]),
+          guarded('notifications.configure_rules', [
+            { path: 'admin/notifications/rules', element: <NotificationRulesPage /> },
+          ]),
           guarded('work_calendar.configure', [{ path: 'admin/work-calendar', element: <WorkCalendarPage /> }]),
           guarded('audit.view', [{ path: 'admin/audit', element: <AuditLogPage /> }]),
           guarded('sessions.manage', [{ path: 'admin/sessions', element: <SessionsAdminPage /> }]),

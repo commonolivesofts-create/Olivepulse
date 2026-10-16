@@ -16,6 +16,13 @@ import {
   DailyReportException,
   initDailyReportModels,
 } from './dailyReports.js';
+import {
+  NotificationRule,
+  Notification,
+  NotificationOutbox,
+  JobExecution,
+  initNotificationModels,
+} from './notifications.js';
 
 initEmployee(sequelize);
 initUser(sequelize);
@@ -25,6 +32,7 @@ initSystemModels(sequelize);
 initProjectModels(sequelize);
 initTaskModels(sequelize);
 initDailyReportModels(sequelize);
+initNotificationModels(sequelize);
 
 // Reporting tree
 Employee.belongsTo(Employee, { as: 'manager', foreignKey: 'managerEmployeeId' });
@@ -87,6 +95,9 @@ DailyReportRevision.belongsTo(User, { as: 'actor', foreignKey: 'actorUserId' });
 DailyReportException.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
 DailyReportException.belongsTo(User, { as: 'approvedBy', foreignKey: 'approvedByUserId' });
 
+// Notifications (Stage 4C)
+Notification.belongsTo(User, { as: 'recipient', foreignKey: 'recipientUserId' });
+
 export {
   sequelize,
   Project,
@@ -102,6 +113,10 @@ export {
   DailyReportEntry,
   DailyReportRevision,
   DailyReportException,
+  NotificationRule,
+  Notification,
+  NotificationOutbox,
+  JobExecution,
   Employee,
   User,
   Role,

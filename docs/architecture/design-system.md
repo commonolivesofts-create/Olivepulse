@@ -80,6 +80,7 @@ Placement: icons sit **before** the label in buttons and links, always with `ari
 | PersonList | `ui/PersonList.jsx` | Initials + linked name + detail |
 | Checkbox | `ui/Checkbox.jsx` | Real checkbox; `locked` + `lockedReason` (lock icon, green when on); `changed` shows a pollen dot |
 | StatGrid | `ui/StatGrid.jsx` | Numbers with labels; each number links to the list it counts; a tone colours only non-zero values |
+| InboxList, InboxItem | `ui/InboxList.jsx` | Clickable messages with an unread dot (the notification inbox) |
 | Board, BoardColumn, BoardCard | `ui/Board.jsx` | Columns side by side (tasks by status); scrolls sideways inside itself on narrow screens |
 | Tabs | `ui/Tabs.jsx` | Page-level tabs that are links (each tab has its own URL), e.g. My tasks / Team tasks / All tasks |
 | TextAreaField | `ui/TextAreaField.jsx` | Multi-line text with the same label, hint and error wiring as TextField |

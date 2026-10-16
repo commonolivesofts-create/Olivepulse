@@ -47,6 +47,7 @@ const ACTION_LABELS = {
   DAILY_REPORT_SUBMITTED: 'Daily report submitted',
   DAILY_REPORT_EDITED: 'Daily report changed',
   DAILY_REPORT_CORRECTED: 'Daily report corrected by Admin',
+  NOTIFICATION_RULE_CHANGED: 'Reminder rule changed',
   REPORTING_POLICY_CHANGED: 'Reporting policy changed',
   WORK_CALENDAR_CREATED: 'Work calendar set up',
   WORK_CALENDAR_CHANGED: 'Work calendar changed',

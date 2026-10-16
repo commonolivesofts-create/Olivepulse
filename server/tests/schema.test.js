@@ -22,6 +22,10 @@ const EXPECTED_UNIQUE = [
   ['calendar_holidays', 'calendar_id,holiday_date'],
   ['daily_reports', 'employee_id,work_date'],
   ['daily_report_exceptions', 'employee_id,work_date'],
+  ['notifications', 'idempotency_key'],
+  ['notification_outbox', 'event_key'],
+  ['job_executions', 'logical_key'],
+  ['notification_rules', 'event_code'],
 ];
 
 describe('database schema', () => {

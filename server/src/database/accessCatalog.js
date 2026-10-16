@@ -248,6 +248,34 @@ export const STAGE_4B_ROLE_GRANTS = {
 };
 
 /**
+ * Stage 4C: notifications (docs/architecture/stage-4-plan.md). Seeded by …-notifications-catalog.js.
+ * The delivery monitor (notifications.view_deliveries) comes with email in 4D.
+ */
+export const STAGE_4C_MODULES = [
+  {
+    code: 'notifications',
+    title: 'Notifications',
+    sortOrder: 50,
+    resources: [
+      {
+        code: 'notifications',
+        type: 'PAGE',
+        label: 'Notifications',
+        actions: {
+          view_own: 'See and mark your own notifications',
+          configure_rules: 'Switch reminders and alerts on or off and set their timing',
+        },
+      },
+    ],
+  },
+];
+
+export const STAGE_4C_ROLE_GRANTS = {
+  MANAGER: ['notifications.view_own'],
+  EMPLOYEE: ['notifications.view_own'],
+};
+
+/**
  * Which permissions the permission matrix may turn on for each non-Admin role
  * (docs/architecture/roles-and-access.md: the defaults plus the ones marked "G" = can be granted).
  * Everything else is Admin-only, so nobody can be given power over security settings by accident.
@@ -266,6 +294,7 @@ export const GRANTABLE = {
     ...STAGE_4A_ROLE_GRANTS.MANAGER,
     'daily_reports.manage_exceptions', // G: own team only
     ...STAGE_4B_ROLE_GRANTS.MANAGER,
+    ...STAGE_4C_ROLE_GRANTS.MANAGER,
   ],
   EMPLOYEE: [
     ...STAGE_2_ROLE_GRANTS.EMPLOYEE,
@@ -273,6 +302,7 @@ export const GRANTABLE = {
     ...STAGE_3B_ROLE_GRANTS.EMPLOYEE,
     ...STAGE_3C_ROLE_GRANTS.EMPLOYEE,
     ...STAGE_4A_ROLE_GRANTS.EMPLOYEE,
+    ...STAGE_4C_ROLE_GRANTS.EMPLOYEE,
   ],
 };
 

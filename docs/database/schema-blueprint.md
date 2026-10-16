@@ -63,7 +63,7 @@ Source: requirements Section 9 (33 tables), master prompt "Normalized MySQL desi
 | 26 | `daily_report_revisions` | `daily_report_id`, `actor_user_id`, `revision_no`, `changed_at`, `change_reason`, `before_json`, `after_json` | report 1–N |
 | 27 | `daily_report_exceptions` | `employee_id`, `work_date`, `reason_code`, `note`, `approved_by_user_id`, UQ(`employee_id`,`work_date`) | employee 1–N excused days |
 
-### Notifications and operations — Stage 4
+### Notifications and operations — Stage 4 (notification_rules, notifications, notification_outbox and job_executions built in 4C exactly as listed — migration `20261016230000-create-notifications.js`; notification_deliveries and email_settings in 4D)
 
 | # | Table | Key columns | Relationships |
 |---|---|---|---|

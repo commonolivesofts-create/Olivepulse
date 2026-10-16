@@ -45,6 +45,7 @@ import { OverdueBadge, TaskStatusBadge } from '../tasks/TaskBadges.jsx';
 import { Tabs } from '../../components/ui/Tabs.jsx';
 import { StatGrid } from '../../components/ui/StatGrid.jsx';
 import { Board, BoardCard, BoardColumn } from '../../components/ui/Board.jsx';
+import { InboxItem, InboxList } from '../../components/ui/InboxList.jsx';
 import { ConfirmPasswordDialog } from '../auth/ConfirmPasswordDialog.jsx';
 import { TextField } from '../../components/ui/TextField.jsx';
 import { useApiData } from '../../hooks/useApiData.js';
@@ -404,6 +405,28 @@ export function StyleGuidePage() {
             </Board>
           </Panel>
         </div>
+
+        <Panel
+          title="Inbox list"
+          description="InboxList, InboxItem — clickable messages with an unread dot"
+          bodyClassName=""
+        >
+          <InboxList>
+            <InboxItem
+              title="New task: TSK-0012 Write copy"
+              body="Maya Rahman assigned this task to you."
+              meta="16 Oct 2026, 14:05"
+              unread
+              onOpen={() => {}}
+            />
+            <InboxItem
+              title="Completed: TSK-0009 Plan sprint"
+              body="Eli Khan marked it completed."
+              meta="15 Oct 2026, 17:40"
+              onOpen={() => {}}
+            />
+          </InboxList>
+        </Panel>
 
         <Panel
           title="Tabs"

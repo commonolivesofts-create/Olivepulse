@@ -143,16 +143,20 @@ Reports are addressed by **work date** (one report per employee per date, DAY-00
 | GET / POST | `/daily-reports/exceptions` | 🔒 | `daily_reports.manage_exceptions` | ALL; Managers if granted: own team, not themselves (D-51); POST takes a date range, working days only | added |
 | DELETE | `/daily-reports/exceptions/:id` | 🔒 | `daily_reports.manage_exceptions` | same | added |
 
-## Notifications — Stage 4
+## Notifications — Stage 4 (✅ 4C, except deliveries → 4D)
+
+Notifications are created only by the **worker** (`npm run worker`), from outbox events and scheduled reminders; the API never sends them directly. See the [worker guide](../deployment/worker.md).
 
 | Method | Path | Auth | Permission | Scope | Source |
 |---|---|---|---|---|---|
-| GET | `/notifications/mine` | 🔒 | `notifications.view_own` | SELF | spec |
+| GET | `/notifications/mine` | 🔒 | `notifications.view_own` | SELF; `unread`, `page`, `limit`; each item has a safe relative `link` | spec |
 | GET | `/notifications/unread-count` | 🔒 | `notifications.view_own` | SELF | added |
 | PATCH | `/notifications/:id/read` | 🔒 | `notifications.view_own` | SELF | spec |
 | POST | `/notifications/read-all` | 🔒 | `notifications.view_own` | SELF | added |
-| GET / PATCH | `/notifications/settings/rules` | 🔒 | `notifications.configure_rules` | — | spec |
-| GET | `/notifications/deliveries` | 🔒 | `notifications.view_deliveries` | ALL | added |
+| GET | `/notifications/settings/rules` | 🔒 | `notifications.configure_rules` | — | spec |
+| PATCH | `/notifications/settings/rules/:eventCode` | 🔒 | `notifications.configure_rules` | — (`enabled`, `leadMinutes`, `escalationMinutes`, `notifyManager`; audited) | spec |
+| GET | `/admin/worker-status` | 🔒 | `system.view_status` | — (last reminder run, waiting events, failures in 24 h) | added (4C) |
+| GET | `/notifications/deliveries` (4D) | 🔒 | `notifications.view_deliveries` | ALL | added |
 
 ## Reports — Stage 5
 

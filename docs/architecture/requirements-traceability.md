@@ -33,15 +33,15 @@ Update the Status column at the end of every stage.
 | TSK-004 | View, edit, comment, activity, reassignment, progress note, attachment permissions | 4.4 | P0/P1 | 3 | 🟡 view, edit, activity, reassignment, status notes (3B); comments (3C, D-38); attachments P1 |
 | TSK-005 | Task list filters, search, sorting, pagination, scoping | 4.4 | P0 | 3 | ✅ (3B) |
 | TSK-006 | Task completion ≠ daily report; completed task can be a report entry | 4.4 | P0 | 3–4 | ⬜ |
-| DAY-001 | Admin policy: default requirement, time zone, workdays, holidays, reminder time, grace, escalation; versioned | 5.1 | P0 | 4 | 🟡 policy, calendar and holidays with audited history (4A, D-44…D-46); escalation setting in 4C |
-| DAY-002 | Per-employee override INHERIT/REQUIRED/EXEMPT; effective value shown | 5.1 | P0 | 2 (field) + 4 (effect) | 🟡 set and shown (2B); decides which days are expected (4A); reminders in 4C |
+| DAY-001 | Admin policy: default requirement, time zone, workdays, holidays, reminder time, grace, escalation; versioned | 5.1 | P0 | 4 | ✅ (4A policy, calendar, holidays; 4C escalation rule — all audited) |
+| DAY-002 | Per-employee override INHERIT/REQUIRED/EXEMPT; effective value shown | 5.1 | P0 | 2 (field) + 4 (effect) | ✅ (2B shown; 4A expected days; 4C reminders) |
 | DAY-003 | Applicability by status, requirement, calendar, excused date | 5.1 | P0 | 4 | ✅ (4A, D-47) |
 | DAY-004 | One report per employee per work date; entries; submit needs entry or "no work" statement | 5.1 | P0 | 4 | ✅ (4A, D-48) |
 | DAY-005 | Task-linked or ad-hoc entries | 5.1 | P0 | 4 | ✅ (4A, D-48, D-52) |
 | DAY-006 | Draft/submitted, timestamps, lateness, revisions; edit window; admin correction with reason | 5.1 | P0 | 4 | ✅ (4A, D-49, D-50; Admin correction 4B, D-55) |
 | DAY-007 | Missing computed per expected work date; excused/non-working excluded | 5.1 | P0 | 4 | ✅ (4A own days; 4B team monitor and person days — one shared rule) |
-| NOT-001 | Background worker, persistent run records, idempotent scheduling | 5.2 | P0 | 4 | ⬜ |
-| NOT-002 | In-app inbox, unread counts, deep links, mark read, email channel, preferences, templates | 5.2 | P0/P1 | 4 | ⬜ |
+| NOT-001 | Background worker, persistent run records, idempotent scheduling | 5.2 | P0 | 4 | ✅ (4C, D-62: `npm run worker`, `job_executions`, outbox, idempotency keys) |
+| NOT-002 | In-app inbox, unread counts, deep links, mark read, email channel, preferences, templates | 5.2 | P0/P1 | 4 | 🟡 inbox, bell, deep links, mark read (4C, D-63); email, preferences, templates in 4D |
 | NOT-003 | Delivery failures logged and retried; admin health alerts; no private data in subjects | 5.2 | P0 | 4 | ⬜ (decided: D-6) |
 | NOT-EVT† | Event table: assigned, completed/reopened, due soon, overdue, missing report, escalation — with dedup keys | 5.2 | P0/P1 | 3–4 | ⬜ (decided: D-5) |
 | RPT-001 | Date presets with consistent time-zone boundaries | 6.3 | P0 | 5 | ⬜ |
@@ -126,9 +126,9 @@ Update the Status column at the end of every stage.
 | AC-04 | Employee can only self-assign, even with forged API input | 3 | ✅ (3B tests) |
 | AC-05 | Tasks without a project work end-to-end | 3–4 | 🟡 create/edit/complete (3B); reporting in Stage 4 |
 | AC-06 | Project-linked tasks in project views; unlinking keeps history | 3 | ✅ (3B history; 3C project task list) |
-| AC-07 | Due/overdue/complete notifications once per event key | 4 | ⬜ |
+| AC-07 | Due/overdue/complete notifications once per event key | 4 | ✅ (in-app, 4C tests); email in 4D |
 | AC-08 | Admin sets cutoff/workdays/time zone and employee override (create + edit) | 2 (override) + 4 | ✅ (2B override; 4A policy and calendar) |
-| AC-09 | Missing-report alert; duplicate scheduler run never duplicates | 4 | ⬜ |
+| AC-09 | Missing-report alert; duplicate scheduler run never duplicates | 4 | ✅ (4C tests) |
 | AC-10 | Submitted/exempt/excused/non-working days not counted as missing | 4 | ✅ (4A tests) |
 | AC-11 | Late reports, edits and exceptions keep revision/audit history | 4 | ✅ (4A late flag, revisions, audited exceptions; 4B audited corrections with reasons) |
 | AC-12 | Reports reconcile to source and honor scope on screen and export | 5 | ⬜ |

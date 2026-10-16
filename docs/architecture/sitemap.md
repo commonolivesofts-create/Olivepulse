@@ -112,12 +112,12 @@ Reporting-requirement controls (INHERIT / REQUIRED / EXEMPT with the effective r
 
 All analytics pages share the date presets (Today, This Week, This Month, Last Month, Custom) and export to CSV with `reports.export`.
 
-### Notifications — Stage 4
+### Notifications — Stage 4 (✅ inbox, bell and rules in 4C; delivery monitor in 4D)
 
 | Page | URL | Access | Perm |
 |---|---|---|---|
 | My notifications | `/notifications` | All | `notifications.view_own` |
-| Rules and templates | `/admin/notifications/rules` | A | `notifications.configure_rules` |
+| Rules (templates in 4D) | `/admin/notifications/rules` | A | `notifications.configure_rules` |
 | Delivery monitor | `/admin/notifications/deliveries` | A | `notifications.view_deliveries` |
 
 ### Administration

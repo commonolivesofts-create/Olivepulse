@@ -10,9 +10,10 @@ const STATUS_STYLES = {
 
 /**
  * One line in a status list: icon tile + name + description on the left, status pill on the right.
- * @param {{ icon: import('react').ElementType, name: string, description: string, status: keyof STATUS_STYLES, extra?: string }} props
+ * @param {{ icon: import('react').ElementType, name: string, description: string, status: keyof STATUS_STYLES,
+ *           extra?: string, label?: string }} props  `label` replaces the status word (e.g. "Running").
  */
-export function StatusRow({ icon: Icon, name, description, status, extra }) {
+export function StatusRow({ icon: Icon, name, description, status, extra, label }) {
   const style = STATUS_STYLES[status] ?? STATUS_STYLES.unknown;
   const StatusIcon = style.icon;
 
@@ -34,7 +35,7 @@ export function StatusRow({ icon: Icon, name, description, status, extra }) {
           aria-hidden="true"
           className={status === 'checking' ? 'animate-spin' : undefined}
         />
-        {style.label}
+        {label ?? style.label}
       </span>
     </li>
   );

@@ -1,0 +1,57 @@
+import { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router';
+import { Bell } from 'lucide-react';
+import { NOTIFICATIONS_CHANGED, fetchUnreadCount } from '../../features/notifications/notificationsApi.js';
+import { buttonClasses } from '../ui/buttonStyles.js';
+import { ICON } from '../ui/iconSizes.js';
+
+const REFRESH_MS = 60000;
+
+/**
+ * Top-bar bell with the number of unread notifications (NOT-002). Refreshes every minute, on every page
+ * change and as soon as notifications are read. The count is never more than a hint: the inbox is the source.
+ */
+export function NotificationBell() {
+  const location = useLocation();
+  const [unread, setUnread] = useState(0);
+  const [version, setVersion] = useState(0);
+
+  useEffect(() => {
+    const bump = () => setVersion((v) => v + 1);
+    const timer = setInterval(bump, REFRESH_MS);
+    window.addEventListener(NOTIFICATIONS_CHANGED, bump);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener(NOTIFICATIONS_CHANGED, bump);
+    };
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchUnreadCount(controller.signal).then(
+      ({ data }) => setUnread(data.unread),
+      () => {}, // a failed count is not worth an error message; the next refresh tries again
+    );
+    return () => controller.abort();
+  }, [location.pathname, version]);
+
+  const label = unread ? `Notifications, ${unread} unread` : 'Notifications';
+  return (
+    <Link
+      to="/notifications"
+      aria-label={label}
+      title={label}
+      className={buttonClasses({ variant: 'ghost', iconOnly: true, className: 'relative' })}
+    >
+      <Bell size={ICON.feature} aria-hidden="true" />
+      {unread > 0 && (
+        <span
+          aria-hidden="true"
+          className="absolute -top-0.5 -right-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-danger px-1 text-[11px] leading-none font-semibold text-white tabular-nums"
+        >
+          {unread > 99 ? '99+' : unread}
+        </span>
+      )}
+    </Link>
+  );
+}

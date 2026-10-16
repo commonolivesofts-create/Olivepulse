@@ -1,9 +1,14 @@
-import { Activity, Database, Monitor, RefreshCw, Server } from 'lucide-react';
+import { Activity, Cog, Database, Monitor, RefreshCw, Server } from 'lucide-react';
 import { StatusRow } from '../../components/StatusRow.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
 import { Panel } from '../../components/ui/Panel.jsx';
 import { useReadiness } from './useReadiness.js';
+import { useApiData } from '../../hooks/useApiData.js';
+import { fetchWorkerStatus } from '../notifications/notificationsApi.js';
+import { formatDateTime } from '../../utils/format.js';
+
+const loadWorker = (signal) => fetchWorkerStatus(signal);
 
 const timeFormat = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
@@ -60,6 +65,47 @@ export function SystemStatusPage() {
           </p>
         )}
       </Panel>
+
+      <WorkerStatus />
     </>
+  );
+}
+
+/** Is the background worker running? (it records a run every 5 minutes). */
+function WorkerStatus() {
+  const { data, error, reload } = useApiData(loadWorker);
+  const status = error ? 'unknown' : !data ? 'checking' : data.healthy ? 'up' : 'down';
+  return (
+    <Panel
+      title="Background worker"
+      icon={Cog}
+      bodyClassName=""
+      className="mt-4"
+      actions={
+        <Button variant="secondary" icon={RefreshCw} onClick={reload}>
+          Check again
+        </Button>
+      }
+    >
+      <ul className="divide-y divide-line" aria-live="polite">
+        <StatusRow
+          icon={Cog}
+          name="Worker"
+          description="Sends notifications and reminders — npm run worker"
+          status={status}
+          label={status === 'up' ? 'Running' : status === 'down' ? 'Not running' : undefined}
+          extra={data?.lastRun ? `Last run ${formatDateTime(data.lastRun.at)}` : undefined}
+        />
+      </ul>
+      {data && (
+        <p className="border-t border-line px-4 py-2 text-[13px] text-ink-muted">
+          {data.healthy
+            ? `Running. ${data.pendingEvents} events waiting to be sent.`
+            : 'Not running (no run in the last 15 minutes). Start it in a separate terminal: cd server, then npm run worker.'}
+          {data.failedLast24h > 0 &&
+            ` ${data.failedLast24h} failed runs in the last 24 hours — see the worker terminal.`}
+        </p>
+      )}
+    </Panel>
   );
 }

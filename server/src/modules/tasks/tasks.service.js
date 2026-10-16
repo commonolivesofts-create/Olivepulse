@@ -10,6 +10,7 @@ import {
 } from '../../database/models/index.js';
 import { AppError } from '../../utils/AppError.js';
 import { recordAudit } from '../../services/audit.service.js';
+import { enqueueEvent } from '../../services/outbox.service.js';
 import { getEmployeeScope, getSelfAndDescendantIds } from '../../services/scope.service.js';
 import { isProjectVisible, visibleProjectsCondition } from '../projects/projects.repository.js';
 import {
@@ -50,6 +51,24 @@ const forbidden = (message) => new AppError(403, 'FORBIDDEN', message);
 const isAdmin = (auth) => auth.role.code === 'ADMIN';
 const audit = (req, entry, transaction) =>
   recordAudit({ actorUserId: req.auth.user.id, requestId: req.id, resourceType: 'task', ...entry }, transaction);
+
+/** "You have a new task" for the new assignee (D-35, spec 5.2: once per task and assignment). */
+function enqueueAssignment(taskId, assignment, auth, transaction) {
+  return enqueueEvent(
+    {
+      eventType: 'TASK_ASSIGNED',
+      aggregateType: 'task',
+      aggregateId: taskId,
+      eventKey: `TASK_ASSIGNED:${assignment.id}`,
+      payload: {
+        taskId: Number(taskId),
+        toEmployeeId: Number(assignment.toEmployeeId),
+        actorUserId: Number(auth.user.id),
+      },
+    },
+    transaction,
+  );
+}
 
 /**
  * How the viewer relates to the task (decision D-8 / D-37). "manager" means the assignee is one of
@@ -261,10 +280,11 @@ export async function createTask(auth, input, req) {
     );
     const taskNo = taskNumberFor(task.id);
     await Task.update({ taskNo }, { where: { id: task.id }, transaction });
-    await TaskAssignmentHistory.create(
+    const assignment = await TaskAssignmentHistory.create(
       { taskId: task.id, fromEmployeeId: null, toEmployeeId: assigneeId, actorUserId: auth.user.id },
       { transaction },
     );
+    await enqueueAssignment(task.id, assignment, auth, transaction);
     await audit(
       req,
       {
@@ -350,7 +370,7 @@ export async function assignTask(auth, id, { assigneeEmployeeId, rowVersion }, r
     const current = await lockCurrent(id, rowVersion, transaction);
     const assignee = await assertAssignable(auth, scope, assigneeEmployeeId, current.projectId, { transaction });
     await saveVersioned(current, { assigneeEmployeeId }, transaction);
-    await TaskAssignmentHistory.create(
+    const assignment = await TaskAssignmentHistory.create(
       {
         taskId: id,
         fromEmployeeId: current.assigneeEmployeeId,
@@ -359,6 +379,7 @@ export async function assignTask(auth, id, { assigneeEmployeeId, rowVersion }, r
       },
       { transaction },
     );
+    await enqueueAssignment(id, assignment, auth, transaction);
     await audit(
       req,
       {
@@ -396,10 +417,24 @@ export async function transitionTask(auth, id, { toStatus, reason, rowVersion },
     if (toStatus === 'COMPLETED') changes.completedAt = new Date();
     if (current.status === 'COMPLETED') changes.completedAt = null;
     await saveVersioned(current, changes, transaction);
-    await TaskStatusHistory.create(
+    const move = await TaskStatusHistory.create(
       { taskId: id, fromStatus: current.status, toStatus, changedByUserId: auth.user.id, reason: reason ?? null },
       { transaction },
     );
+    // Completed and reopened tasks notify the people involved (spec 5.2).
+    const event = toStatus === 'COMPLETED' ? 'TASK_COMPLETED' : current.status === 'COMPLETED' ? 'TASK_REOPENED' : null;
+    if (event) {
+      await enqueueEvent(
+        {
+          eventType: event,
+          aggregateType: 'task',
+          aggregateId: id,
+          eventKey: `${event}:${move.id}`,
+          payload: { taskId: Number(id), actorUserId: Number(auth.user.id), reason: reason ?? null },
+        },
+        transaction,
+      );
+    }
     await audit(
       req,
       {

@@ -16,6 +16,7 @@ import { createAccessRouter } from './modules/access/access.routes.js';
 import { createProjectsRouter } from './modules/projects/projects.routes.js';
 import { createTasksRouter } from './modules/tasks/tasks.routes.js';
 import { createDailyReportsRouter } from './modules/dailyReports/dailyReports.routes.js';
+import { createNotificationsRouter } from './modules/notifications/notifications.routes.js';
 import { createAuditRouter } from './modules/audit/audit.module.js';
 import { createAdminSessionsRouter } from './modules/admin/sessions.module.js';
 
@@ -60,6 +61,7 @@ export function createApp({
   api.use(createProjectsRouter());
   api.use(createTasksRouter());
   api.use(createDailyReportsRouter());
+  api.use(createNotificationsRouter());
   app.use('/api/v1', api);
 
   app.use(notFound);

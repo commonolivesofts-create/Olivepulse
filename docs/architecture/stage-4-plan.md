@@ -65,6 +65,36 @@ No table or column was added; 4B reads the 4A tables. The "expected / missing" r
 <a id="d-57"></a>
 **D-57 · Home widget for Managers and Admins** — "Team daily updates": submitted today, still due today, missing today and missing in the last 7 days. Every number opens the monitor with the same filter.
 
+## 4C decisions (✅ confirmed 2026-10-16)
+
+Four blueprint tables are added exactly as listed (`notification_rules`, `notifications`, `notification_outbox`, `job_executions`); no column was added. `notification_rules.grace_minutes` stays unused: the grace period already lives in the reporting policy (D-46), so there is one place to set it. How the worker works and how to test it: [worker guide](../deployment/worker.md).
+
+<a id="d-58"></a>
+**D-58 · What creates a notification, and for whom (5.2)** — *New or reassigned task* → the new assignee (not when you give a task to yourself). *Task completed* and *Task reopened* (with the reason) → the creator and the assignee. *New comment* → the creator and the assignee. Never to the person who did it, and only to active people. In-app only in 4C; email comes in 4D. (Comments are added to the 5.2 list because the master prompt lists "mentions/comments" among notifications.)
+
+<a id="d-59"></a>
+**D-59 · Task reminders** — *Due soon*: once per task and due time, when an open task is within the lead time (default **24 hours**; a new due time gives a new reminder). *Overdue*: **once a day** (company date) while an open task is past due; optionally also to the assignee's direct manager (off by default). Completed and cancelled tasks never get reminders.
+
+<a id="d-60"></a>
+**D-60 · Reminder rules** — Administration → Reminders lets an Admin switch each of the eight notifications on or off and set its timing; every change is audited. While a rule is off, matching events are marked as handled and are **not** sent later when it is switched back on.
+
+<a id="d-61"></a>
+**D-61 · Missing daily update and escalation (5.3, D-2, D-5)** — only while a **daily deadline is set**. After the deadline plus grace, each person whose day is *Missing* (same rules as the monitor) gets one reminder per date. The worker looks back two days, so if it was stopped in the evening it still reminds people the next morning. The **escalation** to the person's **direct manager** is off by default; when on, it is sent once per missing date, a set time after the deadline (default 24 h). One escalation level only.
+
+<a id="d-62"></a>
+**D-62 · The worker** — a separate program (`npm run worker`). It sends queued events every 30 seconds and checks reminders once per **5-minute slot**, so a reminder can arrive up to 5 minutes after its moment. Job records and sent events are deleted after 30 days; notifications are kept. Several workers can run at once without duplicates. System status shows it as *Running* when it has done a round in the last 15 minutes. `npm run worker:once` (with `--now` in development) is for testing.
+
+<a id="d-63"></a>
+**D-63 · Inbox and bell (NOT-002)** — the bell in the top bar shows the unread count, refreshed every minute and on every page change. The inbox lists notifications newest first (20 per page) with an "unread only" filter; opening one marks it read and goes to the task or day; "Mark all as read". Notifications cannot be deleted. Personal notification preferences and email templates come with email in 4D.
+
+## Who may do what (4C)
+
+| Action | Admin | Manager | Employee |
+|---|---|---|---|
+| Own inbox and bell (`notifications.view_own`) | ✅ | ✅ | ✅ |
+| Reminder rules (`notifications.configure_rules`) | ✅ | ❌ | ❌ |
+| Worker status on System status (`system.view_status`) | ✅ | ❌ | ❌ |
+
 ## Who may do what (4B)
 
 | Action | Admin | Manager | Employee |

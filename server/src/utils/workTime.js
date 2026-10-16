@@ -106,3 +106,23 @@ export function daysBetween(from, to) {
   const ms = (date) => Date.UTC(...date.split('-').map((v, i) => Number(v) - (i === 1 ? 1 : 0)));
   return Math.round((ms(to) - ms(from)) / 86400000);
 }
+
+const readable = new Map();
+/** "17 Oct 2026, 14:30" in the time zone — for notification texts, which are written on the server. */
+export function formatInstant(instant, timeZone) {
+  if (!readable.has(timeZone)) {
+    readable.set(
+      timeZone,
+      new Intl.DateTimeFormat('en-GB', { timeZone, dateStyle: 'medium', timeStyle: 'short', hourCycle: 'h23' }),
+    );
+  }
+  return readable.get(timeZone).format(instant);
+}
+
+/** "17 Oct 2026" for a work date. */
+export function formatWorkDate(date) {
+  const [year, month, day] = date.split('-').map(Number);
+  return new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', dateStyle: 'medium' }).format(
+    new Date(Date.UTC(year, month - 1, day)),
+  );
+}

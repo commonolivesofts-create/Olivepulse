@@ -9,6 +9,7 @@ import * as tasksCatalogSeeder from '../src/database/seeders/20261016150100-task
 import * as commentsCatalogSeeder from '../src/database/seeders/20261016170100-task-comments-catalog.js';
 import * as dailyReportingCatalogSeeder from '../src/database/seeders/20261016190100-daily-reporting-catalog.js';
 import * as oversightCatalogSeeder from '../src/database/seeders/20261016210100-daily-report-oversight-catalog.js';
+import * as notificationsCatalogSeeder from '../src/database/seeders/20261016230100-notifications-catalog.js';
 import * as policySettingsSeeder from '../src/database/seeders/20261016190200-reporting-policy-settings.js';
 import * as systemSettingsSeeder from '../src/database/seeders/20261015140100-system-settings.js';
 
@@ -19,6 +20,9 @@ export const PASSWORD = 'Correct-Horse-Battery-42';
 
 // Tables holding test data. Reference data from the seeders (roles, permissions, settings) is kept.
 const DATA_TABLES = [
+  'notifications',
+  'notification_outbox',
+  'job_executions',
   'daily_report_revisions',
   'daily_report_entries',
   'daily_reports',
@@ -59,6 +63,9 @@ export async function resetData() {
   await commentsCatalogSeeder.up(sequelize.getQueryInterface());
   await dailyReportingCatalogSeeder.up(sequelize.getQueryInterface());
   await oversightCatalogSeeder.up(sequelize.getQueryInterface());
+  // Tests may change reminder rules: put the defaults back.
+  await sequelize.query('DELETE FROM notification_rules');
+  await notificationsCatalogSeeder.up(sequelize.getQueryInterface());
   // Tests may change the reporting policy: put the defaults back.
   await sequelize.query('DELETE FROM system_settings');
   await systemSettingsSeeder.up(sequelize.getQueryInterface());

@@ -42,6 +42,9 @@ const envSchema = z
     SMTP_SECURE: z.stringbool().default(false),
     SMTP_USER: z.string().optional(),
     SMTP_PASSWORD: z.string().optional(),
+
+    // Background worker (npm run worker): how often it looks for work, in seconds.
+    WORKER_INTERVAL_SECONDS: z.coerce.number().int().min(5).max(600).default(30),
   })
   .superRefine((env, ctx) => {
     if (env.MAIL_TRANSPORT === 'smtp' && !env.SMTP_HOST) {
@@ -108,6 +111,7 @@ function loadEnv() {
         password: env.SMTP_PASSWORD,
       }),
     }),
+    worker: Object.freeze({ intervalSeconds: env.WORKER_INTERVAL_SECONDS }),
   });
 }
 

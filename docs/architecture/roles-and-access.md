@@ -125,8 +125,8 @@ Rules enforced by the server (built in 2C):
 | Permission | Meaning | Admin | Manager | Employee |
 |---|---|---|---|---|
 | `notifications.view_own` | Own inbox, mark read | ✅ | ✅ | ✅ |
-| `notifications.configure_rules` | Reminder rules and templates | ✅ | ❌ | ❌ |
-| `notifications.view_deliveries` | Delivery monitor | ✅ | ❌ | ❌ |
+| `notifications.configure_rules` | Reminder rules (4C); email templates (4D) | ✅ | ❌ | ❌ |
+| `notifications.view_deliveries` | Delivery monitor (seeded in 4D) | ✅ | ❌ | ❌ |
 
 ### Module: Reports and analytics (Stage 5)
 
