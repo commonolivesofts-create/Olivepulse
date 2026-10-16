@@ -94,7 +94,7 @@ const changedError = () =>
   );
 
 /** Loads a task the caller may see; otherwise 404 (no hint that it exists). */
-async function loadVisible(auth, id) {
+export async function loadVisible(auth, id) {
   const scope = await getEmployeeScope(auth);
   if (!(await isTaskVisible(scope, auth.employee.id, id))) throw notFound();
   const task = await loadTask(id);
@@ -168,16 +168,23 @@ async function buildDetail(auth, id) {
 
 // ---------- Reading ----------
 
+/**
+ * Whose tasks a view shows: "mine" = me, "team" = everyone below me in the reporting tree (not me; the same
+ * for Admins and Managers), "all" = no limit beyond visibility (undefined).
+ */
+export async function assigneesForView(auth, view) {
+  if (view === 'mine') return [Number(auth.employee.id)];
+  if (view === 'team') {
+    return (await getSelfAndDescendantIds(auth.employee.id)).filter((id) => id !== Number(auth.employee.id));
+  }
+  return undefined;
+}
+
 /** My tasks / Team tasks / All tasks (sitemap) with the filters of TSK-005. */
 export async function listTasks(auth, query) {
   const scope = await getEmployeeScope(auth);
   const { page, limit, sort, order, view, ...filters } = query;
-  let assigneeIds;
-  if (view === 'mine') assigneeIds = [Number(auth.employee.id)];
-  if (view === 'team') {
-    // Everyone below me in the reporting tree (not me): the same for Admins and Managers.
-    assigneeIds = (await getSelfAndDescendantIds(auth.employee.id)).filter((id) => id !== Number(auth.employee.id));
-  }
+  const assigneeIds = await assigneesForView(auth, view);
   const now = new Date();
   const { ids, total } = await findTaskPage(
     { scope, viewerEmployeeId: auth.employee.id, assigneeIds, now, ...filters },

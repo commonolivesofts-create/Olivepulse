@@ -70,6 +70,37 @@ The spec and D-8 leave these points open. All tables and columns used are in the
 
 **Concurrent edits** — every change (edit, reassign, status) sends the `row_version` the person loaded. If someone else changed the task in between, the save is refused with "Someone else changed this task … Reload" (`409 TASK_CHANGED`), as the blueprint requires.
 
+## 3C decisions (✅ confirmed 2026-10-16)
+
+Only one table is added, `task_comments` (blueprint table 19), exactly as listed. Note: spec 2.3 lists comments as **P1**; they are built now because the Stage 3 plan and the product owner asked for them.
+
+<a id="d-38"></a>
+**D-38 · Comments** — anyone who can see a task (D-30, including project members per D-10) and has `tasks.comment` can comment, also on completed or cancelled tasks. Plain text, up to 5000 characters. Authors can **edit** their own comments (shown as "edited") and **delete** them; **Admins can delete any comment** (moderation) but never edit someone else's. A deleted comment shows "Comment deleted": the text is hidden but kept in the database (soft delete, spec 9.3). The audit log records that a comment was added, edited or deleted — not its text. No @mentions or notifications until Stage 4.
+
+<a id="d-39"></a>
+**D-39 · Board** — columns To do, In progress, Blocked, In review and Completed (**last 14 days** only). Cancelled tasks are not on the board (they stay in the lists). **No drag and drop**: cards open the task page, where status changes follow D-8 with reasons. Same "whose tasks" views (mine / team / all) and filters as the lists. Up to 50 cards per column, with the total and a link to the matching list.
+
+<a id="d-40"></a>
+**D-40 · Project task list and counts (PRJ-003)** — the project page shows counts (open, overdue, due in the next 7 days, blocked, in review, completed) and recent updates (the latest 10 status changes and comments), and `/projects/:id/tasks` lists the tasks. All of them include **only tasks the viewer can see** (D-30): a member sees every task of the project; a Manager who only sees the project through their team sees their team's tasks. "Due workload" = open tasks due in the next 7 days, plus the overdue count.
+
+<a id="d-41"></a>
+**D-41 · Project visibility, completed** — besides D-27, you also see a project when **a task assigned to anyone in your scope** is in it (as planned in roles-and-access).
+
+<a id="d-42"></a>
+**D-42 · Members with open tasks stay** — a member who still has **open tasks** in the project cannot be removed (`409 MEMBER_HAS_OPEN_TASKS`): reassign their tasks or move them out of the project first. This keeps D-33 true (a project task's assignee is a member).
+
+<a id="d-43"></a>
+**D-43 · Home task widgets** — everyone with `tasks.view`: **My tasks** (open, overdue, due in the next 7 days, blocked) and the next 5 due tasks. Managers and Admins also get **Team tasks** (open, overdue, blocked, waiting for review) for everyone below them in the reporting tree. Every number links to the list with the same filter, so the two always agree (D-11). The Admin's company-wide dashboard comes in Stage 5.
+
+## Who may do what (3C)
+
+| Action | Admin | Manager | Employee |
+|---|---|---|---|
+| Comment (`tasks.comment`) | ✅ visible tasks | ✅ visible tasks | ✅ visible tasks |
+| Edit a comment | own only | own only | own only |
+| Delete a comment | any | own only | own only |
+| Board, project task list, home widgets (`tasks.view`) | all tasks | D-30 | D-30 |
+
 ## Who may do what (3B)
 
 | Action | Admin | Manager | Employee |

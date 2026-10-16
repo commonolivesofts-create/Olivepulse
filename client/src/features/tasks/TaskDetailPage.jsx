@@ -15,10 +15,11 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { formatDate, formatDateTime } from '../../utils/format.js';
 import { PriorityBadge } from '../projects/ProjectBadges.jsx';
 import { TaskActivity } from './TaskActivity.jsx';
+import { TaskComments } from './TaskComments.jsx';
 import { OverdueBadge, TaskStatusBadge } from './TaskBadges.jsx';
 import { ReassignDialog, TransitionDialog } from './TaskDialogs.jsx';
 import { formatDue, formatMinutes, moveLabel } from './taskLabels.js';
-import { fetchTask, fetchTaskActivity, transitionTask } from './tasksApi.js';
+import { fetchComments, fetchTask, fetchTaskActivity, transitionTask } from './tasksApi.js';
 
 // The usual next step is the filled button; the others are outlined.
 const MAIN_MOVES = new Set(['IN_PROGRESS', 'COMPLETED']);
@@ -44,6 +45,7 @@ function TaskDetail({ id }) {
   const location = useLocation();
   const load = useCallback((signal) => fetchTask(id, signal), [id]);
   const loadActivity = useCallback((signal) => fetchTaskActivity(id, signal), [id]);
+  const loadComments = useCallback((signal) => fetchComments(id, signal), [id]);
   const { data: task, error, loading, setData, reload } = useApiData(load);
   const [flash, setFlash] = useState(location.state?.flash ?? null);
   const [dialog, setDialog] = useState(null);
@@ -202,6 +204,8 @@ function TaskDetail({ id }) {
             <p className="text-ink-muted">No details yet.</p>
           )}
         </Panel>
+
+        <TaskComments taskId={task.id} load={loadComments} className="lg:col-span-2" />
 
         <TaskActivity key={activityVersion} load={loadActivity} className="lg:col-span-2" />
       </div>

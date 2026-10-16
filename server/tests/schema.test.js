@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { QueryTypes } from 'sequelize';
-import { sequelize } from '../src/database/index.js';
+import { sequelize } from '../src/database/models/index.js';
 
 /**
  * Guards the approved blueprint: every unique rule must exist as a real database index.
@@ -22,6 +22,15 @@ const EXPECTED_UNIQUE = [
 ];
 
 describe('database schema', () => {
+  it('stores automatic created_at / updated_at with milliseconds, like every instant (DATETIME(3))', () => {
+    for (const model of Object.values(sequelize.models)) {
+      for (const name of ['createdAt', 'updatedAt']) {
+        const attribute = model.getAttributes()[name];
+        if (attribute) expect(attribute.type.toSql(), `${model.name}.${name}`).toBe('DATETIME(3)');
+      }
+    }
+  });
+
   it('has every unique constraint from the blueprint', async () => {
     const rows = await sequelize.query(
       `SELECT TABLE_NAME AS t, GROUP_CONCAT(COLUMN_NAME ORDER BY SEQ_IN_INDEX) AS cols

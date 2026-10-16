@@ -79,25 +79,26 @@ Common errors: `400 VALIDATION_ERROR` (with `details` per field), `401 UNAUTHENT
 | GET | `/admin/sessions` | 🔒 | `sessions.manage` | ALL | added |
 | DELETE | `/admin/sessions/:id` | 🔒 | `sessions.manage` | ALL | added |
 
-## Projects — Stage 3 (✅ 3A built, except `/projects/:id/tasks` → 3C)
+## Projects — Stage 3 (✅ 3A built; task views ✅ 3C)
 
-Scope rule (D-27): Admin all; everyone else sees projects **owned by or including anyone in their employee scope**. Out-of-scope IDs → 404. Changes need the owner or an Admin; archived projects → 409 `PROJECT_ARCHIVED`.
+Scope rule (D-27, D-41): Admin all; everyone else sees projects **owned by or including anyone in their employee scope**, or containing a task assigned to anyone in it. Out-of-scope IDs → 404. Changes need the owner or an Admin; archived projects → 409 `PROJECT_ARCHIVED`.
 
 | Method | Path | Auth | Permission | Scope | Source |
 |---|---|---|---|---|---|
 | GET | `/projects` | 🔒 | `projects.view` | ALL / D-27 (filters `q`, `status`, `archived` = active · archived · all, `ownerId`, `mine`, `sort`, `order`, `page`, `limit`) | spec |
 | GET | `/projects/next-code` | 🔒 | `projects.create` | — (suggested `PRJ-####`, D-22) | added (3A) |
 | GET | `/projects/:id` | 🔒 | `projects.view` | same; includes members and `can` (what the viewer may do) | spec |
-| GET | `/projects/:id/tasks` | 🔒 | `tasks.view` | project scope ∩ task scope (D-10) | spec |
+| GET | `/projects/:id/tasks` | 🔒 | `tasks.view` + `projects.view` | project scope ∩ task scope (D-10, D-40); same filters as `/tasks` (no `view`, `projectId`); `meta.summary` = counts | spec |
+| GET | `/projects/:id/updates` | 🔒 | `tasks.view` + `projects.view` | latest 10 status changes and comments on visible tasks (PRJ-003) | added (3C) |
 | POST | `/projects` | 🔒 | `projects.create` | — | spec |
 | PATCH | `/projects/:id` | 🔒 | `projects.update` | ALL / owner; code and owner Admin-only | spec |
 | POST | `/projects/:id/archive` | 🔒 | `projects.archive` | ALL / owner | added |
 | POST | `/projects/:id/restore` | 🔒 | `projects.archive` | ALL / owner | added (3A) |
 | POST | `/projects/:id/members` | 🔒 | `projects.manage_members` | ALL / owner (members from own TREE) | spec |
 | PATCH | `/projects/:id/members/:employeeId` | 🔒 | `projects.manage_members` | ALL / owner (Lead / Member; owner stays Lead) | added (3A) |
-| DELETE | `/projects/:id/members/:employeeId` | 🔒 | `projects.manage_members` | ALL / owner (not the owner) | added |
+| DELETE | `/projects/:id/members/:employeeId` | 🔒 | `projects.manage_members` | ALL / owner (not the owner; not while they have open tasks there → 409 `MEMBER_HAS_OPEN_TASKS`, D-42) | added |
 
-## Tasks — Stage 3 (✅ 3B built, except comments → 3C and attachments → P1)
+## Tasks — Stage 3 (✅ 3B and 3C built, except attachments → P1)
 
 Scope rule (D-30): Admin all; everyone else tasks assigned to or created by anyone in their scope, plus all tasks of projects they belong to. Out-of-scope IDs → 404. Every change sends `rowVersion`; a stale one → 409 `TASK_CHANGED`. Closed tasks → 409 `TASK_CLOSED`. A status move not in D-8 → 409 `INVALID_TRANSITION`; not your move → 403.
 
@@ -111,8 +112,13 @@ Scope rule (D-30): Admin all; everyone else tasks assigned to or created by anyo
 | PATCH | `/tasks/:id` | 🔒 | `tasks.update` | scoped; `row_version` required | spec |
 | POST | `/tasks/:id/assign` | 🔒 | `tasks.assign` | assignment matrix | added |
 | POST | `/tasks/:id/transition` | 🔒 | `tasks.transition` | scoped; transition rules (D-8) | spec |
-| GET | `/tasks/:id/activity` | 🔒 | `tasks.view` | scoped (created, edits, assignments, status moves; comments in 3C) | added |
-| POST | `/tasks/:id/comments` (3C) | 🔒 | `tasks.comment` | scoped | spec |
+| GET | `/tasks/:id/activity` | 🔒 | `tasks.view` | scoped (created, edits, assignments, status moves; comments have their own list) | added |
+| GET | `/tasks/board` | 🔒 | `tasks.view` | D-30; columns by status (D-39); filters `view`, `q`, `priority`, `projectId`, `assigneeId`, `creatorId`, `due` | added (3C) |
+| GET | `/tasks/summary` | 🔒 | `tasks.view` | D-30; my counts, team counts (null for Employees), next 5 due (D-43) | added (3C) |
+| GET | `/tasks/:id/comments` | 🔒 | `tasks.view` | scoped; oldest first; deleted ones without text | added (3C) |
+| POST | `/tasks/:id/comments` | 🔒 | `tasks.comment` | scoped (D-38) | spec |
+| PATCH | `/tasks/:id/comments/:commentId` | 🔒 | `tasks.comment` | author only | added (3C) |
+| DELETE | `/tasks/:id/comments/:commentId` | 🔒 | `tasks.view` | author, or any Admin (soft delete) | added (3C) |
 | POST | `/tasks/:id/attachments` (P1) | 🔒 | `tasks.attach` | scoped | added |
 | GET | `/tasks/:id/attachments/:attId` (P1) | 🔒 | `tasks.view` | scoped; signed download | added |
 

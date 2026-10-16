@@ -1,28 +1,22 @@
 import { useCallback, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
-import { ListChecks, ListPlus, SlidersHorizontal } from 'lucide-react';
+import { useSearchParams } from 'react-router';
+import { ListChecks, SlidersHorizontal } from 'lucide-react';
 import { Alert } from '../../components/ui/Alert.jsx';
-import { Avatar } from '../../components/ui/Avatar.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
-import { LinkButton } from '../../components/ui/LinkButton.jsx';
-import { PageHeader } from '../../components/ui/PageHeader.jsx';
 import { Pagination } from '../../components/ui/Pagination.jsx';
 import { Panel } from '../../components/ui/Panel.jsx';
 import { SearchInput } from '../../components/ui/SearchInput.jsx';
 import { FilterSelect, SelectField } from '../../components/ui/SelectField.jsx';
 import { Spinner } from '../../components/ui/Spinner.jsx';
-import { CodeChip, Table, TableBody, TableHead, Td, Th, Tr } from '../../components/ui/Table.jsx';
-import { Tabs } from '../../components/ui/Tabs.jsx';
 import { TextButton } from '../../components/ui/TextButton.jsx';
 import { TextField } from '../../components/ui/TextField.jsx';
 import { useApiData } from '../../hooks/useApiData.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { apiRequest } from '../../services/apiClient.js';
 import { useAuth } from '../auth/authContext.js';
-import { PriorityBadge } from '../projects/ProjectBadges.jsx';
 import { PRIORITIES } from '../projects/projectLabels.js';
-import { OverdueBadge, TaskStatusBadge } from './TaskBadges.jsx';
-import { TASK_STATUSES, endOfDayExclusive, formatDue, startOfDay } from './taskLabels.js';
+import { TASK_STATUSES, endOfDayExclusive, startOfDay } from './taskLabels.js';
+import { TaskTable, TasksHeader } from './TaskTable.jsx';
 import { fetchTaskProjectOptions, listTasks } from './tasksApi.js';
 
 const PAGE_SIZE = 20;
@@ -81,7 +75,7 @@ function toApiQuery(params, view) {
 
 /** My tasks / Team tasks / All tasks (sitemap, TSK-005). Filters live in the URL. */
 export function TaskListPage({ view }) {
-  const { me, hasPermission } = useAuth();
+  const { me } = useAuth();
   const seesOthers = me.role.dataScope !== 'SELF';
   const text = VIEWS[view];
   useDocumentTitle(text.title);
@@ -126,31 +120,8 @@ export function TaskListPage({ view }) {
 
   return (
     <>
-      <PageHeader
-        title={seesOthers ? 'Tasks' : text.title}
-        description={seesOthers ? undefined : text.description}
-        actions={
-          hasPermission('tasks.create') && (
-            <LinkButton to="/tasks/new" variant="primary" icon={ListPlus}>
-              New task
-            </LinkButton>
-          )
-        }
-      />
-      {seesOthers && (
-        <>
-          <Tabs
-            label="Task lists"
-            className="mb-3"
-            items={[
-              { to: '/tasks/mine', label: 'My tasks' },
-              { to: '/tasks/team', label: 'Team tasks' },
-              { to: '/tasks', label: 'All tasks' },
-            ]}
-          />
-          <p className="mb-4 text-ink-muted">{text.description}</p>
-        </>
-      )}
+      <TasksHeader />
+      <p className="mb-4 text-ink-muted">{text.description}</p>
 
       <Panel bodyClassName="">
         <div className="flex flex-col gap-2 border-b border-line p-3">
@@ -257,53 +228,7 @@ export function TaskListPage({ view }) {
         )}
         {rows && rows.length > 0 && (
           <>
-            <Table busy={loading}>
-              <TableHead>
-                <Th>Task</Th>
-                {showAssignee && <Th>Assignee</Th>}
-                <Th>Status</Th>
-                <Th>Priority</Th>
-                <Th>Due</Th>
-              </TableHead>
-              <TableBody>
-                {rows.map((task) => (
-                  <Tr key={task.id}>
-                    <Td>
-                      <Link
-                        to={`/tasks/${task.id}`}
-                        className="font-medium text-ink hover:text-primary hover:underline"
-                      >
-                        {task.title}
-                      </Link>
-                      <span className="mt-0.5 flex flex-wrap items-center gap-2 text-[12px] text-ink-muted">
-                        <CodeChip>{task.taskNo}</CodeChip>
-                        {task.project && <span>{task.project.projectCode}</span>}
-                      </span>
-                    </Td>
-                    {showAssignee && (
-                      <Td>
-                        <span className="flex items-center gap-2">
-                          <Avatar name={task.assignee?.displayName} muted={task.assignee?.status === 'INACTIVE'} />
-                          <span className="text-ink">{task.assignee?.displayName ?? '—'}</span>
-                        </span>
-                      </Td>
-                    )}
-                    <Td>
-                      <TaskStatusBadge status={task.status} />
-                    </Td>
-                    <Td>
-                      <PriorityBadge value={task.priority} />
-                    </Td>
-                    <Td className="whitespace-nowrap text-ink-muted">
-                      <span className="flex items-center gap-2">
-                        {formatDue(task.dueAt)}
-                        {task.overdue && <OverdueBadge />}
-                      </span>
-                    </Td>
-                  </Tr>
-                ))}
-              </TableBody>
-            </Table>
+            <TaskTable rows={rows} busy={loading} showAssignee={showAssignee} />
             <div className="border-t border-line">
               <Pagination
                 page={meta.page}

@@ -41,6 +41,7 @@ const ORDER = {
   priority: (dir) => `FIELD(t.priority, 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL') ${dir}`,
   title: (dir) => `t.title ${dir}`,
   taskNo: (dir) => `t.id ${dir}`,
+  completedAt: (dir) => `t.completed_at ${dir}`,
 };
 
 /**
@@ -63,6 +64,7 @@ export async function findTaskPage(
     dueTo,
     createdFrom,
     createdTo,
+    completedFrom,
     now,
   },
   { sort, order, limit, offset },
@@ -95,10 +97,12 @@ export async function findTaskPage(
     add('t.due_at >= :now AND t.due_at < :weekAhead', { weekAhead: new Date(now.getTime() + 7 * 86400000) });
   }
   if (due === 'none') add('t.due_at IS NULL');
+  if (due === 'set') add('t.due_at IS NOT NULL'); // internal: home widget "next due"
   if (dueFrom) add('t.due_at >= :dueFrom', { dueFrom: new Date(dueFrom) });
   if (dueTo) add('t.due_at < :dueTo', { dueTo: new Date(dueTo) });
   if (createdFrom) add('t.created_at >= :createdFrom', { createdFrom: new Date(createdFrom) });
   if (createdTo) add('t.created_at < :createdTo', { createdTo: new Date(createdTo) });
+  if (completedFrom) add('t.completed_at >= :completedFrom', { completedFrom });
 
   const where = `WHERE ${conditions.join(' AND ')}`;
   const direction = order === 'desc' ? 'DESC' : 'ASC';

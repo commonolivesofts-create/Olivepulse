@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: OlivePulse API
-  version: 0.6.0
+  version: 0.7.0
   description: |
     REST API for OlivePulse (OliveSoft). All endpoints live under /api/v1.
     Success responses use { success, data, meta, message }.
@@ -954,6 +954,7 @@ paths:
       responses:
         '200': { description: Removed }
         '400': { description: CANNOT_REMOVE_OWNER }
+        '409': { description: MEMBER_HAS_OPEN_TASKS (D-42) }
   /tasks:
     get:
       tags: [Tasks]
@@ -1086,6 +1087,98 @@ paths:
         - { name: id, in: path, required: true, schema: { type: integer } }
       responses:
         '200': { description: '[{ id, type (created, updated, assignment, status), at, actor, … }]' }
+
+  /tasks/board:
+    get:
+      tags: [Tasks]
+      summary: Tasks in columns by status (D-39)
+      operationId: taskBoard
+      parameters:
+        - { name: view, in: query, schema: { type: string, enum: [all, mine, team], default: all } }
+        - { name: q, in: query, schema: { type: string } }
+        - { name: priority, in: query, schema: { type: string, enum: [LOW, MEDIUM, HIGH, CRITICAL] } }
+        - { name: projectId, in: query, description: 'A project ID or "none"', schema: { type: string } }
+        - { name: assigneeId, in: query, schema: { type: integer } }
+        - { name: creatorId, in: query, schema: { type: integer } }
+        - { name: due, in: query, schema: { type: string, enum: [overdue, next7, none] } }
+      responses:
+        '200': { description: '{ columns: [{ status, total, items (max 50) }], completedDays: 14 }' }
+  /tasks/summary:
+    get:
+      tags: [Tasks]
+      summary: Home widgets — my counts, team counts and next due tasks (D-43)
+      operationId: taskSummary
+      responses:
+        '200': { description: '{ mine: counts, team: counts | null, nextDue: [task rows] }; counts = { total, open, overdue, dueSoon, blocked, inReview, completed, cancelled }' }
+  /tasks/{id}/comments:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    get:
+      tags: [Tasks]
+      summary: Comments, oldest first (deleted ones without text)
+      operationId: listTaskComments
+      responses:
+        '200': { description: '[{ id, author, mine, body | null, createdAt, editedAt, deleted, can: { edit, delete } }]' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Tasks]
+      summary: Add a comment (D-38)
+      operationId: addTaskComment
+      parameters: [{ $ref: '#/components/parameters/CsrfHeader' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [body], properties: { body: { type: string, minLength: 1, maxLength: 5000 } } }
+      responses:
+        '201': { description: Added; returns all comments of the task }
+        '400': { $ref: '#/components/responses/ValidationError' }
+  /tasks/{id}/comments/{commentId}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+      - { name: commentId, in: path, required: true, schema: { type: integer } }
+    patch:
+      tags: [Tasks]
+      summary: Edit your own comment
+      operationId: editTaskComment
+      parameters: [{ $ref: '#/components/parameters/CsrfHeader' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [body], properties: { body: { type: string, minLength: 1, maxLength: 5000 } } }
+      responses:
+        '200': { description: Saved; returns all comments of the task }
+        '403': { description: Not your comment }
+    delete:
+      tags: [Tasks]
+      summary: Delete your own comment (Admins any) — the text is hidden, the row kept
+      operationId: deleteTaskComment
+      parameters: [{ $ref: '#/components/parameters/CsrfHeader' }]
+      responses:
+        '200': { description: Deleted; returns all comments of the task }
+        '403': { description: Not your comment }
+  /projects/{id}/tasks:
+    get:
+      tags: [Projects]
+      summary: The project's tasks the viewer can see, with counts (PRJ-003, D-40)
+      description: 'Same filters as GET /tasks except view and projectId. Needs tasks.view and projects.view.'
+      operationId: listProjectTasks
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: 'Task rows; meta = { page, limit, total, summary: counts }' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /projects/{id}/updates:
+    get:
+      tags: [Projects]
+      summary: Latest 10 status changes and comments on the project's visible tasks
+      operationId: projectUpdates
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: '[{ id, type: status | comment, at, actor, task: { id, taskNo, title }, from, to, excerpt }]' }
+        '404': { $ref: '#/components/responses/NotFound' }
 
 components:
   securitySchemes:

@@ -8,6 +8,9 @@ export const MAX_ESTIMATED_MINUTES = 100000;
 export class Task extends Model {}
 export class TaskStatusHistory extends Model {}
 export class TaskAssignmentHistory extends Model {}
+export class TaskComment extends Model {}
+
+export const MAX_COMMENT_LENGTH = 5000;
 
 /** @param {import('sequelize').Sequelize} sequelize */
 export function initTaskModels(sequelize) {
@@ -56,5 +59,18 @@ export function initTaskModels(sequelize) {
       changedAt: { type: DataTypes.DATE(3), allowNull: false, defaultValue: DataTypes.NOW },
     },
     { sequelize, tableName: 'task_assignment_history', modelName: 'TaskAssignmentHistory', timestamps: false },
+  );
+
+  TaskComment.init(
+    {
+      id,
+      taskId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+      authorUserId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+      body: { type: DataTypes.TEXT, allowNull: false },
+      editedAt: { type: DataTypes.DATE(3), allowNull: true },
+      deletedAt: { type: DataTypes.DATE(3), allowNull: true },
+    },
+    // created_at only (blueprint); deleted_at is handled by the service, not Sequelize's "paranoid" mode.
+    { sequelize, tableName: 'task_comments', modelName: 'TaskComment', updatedAt: false },
   );
 }

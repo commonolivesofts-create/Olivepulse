@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { Tabs } from '../../components/ui/Tabs.jsx';
+import { StatGrid } from '../../components/ui/StatGrid.jsx';
+import { Board, BoardCard, BoardColumn } from '../../components/ui/Board.jsx';
 import { formatMinutes, fromDueAt, moveLabel, taskStatus, toDueAt } from './taskLabels.js';
 
 describe('task labels (TSK-003, D-8)', () => {
@@ -58,5 +60,38 @@ describe('Tabs', () => {
     expect(screen.getByRole('link', { name: 'Team tasks' })).toHaveAttribute('aria-current', 'page');
     // "All tasks" (/tasks) is not active on /tasks/team: tabs match the exact URL.
     expect(screen.getByRole('link', { name: 'All tasks' })).not.toHaveAttribute('aria-current');
+  });
+});
+
+describe('StatGrid and Board (3C)', () => {
+  it('links every number to its list and colours only non-zero warnings', () => {
+    render(
+      <MemoryRouter>
+        <StatGrid
+          items={[
+            { label: 'Overdue', value: 3, to: '/tasks/mine?due=overdue', tone: 'danger' },
+            { label: 'Blocked', value: 0, to: '/tasks/mine?status=BLOCKED', tone: 'danger' },
+          ]}
+        />
+      </MemoryRouter>,
+    );
+    const overdue = screen.getByRole('link', { name: '3' });
+    expect(overdue).toHaveAttribute('href', '/tasks/mine?due=overdue');
+    expect(overdue.className).toContain('text-danger-text');
+    expect(screen.getByRole('link', { name: '0' }).className).not.toContain('text-danger-text');
+  });
+
+  it('names each column with its count and shows a message when empty', () => {
+    render(
+      <Board label="Tasks by status">
+        <BoardColumn title="To do" count={1}>
+          <BoardCard>Write copy</BoardCard>
+        </BoardColumn>
+        <BoardColumn title="Blocked" count={0} empty="No tasks." />
+      </Board>,
+    );
+    expect(screen.getByRole('region', { name: 'Tasks by status' })).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'To do, 1' })).toHaveTextContent('Write copy');
+    expect(screen.getByText('No tasks.')).toBeInTheDocument();
   });
 });

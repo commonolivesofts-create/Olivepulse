@@ -70,6 +70,8 @@ Every move is saved in the status history with who, when and why.
 
 **D-29 to D-37** (task number, task visibility, editing and reassigning, closed tasks, project link, due time, notifications, cancelling, "manager in scope") are listed in [stage-3-plan.md](stage-3-plan.md#d-29). ✅ Confirmed by the product owner on 2026-10-16; D-36 changed D-8 (see above).
 
+**D-38 to D-43** (comments, board, project task counts, project visibility through tasks, members with open tasks, home task widgets) are listed in [stage-3-plan.md](stage-3-plan.md#d-38). ✅ Confirmed by the product owner on 2026-10-16, as built in 3C.
+
 ## Gaps found in Stage 0
 
 <a id="d-9"></a>

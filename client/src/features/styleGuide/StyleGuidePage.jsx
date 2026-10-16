@@ -43,6 +43,8 @@ import { TextAreaField } from '../../components/ui/TextAreaField.jsx';
 import { PriorityBadge, ProjectStatusBadge } from '../projects/ProjectBadges.jsx';
 import { OverdueBadge, TaskStatusBadge } from '../tasks/TaskBadges.jsx';
 import { Tabs } from '../../components/ui/Tabs.jsx';
+import { StatGrid } from '../../components/ui/StatGrid.jsx';
+import { Board, BoardCard, BoardColumn } from '../../components/ui/Board.jsx';
 import { ConfirmPasswordDialog } from '../auth/ConfirmPasswordDialog.jsx';
 import { TextField } from '../../components/ui/TextField.jsx';
 import { useApiData } from '../../hooks/useApiData.js';
@@ -375,6 +377,31 @@ export function StyleGuidePage() {
               </Button>
               <Spinner />
             </div>
+          </Panel>
+        </div>
+
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Panel title="Numbers" description="StatGrid — every number links to the list it counts">
+            <StatGrid
+              items={[
+                { label: 'Open', value: 12, to: '/style-guide' },
+                { label: 'Overdue', value: 3, to: '/style-guide', tone: 'danger' },
+                { label: 'Due in the next 7 days', value: 5, to: '/style-guide', tone: 'warning' },
+                { label: 'Blocked', value: 0, to: '/style-guide', tone: 'danger' },
+              ]}
+            />
+            <p className="mt-3 text-[13px] text-ink-muted">A tone only colours non-zero values. Example numbers.</p>
+          </Panel>
+          <Panel title="Board" description="Board, BoardColumn, BoardCard — scrolls sideways inside itself">
+            <Board label="Example board">
+              <BoardColumn title="To do" count={1}>
+                <BoardCard>
+                  <span className="font-medium text-ink">Example card</span>
+                  <p className="mt-1 text-[12px] text-ink-muted">Title, number, badges, assignee</p>
+                </BoardCard>
+              </BoardColumn>
+              <BoardColumn title="Blocked" count={0} empty="No tasks." />
+            </Board>
           </Panel>
         </div>
 

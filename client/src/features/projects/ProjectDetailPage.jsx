@@ -20,6 +20,7 @@ import { fetchAudit } from '../audit/auditApi.js';
 import { LATEST, RecordHistory } from '../audit/RecordHistory.jsx';
 import { PriorityBadge, ProjectStatusBadge } from './ProjectBadges.jsx';
 import { AddMemberDialog } from './ProjectMemberDialogs.jsx';
+import { ProjectRecentUpdates, ProjectTaskSummary } from './ProjectTaskPanels.jsx';
 import { MEMBER_ROLES, memberRoleLabel } from './projectLabels.js';
 import {
   archiveProject,
@@ -166,6 +167,13 @@ function ProjectDetail({ id }) {
             <p className="text-ink-muted">No description yet.</p>
           )}
         </Panel>
+
+        {hasPermission('tasks.view') && (
+          <>
+            <ProjectTaskSummary projectId={project.id} />
+            <ProjectRecentUpdates projectId={project.id} />
+          </>
+        )}
 
         <Panel
           title="Members"

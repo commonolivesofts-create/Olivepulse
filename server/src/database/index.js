@@ -22,6 +22,20 @@ export const sequelize = new Sequelize(env.db.name, env.db.user, env.db.password
 });
 
 /**
+ * Automatic created_at / updated_at keep their milliseconds, like every other instant (blueprint: DATETIME(3)).
+ * Without this, Sequelize types them as plain DATE and drops the milliseconds, so events of the same second
+ * from different tables could be shown in the wrong order.
+ */
+sequelize.addHook('beforeDefine', (attributes, options) => {
+  if (options.timestamps === false) return;
+  for (const name of ['createdAt', 'updatedAt']) {
+    if (options[name] !== false && !attributes[name]) {
+      attributes[name] = { type: Sequelize.DATE(3), allowNull: false };
+    }
+  }
+});
+
+/**
  * Checks that the database answers. Used by the /ready endpoint.
  * @returns {Promise<{ latencyMs: number }>}
  */

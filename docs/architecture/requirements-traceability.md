@@ -25,12 +25,12 @@ Update the Status column at the end of every stage.
 | AUTH-004 | SMTP credentials encrypted, never revealed; test email; health visibility | 4.2 | P0 | 4 | ⬜ |
 | PRJ-001 | Create/view/edit/archive projects | 4.3 | P0 | 3 | ✅ (3A) |
 | PRJ-002 | Project members and member roles, separate from company RBAC | 4.3 | P0 | 3 | ✅ (3A) |
-| PRJ-003 | Project screen: tasks, counts, due workload, recent updates (scoped) | 4.3 | P0 | 3 | 🟡 project screen + history (3A); tasks and counts in 3C |
+| PRJ-003 | Project screen: tasks, counts, due workload, recent updates (scoped) | 4.3 | P0 | 3 | ✅ (3A screen; 3C task list, counts, due workload, recent updates — D-40) |
 | PRJ-004 | No deleting projects with tasks; archive; detach/move tasks with history | 4.3 | P0 | 3 | ✅ archive/restore, no delete (3A, D-28); move/detach tasks with history (3B, D-33) |
 | TSK-001 | Create task: title, details, assignee, optional project/priority/dates/estimate | 4.4 | P0 | 3 | ✅ (3B; tags not phase-approved) |
 | TSK-002 | Create from project (prefilled) or directly (project or No Project); one validation service | 4.4 | P0 | 3 | ✅ (3B) |
 | TSK-003 | Status workflow with transition checks, timestamps, blocker reason, completion/reopen history | 4.4 | P0 | 3 | ✅ (3B, D-8) |
-| TSK-004 | View, edit, comment, activity, reassignment, progress note, attachment permissions | 4.4 | P0/P1 | 3 | 🟡 view, edit, activity, reassignment, status notes (3B); comments 3C; attachments P1 |
+| TSK-004 | View, edit, comment, activity, reassignment, progress note, attachment permissions | 4.4 | P0/P1 | 3 | 🟡 view, edit, activity, reassignment, status notes (3B); comments (3C, D-38); attachments P1 |
 | TSK-005 | Task list filters, search, sorting, pagination, scoping | 4.4 | P0 | 3 | ✅ (3B) |
 | TSK-006 | Task completion ≠ daily report; completed task can be a report entry | 4.4 | P0 | 3–4 | ⬜ |
 | DAY-001 | Admin policy: default requirement, time zone, workdays, holidays, reminder time, grace, escalation; versioned | 5.1 | P0 | 4 | ⬜ (decided: D-1, D-2, D-5) |
@@ -65,8 +65,8 @@ Update the Status column at the end of every stage.
 | ID | Requirement (short) | Spec | Stage | Status |
 |---|---|---|---|---|
 | DSH-01† | Admin dashboard | 6.1 | 5 (shell in 2) | 🟡 shell + real employee counts (2B) |
-| DSH-02† | Manager dashboard | 6.1 | 5 (shell in 2) | 🟡 shell + direct reports (2B) |
-| DSH-03† | Employee "My dashboard" | 6.1 | 3–4 (shell in 2) | 🟡 shell (2A) |
+| DSH-02† | Manager dashboard | 6.1 | 5 (shell in 2) | 🟡 shell + direct reports (2B); my and team task widgets (3C) |
+| DSH-03† | Employee "My dashboard" | 6.1 | 3–4 (shell in 2) | 🟡 shell (2A); My tasks and next due (3C); daily update in Stage 4 |
 | REP-01† | Employee work summary report | 6.2 | 5 | ⬜ |
 | REP-02† | Daily submission register | 6.2 | 4–5 | ⬜ |
 | REP-03† | Task performance report | 6.2 | 5 | ⬜ |
@@ -125,7 +125,7 @@ Update the Status column at the end of every stage.
 | AC-03 | Manager sees/assigns own + descendants only; peer IDs denied | 2 (view) + 3 (assign) | 🟡 view part tested (2B); assignment in Stage 3 |
 | AC-04 | Employee can only self-assign, even with forged API input | 3 | ✅ (3B tests) |
 | AC-05 | Tasks without a project work end-to-end | 3–4 | 🟡 create/edit/complete (3B); reporting in Stage 4 |
-| AC-06 | Project-linked tasks in project views; unlinking keeps history | 3 | 🟡 unlinking keeps history (3B); project task list in 3C |
+| AC-06 | Project-linked tasks in project views; unlinking keeps history | 3 | ✅ (3B history; 3C project task list) |
 | AC-07 | Due/overdue/complete notifications once per event key | 4 | ⬜ |
 | AC-08 | Admin sets cutoff/workdays/time zone and employee override (create + edit) | 2 (override) + 4 | ⬜ |
 | AC-09 | Missing-report alert; duplicate scheduler run never duplicates | 4 | ⬜ |

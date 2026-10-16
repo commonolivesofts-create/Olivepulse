@@ -8,12 +8,13 @@ import { formatDateTime } from '../../utils/format.js';
 import { useAuth } from '../auth/authContext.js';
 import { fetchSessions } from '../profile/profileApi.js';
 import { EmployeeWidgets } from './EmployeeWidgets.jsx';
+import { TaskWidgets } from './TaskWidgets.jsx';
 
 const loadSessions = () => fetchSessions();
 
 /**
  * Role-based home page. Shows only real data that exists at this stage (decision D-11):
- * widgets for employees, tasks and reports are added in the stages that build them.
+ * task widgets come first (Stage 3C); report widgets are added in Stage 4.
  */
 export function HomePage() {
   const { me, hasPermission } = useAuth();
@@ -27,6 +28,8 @@ export function HomePage() {
       <PageHeader title={`Welcome, ${employee.displayName}`} description={`${role.name} · ${employee.employeeCode}`} />
 
       <div className="grid gap-4 md:grid-cols-2">
+        {hasPermission('tasks.view') && <TaskWidgets />}
+
         <Panel title="Your account" icon={UserRound}>
           <DetailList
             items={[

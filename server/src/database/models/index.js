@@ -5,7 +5,7 @@ import { Role, UserRole, AccessModule, Resource, Permission, RolePermission, ini
 import { AuthSession, PasswordResetToken, EmailVerificationToken, initAuthModels } from './auth.js';
 import { AuditLog, SystemSetting, initSystemModels } from './system.js';
 import { Project, ProjectMember, initProjectModels } from './projects.js';
-import { Task, TaskStatusHistory, TaskAssignmentHistory, initTaskModels } from './tasks.js';
+import { Task, TaskStatusHistory, TaskAssignmentHistory, TaskComment, initTaskModels } from './tasks.js';
 
 initEmployee(sequelize);
 initUser(sequelize);
@@ -61,6 +61,8 @@ Task.belongsTo(Employee, { as: 'assignee', foreignKey: 'assigneeEmployeeId' });
 Task.belongsTo(User, { as: 'creator', foreignKey: 'creatorUserId' });
 Task.hasMany(TaskStatusHistory, { as: 'statusHistory', foreignKey: 'taskId' });
 Task.hasMany(TaskAssignmentHistory, { as: 'assignmentHistory', foreignKey: 'taskId' });
+Task.hasMany(TaskComment, { as: 'comments', foreignKey: 'taskId' });
+TaskComment.belongsTo(User, { as: 'author', foreignKey: 'authorUserId' });
 
 export {
   sequelize,
@@ -69,6 +71,7 @@ export {
   Task,
   TaskStatusHistory,
   TaskAssignmentHistory,
+  TaskComment,
   Employee,
   User,
   Role,

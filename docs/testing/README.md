@@ -27,7 +27,8 @@ npm test
 | `tests/audit.sessions.test.js` | Audit list, filters and one employee's history; admin listing and revoking of sessions |
 | `tests/projects.test.js` | Project create (code, owner rules, Lead owner), who sees which project (D-27), owner-only editing, owner change, archive/restore read-only, members (own team only, no duplicates, owner protected), project history |
 | `tests/tasks.test.js` | Task create (TSK number; self-only for Employees even with forged input — AC-04; matrix 3.3), project link rules (member, archived, not visible), move/detach history, who sees which task (D-30, D-10), filters (status, search, project, overdue, due range), D-8 workflow with reasons, closed tasks read-only, row_version conflicts, reassignment, assignee options |
-| `tests/schema.test.js` | Every unique constraint from the blueprint exists in the database |
+| `tests/tasks.views.test.js` | Comments (who may comment, edit, delete; soft delete; audit without text), board columns (14-day Completed, no Cancelled), home summary reconciles with the list filters, project task list and counts scoped to the viewer, recent updates, members with open tasks (D-42), project visible through tasks (D-41) |
+| `tests/schema.test.js` | Every unique constraint from the blueprint exists in the database; automatic created_at / updated_at keep milliseconds (DATETIME(3)) |
 | `tests/employees.hierarchy.test.js` | Manager changes with loop protection, deactivation moves direct reports and signs the person out, reactivation, reporting requirement, profile edits (AC-02) |
 
 `resetData()` also restores the default permission grants, because some tests change the matrix.
@@ -64,7 +65,7 @@ Component tests with Vitest, Testing Library and jsdom. No server or database ne
 | `src/components/ui/Button.test.jsx` | Button keyboard use, loading, icon-only label, touch size |
 | `src/hooks/useApiData.test.jsx` | Loads once, reloads on new filters, shows errors |
 | `src/features/projects/projects.test.jsx` | Project status/priority/role labels, archived badge, TextAreaField |
-| `src/features/tasks/tasks.test.jsx` | Status and move labels, estimate format, due date/time conversion (D-34), Tabs |
+| `src/features/tasks/tasks.test.jsx` | Status and move labels, estimate format, due date/time conversion (D-34), Tabs, StatGrid links and tones, Board columns |
 | `src/features/employees/employees.test.jsx` | Reporting tree builder; daily-report requirement field shows the effective result |
 
 ## Continuous integration (GitHub Actions)

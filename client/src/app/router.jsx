@@ -24,6 +24,8 @@ import { TaskListPage } from '../features/tasks/TaskListPage.jsx';
 import { TaskDetailPage } from '../features/tasks/TaskDetailPage.jsx';
 import { EditTaskPage, NewTaskPage } from '../features/tasks/TaskFormPage.jsx';
 import { TasksIndexPage } from '../features/tasks/TasksIndexPage.jsx';
+import { TaskBoardPage } from '../features/tasks/TaskBoardPage.jsx';
+import { ProjectTasksPage } from '../features/projects/ProjectTasksPage.jsx';
 import { AuditLogPage } from '../features/audit/AuditLogPage.jsx';
 import { SessionsAdminPage } from '../features/admin/SessionsAdminPage.jsx';
 
@@ -61,6 +63,7 @@ export const router = createBrowserRouter([
             { path: 'tasks', element: <TasksIndexPage /> },
             { path: 'tasks/mine', element: <TaskListPage key="mine" view="mine" /> },
             { path: 'tasks/team', element: <TaskListPage key="team" view="team" /> },
+            { path: 'tasks/board', element: <TaskBoardPage /> },
             { path: 'tasks/:id', element: <TaskDetailPage /> },
           ]),
           guarded('tasks.create', [{ path: 'tasks/new', element: <NewTaskPage /> }]),
@@ -68,6 +71,7 @@ export const router = createBrowserRouter([
           guarded('projects.view', [
             { path: 'projects', element: <ProjectListPage /> },
             { path: 'projects/:id', element: <ProjectDetailPage /> },
+            guarded('tasks.view', [{ path: 'projects/:id/tasks', element: <ProjectTasksPage /> }]),
           ]),
           guarded('projects.create', [{ path: 'projects/new', element: <NewProjectPage /> }]),
           guarded('projects.update', [{ path: 'projects/:id/edit', element: <EditProjectPage /> }]),

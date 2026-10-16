@@ -41,6 +41,9 @@ const ACTION_LABELS = {
   TASK_UPDATED: 'Task edited',
   TASK_ASSIGNED: 'Task reassigned',
   TASK_STATUS_CHANGED: 'Task status changed',
+  TASK_COMMENT_ADDED: 'Comment added',
+  TASK_COMMENT_EDITED: 'Comment edited',
+  TASK_COMMENT_DELETED: 'Comment deleted',
 };
 
 const FAILURE_ACTIONS = new Set(['LOGIN_FAILED', 'REAUTH_FAILED', 'INVITATION_FAILED']);

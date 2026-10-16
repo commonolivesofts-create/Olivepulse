@@ -1,4 +1,6 @@
-import { sequelize, Employee, Project, ProjectMember } from '../../database/models/index.js';
+import { Op } from 'sequelize';
+import { sequelize, Employee, Project, ProjectMember, Task } from '../../database/models/index.js';
+import { CLOSED_STATUSES } from '../../database/models/tasks.js';
 import { AppError } from '../../utils/AppError.js';
 import { recordAudit } from '../../services/audit.service.js';
 import { getEmployeeScope, isInScope } from '../../services/scope.service.js';
@@ -303,6 +305,17 @@ export async function removeMember(auth, id, employeeId, req) {
     throw new AppError(400, 'CANNOT_REMOVE_OWNER', 'The owner cannot be removed. Choose a new owner first.');
   }
   const member = await loadMembership(project, employeeId);
+  // D-42: an assignee must stay a member while they have open tasks in the project (D-33).
+  const openTasks = await Task.count({
+    where: { projectId: project.id, assigneeEmployeeId: employeeId, status: { [Op.notIn]: CLOSED_STATUSES } },
+  });
+  if (openTasks > 0) {
+    throw new AppError(
+      409,
+      'MEMBER_HAS_OPEN_TASKS',
+      `${member.employee.displayName} still has ${openTasks} open ${openTasks === 1 ? 'task' : 'tasks'} in this project. Reassign them or move them out of the project first.`,
+    );
+  }
 
   await sequelize.transaction(async (transaction) => {
     await ProjectMember.destroy({ where: { projectId: project.id, employeeId }, transaction });

@@ -80,3 +80,22 @@ export async function removeCatalog(db, modules, transaction) {
   await db.query('DELETE res FROM resources res JOIN modules m ON m.id = res.module_id WHERE m.code IN (?)', opts);
   await db.query('DELETE FROM modules WHERE code IN (?)', opts);
 }
+
+/** Removes single permissions (with their grants), e.g. an action a later stage added to an existing resource. */
+export async function removePermissions(db, keys, transaction) {
+  for (const key of keys) {
+    const [resourceCode, action] = key.split('.');
+    const opts = { transaction, replacements: [resourceCode, action] };
+    await db.query(
+      `DELETE rp FROM role_permissions rp
+       JOIN permissions p ON p.id = rp.permission_id
+       JOIN resources res ON res.id = p.resource_id
+       WHERE res.code = ? AND p.action_code = ?`,
+      opts,
+    );
+    await db.query(
+      'DELETE p FROM permissions p JOIN resources res ON res.id = p.resource_id WHERE res.code = ? AND p.action_code = ?',
+      opts,
+    );
+  }
+}

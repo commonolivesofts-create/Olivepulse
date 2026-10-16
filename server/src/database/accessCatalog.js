@@ -154,6 +154,24 @@ export const STAGE_3B_ROLE_GRANTS = {
 };
 
 /**
+ * Stage 3C: comments, an extra action on the existing tasks resource. Seeded by …-task-comments-catalog.js,
+ * whose "down" removes only this permission (the tasks module itself belongs to 3B).
+ */
+export const STAGE_3C_MODULES = [
+  {
+    code: 'tasks',
+    title: 'Tasks',
+    sortOrder: 30,
+    resources: [{ code: 'tasks', type: 'PAGE', label: 'Tasks', actions: { comment: 'Comment on tasks you can see' } }],
+  },
+];
+
+export const STAGE_3C_ROLE_GRANTS = {
+  MANAGER: ['tasks.comment'],
+  EMPLOYEE: ['tasks.comment'],
+};
+
+/**
  * Which permissions the permission matrix may turn on for each non-Admin role
  * (docs/architecture/roles-and-access.md: the defaults plus the ones marked "G" = can be granted).
  * Everything else is Admin-only, so nobody can be given power over security settings by accident.
@@ -168,8 +186,14 @@ export const GRANTABLE = {
     ...STAGE_3A_ROLE_GRANTS.MANAGER,
     'projects.create', // D-4: off by default, Admin may grant it
     ...STAGE_3B_ROLE_GRANTS.MANAGER,
+    ...STAGE_3C_ROLE_GRANTS.MANAGER,
   ],
-  EMPLOYEE: [...STAGE_2_ROLE_GRANTS.EMPLOYEE, ...STAGE_3A_ROLE_GRANTS.EMPLOYEE, ...STAGE_3B_ROLE_GRANTS.EMPLOYEE],
+  EMPLOYEE: [
+    ...STAGE_2_ROLE_GRANTS.EMPLOYEE,
+    ...STAGE_3A_ROLE_GRANTS.EMPLOYEE,
+    ...STAGE_3B_ROLE_GRANTS.EMPLOYEE,
+    ...STAGE_3C_ROLE_GRANTS.EMPLOYEE,
+  ],
 };
 
 /** Admin permissions that can never be removed, so the permission matrix cannot lock everyone out (risk R-04). */

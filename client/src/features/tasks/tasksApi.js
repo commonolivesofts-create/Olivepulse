@@ -22,3 +22,17 @@ export const assignTask = (id, assigneeEmployeeId, rowVersion) =>
   apiRequest(`/tasks/${id}/assign`, { method: 'POST', body: { assigneeEmployeeId, rowVersion } });
 export const transitionTask = (id, toStatus, rowVersion, reason) =>
   apiRequest(`/tasks/${id}/transition`, { method: 'POST', body: { toStatus, rowVersion, reason } });
+
+// Stage 3C
+export const fetchBoard = (params, signal) => apiRequest(`/tasks/board${toQuery(params)}`, { signal });
+export const fetchTaskSummary = (signal) => apiRequest('/tasks/summary', { signal });
+export const listProjectTasks = (projectId, params, signal) =>
+  apiRequest(`/projects/${projectId}/tasks${toQuery(params)}`, { signal });
+export const fetchProjectUpdates = (projectId, signal) => apiRequest(`/projects/${projectId}/updates`, { signal });
+
+export const fetchComments = (taskId, signal) => apiRequest(`/tasks/${taskId}/comments`, { signal });
+export const addComment = (taskId, body) => apiRequest(`/tasks/${taskId}/comments`, { method: 'POST', body: { body } });
+export const editComment = (taskId, commentId, body) =>
+  apiRequest(`/tasks/${taskId}/comments/${commentId}`, { method: 'PATCH', body: { body } });
+export const deleteComment = (taskId, commentId) =>
+  apiRequest(`/tasks/${taskId}/comments/${commentId}`, { method: 'DELETE' });

@@ -92,7 +92,7 @@ Rules enforced by the server (built in 2C):
 
 | Permission | Meaning | Admin | Manager | Employee |
 |---|---|---|---|---|
-| `projects.view` | View projects | ✅ all | ✅ projects owned by or including anyone in their team (D-27); 3C adds projects containing their team's tasks | ✅ projects they own or belong to |
+| `projects.view` | View projects | ✅ all | ✅ projects owned by or including anyone in their team, or containing their team's tasks (D-27, D-41) | ✅ projects they own or belong to, or that contain their tasks |
 | `projects.create` | Create project | ✅ | ❌ (G) — [D-4](open-decisions.md#d-4) | ❌ |
 | `projects.update` | Edit project details (code and owner: Admin only) | ✅ | ✅ if owner | ❌ |
 | `projects.archive` | Archive and restore project | ✅ | ✅ if owner | ❌ |
@@ -107,7 +107,7 @@ Rules enforced by the server (built in 2C):
 | `tasks.update` | Edit task fields (open tasks only, D-32) | ✅ | ✅ creator, assignee or assignee's manager (D-31) | ✅ creator or assignee |
 | `tasks.assign` | Choose / change assignee | ✅ anyone | ✅ self + descendants | S |
 | `tasks.transition` | Change status (moves per D-8, D-37) | ✅ | ✅ as assignee, creator or manager of the assignee | ✅ as assignee or creator |
-| `tasks.comment` | Comment (seeded in 3C) | ✅ | ✅ in scope | ✅ visible tasks |
+| `tasks.comment` | Comment on visible tasks; edit/delete own (Admin: delete any) — D-38 | ✅ | ✅ visible tasks | ✅ visible tasks |
 | `tasks.attach` | Upload attachments (P1) | ✅ | ✅ in scope | ✅ visible tasks |
 
 ### Module: Daily reports (Stage 4)

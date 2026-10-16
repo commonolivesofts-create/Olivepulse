@@ -1,7 +1,7 @@
-import { Link } from 'react-router';
 import { UserCheck, Users } from 'lucide-react';
 import { Panel } from '../../components/ui/Panel.jsx';
 import { PersonList } from '../../components/ui/PersonList.jsx';
+import { StatGrid } from '../../components/ui/StatGrid.jsx';
 import { Spinner } from '../../components/ui/Spinner.jsx';
 import { useApiData } from '../../hooks/useApiData.js';
 import { countLabel } from '../../utils/format.js';
@@ -23,12 +23,14 @@ export function EmployeeWidgets({ showCounts }) {
     <>
       {showCounts && (
         <Panel title="Employees" description="Everyone in your scope" icon={Users}>
-          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line">
-            <Count label="Active" value={data.counts.active} to="/employees" />
-            <Count label="Awaiting activation" value={data.counts.awaitingActivation} to="/employees?account=INVITED" />
-            <Count label="Inactive" value={data.counts.inactive} to="/employees?status=INACTIVE" />
-            <Count label="Without a manager" value={data.counts.withoutManager} to="/employees?noManager=true" />
-          </dl>
+          <StatGrid
+            items={[
+              { label: 'Active', value: data.counts.active, to: '/employees' },
+              { label: 'Awaiting activation', value: data.counts.awaitingActivation, to: '/employees?account=INVITED' },
+              { label: 'Inactive', value: data.counts.inactive, to: '/employees?status=INACTIVE' },
+              { label: 'Without a manager', value: data.counts.withoutManager, to: '/employees?noManager=true' },
+            ]}
+          />
         </Panel>
       )}
       <Panel
@@ -50,21 +52,5 @@ export function EmployeeWidgets({ showCounts }) {
         )}
       </Panel>
     </>
-  );
-}
-
-function Count({ label, value, to }) {
-  return (
-    <div className="bg-surface px-3 py-3">
-      <dt className="text-[13px] text-ink-muted">{label}</dt>
-      <dd>
-        <Link
-          to={to}
-          className="font-heading text-[22px] leading-tight font-semibold text-ink tabular-nums hover:text-primary hover:underline"
-        >
-          {value}
-        </Link>
-      </dd>
-    </div>
   );
 }

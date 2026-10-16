@@ -4,8 +4,10 @@ import { requirePermission } from '../../middleware/authenticate.js';
 import { validate } from '../../middleware/validate.js';
 import { sendSuccess } from '../../utils/response.js';
 import { PRIORITIES } from '../../database/models/projects.js';
-import { MAX_ESTIMATED_MINUTES, TASK_STATUSES } from '../../database/models/tasks.js';
+import { MAX_COMMENT_LENGTH, MAX_ESTIMATED_MINUTES, TASK_STATUSES } from '../../database/models/tasks.js';
 import * as service from './tasks.service.js';
+import * as comments from './tasks.comments.service.js';
+import * as views from './tasks.views.service.js';
 
 const id = z.coerce.number().int().positive();
 const emptyToNull = (schema) =>
@@ -38,26 +40,50 @@ const fields = {
     .optional(),
 };
 
-const listSchema = {
-  query: z.object({
-    view: z.enum(['all', 'mine', 'team']).default('all'),
-    page: z.coerce.number().int().min(1).default(1),
-    limit: z.coerce.number().int().min(1).max(100).default(20),
-    q: z.string().trim().max(100).optional(),
-    status: z.enum([...TASK_STATUSES, 'open', 'closed', 'all']).default('open'),
-    priority: z.enum(PRIORITIES).optional(),
-    projectId: z.union([z.literal('none'), id]).optional(),
-    assigneeId: id.optional(),
-    creatorId: id.optional(),
-    due: z.enum(['overdue', 'next7', 'none']).optional(),
-    dueFrom: instant.optional(),
-    dueTo: instant.optional(),
-    createdFrom: instant.optional(),
-    createdTo: instant.optional(),
-    sort: z.enum(['dueAt', 'createdAt', 'updatedAt', 'priority', 'title', 'taskNo']).default('dueAt'),
-    order: z.enum(['asc', 'desc']).default('asc'),
+const listQuery = z.object({
+  view: z.enum(['all', 'mine', 'team']).default('all'),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+  q: z.string().trim().max(100).optional(),
+  status: z.enum([...TASK_STATUSES, 'open', 'closed', 'all']).default('open'),
+  priority: z.enum(PRIORITIES).optional(),
+  projectId: z.union([z.literal('none'), id]).optional(),
+  assigneeId: id.optional(),
+  creatorId: id.optional(),
+  due: z.enum(['overdue', 'next7', 'none']).optional(),
+  dueFrom: instant.optional(),
+  dueTo: instant.optional(),
+  createdFrom: instant.optional(),
+  createdTo: instant.optional(),
+  sort: z.enum(['dueAt', 'createdAt', 'updatedAt', 'priority', 'title', 'taskNo']).default('dueAt'),
+  order: z.enum(['asc', 'desc']).default('asc'),
+});
+const listSchema = { query: listQuery };
+// Board (D-39): the list filters without status, sorting or pages (each column has its own).
+const boardSchema = {
+  query: listQuery.pick({
+    view: true,
+    q: true,
+    priority: true,
+    projectId: true,
+    assigneeId: true,
+    creatorId: true,
+    due: true,
   }),
 };
+// A project's tasks (PRJ-003): the project comes from the URL.
+const projectTasksSchema = {
+  params: z.object({ id }),
+  query: listQuery.omit({ view: true, projectId: true }),
+};
+const commentBody = z
+  .string()
+  .trim()
+  .min(1, 'Write a comment first.')
+  .max(MAX_COMMENT_LENGTH, `Use at most ${MAX_COMMENT_LENGTH} characters.`);
+const commentSchema = { params: z.object({ id }), body: z.object({ body: commentBody }).strict() };
+const commentParams = z.object({ id, commentId: id });
+const editCommentSchema = { params: commentParams, body: z.object({ body: commentBody }).strict() };
 const createSchema = {
   body: z
     .object({ ...fields, assigneeEmployeeId: id.optional() })
@@ -88,7 +114,10 @@ const transitionSchema = {
 const idParams = { params: z.object({ id }) };
 const assigneeOptionsSchema = { query: z.object({ projectId: id.optional() }) };
 
-/** /tasks routes (Stage 3B). Permissions here; scope, matrix and workflow rules in the service. */
+/**
+ * /tasks routes (Stages 3B and 3C) and the task views of a project. Permissions here; scope, matrix and
+ * workflow rules in the services.
+ */
 export function createTasksRouter() {
   const router = Router();
   const v = (req) => req.validated;
@@ -109,6 +138,23 @@ export function createTasksRouter() {
 
   router.get('/tasks/project-options', requirePermission('tasks.view'), async (req, res) => {
     sendSuccess(res, { data: await service.getProjectOptions(req.auth) });
+  });
+
+  router.get('/tasks/board', requirePermission('tasks.view'), validate(boardSchema), async (req, res) => {
+    sendSuccess(res, { data: await views.getBoard(req.auth, v(req).query) });
+  });
+
+  router.get('/tasks/summary', requirePermission('tasks.view'), async (req, res) => {
+    sendSuccess(res, { data: await views.getSummary(req.auth) });
+  });
+
+  router.get('/projects/:id/tasks', requirePermission('tasks.view'), validate(projectTasksSchema), async (req, res) => {
+    const { items, meta } = await views.getProjectTasks(req.auth, v(req).params.id, v(req).query);
+    sendSuccess(res, { data: items, meta });
+  });
+
+  router.get('/projects/:id/updates', requirePermission('tasks.view'), validate(idParams), async (req, res) => {
+    sendSuccess(res, { data: await views.getProjectUpdates(req.auth, v(req).params.id) });
   });
 
   router.get('/tasks/:id', requirePermission('tasks.view'), validate(idParams), async (req, res) => {
@@ -141,6 +187,40 @@ export function createTasksRouter() {
     async (req, res) => {
       const data = await service.transitionTask(req.auth, v(req).params.id, v(req).body, req);
       sendSuccess(res, { data, message: 'Status changed.' });
+    },
+  );
+
+  // ---------- Comments (3C, D-38) ----------
+
+  router.get('/tasks/:id/comments', requirePermission('tasks.view'), validate(idParams), async (req, res) => {
+    sendSuccess(res, { data: await comments.listComments(req.auth, v(req).params.id) });
+  });
+
+  router.post('/tasks/:id/comments', requirePermission('tasks.comment'), validate(commentSchema), async (req, res) => {
+    const data = await comments.addComment(req.auth, v(req).params.id, v(req).body.body, req);
+    sendSuccess(res, { status: 201, data, message: 'Comment added.' });
+  });
+
+  router.patch(
+    '/tasks/:id/comments/:commentId',
+    requirePermission('tasks.comment'),
+    validate(editCommentSchema),
+    async (req, res) => {
+      const { params, body } = v(req);
+      const data = await comments.editComment(req.auth, params.id, params.commentId, body.body, req);
+      sendSuccess(res, { data, message: 'Comment saved.' });
+    },
+  );
+
+  // Admins may remove any comment (moderation) even without commenting themselves; the service checks who.
+  router.delete(
+    '/tasks/:id/comments/:commentId',
+    requirePermission('tasks.view'),
+    validate({ params: commentParams }),
+    async (req, res) => {
+      const { params } = v(req);
+      const data = await comments.deleteComment(req.auth, params.id, params.commentId, req);
+      sendSuccess(res, { data, message: 'Comment deleted.' });
     },
   );
 

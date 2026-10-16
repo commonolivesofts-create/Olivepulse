@@ -6,16 +6,18 @@ const SORT_COLUMNS = { name: 'p.name', code: 'p.project_code', dueOn: 'p.due_on'
 const likePattern = (text) => `%${String(text).replace(/[\\%_]/g, (ch) => `\\${ch}`)}%`;
 
 /**
- * Which projects someone may see (decision D-27): Admin all; everyone else the projects
- * owned by or including anyone in their employee scope (self for Employees, own team for Managers).
+ * Which projects someone may see (decisions D-27, D-41): Admin all; everyone else the projects
+ * owned by or including anyone in their employee scope (self for Employees, own team for Managers),
+ * or containing a task assigned to anyone in that scope.
  * Used by the list, the detail and every check, so they always agree (ACC-03).
  */
 export function visibleProjectsCondition(scope, alias = 'p') {
   if (scope.all) return { sql: '1 = 1', replacements: {} };
   if (scope.employeeIds.length === 0) return { sql: '1 = 0', replacements: {} };
   return {
-    sql: `(${alias}.owner_employee_id IN (:scopeIds) OR EXISTS (
-            SELECT 1 FROM project_members spm WHERE spm.project_id = ${alias}.id AND spm.employee_id IN (:scopeIds)))`,
+    sql: `(${alias}.owner_employee_id IN (:scopeIds)
+           OR EXISTS (SELECT 1 FROM project_members spm WHERE spm.project_id = ${alias}.id AND spm.employee_id IN (:scopeIds))
+           OR EXISTS (SELECT 1 FROM tasks spt WHERE spt.project_id = ${alias}.id AND spt.assignee_employee_id IN (:scopeIds)))`,
     replacements: { scopeIds: scope.employeeIds },
   };
 }
