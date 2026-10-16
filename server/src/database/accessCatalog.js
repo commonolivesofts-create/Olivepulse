@@ -219,6 +219,35 @@ export const STAGE_4A_ROLE_GRANTS = {
 };
 
 /**
+ * Stage 4B: team oversight — extra actions on the daily_reports resource. Seeded by
+ * …-daily-report-oversight-catalog.js, whose "down" removes only these permissions.
+ */
+export const STAGE_4B_MODULES = [
+  {
+    code: 'daily_reports',
+    title: 'Daily updates',
+    sortOrder: 40,
+    resources: [
+      {
+        code: 'daily_reports',
+        type: 'PAGE',
+        label: 'Daily updates',
+        actions: {
+          view: 'Read submitted reports of people in scope (Managers: their reporting tree)',
+          view_compliance: 'See who submitted, is late, missing or excused (team monitor)',
+          correct: 'Correct a submitted report with a visible reason (Admin only)',
+        },
+      },
+    ],
+  },
+];
+
+export const STAGE_4B_ROLE_GRANTS = {
+  MANAGER: ['daily_reports.view', 'daily_reports.view_compliance'],
+  EMPLOYEE: [],
+};
+
+/**
  * Which permissions the permission matrix may turn on for each non-Admin role
  * (docs/architecture/roles-and-access.md: the defaults plus the ones marked "G" = can be granted).
  * Everything else is Admin-only, so nobody can be given power over security settings by accident.
@@ -236,6 +265,7 @@ export const GRANTABLE = {
     ...STAGE_3C_ROLE_GRANTS.MANAGER,
     ...STAGE_4A_ROLE_GRANTS.MANAGER,
     'daily_reports.manage_exceptions', // G: own team only
+    ...STAGE_4B_ROLE_GRANTS.MANAGER,
   ],
   EMPLOYEE: [
     ...STAGE_2_ROLE_GRANTS.EMPLOYEE,

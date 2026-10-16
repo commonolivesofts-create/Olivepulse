@@ -30,6 +30,9 @@ import { DailyReportPage } from '../features/dailyReports/DailyReportPage.jsx';
 import { DailyHistoryPage } from '../features/dailyReports/DailyHistoryPage.jsx';
 import { ReportDetailPage } from '../features/dailyReports/ReportDetailPage.jsx';
 import { ExceptionsPage } from '../features/dailyReports/ExceptionsPage.jsx';
+import { TeamDayPage, TeamPeriodPage } from '../features/dailyReports/TeamMonitorPage.jsx';
+import { PersonDaysPage } from '../features/dailyReports/PersonDaysPage.jsx';
+import { CorrectReportPage } from '../features/dailyReports/CorrectReportPage.jsx';
 import { SettingsPage } from '../features/settings/SettingsPage.jsx';
 import { WorkCalendarPage } from '../features/settings/WorkCalendarPage.jsx';
 import { AuditLogPage } from '../features/audit/AuditLogPage.jsx';
@@ -81,6 +84,12 @@ export const router = createBrowserRouter([
             { path: 'daily-updates/history', element: <DailyHistoryPage /> },
             { path: 'daily-updates/:id', element: <ReportDetailPage /> },
           ]),
+          guarded('daily_reports.view_compliance', [
+            { path: 'daily-updates/team', element: <TeamDayPage /> },
+            { path: 'daily-updates/team/period', element: <TeamPeriodPage /> },
+            { path: 'daily-updates/people/:employeeId', element: <PersonDaysPage /> },
+          ]),
+          guarded('daily_reports.correct', [{ path: 'daily-updates/:id/correct', element: <CorrectReportPage /> }]),
           guarded('daily_reports.manage_exceptions', [
             { path: 'daily-updates/exceptions', element: <ExceptionsPage /> },
           ]),

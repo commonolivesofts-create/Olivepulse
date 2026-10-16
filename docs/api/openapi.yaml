@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: OlivePulse API
-  version: 0.8.0
+  version: 0.9.0
   description: |
     REST API for OlivePulse (OliveSoft). All endpoints live under /api/v1.
     Success responses use { success, data, meta, message }.
@@ -1364,6 +1364,78 @@ paths:
         - { $ref: '#/components/parameters/CsrfHeader' }
       responses:
         '200': { description: Removed; returns the calendar }
+
+  /daily-reports/team/day:
+    get:
+      tags: [Daily reports]
+      summary: Team monitor for one day (D-53, D-56)
+      operationId: teamDay
+      parameters:
+        - { name: date, in: query, schema: { type: string, format: date } }
+        - { name: state, in: query, schema: { type: string, enum: [SUBMITTED, SUBMITTED_LATE, DUE, MISSING, EXCUSED, NON_WORKING, NOT_REQUIRED, BEFORE_START] } }
+        - { name: q, in: query, schema: { type: string } }
+      responses:
+        '200': { description: '{ setup, today, date, summary, rows: [{ employee, date, state, expected, kind, excuse, report: { id, submittedAt, isLate, entries, minutes } | null }] }' }
+  /daily-reports/team/period:
+    get:
+      tags: [Daily reports]
+      summary: Team monitor for up to 31 days — counts per person (D-56)
+      operationId: teamPeriod
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: q, in: query, schema: { type: string } }
+      responses:
+        '200': { description: '{ setup, today, from, to, summary, rows: [{ employee, required, expected, submitted, late, missing, due, excused }] }' }
+  /daily-reports/team/summary:
+    get:
+      tags: [Daily reports]
+      summary: Home widget — today's team counts and missing in the last 7 days (D-57)
+      operationId: teamSummary
+      responses:
+        '200': { description: '{ setup, today, todaySummary, week }' }
+  /daily-reports/people/{employeeId}/days:
+    get:
+      tags: [Daily reports]
+      summary: One overseen person's days (drafts hidden)
+      operationId: personDays
+      parameters:
+        - { name: employeeId, in: path, required: true, schema: { type: integer } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+      responses:
+        '200': { description: '{ setup, today, employee, required, start, days, summary }' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /daily-reports/{id}/task-options:
+    get:
+      tags: [Daily reports]
+      summary: The author's tasks, for the correction form
+      operationId: authorTaskOptions
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: '[{ id, taskNo, title, status, project }]' }
+  /daily-reports/{id}/correct:
+    patch:
+      tags: [Daily reports]
+      summary: Admin correction of a submitted report with a required reason (D-55)
+      operationId: correctDailyReport
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { $ref: '#/components/parameters/CsrfHeader' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - { $ref: '#/components/schemas/DailyReportInput' }
+                - { type: object, required: [changeReason, updatedAt] }
+      responses:
+        '200': { description: The corrected report with its revisions }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: REPORT_CHANGED }
 
 components:
   securitySchemes:

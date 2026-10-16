@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
-import { useParams } from 'react-router';
-import { FileClock, FileText } from 'lucide-react';
+import { useLocation, useParams } from 'react-router';
+import { FileClock, FileText, ShieldCheck } from 'lucide-react';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { BackLink } from '../../components/ui/BackLink.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
@@ -11,6 +11,7 @@ import { Spinner } from '../../components/ui/Spinner.jsx';
 import { useApiData } from '../../hooks/useApiData.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { formatDate, formatDateTime } from '../../utils/format.js';
+import { formatMinutes } from '../tasks/taskLabels.js';
 import { ReportContent } from './DailyReportParts.jsx';
 import { fetchReport } from './dailyReportsApi.js';
 
@@ -26,7 +27,16 @@ function changedParts(before, after) {
     if ((before[key] ?? '') !== (after[key] ?? '')) parts.push(label);
   }
   if (JSON.stringify(before.entries) !== JSON.stringify(after.entries)) {
-    parts.push(`entries (${before.entries.length} → ${after.entries.length})`);
+    const minutes = (content) => content.entries.reduce((sum, e) => sum + (e.minutesSpent ?? 0), 0);
+    if (before.entries.length !== after.entries.length) {
+      parts.push(`number of entries (${before.entries.length} → ${after.entries.length})`);
+    }
+    if (minutes(before) !== minutes(after)) {
+      parts.push(`time spent (${formatMinutes(minutes(before))} → ${formatMinutes(minutes(after))})`);
+    }
+    if (before.entries.length === after.entries.length && minutes(before) === minutes(after)) {
+      parts.push('entry details');
+    }
   }
   return parts;
 }
@@ -36,6 +46,8 @@ export function ReportDetailPage() {
   const { id } = useParams();
   const load = useCallback((signal) => fetchReport(id, signal), [id]);
   const { data: report, error, loading } = useApiData(load);
+  const location = useLocation();
+  const flash = location.state?.flash;
   useDocumentTitle(report ? `Daily update ${report.workDate}` : 'Daily update');
 
   if (loading && !report) return <Spinner />;
@@ -50,23 +62,48 @@ export function ReportDetailPage() {
     );
   }
 
+  // Shown to everyone who can read the report (D-55): the latest correction and its reason.
+  const correction = report.revisions.find((rev) => rev.correction);
+  const back = report.mine
+    ? { to: '/daily-updates/history', label: 'My history' }
+    : { to: `/daily-updates/people/${report.employee.id}`, label: report.employee.displayName };
+
   return (
     <>
-      <BackLink to="/daily-updates/history">My history</BackLink>
+      <BackLink to={back.to}>{back.label}</BackLink>
       <PageHeader
-        title={`Daily update · ${formatDate(report.workDate)}`}
+        title={
+          report.mine
+            ? `Daily update · ${formatDate(report.workDate)}`
+            : `${report.employee.displayName} · ${formatDate(report.workDate)}`
+        }
         description={
           report.status === 'SUBMITTED'
             ? `Submitted ${formatDateTime(report.firstSubmittedAt)}${report.isLate ? ' (late)' : ''}`
             : 'Draft — not submitted yet'
         }
         actions={
-          <LinkButton to={`/daily-updates/day/${report.workDate}`} icon={FileText}>
-            Open the day
-          </LinkButton>
+          <>
+            {report.mine && (
+              <LinkButton to={`/daily-updates/day/${report.workDate}`} icon={FileText}>
+                Open the day
+              </LinkButton>
+            )}
+            {report.can.correct && (
+              <LinkButton to={`/daily-updates/${report.id}/correct`} icon={ShieldCheck}>
+                Correct report
+              </LinkButton>
+            )}
+          </>
         }
       />
       <div className="flex max-w-4xl flex-col gap-4">
+        {flash && <Alert tone={flash.tone}>{flash.message}</Alert>}
+        {correction && (
+          <Alert tone="warning" title="Corrected by an Admin">
+            {correction.actor} on {formatDateTime(correction.changedAt)}: “{correction.changeReason}”
+          </Alert>
+        )}
         <Panel title="Current version" icon={FileText}>
           <ReportContent content={report} />
         </Panel>
@@ -82,7 +119,9 @@ export function ReportDetailPage() {
               {report.revisions.map((rev) => (
                 <li key={rev.revisionNo} className="py-3 first:pt-0 last:pb-0">
                   <p className="flex flex-wrap items-center gap-2">
-                    <Badge>Change {rev.revisionNo}</Badge>
+                    <Badge tone={rev.correction ? 'warning' : 'neutral'}>
+                      {rev.correction ? `Correction ${rev.revisionNo}` : `Change ${rev.revisionNo}`}
+                    </Badge>
                     <span className="text-[13px] text-ink-muted">
                       {formatDateTime(rev.changedAt)} · {rev.actor}
                     </span>

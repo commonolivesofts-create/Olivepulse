@@ -41,3 +41,15 @@ export function requirePermission(...keys) {
     next();
   };
 }
+
+/** Like requirePermission, but one of the keys is enough (e.g. "own reports" or "others' reports"). */
+export function requireAnyPermission(...keys) {
+  return (req, res, next) => {
+    if (!req.auth) return next(new AppError(401, 'UNAUTHENTICATED', 'Please sign in to continue.'));
+    if (!keys.some((key) => req.auth.permissions.has(key))) {
+      req.log.warn({ anyOf: keys }, 'Permission denied');
+      return next(new AppError(403, 'FORBIDDEN', 'You do not have permission to do this.'));
+    }
+    next();
+  };
+}

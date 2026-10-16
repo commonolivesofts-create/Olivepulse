@@ -46,6 +46,7 @@ const ACTION_LABELS = {
   TASK_COMMENT_DELETED: 'Comment deleted',
   DAILY_REPORT_SUBMITTED: 'Daily report submitted',
   DAILY_REPORT_EDITED: 'Daily report changed',
+  DAILY_REPORT_CORRECTED: 'Daily report corrected by Admin',
   REPORTING_POLICY_CHANGED: 'Reporting policy changed',
   WORK_CALENDAR_CREATED: 'Work calendar set up',
   WORK_CALENDAR_CHANGED: 'Work calendar changed',
@@ -67,6 +68,7 @@ const SECURITY_ACTIONS = new Set([
   'PROJECT_ARCHIVED',
   'REPORTING_POLICY_CHANGED',
   'WORK_CALENDAR_CHANGED',
+  'DAILY_REPORT_CORRECTED',
 ]);
 
 export function actionLabel(action) {

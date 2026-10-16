@@ -6,6 +6,7 @@ import {
   KeyRound,
   LogOut,
   Mail,
+  NotebookPen,
   Pencil,
   Power,
   Save,
@@ -114,6 +115,11 @@ function EmployeeDetail({ id }) {
         description={[employee.employeeCode, employee.jobTitle].filter(Boolean).join(' · ')}
         actions={
           <>
+            {hasPermission('daily_reports.view_compliance') && !isSelf && employee.status === 'ACTIVE' && (
+              <LinkButton to={`/daily-updates/people/${employee.id}`} icon={NotebookPen}>
+                Daily updates
+              </LinkButton>
+            )}
             {hasPermission('employees.update') && (
               <LinkButton to={`/employees/${employee.id}/edit`} icon={Pencil}>
                 Edit

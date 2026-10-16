@@ -1,4 +1,4 @@
-import { Op, UniqueConstraintError } from 'sequelize';
+import { UniqueConstraintError } from 'sequelize';
 import {
   sequelize,
   DailyReport,
@@ -7,6 +7,7 @@ import {
   DailyReportRevision,
   Employee,
   Project,
+  Role,
   Task,
   User,
 } from '../../database/models/index.js';
@@ -14,12 +15,13 @@ import { MAX_DAY_MINUTES } from '../../database/models/dailyReports.js';
 import { AppError } from '../../utils/AppError.js';
 import { recordAudit } from '../../services/audit.service.js';
 import { getEmployeeScope } from '../../services/scope.service.js';
-import { addDays, datesBetween, daysBetween } from '../../utils/workTime.js';
-import { effectiveRequirement } from '../employees/reportingPolicy.js';
+import { addDays, daysBetween } from '../../utils/workTime.js';
 import { isProjectVisible } from '../projects/projects.repository.js';
 import { findTaskPage, isTaskVisible, loadTasks } from '../tasks/tasks.repository.js';
 import { getCalendar, getPolicy } from './policy.service.js';
-import { cutoffFor, dayState, editWindowEnd, reportingStart, todayIn } from './workdays.js';
+import { cutoffFor, editWindowEnd } from './workdays.js';
+import { dayInfo, daysOf, employeeContext, loadDayRecords, summarize } from './compliance.js';
+import { overseenIds } from './team.service.js';
 
 const HISTORY_DAYS = 30;
 const MAX_RANGE_DAYS = 92;
@@ -48,16 +50,7 @@ async function loadContext(auth) {
     Employee.findByPk(auth.employee.id),
   ]);
   if (!calendar) return { setup: false };
-  return {
-    setup: true,
-    calendar,
-    policy,
-    employee,
-    start: reportingStart(calendar, employee),
-    required: effectiveRequirement(employee.dailyRequirementOverride, policy.defaultRequired).required,
-    active: employee.status === 'ACTIVE',
-    today: todayIn(calendar),
-  };
+  return { setup: true, employee, ...employeeContext(calendar, policy, employee) };
 }
 
 const notSetUp = () =>
@@ -66,31 +59,6 @@ const notSetUp = () =>
     'CALENDAR_NOT_SET_UP',
     'Daily reporting is not set up yet. An Admin needs to set up the work calendar.',
   );
-
-function dayInfo(ctx, date, report, exception, now = new Date()) {
-  const { state, expected, kind } = dayState({
-    calendar: ctx.calendar,
-    policy: ctx.policy,
-    date,
-    start: ctx.start,
-    required: ctx.required,
-    active: ctx.active,
-    report,
-    exception,
-    now,
-  });
-  return {
-    date,
-    state,
-    expected,
-    kind,
-    holidayName: ctx.calendar.holidays.get(date)?.name ?? null,
-    excuse: exception ? { reasonCode: exception.reasonCode, note: exception.note } : null,
-    report: report
-      ? { id: Number(report.id), status: report.status, submittedAt: report.submittedAt, isLate: report.isLate }
-      : null,
-  };
-}
 
 // ---------- Reading ----------
 
@@ -103,29 +71,9 @@ export async function getMyDays(auth, { from, to }) {
   if (first > last) return { setup: true, today: ctx.today, days: [], summary: summarize([]) };
   if (daysBetween(first, last) >= MAX_RANGE_DAYS) throw fieldError('from', `Choose at most ${MAX_RANGE_DAYS} days.`);
 
-  const where = { employeeId: auth.employee.id, workDate: { [Op.between]: [first, last] } };
-  const [reports, exceptions] = await Promise.all([
-    DailyReport.findAll({ where }),
-    DailyReportException.findAll({ where }),
-  ]);
-  const reportByDate = new Map(reports.map((r) => [r.workDate, r]));
-  const exceptionByDate = new Map(exceptions.map((e) => [e.workDate, e]));
-  const now = new Date();
-  const days = datesBetween(first, last)
-    .reverse()
-    .map((date) => dayInfo(ctx, date, reportByDate.get(date), exceptionByDate.get(date), now));
+  const records = (await loadDayRecords([Number(auth.employee.id)], first, last)).get(Number(auth.employee.id));
+  const days = daysOf(ctx, records, first, last);
   return { setup: true, today: ctx.today, start: ctx.start, required: ctx.required, days, summary: summarize(days) };
-}
-
-function summarize(days) {
-  const count = (...states) => days.filter((d) => states.includes(d.state)).length;
-  return {
-    expected: days.filter((d) => d.expected).length,
-    submitted: count('SUBMITTED', 'SUBMITTED_LATE'),
-    late: count('SUBMITTED_LATE'),
-    missing: count('MISSING'),
-    excused: count('EXCUSED'),
-  };
 }
 
 const TASK_ATTRS = ['id', 'taskNo', 'title', 'status'];
@@ -205,7 +153,7 @@ async function buildDay(auth, ctx, date) {
   return {
     setup: true,
     today: ctx.today,
-    ...dayInfo(ctx, date, report, exception, now),
+    ...dayInfo(ctx, date, report, exception, { now }),
     report: report ? presentReport(report) : null,
     cutoffAt: cutoffFor(ctx.policy, ctx.calendar, date),
     editUntil,
@@ -227,33 +175,72 @@ export async function getMyDay(auth, date) {
   return buildDay(auth, ctx, day);
 }
 
-/** A report with its revisions. In 4A only your own; 4B adds managers and Admins in scope. */
+/**
+ * Whether the caller may read this report: their own, or — with daily_reports.view — a **submitted** report
+ * of someone they oversee (Admins everyone, Managers their reporting tree). Drafts stay private (D-54).
+ */
+async function canRead(auth, report) {
+  if (Number(report.employeeId) === Number(auth.employee.id)) return true;
+  if (!auth.permissions.has('daily_reports.view') || report.status !== 'SUBMITTED') return false;
+  const ids = await overseenIds(auth);
+  return !ids || ids.includes(Number(report.employeeId));
+}
+
+/** A report with its revisions; corrections by someone other than the author are marked (D-55). */
 export async function getReport(auth, id) {
   const report = await loadReport({ id });
-  if (!report || Number(report.employeeId) !== Number(auth.employee.id)) throw notFound();
-  const revisions = await DailyReportRevision.findAll({
-    where: { dailyReportId: id },
-    include: [
-      {
-        model: User,
-        as: 'actor',
-        attributes: ['id'],
-        include: [{ model: Employee, as: 'employee', attributes: ['displayName'] }],
-      },
-    ],
-    order: [['revisionNo', 'DESC']],
-  });
+  if (!report || !(await canRead(auth, report))) throw notFound();
+  const [revisions, owner, author] = await Promise.all([
+    DailyReportRevision.findAll({
+      where: { dailyReportId: id },
+      include: [
+        {
+          model: User,
+          as: 'actor',
+          attributes: ['id'],
+          include: [{ model: Employee, as: 'employee', attributes: ['displayName'] }],
+        },
+      ],
+      order: [['revisionNo', 'DESC']],
+    }),
+    Employee.findByPk(report.employeeId, { attributes: ['id', 'displayName', 'employeeCode'] }),
+    User.findOne({ where: { employeeId: report.employeeId }, attributes: ['id'] }),
+  ]);
+  const mine = Number(report.employeeId) === Number(auth.employee.id);
   return {
     ...presentReport(report),
+    employee: { id: Number(owner.id), displayName: owner.displayName, employeeCode: owner.employeeCode },
+    mine,
+    can: {
+      correct: report.status === 'SUBMITTED' && auth.permissions.has('daily_reports.correct'),
+    },
     revisions: revisions.map((rev) => ({
       revisionNo: rev.revisionNo,
       changedAt: rev.changedAt,
       actor: rev.actor?.employee?.displayName ?? null,
+      correction: Number(rev.actorUserId) !== Number(author?.id),
       changeReason: rev.changeReason,
       before: rev.beforeJson,
       after: rev.afterJson,
     })),
   };
+}
+
+/** The report author as the rules see them (role scope), so corrections check *their* tasks and projects. */
+async function authorAuth(employeeId) {
+  const user = await User.findOne({
+    where: { employeeId },
+    include: [{ model: Role, as: 'roles', attributes: ['code', 'dataScope'] }],
+  });
+  const role = user?.roles?.[0];
+  return { employee: { id: Number(employeeId) }, role: { code: role?.code, dataScope: role?.dataScope ?? 'SELF' } };
+}
+
+/** The author's tasks for the correction form (same list the author sees, D-52). */
+export async function getAuthorTaskOptions(auth, id) {
+  const report = await DailyReport.findByPk(id, { attributes: ['id', 'employeeId', 'status'] });
+  if (!report || report.status !== 'SUBMITTED') throw notFound();
+  return getTaskOptions(await authorAuth(report.employeeId));
 }
 
 /** Tasks for the entry picker (D-52): assigned to me, open or completed in the last 14 days. */
@@ -441,4 +428,69 @@ export async function saveMyDay(auth, date, input, { submit }, req) {
     throw error;
   }
   return buildDay(auth, ctx, date);
+}
+
+/**
+ * Admin correction of a submitted report (D-3, D-55), at any time and with a required reason. Saved as a
+ * revision by the Admin; never changes the work date, the submission time or the late flag.
+ */
+export async function correctReport(auth, id, input, req) {
+  if (!input.changeReason) throw fieldError('changeReason', 'Say why the report is corrected.');
+  const policy = await getPolicy();
+  const author = await authorAuth((await DailyReport.findByPk(id, { attributes: ['employeeId'] }))?.employeeId ?? 0);
+
+  await sequelize.transaction(async (transaction) => {
+    const report = await loadReport({ id }, { transaction, lock: transaction.LOCK.UPDATE });
+    if (!report || !(await canRead(auth, report))) throw notFound();
+    if (report.status !== 'SUBMITTED') {
+      throw new AppError(409, 'REPORT_NOT_SUBMITTED', 'Only submitted reports can be corrected.');
+    }
+    if (!input.updatedAt || new Date(input.updatedAt).getTime() !== report.updatedAt.getTime()) throw changedError();
+
+    // Tasks and projects are checked against what the author can see (blueprint integrity rule).
+    const entries = await resolveEntries(author, input.entries ?? [], { transaction });
+    assertSubmittable(input, entries, policy);
+    const before = snapshot(report);
+    await DailyReportEntry.destroy({ where: { dailyReportId: report.id }, transaction });
+    await DailyReportEntry.bulkCreate(
+      entries.map((entry) => ({ ...entry, dailyReportId: report.id })),
+      { transaction },
+    );
+    await DailyReport.update(
+      {
+        summary: input.summary ?? null,
+        blockers: input.blockers ?? null,
+        nextPlan: input.nextPlan ?? null,
+        noWorkReason: input.noWork ? input.noWorkReason : null,
+      },
+      { where: { id: report.id }, transaction },
+    );
+    const after = snapshot(await loadReport({ id: report.id }, { transaction }));
+    if (JSON.stringify(after) === JSON.stringify(before)) {
+      throw fieldError('changeReason', 'Nothing was changed.');
+    }
+    const last = await DailyReportRevision.max('revisionNo', { where: { dailyReportId: report.id }, transaction });
+    await DailyReportRevision.create(
+      {
+        dailyReportId: report.id,
+        actorUserId: auth.user.id,
+        revisionNo: (last ?? 0) + 1,
+        changeReason: input.changeReason,
+        beforeJson: before,
+        afterJson: after,
+      },
+      { transaction },
+    );
+    await audit(
+      req,
+      {
+        action: 'DAILY_REPORT_CORRECTED',
+        resourceId: report.id,
+        newValue: { workDate: report.workDate, employeeId: Number(report.employeeId) },
+        reason: input.changeReason,
+      },
+      transaction,
+    );
+  });
+  return getReport(auth, id);
 }

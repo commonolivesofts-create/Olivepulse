@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { CalendarCog, Plus, RefreshCw, Save, Send, Trash2 } from 'lucide-react';
+import { CalendarCog, RefreshCw, Save, Send } from 'lucide-react';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Checkbox } from '../../components/ui/Checkbox.jsx';
@@ -15,80 +15,19 @@ import { useApiData } from '../../hooks/useApiData.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { formatDate, formatDateTime } from '../../utils/format.js';
 import { useAuth } from '../auth/authContext.js';
-import { formatMinutes } from '../tasks/taskLabels.js';
 import { fetchTaskProjectOptions } from '../tasks/tasksApi.js';
 import { DailyUpdatesTabs, DayStateBadge, ReportContent } from './DailyReportParts.jsx';
-import { WORK_TYPES, dayOffLabel, endOfDayLabel, excuseLabel } from './dailyReportLabels.js';
+import { ReportFields } from './ReportForm.jsx';
+import { contentFrom, formFrom } from './reportFormState.js';
+import { dayOffLabel, endOfDayLabel, excuseLabel } from './dailyReportLabels.js';
 import { fetchMyDay, fetchReportTaskOptions, saveMyDay, submitMyDay } from './dailyReportsApi.js';
 
-const MAX_ENTRIES = 50;
 const loadTasks = (signal) => fetchReportTaskOptions(signal);
 const loadProjects = (signal) => fetchTaskProjectOptions(signal);
-const emptyEntry = () => ({
-  workType: 'TASK',
-  taskId: '',
-  projectId: '',
-  description: '',
-  minutesSpent: '',
-  progressNote: '',
-});
-
 /** /daily-updates/today and /daily-updates/day/:date (DAY-004 … DAY-006). Remounts for each date. */
 export function DailyReportPage() {
   const { date = 'today' } = useParams();
   return <DailyReport key={date} dateParam={date} />;
-}
-
-function formFrom(report) {
-  if (!report) {
-    return {
-      summary: '',
-      blockers: '',
-      nextPlan: '',
-      noWork: false,
-      noWorkReason: '',
-      entries: [emptyEntry()],
-      changeReason: '',
-    };
-  }
-  return {
-    summary: report.summary ?? '',
-    blockers: report.blockers ?? '',
-    nextPlan: report.nextPlan ?? '',
-    noWork: report.noWork,
-    noWorkReason: report.noWorkReason ?? '',
-    entries: report.entries.map((e) => ({
-      workType: e.workType,
-      taskId: e.task ? String(e.task.id) : '',
-      projectId: e.project ? String(e.project.id) : '',
-      description: e.description ?? '',
-      minutesSpent: e.minutesSpent ?? '',
-      progressNote: e.progressNote ?? '',
-    })),
-    changeReason: '',
-  };
-}
-
-function toBody(form, report) {
-  return {
-    summary: form.summary,
-    blockers: form.blockers,
-    nextPlan: form.nextPlan,
-    noWork: form.noWork,
-    noWorkReason: form.noWork ? form.noWorkReason : null,
-    entries: form.noWork
-      ? []
-      : form.entries.map((e) => ({
-          workType: e.workType,
-          taskId: e.workType === 'TASK' && e.taskId ? Number(e.taskId) : null,
-          projectId: e.workType !== 'TASK' && e.projectId ? Number(e.projectId) : null,
-          description: e.description,
-          minutesSpent: String(e.minutesSpent).trim() === '' ? null : Number(e.minutesSpent),
-          progressNote: e.progressNote,
-        })),
-    updatedAt: report?.updatedAt ?? null,
-    changeReason: report?.status === 'SUBMITTED' ? form.changeReason : undefined,
-  };
 }
 
 function DailyReport({ dateParam }) {
@@ -168,8 +107,6 @@ function DayEditor({ day, flash, setFlash, onSaved, onReload }) {
   const { data: projects } = useApiData(loadProjects);
 
   const set = (field) => (event) => setForm((prev) => ({ ...prev, [field]: event.target.value }));
-  const setEntry = (index, changes) =>
-    setForm((prev) => ({ ...prev, entries: prev.entries.map((e, i) => (i === index ? { ...e, ...changes } : e)) }));
 
   const run = async (kind) => {
     setBusy(kind);
@@ -177,7 +114,12 @@ function DayEditor({ day, flash, setFlash, onSaved, onReload }) {
     setFlash(null);
     try {
       const action = kind === 'submit' ? submitMyDay : saveMyDay;
-      const { data, message } = await action(day.date, toBody(form, report));
+      const body = {
+        ...contentFrom(form),
+        updatedAt: report?.updatedAt ?? null,
+        changeReason: submitted ? form.changeReason : undefined,
+      };
+      const { data, message } = await action(day.date, body);
       onSaved(data, message);
     } catch (err) {
       setErrors(err.fieldErrors ?? {});
@@ -190,7 +132,6 @@ function DayEditor({ day, flash, setFlash, onSaved, onReload }) {
   const late = !submitted && new Date() > new Date(day.cutoffAt);
   const dayOff = dayOffLabel(day);
   const title = day.date === day.today ? `Today · ${formatDate(day.date)}` : formatDate(day.date);
-  const totalMinutes = form.entries.reduce((sum, e) => sum + (Number(e.minutesSpent) || 0), 0);
 
   return (
     <div className="flex max-w-4xl flex-col gap-4">
@@ -255,94 +196,14 @@ function DayEditor({ day, flash, setFlash, onSaved, onReload }) {
           }}
           className="flex flex-col gap-4"
         >
-          <Panel title="Summary">
-            <TextAreaField
-              label="What did you get done? (optional)"
-              value={form.summary}
-              onChange={set('summary')}
-              error={errors.summary}
-              maxLength={5000}
-              rows={3}
-            />
-          </Panel>
-
-          <Panel
-            title="Work done"
-            description={
-              form.noWork
-                ? 'No work to report'
-                : `${form.entries.length} ${form.entries.length === 1 ? 'entry' : 'entries'}${totalMinutes ? ` · ${formatMinutes(totalMinutes)}` : ''}`
-            }
-          >
-            <div className="flex flex-col gap-3">
-              <Checkbox
-                checked={form.noWork}
-                onChange={(noWork) => setForm((prev) => ({ ...prev, noWork }))}
-                label="No work to report"
-              />
-              {form.noWork ? (
-                <TextAreaField
-                  label="Why is there no work to report?"
-                  value={form.noWorkReason}
-                  onChange={set('noWorkReason')}
-                  error={errors.noWorkReason ?? errors.noWork}
-                  maxLength={2000}
-                  rows={2}
-                  hint="For example: no tasks assigned yet, waiting for access."
-                />
-              ) : (
-                <>
-                  {errors.entries && <Alert tone="error">{errors.entries}</Alert>}
-                  {form.entries.map((entry, index) => (
-                    <EntryEditor
-                      key={index}
-                      index={index}
-                      entry={entry}
-                      tasks={tasks ?? []}
-                      projects={projects ?? []}
-                      requireMinutes={day.policy.requireMinutes}
-                      errors={errors}
-                      onChange={(changes) => setEntry(index, changes)}
-                      onRemove={() =>
-                        setForm((prev) => ({ ...prev, entries: prev.entries.filter((_, i) => i !== index) }))
-                      }
-                    />
-                  ))}
-                  <div>
-                    <Button
-                      variant="secondary"
-                      icon={Plus}
-                      disabled={form.entries.length >= MAX_ENTRIES}
-                      onClick={() => setForm((prev) => ({ ...prev, entries: [...prev.entries, emptyEntry()] }))}
-                    >
-                      Add entry
-                    </Button>
-                  </div>
-                </>
-              )}
-            </div>
-          </Panel>
-
-          <Panel title="Blockers and next steps">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <TextAreaField
-                label="Blockers (optional)"
-                value={form.blockers}
-                onChange={set('blockers')}
-                error={errors.blockers}
-                maxLength={5000}
-                rows={3}
-              />
-              <TextAreaField
-                label="Plan for the next day (optional)"
-                value={form.nextPlan}
-                onChange={set('nextPlan')}
-                error={errors.nextPlan}
-                maxLength={5000}
-                rows={3}
-              />
-            </div>
-          </Panel>
+          <ReportFields
+            form={form}
+            setForm={setForm}
+            errors={errors}
+            tasks={tasks ?? []}
+            projects={projects ?? []}
+            requireMinutes={day.policy.requireMinutes}
+          />
 
           {submitted && (
             <TextField
@@ -379,81 +240,5 @@ function DayEditor({ day, flash, setFlash, onSaved, onReload }) {
         </form>
       )}
     </div>
-  );
-}
-
-function EntryEditor({ index, entry, tasks, projects, requireMinutes, errors, onChange, onRemove }) {
-  const error = (name) => errors[`entries.${index}.${name}`];
-  const taskOptions = tasks.map((t) => ({
-    value: String(t.id),
-    label: `${t.taskNo} · ${t.title}${t.status === 'COMPLETED' ? ' (completed)' : ''}`,
-  }));
-  // A task picked earlier that is no longer in the short list (e.g. completed long ago) stays selectable.
-  if (entry.taskId && !taskOptions.some((o) => o.value === entry.taskId)) {
-    taskOptions.unshift({ value: entry.taskId, label: `Task ${entry.taskId}` });
-  }
-  const projectOptions = projects.map((p) => ({ value: String(p.id), label: `${p.projectCode} · ${p.name}` }));
-
-  return (
-    <Panel bodyClassName="p-3">
-      <div className="grid gap-3 sm:grid-cols-[12rem_1fr_auto]">
-        <SelectField
-          label="Type"
-          value={entry.workType}
-          onChange={(e) => onChange({ workType: e.target.value })}
-          options={WORK_TYPES}
-        />
-        {entry.workType === 'TASK' ? (
-          <SelectField
-            label="Task"
-            value={entry.taskId}
-            onChange={(e) => onChange({ taskId: e.target.value })}
-            options={taskOptions}
-            placeholder={taskOptions.length ? 'Choose a task…' : 'No tasks assigned to you'}
-            error={error('taskId')}
-          />
-        ) : (
-          <SelectField
-            label={entry.workType === 'PROJECT' ? 'Project' : 'Project (optional)'}
-            value={entry.projectId}
-            onChange={(e) => onChange({ projectId: e.target.value })}
-            options={projectOptions}
-            placeholder={entry.workType === 'PROJECT' ? 'Choose a project…' : 'No project'}
-            error={error('projectId')}
-          />
-        )}
-        <div className="flex items-end">
-          <Button variant="ghost" icon={Trash2} iconOnly label={`Remove entry ${index + 1}`} onClick={onRemove} />
-        </div>
-        <TextAreaField
-          label="What did you do?"
-          value={entry.description}
-          onChange={(e) => onChange({ description: e.target.value })}
-          error={error('description')}
-          maxLength={5000}
-          rows={2}
-          className="sm:col-span-3"
-        />
-        <TextField
-          label={requireMinutes ? 'Time spent (minutes)' : 'Time spent in minutes (optional)'}
-          type="number"
-          inputMode="numeric"
-          min={0}
-          max={1440}
-          value={entry.minutesSpent}
-          onChange={(e) => onChange({ minutesSpent: e.target.value })}
-          error={error('minutesSpent')}
-          hint={entry.minutesSpent !== '' ? `= ${formatMinutes(entry.minutesSpent)}` : undefined}
-        />
-        <TextField
-          label="Progress note (optional)"
-          value={entry.progressNote}
-          onChange={(e) => onChange({ progressNote: e.target.value })}
-          error={error('progressNote')}
-          maxLength={2000}
-          className="sm:col-span-2"
-        />
-      </div>
-    </Panel>
   );
 }

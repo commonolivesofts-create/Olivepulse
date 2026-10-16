@@ -19,6 +19,9 @@ export function DailyUpdatesTabs() {
       items={[
         { to: '/daily-updates/today', label: 'Today' },
         { to: '/daily-updates/history', label: 'My history' },
+        ...(hasPermission('daily_reports.view_compliance')
+          ? [{ to: '/daily-updates/team', label: 'Team', end: false }]
+          : []),
         ...(hasPermission('daily_reports.manage_exceptions')
           ? [{ to: '/daily-updates/exceptions', label: 'Excused days' }]
           : []),

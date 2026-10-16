@@ -133,9 +133,13 @@ Reports are addressed by **work date** (one report per employee per date, DAY-00
 | PUT | `/daily-reports/days/:date` | 🔒 | `daily_reports.submit_own` | SELF; save the draft, or a change within the edit window (stores a revision) | spec (draft) |
 | POST | `/daily-reports/days/:date/submit` | 🔒 | `daily_reports.submit_own` | SELF; save and submit (DAY-004 checks; lateness stored, D-49) | spec |
 | GET | `/daily-reports/task-options` | 🔒 | `daily_reports.submit_own` | my tasks, open or completed in 14 days (D-52) | added (4A) |
-| GET | `/daily-reports/:id` | 🔒 | own (4A); `daily_reports.view` in 4B | SELF; includes revisions | added |
-| GET | `/daily-reports/team` | 🔒 | `daily_reports.view_compliance` | ALL / TREE | spec (4B) |
-| PATCH | `/daily-reports/:id/correct` | 🔒 | `daily_reports.correct` with reason | ALL | spec (4B) |
+| GET | `/daily-reports/:id` | 🔒 | `daily_reports.submit_own` or `daily_reports.view` | own; others' **submitted** reports in scope (D-54); revisions marked as corrections | added |
+| GET | `/daily-reports/team/day` | 🔒 | `daily_reports.view_compliance` | ALL / TREE, never yourself (D-53); `date`, `state`, `q` | spec (✅ 4B) |
+| GET | `/daily-reports/team/period` | 🔒 | `daily_reports.view_compliance` | same; `from`, `to` (≤ 31 days), `q` | added (4B) |
+| GET | `/daily-reports/team/summary` | 🔒 | `daily_reports.view_compliance` | same; today + last 7 days (D-57) | added (4B) |
+| GET | `/daily-reports/people/:employeeId/days` | 🔒 | `daily_reports.view_compliance` | same; one person's days, drafts hidden | added (4B) |
+| GET | `/daily-reports/:id/task-options` | 🔒 | `daily_reports.correct` | the author's tasks, for the correction form | added (4B) |
+| PATCH | `/daily-reports/:id/correct` | 🔒 | `daily_reports.correct` | ALL; submitted reports only; `changeReason` required; stale `updatedAt` → 409 (D-55) | spec (✅ 4B) |
 | GET / POST | `/daily-reports/exceptions` | 🔒 | `daily_reports.manage_exceptions` | ALL; Managers if granted: own team, not themselves (D-51); POST takes a date range, working days only | added |
 | DELETE | `/daily-reports/exceptions/:id` | 🔒 | `daily_reports.manage_exceptions` | same | added |
 

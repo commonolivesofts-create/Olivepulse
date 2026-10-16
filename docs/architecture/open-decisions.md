@@ -76,6 +76,8 @@ Every move is saved in the status history with who, when and why.
 
 **D-44 to D-52** (setting up the work calendar, one calendar with current rules, reporting policy, which dates are expected, report contents, dates and lateness, editing and revisions, excused days, choosing tasks) are listed in [stage-4-plan.md](stage-4-plan.md#d-44). ✅ Confirmed by the product owner on 2026-10-16. D-45 is accepted for now as a known limitation (risk [R-21](risk-log.md)); the unique rule on report revisions is approved.
 
+**D-53 to D-57** (who is in the team monitor, reading others' reports, Admin correction, monitor views, home widget) are listed in [stage-4-plan.md](stage-4-plan.md#d-53). ✅ Confirmed by the product owner on 2026-10-16, as built in 4B.
+
 ## Gaps found in Stage 0
 
 <a id="d-9"></a>

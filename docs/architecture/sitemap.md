@@ -85,7 +85,7 @@ Reporting-requirement controls (INHERIT / REQUIRED / EXEMPT with the effective r
 | Task detail (activity, comments, history, attachments P1) | `/tasks/:id` | scoped | `tasks.view` |
 | Edit task | `/tasks/:id/edit` | scoped | `tasks.update` |
 
-### Daily Updates — Stage 4 (✅ today / any day, history, report detail and excused days built in 4A; team monitor in 4B)
+### Daily Updates — Stage 4 (✅ today / any day, history, report detail and excused days built in 4A; team monitor, person days and correction in 4B)
 
 | Page | URL | Access | Perm |
 |---|---|---|---|
@@ -93,7 +93,10 @@ Reporting-requirement controls (INHERIT / REQUIRED / EXEMPT with the effective r
 | Report for an earlier day (backfill, marked late) | `/daily-updates/day/:date` | All | `daily_reports.submit_own` |
 | My history | `/daily-updates/history` | All | `daily_reports.submit_own` |
 | Report detail (with revisions) | `/daily-updates/:id` | own; A, M scoped | `daily_reports.view` |
-| Team submission monitor (missing / late / excused) | `/daily-updates/team` | A, M | `daily_reports.view_compliance` |
+| Team submission monitor, one day (missing / late / excused) | `/daily-updates/team` | A, M | `daily_reports.view_compliance` |
+| Team monitor, period (counts per person) | `/daily-updates/team/period` | A, M | `daily_reports.view_compliance` |
+| One person's days | `/daily-updates/people/:employeeId` | A, M (scoped) | `daily_reports.view_compliance` |
+| Correct a report (reason required) | `/daily-updates/:id/correct` | A | `daily_reports.correct` |
 | Exception register (excused days) | `/daily-updates/exceptions` | A | `daily_reports.manage_exceptions` |
 
 ### Analytics — Stage 5

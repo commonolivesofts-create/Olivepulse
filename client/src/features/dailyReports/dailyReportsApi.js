@@ -29,3 +29,13 @@ export const fetchWorkCalendar = (signal) => apiRequest('/admin/work-calendar', 
 export const saveWorkCalendar = (body) => apiRequest('/admin/work-calendar', { method: 'PUT', body });
 export const addHoliday = (body) => apiRequest('/admin/work-calendar/holidays', { method: 'POST', body });
 export const removeHoliday = (id) => apiRequest(`/admin/work-calendar/holidays/${id}`, { method: 'DELETE' });
+
+// Team oversight (4B)
+export const fetchTeamDay = (params, signal) => apiRequest(`/daily-reports/team/day${toQuery(params)}`, { signal });
+export const fetchTeamPeriod = (params, signal) =>
+  apiRequest(`/daily-reports/team/period${toQuery(params)}`, { signal });
+export const fetchTeamSummary = (signal) => apiRequest('/daily-reports/team/summary', { signal });
+export const fetchPersonDays = (employeeId, params, signal) =>
+  apiRequest(`/daily-reports/people/${employeeId}/days${toQuery(params)}`, { signal });
+export const fetchAuthorTaskOptions = (id, signal) => apiRequest(`/daily-reports/${id}/task-options`, { signal });
+export const correctReport = (id, body) => apiRequest(`/daily-reports/${id}/correct`, { method: 'PATCH', body });

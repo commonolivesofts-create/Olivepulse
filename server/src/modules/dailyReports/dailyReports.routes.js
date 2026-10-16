@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { requirePermission } from '../../middleware/authenticate.js';
+import { requireAnyPermission, requirePermission } from '../../middleware/authenticate.js';
 import { validate } from '../../middleware/validate.js';
 import { sendSuccess } from '../../utils/response.js';
 import { EXCUSE_REASONS, MAX_DAY_MINUTES, MAX_ENTRIES, WORK_TYPES } from '../../database/models/dailyReports.js';
@@ -8,6 +8,7 @@ import { isValidDate } from '../../utils/workTime.js';
 import * as reports from './dailyReports.service.js';
 import * as exceptions from './exceptions.service.js';
 import * as policy from './policy.service.js';
+import * as team from './team.service.js';
 
 const id = z.coerce.number().int().positive();
 const date = z.string().refine(isValidDate, 'Use a real date in the format YYYY-MM-DD.');
@@ -55,6 +56,28 @@ const daySchema = { params: z.object({ date: z.literal('today').or(date) }) };
 const saveSchema = { params: z.object({ date }), body: reportBody };
 const daysSchema = { query: z.object({ from: date.optional(), to: date.optional() }) };
 const idParams = { params: z.object({ id }) };
+const search = z.string().trim().max(100).optional();
+const teamDaySchema = {
+  query: z.object({
+    date: date.optional(),
+    state: z
+      .enum(['SUBMITTED', 'SUBMITTED_LATE', 'DUE', 'MISSING', 'EXCUSED', 'NON_WORKING', 'NOT_REQUIRED', 'BEFORE_START'])
+      .optional(),
+    q: search,
+  }),
+};
+const teamPeriodSchema = { query: z.object({ from: date.optional(), to: date.optional(), q: search }) };
+const personDaysSchema = {
+  params: z.object({ employeeId: id }),
+  query: z.object({ from: date.optional(), to: date.optional() }),
+};
+// A correction needs a reason (D-55).
+const correctSchema = {
+  params: z.object({ id }),
+  body: reportBody.extend({
+    changeReason: z.string().trim().min(1, 'Say why the report is corrected.').max(500, 'Use at most 500 characters.'),
+  }),
+};
 const exceptionListSchema = {
   query: z.object({
     employeeId: id.optional(),
@@ -196,12 +219,65 @@ export function createDailyReportsRouter() {
     },
   );
 
+  // ---------- Team oversight (4B) ----------
+  router.get(
+    '/daily-reports/team/day',
+    requirePermission('daily_reports.view_compliance'),
+    validate(teamDaySchema),
+    async (req, res) => {
+      sendSuccess(res, { data: await team.getTeamDay(req.auth, v(req).query) });
+    },
+  );
+
+  router.get(
+    '/daily-reports/team/period',
+    requirePermission('daily_reports.view_compliance'),
+    validate(teamPeriodSchema),
+    async (req, res) => {
+      sendSuccess(res, { data: await team.getTeamPeriod(req.auth, v(req).query) });
+    },
+  );
+
+  router.get('/daily-reports/team/summary', requirePermission('daily_reports.view_compliance'), async (req, res) => {
+    sendSuccess(res, { data: await team.getTeamSummary(req.auth) });
+  });
+
+  router.get(
+    '/daily-reports/people/:employeeId/days',
+    requirePermission('daily_reports.view_compliance'),
+    validate(personDaysSchema),
+    async (req, res) => {
+      const { params, query } = v(req);
+      sendSuccess(res, { data: await team.getPersonDays(req.auth, params.employeeId, query) });
+    },
+  );
+
+  // Your own reports need submit_own; others' reports need daily_reports.view (the service checks scope).
   router.get(
     '/daily-reports/:id',
-    requirePermission('daily_reports.submit_own'),
+    requireAnyPermission('daily_reports.submit_own', 'daily_reports.view'),
     validate(idParams),
     async (req, res) => {
       sendSuccess(res, { data: await reports.getReport(req.auth, v(req).params.id) });
+    },
+  );
+
+  router.get(
+    '/daily-reports/:id/task-options',
+    requirePermission('daily_reports.correct'),
+    validate(idParams),
+    async (req, res) => {
+      sendSuccess(res, { data: await reports.getAuthorTaskOptions(req.auth, v(req).params.id) });
+    },
+  );
+
+  router.patch(
+    '/daily-reports/:id/correct',
+    requirePermission('daily_reports.correct'),
+    validate(correctSchema),
+    async (req, res) => {
+      const data = await reports.correctReport(req.auth, v(req).params.id, v(req).body, req);
+      sendSuccess(res, { data, message: 'Report corrected. The reason is shown on the report.' });
     },
   );
 

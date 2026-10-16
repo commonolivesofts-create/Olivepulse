@@ -38,8 +38,8 @@ Update the Status column at the end of every stage.
 | DAY-003 | Applicability by status, requirement, calendar, excused date | 5.1 | P0 | 4 | ✅ (4A, D-47) |
 | DAY-004 | One report per employee per work date; entries; submit needs entry or "no work" statement | 5.1 | P0 | 4 | ✅ (4A, D-48) |
 | DAY-005 | Task-linked or ad-hoc entries | 5.1 | P0 | 4 | ✅ (4A, D-48, D-52) |
-| DAY-006 | Draft/submitted, timestamps, lateness, revisions; edit window; admin correction with reason | 5.1 | P0 | 4 | 🟡 all except Admin correction (4A, D-49, D-50); correction in 4B |
-| DAY-007 | Missing computed per expected work date; excused/non-working excluded | 5.1 | P0 | 4 | ✅ for your own days (4A); team view in 4B |
+| DAY-006 | Draft/submitted, timestamps, lateness, revisions; edit window; admin correction with reason | 5.1 | P0 | 4 | ✅ (4A, D-49, D-50; Admin correction 4B, D-55) |
+| DAY-007 | Missing computed per expected work date; excused/non-working excluded | 5.1 | P0 | 4 | ✅ (4A own days; 4B team monitor and person days — one shared rule) |
 | NOT-001 | Background worker, persistent run records, idempotent scheduling | 5.2 | P0 | 4 | ⬜ |
 | NOT-002 | In-app inbox, unread counts, deep links, mark read, email channel, preferences, templates | 5.2 | P0/P1 | 4 | ⬜ |
 | NOT-003 | Delivery failures logged and retried; admin health alerts; no private data in subjects | 5.2 | P0 | 4 | ⬜ (decided: D-6) |
@@ -65,7 +65,7 @@ Update the Status column at the end of every stage.
 | ID | Requirement (short) | Spec | Stage | Status |
 |---|---|---|---|---|
 | DSH-01† | Admin dashboard | 6.1 | 5 (shell in 2) | 🟡 shell + real employee counts (2B) |
-| DSH-02† | Manager dashboard | 6.1 | 5 (shell in 2) | 🟡 shell + direct reports (2B); my and team task widgets (3C) |
+| DSH-02† | Manager dashboard | 6.1 | 5 (shell in 2) | 🟡 shell + direct reports (2B); my and team task widgets (3C); team daily updates (4B) |
 | DSH-03† | Employee "My dashboard" | 6.1 | 3–4 (shell in 2) | 🟡 shell (2A); My tasks and next due (3C); Today's update (4A); notifications in 4C |
 | REP-01† | Employee work summary report | 6.2 | 5 | ⬜ |
 | REP-02† | Daily submission register | 6.2 | 4–5 | ⬜ |
@@ -130,7 +130,7 @@ Update the Status column at the end of every stage.
 | AC-08 | Admin sets cutoff/workdays/time zone and employee override (create + edit) | 2 (override) + 4 | ✅ (2B override; 4A policy and calendar) |
 | AC-09 | Missing-report alert; duplicate scheduler run never duplicates | 4 | ⬜ |
 | AC-10 | Submitted/exempt/excused/non-working days not counted as missing | 4 | ✅ (4A tests) |
-| AC-11 | Late reports, edits and exceptions keep revision/audit history | 4 | 🟡 late flag, revisions, audited exceptions (4A); Admin corrections in 4B |
+| AC-11 | Late reports, edits and exceptions keep revision/audit history | 4 | ✅ (4A late flag, revisions, audited exceptions; 4B audited corrections with reasons) |
 | AC-12 | Reports reconcile to source and honor scope on screen and export | 5 | ⬜ |
 | AC-13 | Reset token hashed, single-use, expiring, no account enumeration | 2 | ✅ tested (2B) |
 | AC-14 | Clean MySQL migration + upgrade without data loss; only reference data seeded | 2–5 (+ MySQL 8 check before launch) | ⬜ |

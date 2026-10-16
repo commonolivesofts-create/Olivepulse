@@ -46,6 +46,33 @@ All seven tables are in the approved blueprint (tables 21–27); no table or col
 
 **Time zones on MariaDB and MySQL** — all "local date in the company time zone" calculations happen in Node with the built-in `Intl` time-zone data, not in SQL (`CONVERT_TZ` needs time-zone tables that XAMPP's MariaDB does not load by default). Dates are stored as `DATE` (local work date) and instants as UTC `DATETIME(3)`, so both databases behave the same.
 
+## 4B decisions (✅ confirmed 2026-10-16)
+
+No table or column was added; 4B reads the 4A tables. The "expected / missing" rules come from one shared module (`compliance.js`) used by My history, the team views and — in 4C — the reminders (risk R-09).
+
+<a id="d-53"></a>
+**D-53 · Who is in the team monitor** — Managers: everyone below them in the reporting tree (direct and indirect). Admins: every active employee. **Never yourself** (your own days are in My history), and inactive people are not listed. Project membership never gives access (D-10, spec 3.2).
+
+<a id="d-54"></a>
+**D-54 · Reading other people's reports** — Managers read the **submitted** reports of people in their tree; Admins of everyone. **Drafts stay private**, even from Admins: in the monitor a person with only a draft shows as "Due" or "Missing". Anything else is "not found" (404).
+
+<a id="d-55"></a>
+**D-55 · Admin correction (D-3)** — an Admin can correct any submitted report at any time (also after the edit window) and must give a reason. The correction is saved as a revision (before / after, who, why) and shown on the report as "Corrected by an Admin … reason" to the author and everyone who can read it. It never changes the work date, the submission time or the late flag. Task and project entries are checked against what the **author** can see. Managers cannot correct, and the permission cannot be granted to them.
+
+<a id="d-56"></a>
+**D-56 · Monitor views** — **One day** (default today): everyone's state for that date, most urgent first (missing, due, late, submitted, excused, optional, day off), with entry count and time spent for submitted reports. **Period** (up to 31 days, default the last 7): counts per person — expected, submitted, late, missing, excused — most missing first. Each person opens their own 30-day list.
+
+<a id="d-57"></a>
+**D-57 · Home widget for Managers and Admins** — "Team daily updates": submitted today, still due today, missing today and missing in the last 7 days. Every number opens the monitor with the same filter.
+
+## Who may do what (4B)
+
+| Action | Admin | Manager | Employee |
+|---|---|---|---|
+| Team monitor and a person's days (`daily_reports.view_compliance`) | everyone | their tree | ❌ |
+| Read others' submitted reports (`daily_reports.view`) | everyone | their tree | ❌ |
+| Correct a submitted report (`daily_reports.correct`) | ✅ (reason required) | ❌ (not grantable) | ❌ |
+
 ## Who may do what (4A)
 
 | Action | Admin | Manager | Employee |
