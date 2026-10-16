@@ -62,6 +62,9 @@ Source: requirements Section 9 (33 tables), master prompt "Normalized MySQL desi
 | 25 | `daily_report_entries` | `daily_report_id`, `task_id` NULL, `project_id` NULL, `work_type`, `description`, `minutes_spent` NULL, `progress_note`, `sort_order` | report 1–N; task/project optional |
 | 26 | `daily_report_revisions` | `daily_report_id`, `actor_user_id`, `revision_no`, `changed_at`, `change_reason`, `before_json`, `after_json` | report 1–N |
 | 27 | `daily_report_exceptions` | `employee_id`, `work_date`, `reason_code`, `note`, `approved_by_user_id`, UQ(`employee_id`,`work_date`) | employee 1–N excused days |
+| 35 ➕ | `daily_compliance_days` | `employee_id`, `work_date`, `day_kind` (WORKING/WEEKEND/HOLIDAY), `was_required`, `was_active`, `had_started`, `cutoff_at`, `state` (SUBMITTED/SUBMITTED_LATE/MISSING/EXCUSED/NON_WORKING/NOT_REQUIRED/BEFORE_START), `expected`, `daily_report_id` NULL, `source` (AUTO/BACKFILL/LATE_REPORT/EXCUSE/RECALCULATED), `frozen_at`, `created_at`, `updated_at`, UQ(`employee_id`,`work_date`) | employee 1–N saved finished days; report 0–1 |
+
+Built in 4E (migration `20261017090000-create-daily-compliance-days.js`): `daily_compliance_days` — one row per employee per **finished** work date, with the rules of that day and the result (risk R-21, D-70 … D-73). Index (`work_date`,`state`) for the Stage 5 reports; CHECK constraints on `day_kind`, `state` and `source`; `daily_report_id` is set to NULL if a report is ever deleted.
 
 ### Notifications and operations — Stage 4 (notification_rules, notifications, notification_outbox and job_executions built in 4C exactly as listed — migration `20261016230000-create-notifications.js`; notification_deliveries and email_settings in 4D)
 
@@ -83,6 +86,7 @@ Built in 4D (migration `20261016235000-create-email.js`): `email_settings`, `not
 - `auth_sessions.last_seen_at` — needed to enforce the idle timeout (AUTH-001).
 - `auth_sessions.revoked_reason`, `auth_sessions.device_label`, `permissions.description` — small additions made while building Stage 2A (see [stage-2-tables.md](stage-2-tables.md)).
 - `notification_preferences` (table 34) — NOT-002 asks for personal notification preferences and the spec has no table for them; approved by the product owner on 2026-10-16.
+- `daily_compliance_days` (table 35) — risk R-21: without it, past compliance is re-judged with today's rules; approved by the product owner on 2026-10-16 (Stage 4E).
 - `daily_reports.is_late`, `daily_reports.cutoff_at` — DAY-006 says "store lateness"; saving the cutoff that applied at submission keeps old reports correct if the Admin later changes the cutoff time.
 
 ## ER diagrams
@@ -260,6 +264,8 @@ erDiagram
   projects |o--o{ daily_report_entries : "optional"
   daily_reports ||--o{ daily_report_revisions : ""
   employees ||--o{ daily_report_exceptions : "excused on"
+  employees ||--o{ daily_compliance_days : "saved days"
+  daily_reports |o--o| daily_compliance_days : "result of"
   work_calendars ||--|{ work_calendar_days : ""
   work_calendars ||--o{ calendar_holidays : ""
   users ||--o{ notifications : "receives"
@@ -348,6 +354,7 @@ erDiagram
 | daily_reports | UQ(`employee_id`,`work_date`); (`work_date`,`status`) | One per day; compliance views |
 | daily_report_entries | (`daily_report_id`,`task_id`) | Entries per report |
 | daily_report_exceptions | UQ(`employee_id`,`work_date`) | One excuse per day |
+| daily_compliance_days | UQ(`employee_id`,`work_date`) (4E); (`work_date`,`state`) | One saved result per person per day — two workers cannot save a day twice; compliance reports |
 | daily_report_revisions | UQ(`daily_report_id`,`revision_no`) (4A) | Two saves can never get the same revision number |
 | calendar_holidays | UQ(`calendar_id`,`holiday_date`) | One entry per date |
 | notifications | (`recipient_user_id`,`read_at`,`created_at`); UQ(`idempotency_key`) | Inbox; no duplicates |

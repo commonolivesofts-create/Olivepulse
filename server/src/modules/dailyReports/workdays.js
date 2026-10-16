@@ -57,21 +57,39 @@ export function reportingStart(calendar, employee) {
  * state: SUBMITTED, SUBMITTED_LATE, DUE, MISSING (expected days) · EXCUSED, NON_WORKING, NOT_REQUIRED,
  *        BEFORE_START, FUTURE (not expected).
  * A submitted report always shows as submitted, even on a day that was not expected.
+ *
+ * `frozen` = the saved rules of a finished day (Stage 4E, D-70): { kind, required, active, started }. They are
+ * used instead of today's calendar and settings, so later rule changes never re-judge the day. The day's own
+ * report and excuse still count.
  */
-export function dayState({ calendar, policy, date, start, required, active, report, exception, now = new Date() }) {
-  const kind = dayKind(calendar, date);
+export function dayState({
+  calendar,
+  policy,
+  date,
+  start,
+  required,
+  active,
+  report,
+  exception,
+  frozen = null,
+  now = new Date(),
+}) {
+  const kind = frozen ? frozen.kind : dayKind(calendar, date);
+  const started = frozen ? frozen.started : date >= start;
+  const mustReport = frozen ? frozen.required && frozen.active : required && active;
   if (report?.status === 'SUBMITTED') {
     return { state: report.isLate ? 'SUBMITTED_LATE' : 'SUBMITTED', expected: isExpected(), kind };
   }
-  const today = todayIn(calendar, now);
-  if (date > today) return { state: 'FUTURE', expected: false, kind };
-  if (date < start) return { state: 'BEFORE_START', expected: false, kind };
+  if (!frozen && date > todayIn(calendar, now)) return { state: 'FUTURE', expected: false, kind };
+  if (!started) return { state: 'BEFORE_START', expected: false, kind };
   if (exception) return { state: 'EXCUSED', expected: false, kind };
   if (kind !== 'WORKING') return { state: 'NON_WORKING', expected: false, kind };
-  if (!required || !active) return { state: 'NOT_REQUIRED', expected: false, kind };
+  if (!mustReport) return { state: 'NOT_REQUIRED', expected: false, kind };
+  // A saved day is finished, so its deadline has passed.
+  if (frozen) return { state: 'MISSING', expected: true, kind };
   return { state: now < cutoffFor(policy, calendar, date) ? 'DUE' : 'MISSING', expected: true, kind };
 
   function isExpected() {
-    return date >= start && !exception && kind === 'WORKING' && required && active;
+    return started && !exception && kind === 'WORKING' && mustReport;
   }
 }

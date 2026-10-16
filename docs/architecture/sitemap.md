@@ -131,6 +131,7 @@ All analytics pages share the date presets (Today, This Week, This Month, Last M
 | System status (API + database) | `/system/status` | A | `system.view_status` | 2 ✅ |
 | Company settings and reporting policy | `/admin/settings` | A | `settings.view` / `settings.configure` | 4 ✅ |
 | Work calendar (workdays, holidays, time zone) | `/admin/work-calendar` | A | `work_calendar.configure` | 4 ✅ |
+| Finished days (saved results, recalculate) | `/admin/finished-days` | A | `daily_reports.recalculate` | 4E ✅ |
 | Mail setup + test email | `/admin/email` | A | `email_settings.configure` | 4 ✅ |
 
 ### My account — Stage 2

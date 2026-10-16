@@ -1,12 +1,14 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { requireAnyPermission, requirePermission } from '../../middleware/authenticate.js';
+import { requireRecentAuth } from '../../middleware/requireRecentAuth.js';
 import { validate } from '../../middleware/validate.js';
 import { sendSuccess } from '../../utils/response.js';
 import { EXCUSE_REASONS, MAX_DAY_MINUTES, MAX_ENTRIES, WORK_TYPES } from '../../database/models/dailyReports.js';
 import { isValidDate } from '../../utils/workTime.js';
 import * as reports from './dailyReports.service.js';
 import * as exceptions from './exceptions.service.js';
+import * as freeze from './freeze.service.js';
 import * as policy from './policy.service.js';
 import * as team from './team.service.js';
 
@@ -120,6 +122,16 @@ const calendarSchema = {
       timezone: z.string().min(1, 'Choose a time zone.').max(64),
       workingWeekdays: z.array(z.number().int().min(1).max(7)).max(7),
       activeFrom: date,
+    })
+    .strict(),
+};
+// Recalculating saved days (D-73): a range of finished days and, to apply it, a reason.
+const recalcRange = z.object({ from: date, to: date });
+const recalcPreviewSchema = { query: recalcRange };
+const recalcSchema = {
+  body: recalcRange
+    .extend({
+      reason: z.string().trim().min(1, 'Say why these days are recalculated.').max(500, 'Use at most 500 characters.'),
     })
     .strict(),
 };
@@ -334,6 +346,33 @@ export function createDailyReportsRouter() {
         data: await policy.removeHoliday(req.auth, v(req).params.id, req),
         message: 'Holiday removed.',
       });
+    },
+  );
+
+  // ---------- Saved past days (4E, D-72, D-73) — Admin only ----------
+  router.get('/admin/compliance-days', requirePermission('daily_reports.recalculate'), async (req, res) => {
+    sendSuccess(res, { data: await freeze.getSavedDaysStatus() });
+  });
+
+  router.get(
+    '/admin/compliance-days/recalculate/preview',
+    requirePermission('daily_reports.recalculate'),
+    validate(recalcPreviewSchema),
+    async (req, res) => {
+      sendSuccess(res, { data: await freeze.previewRecalculation(v(req).query) });
+    },
+  );
+
+  router.post(
+    '/admin/compliance-days/recalculate',
+    requirePermission('daily_reports.recalculate'),
+    requireRecentAuth,
+    validate(recalcSchema),
+    async (req, res) => {
+      const data = await freeze.recalculate(req.auth, v(req).body, req);
+      const days = `${data.changedDays} ${data.changedDays === 1 ? 'day' : 'days'}`;
+      const people = `${data.people} ${data.people === 1 ? 'person' : 'people'}`;
+      sendSuccess(res, { data, message: `Recalculated: ${days} changed for ${people}.` });
     },
   );
 

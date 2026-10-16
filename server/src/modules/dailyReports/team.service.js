@@ -98,7 +98,11 @@ export async function getTeamDay(auth, { date, state, q }) {
     const own = records.get(Number(employee.id));
     return {
       employee: presentPerson(employee),
-      ...dayInfo(ctx, day, own.reports.get(day), own.exceptions.get(day), { now, forOthers: true }),
+      ...dayInfo(ctx, day, own.reports.get(day), own.exceptions.get(day), {
+        now,
+        forOthers: true,
+        frozen: own.frozen.get(day),
+      }),
     };
   });
   const totals = await reportTotals(rows.filter((r) => r.report).map((r) => r.report.id));

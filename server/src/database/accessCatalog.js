@@ -306,6 +306,26 @@ export const STAGE_4D_MODULES = [
 ];
 
 /**
+ * Stage 4E: re-judging saved past days with today's rules (D-73, Admin only — never grantable).
+ * Seeded by …-compliance-freeze-catalog.js.
+ */
+export const STAGE_4E_MODULES = [
+  {
+    code: 'daily_reports',
+    title: 'Daily updates',
+    sortOrder: 40,
+    resources: [
+      {
+        code: 'daily_reports',
+        type: 'PAGE',
+        label: 'Daily updates',
+        actions: { recalculate: "Recalculate saved past days with today's rules (Admin only)" },
+      },
+    ],
+  },
+];
+
+/**
  * Which permissions the permission matrix may turn on for each non-Admin role
  * (docs/architecture/roles-and-access.md: the defaults plus the ones marked "G" = can be granted).
  * Everything else is Admin-only, so nobody can be given power over security settings by accident.

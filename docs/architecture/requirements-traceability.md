@@ -39,7 +39,7 @@ Update the Status column at the end of every stage.
 | DAY-004 | One report per employee per work date; entries; submit needs entry or "no work" statement | 5.1 | P0 | 4 | ✅ (4A, D-48) |
 | DAY-005 | Task-linked or ad-hoc entries | 5.1 | P0 | 4 | ✅ (4A, D-48, D-52) |
 | DAY-006 | Draft/submitted, timestamps, lateness, revisions; edit window; admin correction with reason | 5.1 | P0 | 4 | ✅ (4A, D-49, D-50; Admin correction 4B, D-55) |
-| DAY-007 | Missing computed per expected work date; excused/non-working excluded | 5.1 | P0 | 4 | ✅ (4A own days; 4B team monitor and person days — one shared rule) |
+| DAY-007 | Missing computed per expected work date; excused/non-working excluded | 5.1 | P0 | 4 | ✅ (4A own days; 4B team monitor and person days — one shared rule; 4E finished days saved, R-21) |
 | NOT-001 | Background worker, persistent run records, idempotent scheduling | 5.2 | P0 | 4 | ✅ (4C, D-62: `npm run worker`, `job_executions`, outbox, idempotency keys) |
 | NOT-002 | In-app inbox, unread counts, deep links, mark read, email channel, preferences, templates | 5.2 | P0/P1 | 4 | ✅ (4C in-app; 4D email, templates, personal email choices) |
 | NOT-003 | Delivery failures logged and retried; admin health alerts; no private data in subjects | 5.2 | P0 | 4 | ✅ (4D, D-66, D-68, D-69) |
@@ -131,7 +131,7 @@ Update the Status column at the end of every stage.
 | AC-09 | Missing-report alert; duplicate scheduler run never duplicates | 4 | ✅ (4C tests) |
 | AC-10 | Submitted/exempt/excused/non-working days not counted as missing | 4 | ✅ (4A tests) |
 | AC-11 | Late reports, edits and exceptions keep revision/audit history | 4 | ✅ (4A late flag, revisions, audited exceptions; 4B audited corrections with reasons) |
-| AC-12 | Reports reconcile to source and honor scope on screen and export | 5 | ⬜ |
+| AC-12 | Reports reconcile to source and honor scope on screen and export | 5 | ⬜ (4E: past compliance no longer moves, so the Stage 5 reports can reconcile) |
 | AC-13 | Reset token hashed, single-use, expiring, no account enumeration | 2 | ✅ tested (2B) |
 | AC-14 | Clean MySQL migration + upgrade without data loss; only reference data seeded | 2–5 (+ MySQL 8 check before launch) | ⬜ |
 | AC-15 | Compact, readable, shadowless UI on desktop/tablet/mobile | 2–5 | ⬜ |

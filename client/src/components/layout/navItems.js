@@ -2,6 +2,7 @@ import {
   Activity,
   Bell,
   BellRing,
+  CalendarCheck,
   CalendarCog,
   FolderKanban,
   House,
@@ -46,6 +47,12 @@ export const NAV_SECTIONS = [
     items: [
       { to: '/admin/settings', label: 'Settings', icon: SlidersHorizontal, permission: 'settings.view' },
       { to: '/admin/work-calendar', label: 'Work calendar', icon: CalendarCog, permission: 'work_calendar.configure' },
+      {
+        to: '/admin/finished-days',
+        label: 'Finished days',
+        icon: CalendarCheck,
+        permission: 'daily_reports.recalculate',
+      },
       {
         to: '/admin/notifications/rules',
         label: 'Reminders',

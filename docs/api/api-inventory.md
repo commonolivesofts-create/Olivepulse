@@ -181,3 +181,6 @@ Notifications are created only by the **worker** (`npm run worker`), from outbox
 | GET / PUT | `/admin/work-calendar` | 🔒 | `settings.view` / `work_calendar.configure` | — (D-44, D-45; the first PUT creates the calendar) | spec (✅ 4A) |
 | POST | `/admin/work-calendar/holidays` | 🔒 | `work_calendar.configure` | — | added (4A) |
 | DELETE | `/admin/work-calendar/holidays/:id` | 🔒 | `work_calendar.configure` | — | added (4A) |
+| GET | `/admin/compliance-days` | 🔒 | `daily_reports.recalculate` | — (which finished days are saved, by source, last worker round) | added (4E) |
+| GET | `/admin/compliance-days/recalculate/preview` | 🔒 | `daily_reports.recalculate` | — (`from`, `to`: finished days, at most 366; nothing is saved) | added (4E, D-73) |
+| POST | `/admin/compliance-days/recalculate` | 🔒 | `daily_reports.recalculate` + password confirmation (`X-Reauth-Token`, 15 minutes) | — (`from`, `to`, `reason` required; audited) | added (4E, D-73) |

@@ -117,6 +117,7 @@ Rules enforced by the server (built in 2C):
 | `daily_reports.submit_own` | Draft/submit/edit own report | ✅ | ✅ | ✅ |
 | `daily_reports.view` | Read others' submitted reports (drafts stay private, D-54) | ✅ all | ✅ descendants | ❌ |
 | `daily_reports.correct` | Correct a submitted report with a visible reason (D-55) | ✅ | ❌ (not grantable) | ❌ |
+| `daily_reports.recalculate` | Recalculate saved past days with today's rules (D-73; password confirmation, 15 minutes) | ✅ | ❌ (not grantable) | ❌ |
 | `daily_reports.manage_exceptions` | Excuse work dates (D-51) | ✅ | ❌ (G: own team, never themselves) | ❌ |
 | `daily_reports.view_compliance` | Team monitor and a person's days (D-53, D-56) | ✅ all | ✅ descendants | ❌ |
 

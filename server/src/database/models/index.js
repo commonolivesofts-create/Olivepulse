@@ -14,6 +14,7 @@ import {
   DailyReportEntry,
   DailyReportRevision,
   DailyReportException,
+  DailyComplianceDay,
   initDailyReportModels,
 } from './dailyReports.js';
 import {
@@ -97,6 +98,7 @@ DailyReportEntry.belongsTo(Project, { as: 'project', foreignKey: 'projectId' });
 DailyReportRevision.belongsTo(User, { as: 'actor', foreignKey: 'actorUserId' });
 DailyReportException.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
 DailyReportException.belongsTo(User, { as: 'approvedBy', foreignKey: 'approvedByUserId' });
+DailyComplianceDay.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
 
 // Notifications (Stage 4C)
 Notification.belongsTo(User, { as: 'recipient', foreignKey: 'recipientUserId' });
@@ -118,6 +120,7 @@ export {
   DailyReportEntry,
   DailyReportRevision,
   DailyReportException,
+  DailyComplianceDay,
   NotificationRule,
   Notification,
   NotificationOutbox,

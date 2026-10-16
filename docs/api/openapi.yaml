@@ -1365,6 +1365,47 @@ paths:
       responses:
         '200': { description: Removed; returns the calendar }
 
+  /admin/compliance-days:
+    get:
+      tags: [Settings]
+      summary: Saved finished days — what is saved and the last worker round (D-70, D-72)
+      operationId: savedDaysStatus
+      responses:
+        '200': { description: '{ setup, today, calendarStart, savedFrom, savedThrough, rows, bySource: { AUTO, BACKFILL, LATE_REPORT, EXCUSE, RECALCULATED }, lastRun }' }
+  /admin/compliance-days/recalculate/preview:
+    get:
+      tags: [Settings]
+      summary: What recalculating these dates would change — nothing is saved (D-73)
+      operationId: previewRecalculation
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date }, description: 'Before today; at most 366 days from the first day' }
+      responses:
+        '200': { description: '{ from, to, savedDays, changedDays, people, rulesOnly, transitions: [{ from, to, count }], examples: [{ employee, date, from, to }] }' }
+        '400': { description: VALIDATION_ERROR (range) }
+  /admin/compliance-days/recalculate:
+    post:
+      tags: [Settings]
+      summary: Apply today's rules to saved days (Admin only; reason and password confirmation; audited)
+      operationId: recalculateDays
+      parameters:
+        - { $ref: '#/components/parameters/CsrfHeader' }
+        - { $ref: '#/components/parameters/ReauthHeader' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [from, to, reason]
+              properties:
+                from: { type: string, format: date }
+                to: { type: string, format: date }
+                reason: { type: string, maxLength: 500 }
+      responses:
+        '200': { description: 'Same shape as the preview; message "Recalculated: N days changed for M people."' }
+        '403': { description: FORBIDDEN or REAUTH_REQUIRED }
+
   /daily-reports/team/day:
     get:
       tags: [Daily reports]

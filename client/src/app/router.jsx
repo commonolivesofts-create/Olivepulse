@@ -40,6 +40,7 @@ import { EmailSettingsPage } from '../features/notifications/EmailSettingsPage.j
 import { DeliveryLogPage } from '../features/notifications/DeliveryLogPage.jsx';
 import { EmailChoicesPage } from '../features/notifications/EmailChoicesPage.jsx';
 import { WorkCalendarPage } from '../features/settings/WorkCalendarPage.jsx';
+import { FinishedDaysPage } from '../features/settings/FinishedDaysPage.jsx';
 import { AuditLogPage } from '../features/audit/AuditLogPage.jsx';
 import { SessionsAdminPage } from '../features/admin/SessionsAdminPage.jsx';
 
@@ -119,6 +120,7 @@ export const router = createBrowserRouter([
             { path: 'admin/notifications/rules', element: <NotificationRulesPage /> },
           ]),
           guarded('work_calendar.configure', [{ path: 'admin/work-calendar', element: <WorkCalendarPage /> }]),
+          guarded('daily_reports.recalculate', [{ path: 'admin/finished-days', element: <FinishedDaysPage /> }]),
           guarded('audit.view', [{ path: 'admin/audit', element: <AuditLogPage /> }]),
           guarded('sessions.manage', [{ path: 'admin/sessions', element: <SessionsAdminPage /> }]),
           guarded('system.view_status', [

@@ -9,6 +9,7 @@ Source: requirements 5.1 (DAY-001…007), 5.2 (reminder rules, NOT-001…003), 5
 | **4A — Policy, calendar and my daily report** | Reporting policy settings with change history (DAY-001), the company work calendar (time zone, working weekdays, holidays — D-1), excused days register, which dates are expected (DAY-003, DAY-007, 5.3), Today's report with entries / "no work" / submit (DAY-004, DAY-005), lateness, edit window and revisions (DAY-006, D-3), my history with missing days, home "Today's update" widget | `work_calendars`, `work_calendar_days`, `calendar_holidays`, `daily_reports`, `daily_report_entries`, `daily_report_revisions`, `daily_report_exceptions` |
 | **4B — Team oversight** | Team submission monitor (missing / late / excused / submitted, scoped), managers and Admins reading reports in scope, Admin correction after the edit window with a visible reason (D-3), manager and Admin home compliance widgets | — (uses 4A tables) |
 | **4C — Notifications** | Background worker (separate process), `job_executions` scheduler lock and idempotency (NOT-001), transactional outbox, in-app inbox with unread count and bell (NOT-002), task events (assigned, reassigned, completed, reopened, due soon, overdue — D-35), missing-report reminder and optional escalation (5.3, D-2, D-5), reminder rules screen | `notification_rules`, `notifications`, `notification_outbox`, `job_executions` |
+| **4E — Saved finished days** | Each finished day's result saved by the worker so past compliance never changes with later rule changes (risk R-21); late reports and excuses still update the day; Admin *Recalculate these dates* with preview, reason, password and audit | `daily_compliance_days` |
 | **4D — Email** | SMTP settings stored encrypted in the database, never shown again, with a test email (AUTH-004, D-6); email channel with retries and backoff, delivery monitor, configuration health alerts (NOT-003), templates | `notification_deliveries`, `email_settings` |
 
 Each part ends with a test stop and a commit. Missing-report reminders (4C) can only be correct once 4A defines exactly which dates are expected, which is why 4A comes first.
@@ -21,7 +22,7 @@ All seven tables are in the approved blueprint (tables 21–27); no table or col
 **D-44 · Setting up the work calendar** — nothing is guessed in code (like D-2): no calendar is seeded. The Admin chooses the **time zone, working weekdays and the date reporting starts** once on Administration → Work calendar (the form suggests the browser's time zone and Monday–Friday). Until then, Today's report says "Daily reporting is not set up yet" and the Admin home page shows a reminder.
 
 <a id="d-45"></a>
-**D-45 · One calendar, current rules** — V1 has one company calendar (D-1). Changing the time zone, weekdays or holidays applies to every date, including past ones; submitted reports keep the cutoff and lateness stored when they were submitted. An employee's requirement and active status are also taken as they are now. ("As of that date" history is a future enhancement, as spec 3.2 says for managers.) Reports are never expected before the calendar's start date. **Accepted for now as a known limitation ([R-21](risk-log.md)): decide before the Stage 5 reports whether past compliance must be frozen.**
+**D-45 · One calendar, current rules** — V1 has one company calendar (D-1). Changing the time zone, weekdays or holidays applies to every date, including past ones; submitted reports keep the cutoff and lateness stored when they were submitted. An employee's requirement and active status are also taken as they are now. ("As of that date" history is a future enhancement, as spec 3.2 says for managers.) Reports are never expected before the calendar's start date. **Accepted for now as a known limitation ([R-21](risk-log.md)): decide before the Stage 5 reports whether past compliance must be frozen.** → **Changed in 4E:** finished days are saved and keep their rules ([D-70](#d-70)); today's rules apply only to days that are not finished yet, or through an Admin recalculation ([D-73](#d-73)).
 
 <a id="d-46"></a>
 **D-46 · Reporting policy (DAY-001)** — Administration → Settings holds: the company default (required or not, from Stage 2), the **daily cutoff time** (optional; empty = not set, so no reminders, D-2), a **grace period** (default 0 minutes), the **edit window** in working days after the work date (default 1 = until the end of the next working day, D-3) and whether **time spent is required** (default optional). Every change is audited and shown as the policy's history.
@@ -64,6 +65,29 @@ No table or column was added; 4B reads the 4A tables. The "expected / missing" r
 
 <a id="d-57"></a>
 **D-57 · Home widget for Managers and Admins** — "Team daily updates": submitted today, still due today, missing today and missing in the last 7 days. Every number opens the monitor with the same filter.
+
+## 4E decisions (✅ confirmed 2026-10-16 — risk R-21)
+
+<a id="d-70"></a>
+**D-70 · When a day is saved** — once a day's deadline plus grace has passed (or midnight in the company time zone when no deadline is set), the worker saves one row in `daily_compliance_days` for **every** employee, including inactive people (their days are *Optional*) and people who had not started yet (*Before start*). It runs in every 5-minute round and catches up on missed days after a restart (at most 50,000 rows per round). `worker:once --now` can pretend an earlier time, but never saves a day that has not really finished. Saved: the day kind, required, active, started, the deadline, the result and the linked report. Later changes to the calendar, the policy, someone's requirement or status do **not** change saved days. A **late report** (Missing → Late) or an **excuse added or removed** works the result out again from the saved rules (`source` LATE_REPORT / EXCUSE). Today is never saved.
+
+<a id="d-71"></a>
+**D-71 · Days before 4E** — the first worker run saves every finished day since the calendar start with the rules of that moment. Any day saved more than 48 hours after its deadline (the first run, a long worker stop, a new employee with an earlier hiring date) is marked `BACKFILL`, because its rules may already have changed.
+
+<a id="d-72"></a>
+**D-72 · Screens** — My history, the team monitor, a person's days, the home widgets and the reminders use the saved rules for saved days and today's rules for the rest; they look the same as before. Admins see what is saved on **Administration → Finished days**.
+
+<a id="d-73"></a>
+**D-73 · Recalculate these dates** — Admin only (`daily_reports.recalculate`, never grantable). Choose a range of finished days (at most 366, before today), click *Show what would change* (how many days and people change, from → to, examples; nothing is saved), write a **reason**, then confirm with your **password** — the same confirmation as role changes (D-15), valid for **15 minutes**. The days get today's rules (`source` RECALCULATED). The audit log records the range, the reason, the number of changed days and people, and the changes ("MISSING → NOT_REQUIRED: 9").
+
+<a id="d-74"></a>
+**D-74 · Time-travel tests** — `tests/dailyReports.freeze.test.js` saves days, then exempts and deactivates people, adds a holiday and changes the policy and working days, and checks that the past does not move; late reports and excuses still update the right day; the saved result always matches the screens; recalculation changes exactly what the preview said. All on `olivepulse_test`.
+
+## Who may do what (4E)
+
+| Action | Admin | Manager | Employee |
+|---|---|---|---|
+| See saved days, preview and recalculate (`daily_reports.recalculate`) | ✅ (password confirmation to recalculate) | ❌ (not grantable) | ❌ |
 
 ## 4D decisions (✅ confirmed 2026-10-16)
 

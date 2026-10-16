@@ -15,7 +15,8 @@ What it does, every 30 seconds (`WORKER_INTERVAL_SECONDS` in `server/.env`):
 
 1. sends the waiting events as in-app notifications (task assigned, completed, reopened, commented);
 2. once per **5-minute slot**, checks reminders: tasks due soon, overdue tasks, missing daily updates and — if switched on — the escalation to the manager. Each slot is recorded in `job_executions`;
-3. once a day, deletes job records and sent events older than 30 days (notifications themselves are kept).
+3. once per 5-minute slot, **saves finished days**: for every employee, each day whose deadline (plus grace) has passed is saved with that day's rules and result in `daily_compliance_days` (Stage 4E, risk R-21). The first run saves all days since the calendar start. Saved days no longer change when the calendar, the policy or someone's requirement changes — see Administration → **Finished days**;
+4. once a day, deletes job records and sent events older than 30 days (notifications themselves are kept).
 
 ## Email (Stage 4D)
 
@@ -61,5 +62,15 @@ The time is read as this computer's local time (add `Z` at the end for UTC). Use
 **Tasks:** give a task a due time within the next 24 hours → "Due soon"; a due time in the past → "Overdue" (once per day). Assigning, completing, reopening and commenting create their events at once; the worker sends them on its next round (within 30 seconds, or immediately with `worker:once`).
 
 **The escalation** is off by default (D-5): Administration → **Reminders** → "Missing daily update — tell the manager" → tick *Send this notification* and set the minutes (for example 10). Its manager is told once, that long after the deadline.
+
+## Testing the saved days (Stage 4E)
+
+1. Make sure someone is required to report and has not written their updates for the last few days (the calendar's *Reports are expected from* date must be some days ago).
+2. Save the days as if it were three days ago: `npm run worker:once -- --now 2026-10-13T12:00` (use a date three days before today). Days up to four days ago are now saved — Administration → **Finished days** shows "Saved days … to …".
+3. Exempt that person (Employees → the person → Daily report requirement → Exempt).
+4. Open Daily updates → Team → the person: the saved days still say **Missing**; the newer days that are not saved yet say **Optional**.
+5. To correct it on purpose: Finished days → choose the dates → *Show what would change* → write a reason → *Recalculate* → your password.
+
+The worker never saves a day that has not really finished, even with `--now` in the future.
 
 **Tests:** `npm test` checks all of this without a worker or a clock: the tests call the same functions with a chosen time, against `olivepulse_test`.

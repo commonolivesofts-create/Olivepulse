@@ -140,7 +140,8 @@ function CalendarForm({ calendar, onSaved }) {
           </fieldset>
           {calendar && (
             <p className="text-[13px] text-ink-muted">
-              Changes apply to all dates, also past ones. Reports already submitted keep their deadline and late flag.
+              Changes apply to today and the days ahead. Finished days are saved and keep their result; to apply a
+              change to them, use Finished days → Recalculate these dates.
             </p>
           )}
           <div>

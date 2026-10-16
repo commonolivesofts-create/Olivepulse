@@ -4,6 +4,7 @@ import { AppError } from '../../utils/AppError.js';
 import { recordAudit } from '../../services/audit.service.js';
 import { getEmployeeScope } from '../../services/scope.service.js';
 import { datesBetween, daysBetween } from '../../utils/workTime.js';
+import { refreshSavedDays } from './freeze.service.js';
 import { getCalendar } from './policy.service.js';
 import { isWorkingDay } from './workdays.js';
 
@@ -116,6 +117,8 @@ export async function addExceptions(auth, { employeeId, from, to, reasonCode, no
       },
       transaction,
     );
+    // Saved past days that are now excused (D-70).
+    await refreshSavedDays({ employeeId, dates, source: 'EXCUSE', transaction });
     return dates.length;
   });
   return { created, skipped: workingDays.length - created, workingDays: workingDays.length };
@@ -140,5 +143,6 @@ export async function removeException(auth, id, req) {
       },
       transaction,
     );
+    await refreshSavedDays({ employeeId: row.employeeId, dates: [row.workDate], source: 'EXCUSE', transaction });
   });
 }

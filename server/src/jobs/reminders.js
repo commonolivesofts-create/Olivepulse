@@ -129,7 +129,10 @@ async function dailyReports({ now, missingRule, escalationRule }) {
     const ctx = employeeContext(calendar, policy, employee);
     const own = records.get(Number(employee.id));
     for (const date of [first, addDays(first, 1), today]) {
-      const day = dayInfo(ctx, date, own.reports.get(date), own.exceptions.get(date), { now });
+      const day = dayInfo(ctx, date, own.reports.get(date), own.exceptions.get(date), {
+        now,
+        frozen: own.frozen.get(date),
+      });
       if (day.state !== 'MISSING') continue;
       const nice = formatWorkDate(date);
 

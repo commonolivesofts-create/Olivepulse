@@ -11,6 +11,7 @@ import * as dailyReportingCatalogSeeder from '../src/database/seeders/2026101619
 import * as oversightCatalogSeeder from '../src/database/seeders/20261016210100-daily-report-oversight-catalog.js';
 import * as notificationsCatalogSeeder from '../src/database/seeders/20261016230100-notifications-catalog.js';
 import * as emailCatalogSeeder from '../src/database/seeders/20261016235100-email-catalog.js';
+import * as freezeCatalogSeeder from '../src/database/seeders/20261017090100-compliance-freeze-catalog.js';
 import * as policySettingsSeeder from '../src/database/seeders/20261016190200-reporting-policy-settings.js';
 import * as systemSettingsSeeder from '../src/database/seeders/20261015140100-system-settings.js';
 
@@ -27,6 +28,7 @@ const DATA_TABLES = [
   'notifications',
   'notification_outbox',
   'job_executions',
+  'daily_compliance_days',
   'daily_report_revisions',
   'daily_report_entries',
   'daily_reports',
@@ -67,6 +69,7 @@ export async function resetData() {
   await commentsCatalogSeeder.up(sequelize.getQueryInterface());
   await dailyReportingCatalogSeeder.up(sequelize.getQueryInterface());
   await oversightCatalogSeeder.up(sequelize.getQueryInterface());
+  await freezeCatalogSeeder.up(sequelize.getQueryInterface());
   // Tests may change reminder rules: put the defaults back.
   await sequelize.query('DELETE FROM notification_rules');
   await notificationsCatalogSeeder.up(sequelize.getQueryInterface());

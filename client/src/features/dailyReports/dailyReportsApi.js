@@ -1,4 +1,5 @@
 import { apiRequest } from '../../services/apiClient.js';
+import { reauthHeader } from '../auth/reauthStore.js';
 
 const toQuery = (params) => {
   const search = new URLSearchParams();
@@ -39,3 +40,10 @@ export const fetchPersonDays = (employeeId, params, signal) =>
   apiRequest(`/daily-reports/people/${employeeId}/days${toQuery(params)}`, { signal });
 export const fetchAuthorTaskOptions = (id, signal) => apiRequest(`/daily-reports/${id}/task-options`, { signal });
 export const correctReport = (id, body) => apiRequest(`/daily-reports/${id}/correct`, { method: 'PATCH', body });
+
+// Saved finished days (4E, D-72, D-73) — Admin only
+export const fetchSavedDays = (signal) => apiRequest('/admin/compliance-days', { signal });
+export const previewRecalculation = (params, signal) =>
+  apiRequest(`/admin/compliance-days/recalculate/preview${toQuery(params)}`, { signal });
+export const recalculateDays = (body, reauthToken) =>
+  apiRequest('/admin/compliance-days/recalculate', { method: 'POST', body, headers: reauthHeader(reauthToken) });

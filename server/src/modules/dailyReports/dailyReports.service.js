@@ -1,6 +1,7 @@
 import { UniqueConstraintError } from 'sequelize';
 import {
   sequelize,
+  DailyComplianceDay,
   DailyReport,
   DailyReportEntry,
   DailyReportException,
@@ -21,6 +22,7 @@ import { findTaskPage, isTaskVisible, loadTasks } from '../tasks/tasks.repositor
 import { getCalendar, getPolicy } from './policy.service.js';
 import { cutoffFor, editWindowEnd } from './workdays.js';
 import { dayInfo, daysOf, employeeContext, loadDayRecords, summarize } from './compliance.js';
+import { refreshSavedDays } from './freeze.service.js';
 import { overseenIds } from './team.service.js';
 
 const HISTORY_DAYS = 30;
@@ -142,9 +144,10 @@ function presentReport(report) {
 
 /** One day for the Today / backfill screen: its state, the report (if any) and what may be done. */
 async function buildDay(auth, ctx, date) {
-  const [report, exception] = await Promise.all([
+  const [report, exception, frozen] = await Promise.all([
     loadReport({ employeeId: auth.employee.id, workDate: date }),
     DailyReportException.findOne({ where: { employeeId: auth.employee.id, workDate: date } }),
+    DailyComplianceDay.findOne({ where: { employeeId: auth.employee.id, workDate: date } }),
   ]);
   const now = new Date();
   const submitted = report?.status === 'SUBMITTED';
@@ -153,7 +156,7 @@ async function buildDay(auth, ctx, date) {
   return {
     setup: true,
     today: ctx.today,
-    ...dayInfo(ctx, date, report, exception, { now }),
+    ...dayInfo(ctx, date, report, exception, { now, frozen }),
     report: report ? presentReport(report) : null,
     cutoffAt: cutoffFor(ctx.policy, ctx.calendar, date),
     editUntil,
@@ -388,6 +391,8 @@ export async function saveMyDay(auth, date, input, { submit }, req) {
           },
           transaction,
         );
+        // A report for a day that is already saved (written late): Missing becomes Late (D-70).
+        await refreshSavedDays({ employeeId: auth.employee.id, dates: [date], source: 'LATE_REPORT', transaction });
         return;
       }
 

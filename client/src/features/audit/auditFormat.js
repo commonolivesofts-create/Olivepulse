@@ -58,6 +58,7 @@ const ACTION_LABELS = {
   HOLIDAY_REMOVED: 'Holiday removed',
   DAYS_EXCUSED: 'Days excused',
   EXCUSED_DAY_REMOVED: 'Excused day removed',
+  COMPLIANCE_RECALCULATED: 'Finished days recalculated',
 };
 
 const FAILURE_ACTIONS = new Set(['LOGIN_FAILED', 'REAUTH_FAILED', 'INVITATION_FAILED', 'EMAIL_TEST_FAILED']);
@@ -74,6 +75,7 @@ const SECURITY_ACTIONS = new Set([
   'WORK_CALENDAR_CHANGED',
   'DAILY_REPORT_CORRECTED',
   'EMAIL_SETTINGS_CHANGED',
+  'COMPLIANCE_RECALCULATED',
 ]);
 
 export function actionLabel(action) {

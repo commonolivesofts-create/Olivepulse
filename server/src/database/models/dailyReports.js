@@ -8,6 +8,18 @@ export const WORK_TYPES = ['TASK', 'PROJECT', 'MEETING', 'SUPPORT', 'ADMIN', 'LE
 export const EXCUSE_REASONS = ['LEAVE', 'SICK', 'BUSINESS_TRIP', 'TRAINING', 'OTHER'];
 export const MAX_DAY_MINUTES = 1440;
 export const MAX_ENTRIES = 50;
+/** Saved results of finished days (Stage 4E, D-70). DUE and FUTURE never happen: only finished days are saved. */
+export const FROZEN_STATES = [
+  'SUBMITTED',
+  'SUBMITTED_LATE',
+  'MISSING',
+  'EXCUSED',
+  'NON_WORKING',
+  'NOT_REQUIRED',
+  'BEFORE_START',
+];
+/** Why a saved day looks the way it does (D-70, D-71, D-73). */
+export const FROZEN_SOURCES = ['AUTO', 'BACKFILL', 'LATE_REPORT', 'EXCUSE', 'RECALCULATED'];
 
 export class WorkCalendar extends Model {}
 export class WorkCalendarDay extends Model {}
@@ -16,6 +28,7 @@ export class DailyReport extends Model {}
 export class DailyReportEntry extends Model {}
 export class DailyReportRevision extends Model {}
 export class DailyReportException extends Model {}
+export class DailyComplianceDay extends Model {}
 
 /** @param {import('sequelize').Sequelize} sequelize */
 export function initDailyReportModels(sequelize) {
@@ -111,5 +124,24 @@ export function initDailyReportModels(sequelize) {
       approvedByUserId: fk(),
     },
     { sequelize, tableName: 'daily_report_exceptions', modelName: 'DailyReportException' },
+  );
+
+  DailyComplianceDay.init(
+    {
+      id,
+      employeeId: fk(),
+      workDate: { type: DataTypes.DATEONLY, allowNull: false },
+      dayKind: { type: DataTypes.STRING(10), allowNull: false },
+      wasRequired: { type: DataTypes.BOOLEAN, allowNull: false },
+      wasActive: { type: DataTypes.BOOLEAN, allowNull: false },
+      hadStarted: { type: DataTypes.BOOLEAN, allowNull: false },
+      cutoffAt: { type: DataTypes.DATE(3), allowNull: false },
+      state: { type: DataTypes.STRING(20), allowNull: false },
+      expected: { type: DataTypes.BOOLEAN, allowNull: false },
+      dailyReportId: fk(true),
+      source: { type: DataTypes.STRING(16), allowNull: false },
+      frozenAt: { type: DataTypes.DATE(3), allowNull: false },
+    },
+    { sequelize, tableName: 'daily_compliance_days', modelName: 'DailyComplianceDay' },
   );
 }

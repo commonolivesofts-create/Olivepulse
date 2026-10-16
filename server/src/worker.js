@@ -5,7 +5,8 @@
  *   1. sends queued events from the outbox as in-app notifications (task assigned, completed, …);
  *   2. once per 5-minute slot, checks reminders (due soon, overdue, missing daily updates, escalation);
  *   3. sends emails for new notifications (with retries), and warns Admins in the app when email keeps failing;
- *   4. once per day, removes old job records.
+ *   4. once per 5-minute slot, saves the result of finished days for every employee (compliance freeze, R-21);
+ *   5. once per day, removes old job records.
  * It never needs a browser to be open (NOT-001). Several workers can run at once without duplicates.
  *
  * Options:
@@ -19,6 +20,7 @@ import { env } from './config/env.js';
 import { sequelize } from './database/index.js';
 import { alertAdminsIfEmailFailing, sendPendingEmails } from './jobs/emailSender.js';
 import { dispatchOutbox } from './jobs/outboxDispatcher.js';
+import { freezeFinishedDays } from './modules/dailyReports/freeze.service.js';
 import { runReminders } from './jobs/reminders.js';
 import { housekeeping, runOnce, slotStart } from './jobs/scheduler.js';
 import { logger } from './utils/logger.js';
@@ -42,12 +44,17 @@ export async function tick({ now = new Date(), manual = false } = {}) {
   const slot = slotStart(now, REMINDER_SLOT_MINUTES);
   const key = manual ? `REMINDERS:manual:${new Date().toISOString()}` : `REMINDERS:${slot.toISOString()}`;
   const reminders = await runOnce('REMINDERS', key, manual ? now : slot, () => runReminders({ now }));
+  // Finished days are saved after the reminders, so "missing" reminders still see the day first.
+  const freezeKey = manual
+    ? `COMPLIANCE_FREEZE:manual:${new Date().toISOString()}`
+    : `COMPLIANCE_FREEZE:${slot.toISOString()}`;
+  const frozen = await runOnce('COMPLIANCE_FREEZE', freezeKey, manual ? now : slot, () => freezeFinishedDays({ now }));
   const day = now.toISOString().slice(0, 10);
   await runOnce('HOUSEKEEPING', `HOUSEKEEPING:${day}`, new Date(`${day}T00:00:00Z`), () => housekeeping(now));
   // Emails always use the real time (only reminder checks can pretend, with --now).
   const emails = await sendPendingEmails({ now: new Date() });
   await alertAdminsIfEmailFailing({ now: new Date() });
-  return { sent, reminders, emails };
+  return { sent, reminders, frozen, emails };
 }
 
 async function main() {
@@ -73,6 +80,7 @@ async function main() {
       if (
         result.sent.events ||
         emailed ||
+        result.frozen.detail?.saved ||
         (result.reminders.detail && Object.values(result.reminders.detail).some(Boolean))
       ) {
         logger.info({ result }, 'Worker round');
