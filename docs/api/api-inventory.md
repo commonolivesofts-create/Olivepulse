@@ -97,18 +97,22 @@ Scope rule (D-27): Admin all; everyone else sees projects **owned by or includin
 | PATCH | `/projects/:id/members/:employeeId` | 🔒 | `projects.manage_members` | ALL / owner (Lead / Member; owner stays Lead) | added (3A) |
 | DELETE | `/projects/:id/members/:employeeId` | 🔒 | `projects.manage_members` | ALL / owner (not the owner) | added |
 
-## Tasks — Stage 3
+## Tasks — Stage 3 (✅ 3B built, except comments → 3C and attachments → P1)
+
+Scope rule (D-30): Admin all; everyone else tasks assigned to or created by anyone in their scope, plus all tasks of projects they belong to. Out-of-scope IDs → 404. Every change sends `rowVersion`; a stale one → 409 `TASK_CHANGED`. Closed tasks → 409 `TASK_CLOSED`. A status move not in D-8 → 409 `INVALID_TRANSITION`; not your move → 403.
 
 | Method | Path | Auth | Permission | Scope | Source |
 |---|---|---|---|---|---|
-| GET | `/tasks` | 🔒 | `tasks.view` | ALL / TREE / SELF (+ MEMBER per D-10) | spec |
-| GET | `/tasks/:id` | 🔒 | `tasks.view` | same | spec |
+| GET | `/tasks` | 🔒 | `tasks.view` | D-30 (`view` = all · mine · team; filters `q`, `status` = open (default) · closed · all · one status, `priority`, `projectId` (or `none`), `assigneeId`, `creatorId`, `due` = overdue · next7 · none, `dueFrom`, `dueTo`, `createdFrom`, `createdTo`, `sort`, `order`, `page`, `limit`) | spec |
+| GET | `/tasks/assignee-options` | 🔒 | `tasks.view` | matrix 3.3 ∩ project members (`projectId`) | added (3B) |
+| GET | `/tasks/project-options` | 🔒 | `tasks.view` | visible and not archived (D-33) | added (3B) |
+| GET | `/tasks/:id` | 🔒 | `tasks.view` | same; includes `can` (update, assign, allowed status moves) | spec |
 | POST | `/tasks` | 🔒 | `tasks.create` (+ `tasks.assign` for others) | assignment matrix | spec |
 | PATCH | `/tasks/:id` | 🔒 | `tasks.update` | scoped; `row_version` required | spec |
 | POST | `/tasks/:id/assign` | 🔒 | `tasks.assign` | assignment matrix | added |
 | POST | `/tasks/:id/transition` | 🔒 | `tasks.transition` | scoped; transition rules (D-8) | spec |
-| GET | `/tasks/:id/activity` | 🔒 | `tasks.view` | scoped | added |
-| POST | `/tasks/:id/comments` | 🔒 | `tasks.comment` | scoped | spec |
+| GET | `/tasks/:id/activity` | 🔒 | `tasks.view` | scoped (created, edits, assignments, status moves; comments in 3C) | added |
+| POST | `/tasks/:id/comments` (3C) | 🔒 | `tasks.comment` | scoped | spec |
 | POST | `/tasks/:id/attachments` (P1) | 🔒 | `tasks.attach` | scoped | added |
 | GET | `/tasks/:id/attachments/:attId` (P1) | 🔒 | `tasks.view` | scoped; signed download | added |
 

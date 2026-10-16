@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { AuditLog } from '../src/database/models/index.js';
-import { STAGE_2_ROLE_GRANTS, STAGE_3A_ROLE_GRANTS } from '../src/database/accessCatalog.js';
+import { STAGE_2_ROLE_GRANTS, STAGE_3A_ROLE_GRANTS, STAGE_3B_ROLE_GRANTS } from '../src/database/accessCatalog.js';
 import { ORIGIN, PASSWORD, buildApp, createPerson, newAgent, resetData, signIn } from './helpers.js';
 
 const app = buildApp();
@@ -131,7 +131,7 @@ describe('GET /api/v1/auth/me', () => {
     expect(res.status).toBe(200);
     expect(res.body.data.employee.manager).toEqual({ id: Number(manager.id), displayName: manager.displayName });
     expect(res.body.data.permissions).toEqual(
-      [...STAGE_2_ROLE_GRANTS.EMPLOYEE, ...STAGE_3A_ROLE_GRANTS.EMPLOYEE].sort(),
+      [...STAGE_2_ROLE_GRANTS.EMPLOYEE, ...STAGE_3A_ROLE_GRANTS.EMPLOYEE, ...STAGE_3B_ROLE_GRANTS.EMPLOYEE].sort(),
     );
   });
 });

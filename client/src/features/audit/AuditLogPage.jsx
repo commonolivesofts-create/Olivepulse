@@ -113,9 +113,9 @@ export function AuditLogPage() {
           )}
         </div>
 
-        {searchParams.get('resourceType') === 'project' && (
+        {['project', 'task'].includes(searchParams.get('resourceType')) && (
           <p className="border-b border-line bg-info-soft/50 px-4 py-2 text-[13px]">
-            Showing one project's history only.
+            Showing one {searchParams.get('resourceType')}'s history only.
           </p>
         )}
         {searchParams.get('employeeId') && (
@@ -165,7 +165,14 @@ export function AuditLogPage() {
                       <Badge tone={actionTone(entry.action)}>{actionLabel(entry.action)}</Badge>
                     </Td>
                     <Td>
-                      {entry.resource.projectId ? (
+                      {entry.resource.taskId ? (
+                        <Link
+                          to={`/tasks/${entry.resource.taskId}`}
+                          className="font-medium text-ink hover:text-primary hover:underline"
+                        >
+                          {entry.resource.label}
+                        </Link>
+                      ) : entry.resource.projectId ? (
                         <Link
                           to={`/projects/${entry.resource.projectId}`}
                           className="font-medium text-ink hover:text-primary hover:underline"

@@ -5,6 +5,7 @@ import { Role, UserRole, AccessModule, Resource, Permission, RolePermission, ini
 import { AuthSession, PasswordResetToken, EmailVerificationToken, initAuthModels } from './auth.js';
 import { AuditLog, SystemSetting, initSystemModels } from './system.js';
 import { Project, ProjectMember, initProjectModels } from './projects.js';
+import { Task, TaskStatusHistory, TaskAssignmentHistory, initTaskModels } from './tasks.js';
 
 initEmployee(sequelize);
 initUser(sequelize);
@@ -12,6 +13,7 @@ initAccessModels(sequelize);
 initAuthModels(sequelize);
 initSystemModels(sequelize);
 initProjectModels(sequelize);
+initTaskModels(sequelize);
 
 // Reporting tree
 Employee.belongsTo(Employee, { as: 'manager', foreignKey: 'managerEmployeeId' });
@@ -53,10 +55,20 @@ Project.hasMany(ProjectMember, { as: 'members', foreignKey: 'projectId' });
 ProjectMember.belongsTo(Project, { as: 'project', foreignKey: 'projectId' });
 ProjectMember.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
 
+// Tasks (Stage 3B)
+Task.belongsTo(Project, { as: 'project', foreignKey: 'projectId' });
+Task.belongsTo(Employee, { as: 'assignee', foreignKey: 'assigneeEmployeeId' });
+Task.belongsTo(User, { as: 'creator', foreignKey: 'creatorUserId' });
+Task.hasMany(TaskStatusHistory, { as: 'statusHistory', foreignKey: 'taskId' });
+Task.hasMany(TaskAssignmentHistory, { as: 'assignmentHistory', foreignKey: 'taskId' });
+
 export {
   sequelize,
   Project,
   ProjectMember,
+  Task,
+  TaskStatusHistory,
+  TaskAssignmentHistory,
   Employee,
   User,
   Role,

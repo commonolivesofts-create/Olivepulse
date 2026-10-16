@@ -39,7 +39,7 @@ Source: requirements Section 9 (33 tables), master prompt "Normalized MySQL desi
 | 12 | `audit_logs` | `actor_user_id` NULL, `action`, `resource_type`, `resource_id`, `old_value_json`, `new_value_json`, `reason`, `request_id`, `created_at` | user 1–N (append-only) |
 | 13 | `system_settings` | `setting_key` PK, `value_json`, `changed_by_user_id` NULL, `updated_at` | Created in Stage 2 so the effective daily-report requirement can be shown; filled out in Stage 4 |
 
-### Projects and tasks — Stage 3 (projects and project_members built in 3A — migration `20261016110000-create-projects.js`)
+### Projects and tasks — Stage 3 (projects and project_members built in 3A — migration `20261016110000-create-projects.js`; tasks, task_status_history and task_assignment_history built in 3B exactly as listed — migration `20261016150000-create-tasks.js`)
 
 | # | Table | Key columns | Relationships |
 |---|---|---|---|

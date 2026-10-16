@@ -121,6 +121,39 @@ export const STAGE_3A_ROLE_GRANTS = {
 };
 
 /**
+ * Stage 3B: tasks (docs/architecture/stage-3-plan.md). Seeded by …-tasks-catalog.js.
+ * Comments come in 3C and attachments (P1) later, each with its own seeder.
+ */
+export const STAGE_3B_MODULES = [
+  {
+    code: 'tasks',
+    title: 'Tasks',
+    sortOrder: 30,
+    resources: [
+      {
+        code: 'tasks',
+        type: 'PAGE',
+        label: 'Tasks',
+        actions: {
+          view: 'View tasks in scope',
+          create: 'Create a task',
+          update: 'Edit task details',
+          assign: 'Choose or change the assignee (Managers: self and team; Employees: self only)',
+          transition: 'Change task status',
+        },
+      },
+    ],
+  },
+];
+
+/** Default grants for Stage 3B. Who may act on which task (creator, assignee, manager) is enforced in the service. */
+export const STAGE_3B_ROLE_GRANTS = {
+  MANAGER: ['tasks.view', 'tasks.create', 'tasks.update', 'tasks.assign', 'tasks.transition'],
+  // tasks.assign is "self only" for Employees (assignment matrix, Section 3.3).
+  EMPLOYEE: ['tasks.view', 'tasks.create', 'tasks.update', 'tasks.assign', 'tasks.transition'],
+};
+
+/**
  * Which permissions the permission matrix may turn on for each non-Admin role
  * (docs/architecture/roles-and-access.md: the defaults plus the ones marked "G" = can be granted).
  * Everything else is Admin-only, so nobody can be given power over security settings by accident.
@@ -134,8 +167,9 @@ export const GRANTABLE = {
     'employees.set_report_policy',
     ...STAGE_3A_ROLE_GRANTS.MANAGER,
     'projects.create', // D-4: off by default, Admin may grant it
+    ...STAGE_3B_ROLE_GRANTS.MANAGER,
   ],
-  EMPLOYEE: [...STAGE_2_ROLE_GRANTS.EMPLOYEE, ...STAGE_3A_ROLE_GRANTS.EMPLOYEE],
+  EMPLOYEE: [...STAGE_2_ROLE_GRANTS.EMPLOYEE, ...STAGE_3A_ROLE_GRANTS.EMPLOYEE, ...STAGE_3B_ROLE_GRANTS.EMPLOYEE],
 };
 
 /** Admin permissions that can never be removed, so the permission matrix cannot lock everyone out (risk R-04). */

@@ -102,12 +102,12 @@ Rules enforced by the server (built in 2C):
 
 | Permission | Meaning | Admin | Manager | Employee |
 |---|---|---|---|---|
-| `tasks.view` | View tasks | ✅ all | ✅ created by / assigned to self + descendants; project tasks per D-10 | ✅ created by / assigned to self; project tasks per D-10 |
+| `tasks.view` | View tasks | ✅ all | ✅ created by / assigned to self + descendants; all tasks of projects they belong to (D-10, D-30) | ✅ created by / assigned to self; all tasks of projects they belong to (D-10, D-30) |
 | `tasks.create` | Create task | ✅ | ✅ | ✅ (assignee = self) |
-| `tasks.update` | Edit task fields | ✅ | ✅ in scope | ✅ own / assigned |
+| `tasks.update` | Edit task fields (open tasks only, D-32) | ✅ | ✅ creator, assignee or assignee's manager (D-31) | ✅ creator or assignee |
 | `tasks.assign` | Choose / change assignee | ✅ anyone | ✅ self + descendants | S |
-| `tasks.transition` | Change status | ✅ | ✅ in scope | ✅ assigned to self |
-| `tasks.comment` | Comment | ✅ | ✅ in scope | ✅ visible tasks |
+| `tasks.transition` | Change status (moves per D-8, D-37) | ✅ | ✅ as assignee, creator or manager of the assignee | ✅ as assignee or creator |
+| `tasks.comment` | Comment (seeded in 3C) | ✅ | ✅ in scope | ✅ visible tasks |
 | `tasks.attach` | Upload attachments (P1) | ✅ | ✅ in scope | ✅ visible tasks |
 
 ### Module: Daily reports (Stage 4)

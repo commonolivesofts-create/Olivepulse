@@ -73,7 +73,7 @@ Reporting-requirement controls (INHERIT / REQUIRED / EXEMPT with the effective r
 | Members | `/projects/:id/members` | scoped (edit: A, owner) | `projects.manage_members` |
 | Project tasks | `/projects/:id/tasks` | scoped | `tasks.view` |
 
-### Tasks — Stage 3
+### Tasks — Stage 3 (✅ lists, new, detail and edit built in 3B; board in 3C)
 
 | Page | URL | Access | Perm |
 |---|---|---|---|

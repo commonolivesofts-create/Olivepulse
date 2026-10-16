@@ -1,0 +1,148 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import { requirePermission } from '../../middleware/authenticate.js';
+import { validate } from '../../middleware/validate.js';
+import { sendSuccess } from '../../utils/response.js';
+import { PRIORITIES } from '../../database/models/projects.js';
+import { MAX_ESTIMATED_MINUTES, TASK_STATUSES } from '../../database/models/tasks.js';
+import * as service from './tasks.service.js';
+
+const id = z.coerce.number().int().positive();
+const emptyToNull = (schema) =>
+  schema
+    .nullable()
+    .optional()
+    .or(z.literal('').transform(() => null));
+const date = emptyToNull(z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use the format YYYY-MM-DD.'));
+const instant = z.iso.datetime({ offset: true, message: 'Use a full date and time.' });
+const rowVersion = z.coerce.number({ message: 'Reload the task and try again.' }).int().positive();
+const fields = {
+  title: z.string().trim().min(1, 'Enter a task title.').max(200, 'Use at most 200 characters.'),
+  description: z
+    .string()
+    .max(10000, 'Use at most 10000 characters.')
+    .transform((value) => (value.trim() === '' ? null : value))
+    .nullable()
+    .optional(),
+  projectId: id.nullable().optional(),
+  assigneeEmployeeId: id,
+  priority: z.enum(PRIORITIES, { message: 'Choose a priority.' }),
+  startOn: date,
+  dueAt: emptyToNull(instant),
+  estimatedMinutes: z.coerce
+    .number({ message: 'Enter a number of minutes.' })
+    .int('Use whole minutes.')
+    .min(0, 'Use 0 or more minutes.')
+    .max(MAX_ESTIMATED_MINUTES, `Use at most ${MAX_ESTIMATED_MINUTES} minutes.`)
+    .nullable()
+    .optional(),
+};
+
+const listSchema = {
+  query: z.object({
+    view: z.enum(['all', 'mine', 'team']).default('all'),
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(100).default(20),
+    q: z.string().trim().max(100).optional(),
+    status: z.enum([...TASK_STATUSES, 'open', 'closed', 'all']).default('open'),
+    priority: z.enum(PRIORITIES).optional(),
+    projectId: z.union([z.literal('none'), id]).optional(),
+    assigneeId: id.optional(),
+    creatorId: id.optional(),
+    due: z.enum(['overdue', 'next7', 'none']).optional(),
+    dueFrom: instant.optional(),
+    dueTo: instant.optional(),
+    createdFrom: instant.optional(),
+    createdTo: instant.optional(),
+    sort: z.enum(['dueAt', 'createdAt', 'updatedAt', 'priority', 'title', 'taskNo']).default('dueAt'),
+    order: z.enum(['asc', 'desc']).default('asc'),
+  }),
+};
+const createSchema = {
+  body: z
+    .object({ ...fields, assigneeEmployeeId: id.optional() })
+    .partial({ priority: true })
+    .strict(),
+};
+const { assigneeEmployeeId: _assignee, ...editable } = fields;
+const updateSchema = {
+  params: z.object({ id }),
+  body: z.object(editable).partial().extend({ rowVersion }).strict(),
+};
+const assignSchema = { params: z.object({ id }), body: z.object({ assigneeEmployeeId: id, rowVersion }).strict() };
+const transitionSchema = {
+  params: z.object({ id }),
+  body: z
+    .object({
+      toStatus: z.enum(TASK_STATUSES, { message: 'Choose a status.' }),
+      reason: z
+        .string()
+        .trim()
+        .max(1000, 'Use at most 1000 characters.')
+        .optional()
+        .transform((value) => value || undefined),
+      rowVersion,
+    })
+    .strict(),
+};
+const idParams = { params: z.object({ id }) };
+const assigneeOptionsSchema = { query: z.object({ projectId: id.optional() }) };
+
+/** /tasks routes (Stage 3B). Permissions here; scope, matrix and workflow rules in the service. */
+export function createTasksRouter() {
+  const router = Router();
+  const v = (req) => req.validated;
+
+  router.get('/tasks', requirePermission('tasks.view'), validate(listSchema), async (req, res) => {
+    const { items, meta } = await service.listTasks(req.auth, v(req).query);
+    sendSuccess(res, { data: items, meta });
+  });
+
+  router.get(
+    '/tasks/assignee-options',
+    requirePermission('tasks.view'),
+    validate(assigneeOptionsSchema),
+    async (req, res) => {
+      sendSuccess(res, { data: await service.getAssigneeOptions(req.auth, v(req).query) });
+    },
+  );
+
+  router.get('/tasks/project-options', requirePermission('tasks.view'), async (req, res) => {
+    sendSuccess(res, { data: await service.getProjectOptions(req.auth) });
+  });
+
+  router.get('/tasks/:id', requirePermission('tasks.view'), validate(idParams), async (req, res) => {
+    sendSuccess(res, { data: await service.getTask(req.auth, v(req).params.id) });
+  });
+
+  router.get('/tasks/:id/activity', requirePermission('tasks.view'), validate(idParams), async (req, res) => {
+    sendSuccess(res, { data: await service.getActivity(req.auth, v(req).params.id) });
+  });
+
+  router.post('/tasks', requirePermission('tasks.create'), validate(createSchema), async (req, res) => {
+    const data = await service.createTask(req.auth, v(req).body, req);
+    sendSuccess(res, { status: 201, data, message: 'Task created.' });
+  });
+
+  router.patch('/tasks/:id', requirePermission('tasks.update'), validate(updateSchema), async (req, res) => {
+    const data = await service.updateTask(req.auth, v(req).params.id, v(req).body, req);
+    sendSuccess(res, { data, message: 'Task saved.' });
+  });
+
+  router.post('/tasks/:id/assign', requirePermission('tasks.assign'), validate(assignSchema), async (req, res) => {
+    const data = await service.assignTask(req.auth, v(req).params.id, v(req).body, req);
+    sendSuccess(res, { data, message: `Task assigned to ${data.assignee.displayName}.` });
+  });
+
+  router.post(
+    '/tasks/:id/transition',
+    requirePermission('tasks.transition'),
+    validate(transitionSchema),
+    async (req, res) => {
+      const data = await service.transitionTask(req.auth, v(req).params.id, v(req).body, req);
+      sendSuccess(res, { data, message: 'Status changed.' });
+    },
+  );
+
+  return router;
+}

@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { Tabs } from '../../components/ui/Tabs.jsx';
+import { formatMinutes, fromDueAt, moveLabel, taskStatus, toDueAt } from './taskLabels.js';
+
+describe('task labels (TSK-003, D-8)', () => {
+  it('names statuses and status moves', () => {
+    expect(taskStatus('BLOCKED')).toMatchObject({ label: 'Blocked', tone: 'danger' });
+    expect(moveLabel('TODO', 'IN_PROGRESS')).toBe('Start');
+    expect(moveLabel('BLOCKED', 'IN_PROGRESS')).toBe('Resume');
+    expect(moveLabel('COMPLETED', 'IN_PROGRESS')).toBe('Reopen');
+    expect(moveLabel('CANCELLED', 'TODO')).toBe('Restore');
+    expect(moveLabel('IN_PROGRESS', 'IN_REVIEW')).toBe('Send for review');
+    expect(moveLabel('BLOCKED', 'CANCELLED')).toBe('Cancel task'); // D-36
+  });
+
+  it('formats estimates', () => {
+    expect(formatMinutes(45)).toBe('45 min');
+    expect(formatMinutes(90)).toBe('1 h 30 min');
+    expect(formatMinutes(120)).toBe('2 h');
+    expect(formatMinutes(null)).toBe('—');
+  });
+});
+
+describe('due date and time (D-34)', () => {
+  it('uses the end of the day when no time is given, and reads it back the same way', () => {
+    const endOfDay = toDueAt('2026-11-20', '');
+    const local = new Date(endOfDay);
+    expect([local.getFullYear(), local.getMonth(), local.getDate(), local.getHours(), local.getMinutes()]).toEqual([
+      2026, 10, 20, 23, 59,
+    ]);
+    expect(fromDueAt(endOfDay)).toEqual({ date: '2026-11-20', time: '' });
+  });
+
+  it('keeps a chosen time and handles an empty date', () => {
+    expect(fromDueAt(toDueAt('2026-11-20', '14:30'))).toEqual({ date: '2026-11-20', time: '14:30' });
+    expect(toDueAt('', '14:30')).toBeNull();
+    expect(fromDueAt(null)).toEqual({ date: '', time: '' });
+  });
+});
+
+describe('Tabs', () => {
+  it('marks the tab of the current page', () => {
+    render(
+      <MemoryRouter initialEntries={['/tasks/team']}>
+        <Tabs
+          label="Task lists"
+          items={[
+            { to: '/tasks/mine', label: 'My tasks' },
+            { to: '/tasks/team', label: 'Team tasks' },
+            { to: '/tasks', label: 'All tasks' },
+          ]}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('navigation', { name: 'Task lists' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Team tasks' })).toHaveAttribute('aria-current', 'page');
+    // "All tasks" (/tasks) is not active on /tasks/team: tabs match the exact URL.
+    expect(screen.getByRole('link', { name: 'All tasks' })).not.toHaveAttribute('aria-current');
+  });
+});

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: OlivePulse API
-  version: 0.5.0
+  version: 0.6.0
   description: |
     REST API for OlivePulse (OliveSoft). All endpoints live under /api/v1.
     Success responses use { success, data, meta, message }.
@@ -81,7 +81,7 @@ paths:
           description: Token issued
           content:
             application/json:
-              example: { success: true, data: { csrfToken: 'cK3xâ€¦' } }
+              example: { success: true, data: { csrfToken: 'cK3x…' } }
   /auth/login:
     post:
       tags: [Auth]
@@ -120,13 +120,13 @@ paths:
                   role: { code: ADMIN, name: Admin, dataScope: ALL }
                   permissions: [access.configure, access.view, audit.view, employees.view]
                   session: { id: 12, expiresAt: '2026-10-16T00:00:00.000Z', endsAt: '2026-10-15T14:00:00.000Z', idleTimeoutMinutes: 120 }
-                  csrfToken: 'Nw9â€¦'
+                  csrfToken: 'Nw9…'
         '400': { $ref: '#/components/responses/ValidationError' }
         '401':
           description: Wrong email or password
           content:
             application/json:
-              example: { success: false, error: { code: INVALID_CREDENTIALS, message: Email or password is incorrect. }, requestId: 'â€¦' }
+              example: { success: false, error: { code: INVALID_CREDENTIALS, message: Email or password is incorrect. }, requestId: '…' }
         '403':
           description: Correct password but the account or employee is not active (ACCOUNT_DISABLED), or CSRF_INVALID
         '429': { $ref: '#/components/responses/RateLimited' }
@@ -164,7 +164,7 @@ paths:
                   code: VALIDATION_ERROR
                   message: Some fields are not valid.
                   details: [{ field: password, message: Use at least 12 characters. }]
-                requestId: 'â€¦'
+                requestId: '…'
         '429': { $ref: '#/components/responses/RateLimited' }
   /auth/me:
     get:
@@ -611,7 +611,7 @@ paths:
           description: Password confirmed
           content:
             application/json:
-              example: { success: true, data: { reauthToken: '12.1792072209013.Xk9â€¦', expiresAt: '2026-10-16T09:15:00.000Z' }, message: Password confirmed. }
+              example: { success: true, data: { reauthToken: '12.1792072209013.Xk9…', expiresAt: '2026-10-16T09:15:00.000Z' }, message: Password confirmed. }
         '400': { $ref: '#/components/responses/ValidationError' }
         '429': { $ref: '#/components/responses/RateLimited' }
 
@@ -954,6 +954,138 @@ paths:
       responses:
         '200': { description: Removed }
         '400': { description: CANNOT_REMOVE_OWNER }
+  /tasks:
+    get:
+      tags: [Tasks]
+      summary: List tasks in scope (D-30)
+      operationId: listTasks
+      parameters:
+        - { name: view, in: query, schema: { type: string, enum: [all, mine, team], default: all } }
+        - { name: status, in: query, schema: { type: string, enum: [open, closed, all, TODO, IN_PROGRESS, BLOCKED, IN_REVIEW, COMPLETED, CANCELLED], default: open } }
+        - { name: q, in: query, schema: { type: string } }
+        - { name: priority, in: query, schema: { type: string, enum: [LOW, MEDIUM, HIGH, CRITICAL] } }
+        - { name: projectId, in: query, description: 'A project ID or "none"', schema: { type: string } }
+        - { name: assigneeId, in: query, schema: { type: integer } }
+        - { name: creatorId, in: query, description: Employee ID of the creator, schema: { type: integer } }
+        - { name: due, in: query, schema: { type: string, enum: [overdue, next7, none] } }
+        - { name: dueFrom, in: query, schema: { type: string, format: date-time } }
+        - { name: dueTo, in: query, schema: { type: string, format: date-time } }
+        - { name: createdFrom, in: query, schema: { type: string, format: date-time } }
+        - { name: createdTo, in: query, schema: { type: string, format: date-time } }
+        - { name: sort, in: query, schema: { type: string, enum: [dueAt, createdAt, updatedAt, priority, title, taskNo], default: dueAt } }
+        - { name: order, in: query, schema: { type: string, enum: [asc, desc], default: asc } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, default: 20, maximum: 100 } }
+      responses:
+        '200': { description: 'Task rows; meta = { page, limit, total }' }
+    post:
+      tags: [Tasks]
+      summary: Create a task (standalone or in a project)
+      description: 'The assignee defaults to the caller. Assigning to someone else needs tasks.assign and follows the assignment matrix (3.3); for a project task the assignee must be a member (D-33).'
+      operationId: createTask
+      parameters: [{ $ref: '#/components/parameters/CsrfHeader' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title: { type: string, maxLength: 200 }
+                description: { type: string, nullable: true }
+                projectId: { type: integer, nullable: true }
+                assigneeEmployeeId: { type: integer }
+                priority: { type: string, enum: [LOW, MEDIUM, HIGH, CRITICAL], default: MEDIUM }
+                startOn: { type: string, format: date, nullable: true }
+                dueAt: { type: string, format: date-time, nullable: true }
+                estimatedMinutes: { type: integer, minimum: 0, maximum: 100000, nullable: true }
+      responses:
+        '201': { description: Created; returns the task detail }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '403': { description: Assignee outside the assignment matrix }
+  /tasks/assignee-options:
+    get:
+      tags: [Tasks]
+      summary: People the caller may assign to (optionally only members of projectId)
+      operationId: taskAssigneeOptions
+      parameters:
+        - { name: projectId, in: query, schema: { type: integer } }
+      responses:
+        '200': { description: '[{ id, displayName, employeeCode, jobTitle }]' }
+  /tasks/project-options:
+    get:
+      tags: [Tasks]
+      summary: Open projects the caller can link a task to
+      operationId: taskProjectOptions
+      responses:
+        '200': { description: '[{ id, projectCode, name }]' }
+  /tasks/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    get:
+      tags: [Tasks]
+      summary: Task detail with what the caller may do (can)
+      operationId: getTask
+      responses:
+        '200': { description: 'Task detail; can = { update, assign, transitions: [{ to, reasonRequired }] }' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Tasks]
+      summary: Edit details, or move / detach the project
+      operationId: updateTask
+      parameters: [{ $ref: '#/components/parameters/CsrfHeader' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [rowVersion], properties: { rowVersion: { type: integer }, title: { type: string }, description: { type: string, nullable: true }, projectId: { type: integer, nullable: true }, priority: { type: string }, startOn: { type: string, format: date, nullable: true }, dueAt: { type: string, format: date-time, nullable: true }, estimatedMinutes: { type: integer, nullable: true } } }
+      responses:
+        '200': { description: Saved; returns the task detail }
+        '409': { description: TASK_CHANGED (stale rowVersion) or TASK_CLOSED }
+  /tasks/{id}/assign:
+    post:
+      tags: [Tasks]
+      summary: Reassign (matrix 3.3; writes task_assignment_history)
+      operationId: assignTask
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { $ref: '#/components/parameters/CsrfHeader' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [assigneeEmployeeId, rowVersion], properties: { assigneeEmployeeId: { type: integer }, rowVersion: { type: integer } } }
+      responses:
+        '200': { description: Reassigned; returns the task detail }
+        '403': { description: Not allowed, or assignee outside the matrix }
+        '409': { description: TASK_CHANGED or TASK_CLOSED }
+  /tasks/{id}/transition:
+    post:
+      tags: [Tasks]
+      summary: Change status (D-8); a reason is required when blocking or reopening
+      operationId: transitionTask
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { $ref: '#/components/parameters/CsrfHeader' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [toStatus, rowVersion], properties: { toStatus: { type: string, enum: [TODO, IN_PROGRESS, BLOCKED, IN_REVIEW, COMPLETED, CANCELLED] }, reason: { type: string, maxLength: 1000 }, rowVersion: { type: integer } } }
+      responses:
+        '200': { description: Changed; returns the task detail }
+        '403': { description: Not your move under D-8 }
+        '409': { description: INVALID_TRANSITION or TASK_CHANGED }
+  /tasks/{id}/activity:
+    get:
+      tags: [Tasks]
+      summary: Created, edits, assignments and status moves, newest first
+      operationId: taskActivity
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: '[{ id, type (created, updated, assignment, status), at, actor, … }]' }
 
 components:
   securitySchemes:
@@ -983,27 +1115,27 @@ components:
           example:
             success: false
             error: { code: VALIDATION_ERROR, message: Some fields are not valid., details: [{ field: email, message: Enter a valid email address. }] }
-            requestId: 'â€¦'
+            requestId: '…'
     Unauthenticated:
       description: Not signed in, or the session has ended
       content:
         application/json:
-          example: { success: false, error: { code: UNAUTHENTICATED, message: Please sign in to continue. }, requestId: 'â€¦' }
+          example: { success: false, error: { code: UNAUTHENTICATED, message: Please sign in to continue. }, requestId: '…' }
     Forbidden:
       description: Signed in but missing the required permission (FORBIDDEN), or CSRF_INVALID
       content:
         application/json:
-          example: { success: false, error: { code: FORBIDDEN, message: You do not have permission to do this. }, requestId: 'â€¦' }
+          example: { success: false, error: { code: FORBIDDEN, message: You do not have permission to do this. }, requestId: '…' }
     NotFound:
       description: The record does not exist or is outside your scope
       content:
         application/json:
-          example: { success: false, error: { code: NOT_FOUND, message: Session not found. }, requestId: 'â€¦' }
+          example: { success: false, error: { code: NOT_FOUND, message: Session not found. }, requestId: '…' }
     RateLimited:
       description: Too many attempts
       content:
         application/json:
-          example: { success: false, error: { code: RATE_LIMITED, message: Too many attempts. Please wait 15 minutes and try again. }, requestId: 'â€¦' }
+          example: { success: false, error: { code: RATE_LIMITED, message: Too many attempts. Please wait 15 minutes and try again. }, requestId: '…' }
     DatabaseUnavailable:
       description: Database is not reachable
       content:

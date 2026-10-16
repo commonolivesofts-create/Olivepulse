@@ -5,6 +5,7 @@ import { hashPassword } from '../src/services/password.service.js';
 import { sentMail } from '../src/services/mail/mail.service.js';
 import * as accessCatalogSeeder from '../src/database/seeders/20261015140000-access-catalog.js';
 import * as projectsCatalogSeeder from '../src/database/seeders/20261016110100-projects-catalog.js';
+import * as tasksCatalogSeeder from '../src/database/seeders/20261016150100-tasks-catalog.js';
 
 export { sentMail };
 
@@ -13,6 +14,9 @@ export const PASSWORD = 'Correct-Horse-Battery-42';
 
 // Tables holding test data. Reference data from the seeders (roles, permissions, settings) is kept.
 const DATA_TABLES = [
+  'task_assignment_history',
+  'task_status_history',
+  'tasks',
   'project_members',
   'projects',
   'auth_sessions',
@@ -38,6 +42,7 @@ export async function resetData() {
   await sequelize.query('DELETE FROM role_permissions');
   await accessCatalogSeeder.up(sequelize.getQueryInterface());
   await projectsCatalogSeeder.up(sequelize.getQueryInterface());
+  await tasksCatalogSeeder.up(sequelize.getQueryInterface());
 }
 
 export function buildApp(options = {}) {

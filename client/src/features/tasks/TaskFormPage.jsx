@@ -1,0 +1,307 @@
+import { useCallback, useState } from 'react';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { ListPlus, Save } from 'lucide-react';
+import { Alert } from '../../components/ui/Alert.jsx';
+import { BackLink } from '../../components/ui/BackLink.jsx';
+import { Button } from '../../components/ui/Button.jsx';
+import { PageHeader } from '../../components/ui/PageHeader.jsx';
+import { Panel } from '../../components/ui/Panel.jsx';
+import { SelectField } from '../../components/ui/SelectField.jsx';
+import { Spinner } from '../../components/ui/Spinner.jsx';
+import { TextAreaField } from '../../components/ui/TextAreaField.jsx';
+import { TextField } from '../../components/ui/TextField.jsx';
+import { useApiData } from '../../hooks/useApiData.js';
+import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
+import { useAuth } from '../auth/authContext.js';
+import { PRIORITIES } from '../projects/projectLabels.js';
+import { formatMinutes, fromDueAt, toDueAt } from './taskLabels.js';
+import { createTask, fetchAssigneeOptions, fetchTask, fetchTaskProjectOptions, updateTask } from './tasksApi.js';
+
+const MAX_MINUTES = 100000;
+const loadProjects = (signal) => fetchTaskProjectOptions(signal);
+
+/** /tasks/new — also opened from a project as /tasks/new?projectId=… (TSK-002). */
+export function NewTaskPage() {
+  useDocumentTitle('New task');
+  const { me } = useAuth();
+  const [searchParams] = useSearchParams();
+  const projectId = searchParams.get('projectId') ?? '';
+
+  return (
+    <>
+      <BackLink to={projectId ? `/projects/${projectId}` : '/tasks/mine'}>{projectId ? 'Project' : 'Tasks'}</BackLink>
+      <PageHeader title="New task" description="Tasks can stand alone or belong to a project." />
+      <TaskForm
+        mode="create"
+        initial={{
+          title: '',
+          description: '',
+          projectId,
+          assigneeEmployeeId: String(me.employee.id),
+          priority: 'MEDIUM',
+          startOn: '',
+          dueDate: '',
+          dueTime: '',
+          estimatedMinutes: '',
+        }}
+      />
+    </>
+  );
+}
+
+export function EditTaskPage() {
+  const { id } = useParams();
+  const load = useCallback((signal) => fetchTask(id, signal), [id]);
+  const { data: task, error, loading } = useApiData(load);
+  useDocumentTitle(task ? `Edit ${task.taskNo}` : 'Edit task');
+
+  return (
+    <>
+      <BackLink to={`/tasks/${id}`}>{task?.taskNo ?? 'Task'}</BackLink>
+      <PageHeader title="Edit task" />
+      {loading && !task && <Spinner />}
+      {error && <Alert tone="error">{error.message}</Alert>}
+      {task && !task.can.update && (
+        <Alert tone="info">
+          {['COMPLETED', 'CANCELLED'].includes(task.status)
+            ? 'This task is closed. Reopen or restore it on the task page to make changes.'
+            : 'You can look at this task but not edit it.'}
+        </Alert>
+      )}
+      {task?.can.update && (
+        <TaskForm
+          mode="edit"
+          task={task}
+          initial={{
+            title: task.title,
+            description: task.description ?? '',
+            projectId: task.project ? String(task.project.id) : '',
+            assigneeEmployeeId: String(task.assignee.id),
+            priority: task.priority,
+            startOn: task.startOn ?? '',
+            dueDate: fromDueAt(task.dueAt).date,
+            dueTime: fromDueAt(task.dueAt).time,
+            estimatedMinutes: task.estimatedMinutes ?? '',
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+function validate(values) {
+  const errors = {};
+  if (!values.title.trim()) errors.title = 'Enter a task title.';
+  if (values.dueTime && !values.dueDate) errors.dueAt = 'Choose a due date for this time.';
+  if (values.startOn && values.dueDate && values.dueDate < values.startOn) {
+    errors.dueAt = 'The due date cannot be before the start date.';
+  }
+  const minutes = String(values.estimatedMinutes).trim();
+  if (minutes && (!/^\d+$/.test(minutes) || Number(minutes) > MAX_MINUTES)) {
+    errors.estimatedMinutes = `Enter whole minutes from 0 to ${MAX_MINUTES}.`;
+  }
+  return errors;
+}
+
+/** Form values → API body. */
+const toBody = (values) => ({
+  title: values.title,
+  description: values.description,
+  projectId: values.projectId ? Number(values.projectId) : null,
+  priority: values.priority,
+  startOn: values.startOn || null,
+  dueAt: toDueAt(values.dueDate, values.dueTime),
+  estimatedMinutes: String(values.estimatedMinutes).trim() === '' ? null : Number(values.estimatedMinutes),
+});
+
+/** Shared create/edit form. The assignee is chosen here when creating; later it changes with "Reassign". */
+function TaskForm({ mode, initial, task }) {
+  const navigate = useNavigate();
+  const { me, hasPermission } = useAuth();
+  const [values, setValues] = useState(initial);
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [formError, setFormError] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const canChooseAssignee = mode === 'create' && hasPermission('tasks.assign') && me.role.dataScope !== 'SELF';
+
+  const { data: projects, error: projectsError } = useApiData(loadProjects);
+  const loadAssignees = useCallback(
+    (signal) =>
+      canChooseAssignee ? fetchAssigneeOptions(values.projectId || undefined, signal) : Promise.resolve({ data: [] }),
+    [canChooseAssignee, values.projectId],
+  );
+  const { data: assignees, loading: assigneesLoading } = useApiData(loadAssignees);
+
+  const set = (field) => (event) => setValues((prev) => ({ ...prev, [field]: event.target.value }));
+
+  const projectOptions = (projects ?? []).map((p) => ({ value: String(p.id), label: `${p.projectCode} · ${p.name}` }));
+  // An archived project cannot take new tasks, but a task already in one keeps showing it.
+  if (task?.project && !projectOptions.some((o) => o.value === String(task.project.id))) {
+    projectOptions.unshift({
+      value: String(task.project.id),
+      label: `${task.project.projectCode} · ${task.project.name}${task.project.archived ? ' (archived)' : ''}`,
+    });
+  }
+  const assigneeOptions = (assignees ?? []).map((p) => ({
+    value: String(p.id),
+    label: `${p.displayName}${p.id === me.employee.id ? ' (you)' : ''} · ${p.employeeCode}`,
+  }));
+  const assigneeMissing =
+    canChooseAssignee &&
+    assignees &&
+    values.assigneeEmployeeId &&
+    !assigneeOptions.some((o) => o.value === values.assigneeEmployeeId);
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setFormError(null);
+    const errors = validate(values);
+    if (assigneeMissing || (canChooseAssignee && !values.assigneeEmployeeId)) {
+      errors.assigneeEmployeeId = 'Choose who will do this task.';
+    }
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) return;
+
+    const body = toBody(values);
+    setSaving(true);
+    try {
+      if (mode === 'create') {
+        const { data } = await createTask({
+          ...body,
+          assigneeEmployeeId: canChooseAssignee ? Number(values.assigneeEmployeeId) : undefined,
+        });
+        navigate(`/tasks/${data.id}`, {
+          state: { flash: { tone: 'success', message: `Task ${data.taskNo} created.` } },
+        });
+      } else {
+        const before = toBody(initial);
+        const changes = Object.fromEntries(
+          Object.entries(body).filter(([field, value]) => String(value ?? '') !== String(before[field] ?? '')),
+        );
+        if (Object.keys(changes).length > 0) await updateTask(task.id, { ...changes, rowVersion: task.rowVersion });
+        navigate(`/tasks/${task.id}`, { state: { flash: { tone: 'success', message: 'Task saved.' } } });
+      }
+    } catch (error) {
+      if (error.details) setFieldErrors(error.fieldErrors);
+      setFormError(error.message);
+      setSaving(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} noValidate className="flex max-w-3xl flex-col gap-4">
+      {formError && <Alert tone="error">{formError}</Alert>}
+
+      <Panel title="Task">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <TextField
+            label="Title"
+            value={values.title}
+            onChange={set('title')}
+            error={fieldErrors.title}
+            maxLength={200}
+            className="sm:col-span-2"
+            autoFocus={mode === 'create'}
+          />
+          <TextAreaField
+            label="Details (optional)"
+            value={values.description}
+            onChange={set('description')}
+            error={fieldErrors.description}
+            maxLength={10000}
+            className="sm:col-span-2"
+          />
+          <SelectField
+            label="Project"
+            value={values.projectId}
+            onChange={set('projectId')}
+            options={projectOptions}
+            placeholder={projects || projectsError ? 'No project' : 'Loading…'}
+            error={fieldErrors.projectId ?? (projectsError ? 'Could not load projects.' : undefined)}
+            hint="Optional. Only open projects you can see are listed."
+          />
+          {canChooseAssignee ? (
+            <SelectField
+              label="Assignee"
+              value={assigneeMissing ? '' : values.assigneeEmployeeId}
+              onChange={set('assigneeEmployeeId')}
+              options={assigneeOptions}
+              placeholder={assigneesLoading && !assignees ? 'Loading…' : 'Choose a person…'}
+              error={fieldErrors.assigneeEmployeeId}
+              hint={
+                values.projectId
+                  ? 'Members of the project from your team.'
+                  : 'You, or someone who reports to you (directly or indirectly).'
+              }
+            />
+          ) : (
+            <TextField
+              label="Assignee"
+              value={mode === 'create' ? `${me.employee.displayName} (you)` : task.assignee.displayName}
+              disabled
+              error={fieldErrors.assigneeEmployeeId}
+              hint={
+                mode === 'create'
+                  ? 'You can create tasks for yourself.'
+                  : 'Use “Reassign” on the task page to change it.'
+              }
+            />
+          )}
+        </div>
+      </Panel>
+
+      <Panel title="Priority and dates">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <SelectField label="Priority" value={values.priority} onChange={set('priority')} options={PRIORITIES} />
+          <TextField
+            label="Estimated time in minutes (optional)"
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={MAX_MINUTES}
+            value={values.estimatedMinutes}
+            onChange={set('estimatedMinutes')}
+            error={fieldErrors.estimatedMinutes}
+            hint={
+              values.estimatedMinutes !== ''
+                ? `= ${formatMinutes(values.estimatedMinutes)}`
+                : 'For example 90 for 1 h 30 min.'
+            }
+          />
+          <TextField
+            label="Start date (optional)"
+            type="date"
+            value={values.startOn}
+            onChange={set('startOn')}
+            error={fieldErrors.startOn}
+          />
+          <div className="grid grid-cols-[1fr_8rem] gap-2">
+            <TextField
+              label="Due date (optional)"
+              type="date"
+              value={values.dueDate}
+              onChange={set('dueDate')}
+              error={fieldErrors.dueAt}
+            />
+            <TextField
+              label="Due time"
+              type="time"
+              value={values.dueTime}
+              onChange={set('dueTime')}
+              hint="Empty = end of day"
+            />
+          </div>
+        </div>
+      </Panel>
+
+      <div className="flex gap-2">
+        <Button type="submit" icon={mode === 'create' ? ListPlus : Save} loading={saving}>
+          {mode === 'create' ? 'Create task' : 'Save changes'}
+        </Button>
+        <Button variant="secondary" onClick={() => navigate(-1)} disabled={saving}>
+          Cancel
+        </Button>
+      </div>
+    </form>
+  );
+}

@@ -3,6 +3,7 @@ import {
   FolderKanban,
   House,
   KeyRound,
+  ListChecks,
   MonitorCog,
   MonitorSmartphone,
   Network,
@@ -25,6 +26,7 @@ export const NAV_SECTIONS = [
     label: null,
     items: [
       { to: '/', label: 'Home', icon: House, end: true },
+      { to: '/tasks', label: 'Tasks', icon: ListChecks, permission: 'tasks.view' },
       { to: '/employees', label: 'Employees', icon: Users, permission: 'employees.view', when: seesOthers, end: true },
       { to: '/projects', label: 'Projects', icon: FolderKanban, permission: 'projects.view' },
       { to: '/employees/tree', label: 'Reporting tree', icon: Network, permission: 'employees.view_tree' },

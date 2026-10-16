@@ -37,6 +37,10 @@ const ACTION_LABELS = {
   PROJECT_MEMBER_ADDED: 'Member added',
   PROJECT_MEMBER_ROLE_CHANGED: 'Member role changed',
   PROJECT_MEMBER_REMOVED: 'Member removed',
+  TASK_CREATED: 'Task created',
+  TASK_UPDATED: 'Task edited',
+  TASK_ASSIGNED: 'Task reassigned',
+  TASK_STATUS_CHANGED: 'Task status changed',
 };
 
 const FAILURE_ACTIONS = new Set(['LOGIN_FAILED', 'REAUTH_FAILED', 'INVITATION_FAILED']);

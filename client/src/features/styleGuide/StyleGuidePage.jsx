@@ -41,6 +41,8 @@ import { Checkbox } from '../../components/ui/Checkbox.jsx';
 import { TextButton } from '../../components/ui/TextButton.jsx';
 import { TextAreaField } from '../../components/ui/TextAreaField.jsx';
 import { PriorityBadge, ProjectStatusBadge } from '../projects/ProjectBadges.jsx';
+import { OverdueBadge, TaskStatusBadge } from '../tasks/TaskBadges.jsx';
+import { Tabs } from '../../components/ui/Tabs.jsx';
 import { ConfirmPasswordDialog } from '../auth/ConfirmPasswordDialog.jsx';
 import { TextField } from '../../components/ui/TextField.jsx';
 import { useApiData } from '../../hooks/useApiData.js';
@@ -266,6 +268,14 @@ export function StyleGuidePage() {
                 <Badge tone="primary">Manager</Badge>
                 <Badge>Inactive</Badge>
               </div>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                <TaskStatusBadge status="TODO" />
+                <TaskStatusBadge status="IN_PROGRESS" />
+                <TaskStatusBadge status="BLOCKED" />
+                <TaskStatusBadge status="IN_REVIEW" />
+                <TaskStatusBadge status="COMPLETED" />
+                <OverdueBadge />
+              </div>
               <div className="mt-4 flex flex-col gap-2">
                 <Alert tone="success">Employee saved.</Alert>
                 <Alert tone="warning">The invitation email could not be sent.</Alert>
@@ -367,6 +377,23 @@ export function StyleGuidePage() {
             </div>
           </Panel>
         </div>
+
+        <Panel
+          title="Tabs"
+          description="Tabs — page-level views that each have their own URL (e.g. My tasks / Team tasks)."
+        >
+          <Tabs
+            label="Example tabs"
+            items={[
+              { to: '/style-guide', label: 'Current page' },
+              { to: '/tasks/mine', label: 'My tasks' },
+              { to: '/tasks/team', label: 'Team tasks' },
+            ]}
+          />
+          <p className="mt-3 text-[13px] text-ink-muted">
+            Active tab: teal text with a 2px teal underline. Scrolls sideways inside itself on narrow screens.
+          </p>
+        </Panel>
 
         <Panel title="Sidebar" description="The deep-ink sidebar on the left of this page is the real component.">
           <p className="text-[13px] text-ink-muted">

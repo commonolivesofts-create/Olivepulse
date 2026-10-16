@@ -52,18 +52,23 @@ Status: **all 21 decisions approved on 15 October 2026** (recommended defaults a
 | From → To | Who |
 |---|---|
 | TODO → IN_PROGRESS, BLOCKED, CANCELLED | assignee, creator, manager in scope, Admin |
+| IN_PROGRESS, BLOCKED, IN_REVIEW → CANCELLED (added by D-36) | creator, manager in scope, Admin — **not** the assignee alone |
 | IN_PROGRESS → IN_REVIEW, BLOCKED, COMPLETED | assignee, manager in scope, Admin |
-| BLOCKED → TODO, IN_PROGRESS (reason required when blocking) | assignee, manager in scope, Admin |
+| BLOCKED → TODO, IN_PROGRESS | assignee, manager in scope, Admin |
 | IN_REVIEW → COMPLETED, IN_PROGRESS | creator, manager in scope, Admin (and the assignee, if they created the task themselves) |
 | COMPLETED → IN_PROGRESS (reopen, reason required) | creator, manager in scope, Admin |
 | CANCELLED → TODO (restore) | creator, manager in scope, Admin |
 
+A **reason is required** when blocking, when cancelling (from any status) and when reopening a completed task; it is shown in the task's Activity list. "Manager in scope" = the assignee's direct or indirect manager, never the assignee themself (D-37).
+
 Every move is saved in the status history with who, when and why.
-**Decision:** ✅ Approved 15 Oct 2026 — recommended default.
+**Decision:** ✅ Approved 15 Oct 2026 — recommended default. **Changed 16 Oct 2026 (D-36):** started tasks can be cancelled, with a reason.
 
 ## Stage 3 decisions
 
 **D-22 to D-28** (project code, statuses, priority, owner, member roles, visibility, no delete) are listed in [stage-3-plan.md](stage-3-plan.md#d-22). ✅ Confirmed by the product owner on 2026-10-16, as built in 3A.
+
+**D-29 to D-37** (task number, task visibility, editing and reassigning, closed tasks, project link, due time, notifications, cancelling, "manager in scope") are listed in [stage-3-plan.md](stage-3-plan.md#d-29). ✅ Confirmed by the product owner on 2026-10-16; D-36 changed D-8 (see above).
 
 ## Gaps found in Stage 0
 

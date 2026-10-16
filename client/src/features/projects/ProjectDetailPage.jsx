@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
-import { Archive, ArchiveRestore, FileText, Info, Pencil, UserMinus, UserPlus, Users } from 'lucide-react';
+import { Archive, ArchiveRestore, FileText, Info, ListPlus, Pencil, UserMinus, UserPlus, Users } from 'lucide-react';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Avatar } from '../../components/ui/Avatar.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
@@ -92,6 +92,11 @@ function ProjectDetail({ id }) {
         description={`${project.projectCode} · Owner: ${project.owner?.displayName ?? '—'}`}
         actions={
           <>
+            {hasPermission('tasks.create') && !project.archived && (
+              <LinkButton to={`/tasks/new?projectId=${project.id}`} variant="primary" icon={ListPlus}>
+                New task
+              </LinkButton>
+            )}
             {can.update && (
               <LinkButton to={`/projects/${project.id}/edit`} icon={Pencil}>
                 Edit
