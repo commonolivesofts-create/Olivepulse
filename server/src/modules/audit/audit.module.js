@@ -2,12 +2,11 @@ import { Router } from 'express';
 import { QueryTypes } from 'sequelize';
 import { z } from 'zod';
 import { sequelize, Employee, User } from '../../database/models/index.js';
+import { readJsonValue as parseJson } from '../../database/jsonValue.js';
 import { requirePermission } from '../../middleware/authenticate.js';
 import { validate } from '../../middleware/validate.js';
 import { AppError } from '../../utils/AppError.js';
 import { sendSuccess } from '../../utils/response.js';
-
-const parseJson = (value) => (typeof value === 'string' ? JSON.parse(value) : value);
 
 const listSchema = {
   query: z.object({

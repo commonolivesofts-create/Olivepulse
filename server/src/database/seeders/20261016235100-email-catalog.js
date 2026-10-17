@@ -6,6 +6,8 @@ import { STAGE_4D_MODULES, permissionKeys } from '../accessCatalog.js';
 import { removePermissions, seedCatalog } from '../seedCatalog.js';
 import { DEFAULT_EMAILS } from '../../services/emailTemplates.js';
 
+// The seeders run on their own connection (Sequelize CLI). These values are always objects, never strings,
+// so "a string means MariaDB's JSON text" is safe here (see database/jsonValue.js).
 const parse = (value) => (typeof value === 'string' ? JSON.parse(value) : (value ?? {}));
 
 /** @param {import('sequelize').QueryInterface} queryInterface */

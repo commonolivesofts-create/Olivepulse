@@ -44,6 +44,8 @@ const PAGES = {
 
 for (const [who, urls] of Object.entries(PAGES)) {
   test(`main pages as ${who}`, async ({ page }) => {
+    // Several pages are scanned in one test (the Admin has the most), so it gets more than the usual minute.
+    test.setTimeout(180000);
     await signIn(page, company().people[who].email);
     await welcome(page);
     for (const url of urls) {

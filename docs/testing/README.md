@@ -41,6 +41,7 @@ npm test
 | `tests/security.headers.test.js` | API headers (CSP, nosniff, frame options, referrer policy, HSTS, no X-Powered-By), session cookie HttpOnly + SameSite, 1 MB body limit, CORS answers only name the own app, changes from another site refused |
 | `tests/reports.reconcile.test.js` | Reconciliation (5D-3, AC-12): for Admin, Manager and Employee, every report's CSV has exactly as many rows as the screen's total; smaller roles get smaller totals (company → tree → self) |
 | `tests/retention.test.js` | Housekeeping (5D-3, D-92): read notifications older than 12 months removed with their email-log rows; ended sessions and used or expired links removed after 30 days; active ones kept; a pretended future time never deletes early; the audit log is never touched |
+| `tests/database.json.test.js` | JSON columns read back unchanged on MariaDB and MySQL 8 (text, numbers, true/false, empty, lists, objects; model and plain SQL); a reporting cutoff time saves and shows (the 5D-3 CI failure); MySQL 8's strict SQL mode is on for every connection |
 | `tests/schema.test.js` | Every unique constraint from the blueprint exists in the database; automatic created_at / updated_at keep milliseconds (DATETIME(3)) |
 | `tests/employees.hierarchy.test.js` | Manager changes with loop protection, deactivation moves direct reports and signs the person out, reactivation, reporting requirement, profile edits (AC-02) |
 

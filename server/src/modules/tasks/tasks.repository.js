@@ -1,6 +1,7 @@
 import { QueryTypes } from 'sequelize';
 import { sequelize, Employee, Project, Task, User } from '../../database/models/index.js';
 import { CLOSED_STATUSES } from '../../database/models/tasks.js';
+import { readJsonValue as parse } from '../../database/jsonValue.js';
 
 const PREFIX = 'TSK-';
 const likePattern = (text) => `%${String(text).replace(/[\\%_]/g, (ch) => `\\${ch}`)}%`;
@@ -217,7 +218,6 @@ export async function findTaskActivity(taskId) {
       { replacements, type: QueryTypes.SELECT },
     ),
   ]);
-  const parse = (value) => (typeof value === 'string' ? JSON.parse(value) : value);
 
   const items = [
     ...audits.map((row) => ({

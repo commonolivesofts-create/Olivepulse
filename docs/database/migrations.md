@@ -58,7 +58,8 @@ Local development uses XAMPP's MariaDB 10.4; production uses MySQL 8. Every migr
 
 - Use collation `utf8mb4_unicode_ci`. MySQL 8's default `utf8mb4_0900_ai_ci` does not exist in MariaDB.
 - Avoid functional indexes and descending indexes (not supported in MariaDB 10.4).
-- `JSON` columns are `LONGTEXT` in MariaDB and may come back as strings — avoid or parse explicitly.
+- `JSON` columns are `LONGTEXT` in MariaDB and come back as their JSON **text**; MySQL 8 returns them already **decoded**. Read them only through `jsonColumn()` in a model, or `readJsonValue()` (`src/database/jsonValue.js`) for plain SQL. Never guess with "if it is a string, `JSON.parse` it": a value that is itself a string (the cutoff time `"09:00"`) would be decoded twice on MySQL 8 — the 500 error the browser tests found in CI (5D-3). Also, `jsonColumn()` always returns a **fresh copy**: on MySQL 8 the decoded value would otherwise be the model's own stored object, and changing it in place makes Sequelize skip the save (a used recovery code stayed usable). `tests/database.json.test.js` checks every kind of value and in-place changes.
+- **Strict SQL mode:** MySQL 8 refuses values that do not fit a column; XAMPP's MariaDB is not strict and silently cuts them. The app sets MySQL 8's default SQL mode on every connection (`src/database/index.js`), so your computer behaves like production.
 - CHECK constraints, CTEs and window functions work on both.
 - **Before launch, run all migrations on a clean MySQL 8 database** and roll them back once.
 

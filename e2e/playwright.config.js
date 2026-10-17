@@ -44,7 +44,8 @@ export default defineConfig({
       command: `npm run build && npx vite preview --port ${WEB_PORT} --strictPort`,
       cwd: '../client',
       url: `http://localhost:${WEB_PORT}/login`,
-      env: { ...process.env, VITE_API_PROXY_TARGET: `http://localhost:${API_PORT}` },
+      // Always a production build, as in CI: server/.env (loaded by support/env.js) says NODE_ENV=development.
+      env: { ...process.env, NODE_ENV: 'production', VITE_API_PROXY_TARGET: `http://localhost:${API_PORT}` },
       reuseExistingServer: false,
       timeout: 180000,
     },
