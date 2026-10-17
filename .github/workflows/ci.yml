@@ -121,3 +121,78 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  e2e:
+    name: Browser tests (MySQL 8)
+    # The master prompt's acceptance flows and the accessibility scan in a real browser (Stage 5D-3, D-92).
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: e2e
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          # Throwaway database inside the CI machine only — not a real secret.
+          MYSQL_ROOT_PASSWORD: ci-root-password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pci-root-password"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+
+    env:
+      CI: 'true'
+      DB_HOST: 127.0.0.1
+      DB_PORT: '3306'
+      DB_USER: root
+      DB_PASSWORD: ci-root-password
+      TEST_DB_NAME: olivepulse_test
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            server/package-lock.json
+            client/package-lock.json
+            e2e/package-lock.json
+
+      - name: Install packages (server, client, browser tests)
+        run: |
+          npm ci --prefix ../server
+          npm ci --prefix ../client
+          npm ci
+
+      - name: Prepare the test database (migrations and seeds)
+        working-directory: server
+        env:
+          NODE_ENV: test
+          DB_NAME: olivepulse_test
+        run: |
+          mysql -h 127.0.0.1 -uroot -pci-root-password -e "CREATE DATABASE olivepulse_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+          npx sequelize-cli db:migrate
+          npx sequelize-cli db:seed:all
+
+      - name: Install the browser (Chromium)
+        run: npx playwright install --with-deps chromium
+
+      - name: Browser tests
+        run: npx playwright test
+
+      - name: Keep the test report when something failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            e2e/playwright-report/
+            e2e/test-results/
+          retention-days: 7

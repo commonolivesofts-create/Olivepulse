@@ -67,7 +67,7 @@ Automated checks added in this review: `tests/security.routes.test.js` (route wa
 | Trusted proxy and client IP | ✅ / ⏭ | `TRUST_PROXY` setting (0 by default); set to 1 behind the production reverse proxy in 5E so rate limits see real addresses. |
 | Logging with request correlation | ✅ | Every request has a request id, returned in error answers and written in the audit log. |
 | Encryption in transit | ⏭ 5E | HTTPS on the server. |
-| Retention policy | ⏭ 5D-3 | Housekeeping rules (D-92) are built in 5D-3. |
+| Retention policy | ✅ done (5D-3) | The worker's daily housekeeping removes ended sessions and used links after 30 days and read notifications after 12 months; the audit log is never deleted ([worker guide](../deployment/worker.md), `tests/retention.test.js`). |
 | Secure backups and restore drills | ⏭ 5E | Backup and a tested restore on the production server. |
 | Dependencies | 🔧 | `npm audit` now runs in both CI jobs and fails on high or critical problems in shipped packages. Today: **0 vulnerabilities** in server and client. |
 

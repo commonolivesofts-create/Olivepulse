@@ -106,8 +106,8 @@ Update the Status column at the end of every stage.
 | SEC-04† | Secrets encrypted / not in Git, logs, web storage or email; least-privilege SQL user; TLS | 10.1 | 1–5 | 🟡 secrets encrypted or hashed, Git history clean, logs redacted (5D-2); least-privilege SQL user and TLS in 5E |
 | SEC-05† | File upload controls, private storage, signed downloads | 10.1 | 3 (P1) | — not applicable in V1 (no uploads; 5D-2 review) |
 | SEC-06† | Audit login and sensitive actions; request correlation; backups | 10.1 | 2 + 5 | 🟡 audit of all Stage 2 actions + audit screen (2C); backups Stage 5 |
-| NFR-01† | p95 list/report latency < 2 s at 500 employees / 50 users | 10.2 | 5 | ⬜ |
-| NFR-02† | Monitoring, restartable worker, backup/restore docs | 10.2 | 4–5 | ⬜ |
+| NFR-01† | p95 list/report latency < 2 s at 500 employees / 50 users | 10.2 | 5 | 🟡 5D-3: realistic use p97.5 1.3 s (Manager) / 1.1 s (Admin) at 501 people, 20,000 tasks, 50 users; stress finding P-1 accepted for V1, revisit in 5E ([performance.md](../testing/performance.md)) |
+| NFR-02† | Monitoring, restartable worker, backup/restore docs | 10.2 | 4–5 | 🟡 restartable worker (4A–4E), retention in housekeeping (5D-3); monitoring and backup/restore in 5E |
 | NFR-03† | WCAG 2.2 AA-oriented review | 10.2 | 5 | ✅ (5D-2: axe 0 findings on 43 page states, keyboard pass, contrast, phones — [accessibility.md](../testing/accessibility.md)) |
 | NFR-04† | Idempotent reference seeds | 10.2 | 2 | ✅ (2A) |
 | NFR-05† | English UI, i18n-ready labels, time-zone-aware dates | 10.2 | 2–5 | ⬜ |
@@ -131,7 +131,7 @@ Update the Status column at the end of every stage.
 | AC-09 | Missing-report alert; duplicate scheduler run never duplicates | 4 | ✅ (4C tests) |
 | AC-10 | Submitted/exempt/excused/non-working days not counted as missing | 4 | ✅ (4A tests) |
 | AC-11 | Late reports, edits and exceptions keep revision/audit history | 4 | ✅ (4A late flag, revisions, audited exceptions; 4B audited corrections with reasons) |
-| AC-12 | Reports reconcile to source and honor scope on screen and export | 5 | 🟡 5A: one query for screen, totals and CSV; scope tests (`tests/reports.test.js`); full reconciliation tests in 5D (D-92) |
+| AC-12 | Reports reconcile to source and honor scope on screen and export | 5 | ✅ one query for screen, totals and CSV (5A); dashboard = report tests (5C); CSV rows = screen total for every report and role (`tests/reports.reconcile.test.js`) and in the browser (`e2e/tests/05-reports.spec.js`) (5D-3) |
 | AC-13 | Reset token hashed, single-use, expiring, no account enumeration | 2 | ✅ tested (2B) |
 | AC-14 | Clean MySQL migration + upgrade without data loss; only reference data seeded | 2–5 (+ MySQL 8 check before launch) | ⬜ |
 | AC-15 | Compact, readable, shadowless UI on desktop/tablet/mobile | 2–5 | ⬜ |

@@ -77,6 +77,7 @@ export async function taskPerformance(auth, query) {
       priority: query.priority,
       due: query.due,
       estimate: query.estimate,
+      activeIn: query.when === 'any' ? undefined : period,
       ...dueRange(ctx.calendar, query),
     },
     now,

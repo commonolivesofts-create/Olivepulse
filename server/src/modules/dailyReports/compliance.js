@@ -70,7 +70,7 @@ export function dayInfo(ctx, date, report, exception, { now = new Date(), forOth
     holidayName: holidayName(ctx, date, kind, frozen),
     excuse: exception ? { reasonCode: exception.reasonCode, note: exception.note } : null,
     report: shown
-      ? { id: Number(shown.id), status: shown.status, submittedAt: shown.submittedAt, isLate: shown.isLate }
+      ? { id: Number(shown.id), status: shown.status, submittedAt: shown.submittedAt, isLate: Boolean(shown.isLate) }
       : null,
   };
 }
@@ -94,12 +94,19 @@ export function summarize(days) {
  */
 export async function loadDayRecords(employeeIds, first, last) {
   const where = { employeeId: employeeIds.length ? employeeIds : [0], workDate: { [Op.between]: [first, last] } };
+  // Plain rows (raw): a report over 500 people reads tens of thousands of rows, and building full model
+  // objects for them took most of the time (5D-3 speed test). Booleans come back as 0/1, hence Boolean(…).
   const [reports, exceptions, frozen] = await Promise.all([
-    DailyReport.findAll({ where, attributes: ['id', 'employeeId', 'workDate', 'status', 'submittedAt', 'isLate'] }),
-    DailyReportException.findAll({ where, attributes: ['employeeId', 'workDate', 'reasonCode', 'note'] }),
+    DailyReport.findAll({
+      where,
+      attributes: ['id', 'employeeId', 'workDate', 'status', 'submittedAt', 'isLate'],
+      raw: true,
+    }),
+    DailyReportException.findAll({ where, attributes: ['employeeId', 'workDate', 'reasonCode', 'note'], raw: true }),
     DailyComplianceDay.findAll({
       where,
       attributes: ['employeeId', 'workDate', 'dayKind', 'wasRequired', 'wasActive', 'hadStarted', 'source'],
+      raw: true,
     }),
   ]);
   const byEmployee = new Map(

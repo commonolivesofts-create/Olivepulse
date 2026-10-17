@@ -25,3 +25,8 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Browser tests (e2e/)
+e2e/.state/
+e2e/test-results/
+e2e/playwright-report/

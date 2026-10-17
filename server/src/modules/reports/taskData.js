@@ -16,7 +16,8 @@ export const isOpen = (status) => !CLOSED_STATUSES.includes(status);
 /**
  * @param {object} filters
  *   projectId (number | 'none'), projectIds, assigneeIds, status ('open' | 'closed' | a status),
- *   priority, due ('overdue' | 'next7' | 'none'), estimate ('none'), dueFrom / dueTo (instants)
+ *   priority, due ('overdue' | 'next7' | 'none'), estimate ('none'), dueFrom / dueTo (instants),
+ *   activeIn ({ startAt, endAt }: tasks active in that period)
  */
 export async function loadReportTasks(auth, filters = {}, now = new Date()) {
   const scope = await getEmployeeScope(auth);
@@ -47,6 +48,15 @@ export async function loadReportTasks(auth, filters = {}, now = new Date()) {
   if (filters.estimate === 'none') add('t.estimated_minutes IS NULL');
   if (filters.dueFrom) add('t.due_at >= :dueFrom', { dueFrom: filters.dueFrom });
   if (filters.dueTo) add('t.due_at < :dueTo', { dueTo: filters.dueTo });
+  // Active in a period (task performance): created before it ended and not closed before it began — a closed
+  // task counts when its last change (or its creation) is in or after the period (same rule as taskFacts).
+  if (filters.activeIn) {
+    add(
+      `t.created_at < :activeTo AND (t.status NOT IN ${CLOSED_SQL} OR t.created_at >= :activeFrom
+         OR EXISTS (SELECT 1 FROM task_status_history sh WHERE sh.task_id = t.id AND sh.changed_at >= :activeFrom))`,
+      { activeFrom: filters.activeIn.startAt, activeTo: filters.activeIn.endAt },
+    );
+  }
 
   const rows = await sequelize.query(
     `SELECT t.id, t.task_no AS taskNo, t.title, t.status, t.priority, t.project_id AS projectId,

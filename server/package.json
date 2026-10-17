@@ -25,7 +25,9 @@
     "mfa:reset": "node src/scripts/mfa-reset.js",
     "worker": "node src/worker.js",
     "worker:dev": "node --watch src/worker.js",
-    "worker:once": "node src/worker.js --once"
+    "worker:once": "node src/worker.js --once",
+    "perf:seed": "node perf/seed.js",
+    "perf:measure": "node perf/measure.js"
   },
   "dependencies": {
     "argon2": "^0.45.1",
@@ -44,6 +46,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "autocannon": "^8.0.0",
     "eslint": "^10.12.0",
     "globals": "^17.13.0",
     "pino-pretty": "^13.2.0",

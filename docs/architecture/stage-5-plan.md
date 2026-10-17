@@ -103,7 +103,7 @@ Each part ends with a test stop and a commit, as before. 5A comes first because 
 |---|---|
 | **5D-1 — Two-step sign-in** (✅ built 2026-10-17) | `user_mfa` (recovery codes as JSON hashes), `MFA_SECRET_KEY`, set-up with QR code, sign-in step, recovery codes, turning off, removal by another Admin, emergency `npm run mfa:reset`; note recommending two Admin accounts ([admin-accounts.md](../deployment/admin-accounts.md)) |
 | **5D-2 — Security and accessibility review** (✅ built 2026-10-17 — [security review](../security/review.md), [accessibility review](../testing/accessibility.md)) | `docs/security/review.md`, route walker test, CSP, `npm audit` in CI, axe scan, keyboard pass, contrast, FilterSelect name, the four detail pages |
-| **5D-3 — Browser tests, speed, retention** | `e2e/` Playwright suite as a third CI job, CSV/screen reconciliation per role, speed test on `olivepulse_test` only, retention in housekeeping |
+| **5D-3 — Browser tests, speed, retention** (✅ built 2026-10-17 — [testing](../testing/README.md#browser-tests-e2e-stage-5d-3), [speed test](../testing/performance.md)) | `e2e/` Playwright suite as a third CI job, CSV/screen reconciliation per role, speed test on `olivepulse_test` only, retention in housekeeping |
 
 ### Built in 5D-1 — details worth knowing
 

@@ -18,7 +18,14 @@ What it does, every 30 seconds (`WORKER_INTERVAL_SECONDS` in `server/.env`):
 1. sends the waiting events as in-app notifications (task assigned, completed, reopened, commented);
 2. once per **5-minute slot**, checks reminders: tasks due soon, overdue tasks, missing daily updates and — if switched on — the escalation to the manager. Each slot is recorded in `job_executions`;
 3. once per 5-minute slot, **saves finished days**: for every employee, each day whose deadline (plus grace) has passed is saved with that day's rules and result in `daily_compliance_days` (Stage 4E, risk R-21). The first run saves all days since the calendar start. Saved days no longer change when the calendar, the policy or someone's requirement changes — see Administration → **Finished days**;
-4. once a day, deletes job records and sent events older than 30 days (notifications themselves are kept).
+4. once a day, **housekeeping** (retention, D-92):
+   - job records and sent events older than 30 days;
+   - sign-in sessions 30 days after they ended (signed out or expired);
+   - activation and password-reset links 30 days after they were used or expired;
+   - notifications that were **read** more than 12 months ago (unread ones are kept);
+   - the **audit log is never deleted**.
+
+   A pretended time (`--now`) in the future never deletes anything early: housekeeping always uses the real time if it is earlier.
 
 ## Email (Stage 4D)
 

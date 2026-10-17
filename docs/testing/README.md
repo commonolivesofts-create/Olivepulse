@@ -39,6 +39,8 @@ npm test
 | `tests/email.test.js` | SMTP password encrypted, needs password confirmation, never returned or audited; test email to yourself only; email health; notification emails to one person with no private details, once; skipped when off (rule or personal choice); retries 1/5/30/120 min then gave up; no double sending; Admin alert when the last 3 attempts failed; safe template placeholders, edit and reset; email log Admin-only |
 | `tests/security.routes.test.js` | Route walker (5D-2): lists all routes; none unguarded; 401 for every non-public route signed out; every change refuses a missing CSRF token; a person without the route's permission gets 403 before any input is read; every route is in the API inventory |
 | `tests/security.headers.test.js` | API headers (CSP, nosniff, frame options, referrer policy, HSTS, no X-Powered-By), session cookie HttpOnly + SameSite, 1 MB body limit, CORS answers only name the own app, changes from another site refused |
+| `tests/reports.reconcile.test.js` | Reconciliation (5D-3, AC-12): for Admin, Manager and Employee, every report's CSV has exactly as many rows as the screen's total; smaller roles get smaller totals (company → tree → self) |
+| `tests/retention.test.js` | Housekeeping (5D-3, D-92): read notifications older than 12 months removed with their email-log rows; ended sessions and used or expired links removed after 30 days; active ones kept; a pretended future time never deletes early; the audit log is never touched |
 | `tests/schema.test.js` | Every unique constraint from the blueprint exists in the database; automatic created_at / updated_at keep milliseconds (DATETIME(3)) |
 | `tests/employees.hierarchy.test.js` | Manager changes with loop protection, deactivation moves direct reports and signs the person out, reactivation, reporting requirement, profile edits (AC-02) |
 
@@ -63,6 +65,34 @@ node src/index.js
 # second terminal, inside client/
 $env:VITE_API_PROXY_TARGET='http://localhost:4100'; npx vite --port 5199
 ```
+
+## Browser tests (`e2e/`, Stage 5D-3)
+
+The master prompt's acceptance flows in a real browser, plus the accessibility scan (axe) of the main pages for each role. They start **their own** API (port 4100) and built web app (port 5199, with the production security headers) against `olivepulse_test` only, with test-only secrets. They never reuse a running server, so your dev servers on 4000/5173 and `olivepulse_dev` are not touched.
+
+```
+cd e2e
+npm install        # first time only
+npm test           # about 2–3 minutes
+```
+
+- MySQL must be running in XAMPP, and the server tests must have run at least once (they create and migrate `olivepulse_test`).
+- On your computer the tests use **Microsoft Edge** (already installed). In CI they use Chromium (the *Browser tests* job).
+- If a test fails, the screenshot and a trace are in `e2e/test-results/` (`npx playwright show-trace <file>`).
+
+| File | What it checks |
+|---|---|
+| `tests/01-onboarding.spec.js` | Admin creates an employee with a manager and an Exempt override; the invitation email has a one-time link and no password; activating works once; the new person signs in and sees an employee's menu (AC-01, AC-08) |
+| `tests/02-scope.spec.js` | A Manager sees only their tree, also when typing a peer's address; an Employee cannot assign a task to someone else, even with a forged request; a Manager can assign within their tree but not to a peer's employee (AC-03, AC-04) |
+| `tests/03-tasks-projects.spec.js` | A task without a project is created, worked on and completed; a project task appears in its project, and archiving the project keeps it (AC-05, AC-06) |
+| `tests/04-daily-reports.spec.js` | Missing-update reminder: one per day even when the worker runs twice, none for someone exempt; a submitted update appears in the manager's team monitor (AC-09, AC-10) |
+| `tests/05-reports.spec.js` | A Manager's report and its CSV show the same people, only their tree; an Employee sees only their own row and cannot download (AC-12) |
+| `tests/06-two-step.spec.js` | An Admin turns on two-step sign-in and signs in with a code; a wrong code is refused (5D-1) |
+| `tests/07-accessibility.spec.js` | axe scan (WCAG 2.0–2.2 A/AA) of the main pages for Admin, Manager and Employee: no serious or critical problems (D-91) |
+
+## Speed test
+
+See [speed test](performance.md): `npm run perf:seed` and `npm run perf:measure` (test database only).
 
 ## Security and accessibility reviews
 
