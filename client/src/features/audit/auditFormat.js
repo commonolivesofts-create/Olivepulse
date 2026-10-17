@@ -59,6 +59,7 @@ const ACTION_LABELS = {
   DAYS_EXCUSED: 'Days excused',
   EXCUSED_DAY_REMOVED: 'Excused day removed',
   COMPLIANCE_RECALCULATED: 'Finished days recalculated',
+  REPORT_EXPORTED: 'Report downloaded',
 };
 
 const FAILURE_ACTIONS = new Set(['LOGIN_FAILED', 'REAUTH_FAILED', 'INVITATION_FAILED', 'EMAIL_TEST_FAILED']);

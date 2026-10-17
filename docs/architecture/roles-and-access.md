@@ -133,8 +133,8 @@ Rules enforced by the server (built in 2C):
 
 | Permission | Meaning | Admin | Manager | Employee |
 |---|---|---|---|---|
-| `reports.view` | Analytics screens | ✅ all | ✅ descendants | S (own summary) |
-| `reports.export` | CSV/XLSX export | ✅ all | ✅ descendants | ❌ |
+| `reports.view` | Reports (5A: daily submission register, employee work summary) — always within the data scope (D-75) | ✅ all | ✅ self + descendants | ✅ S (only themselves) |
+| `reports.export` | CSV download of the same rows (D-79; audited, rate-limited; no XLSX for now, D-88) | ✅ all | ✅ self + descendants | ❌ (G) |
 
 ### Module: Administration (Stages 2 and 4)
 

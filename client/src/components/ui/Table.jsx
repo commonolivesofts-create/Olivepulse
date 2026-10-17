@@ -1,3 +1,6 @@
+import { Link } from 'react-router';
+import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
+
 /**
  * Table building blocks with the shared look: tinted micro-header, hairline rows, 44px row height, hover tint.
  * Wrap in <Table> so wide tables scroll sideways on phones instead of breaking the page.
@@ -56,5 +59,61 @@ export function CodeChip({ children }) {
     <span className="inline-flex rounded-md border border-line-strong bg-surface-alt px-1.5 text-[12px] whitespace-nowrap text-ink-muted tabular-nums">
       {children}
     </span>
+  );
+}
+
+/**
+ * Column header that sorts the table (RPT-002). The current column shows an arrow and tells screen readers
+ * the direction (aria-sort). Clicking the current column flips the direction.
+ * @param {{ column: string, sort: string, order: 'asc'|'desc', onSort: (column: string, order: 'asc'|'desc') => void,
+ *           firstOrder?: 'asc'|'desc', align?: 'left'|'right', children: import('react').ReactNode }} props
+ *   `firstOrder` is the direction of the first click (counts usually start with the largest).
+ */
+export function SortTh({ column, sort, order, onSort, firstOrder = 'asc', align = 'left', children }) {
+  const active = sort === column;
+  let Icon = ArrowUpDown;
+  if (active) Icon = order === 'asc' ? ArrowUp : ArrowDown;
+  const flipped = order === 'asc' ? 'desc' : 'asc';
+  let ariaSort;
+  if (active) ariaSort = order === 'asc' ? 'ascending' : 'descending';
+  return (
+    <th
+      scope="col"
+      aria-sort={ariaSort}
+      className={`border-b border-line px-4 py-2 font-semibold ${align === 'right' ? 'text-right' : ''}`}
+    >
+      <button
+        type="button"
+        onClick={() => onSort(column, active ? flipped : firstOrder)}
+        className={`inline-flex items-center gap-1 rounded-md uppercase hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+          active ? 'text-ink' : ''
+        }`}
+      >
+        {children}
+        <Icon className={`size-3.5 ${active ? '' : 'opacity-50'}`} aria-hidden="true" />
+      </button>
+    </th>
+  );
+}
+
+const COUNT_TONES = { default: '', danger: 'text-danger-text', warning: 'text-warning-text' };
+
+/**
+ * A number in a table that opens the records it counts (drill-down, D-80). Zero is plain text: there is
+ * nothing to open. Empty values (null) show `empty`. `tone` highlights non-zero values (e.g. missing in red).
+ * @param {{ value: number | null, to: string, tone?: 'default'|'danger'|'warning', label: string, empty?: string }} props
+ *   `label` says what opens, for screen readers ("3 missing days for Ali Khan").
+ */
+export function CountLink({ value, to, tone = 'default', label, empty = '—' }) {
+  if (value === null || value === undefined) return <span className="text-ink-muted">{empty}</span>;
+  if (value === 0) return <span className="text-ink-muted tabular-nums">0</span>;
+  return (
+    <Link
+      to={to}
+      aria-label={label}
+      className={`font-medium tabular-nums underline-offset-2 hover:text-primary hover:underline ${COUNT_TONES[tone]}`}
+    >
+      {value}
+    </Link>
   );
 }

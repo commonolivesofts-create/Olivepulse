@@ -9,6 +9,7 @@ export const DEFAULT_RATE_LIMITS = Object.freeze({
   forgotPassword: 5,
   resetPassword: 10,
   reauth: 10, // failed password confirmations per IP per 15 minutes
+  exports: 30, // report downloads per user per 15 minutes (D-79)
 });
 
 /**
@@ -36,5 +37,11 @@ export function createRateLimiters(overrides = {}) {
     forgotPassword: make(limits.forgotPassword),
     resetPassword: make(limits.resetPassword),
     reauth: make(limits.reauth, { skipSuccessfulRequests: true }),
+    // Counted per signed-in user, not per IP, so one office does not share a limit.
+    exports: make(limits.exports, {
+      keyGenerator: (req) => `user:${req.auth.user.id}`,
+      handler: (req, res, next) =>
+        next(new AppError(429, 'RATE_LIMITED', 'Too many downloads. Please wait 15 minutes and try again.')),
+    }),
   };
 }

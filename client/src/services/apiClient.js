@@ -103,3 +103,38 @@ export async function apiRequest(path, { method = 'GET', body, signal, headers: 
 
   return payload;
 }
+
+/**
+ * Downloads a file from the API (e.g. a CSV report) with the session cookie. Errors come back as the normal
+ * JSON envelope and are thrown as ApiError, so the page can show "narrow the filters" instead of saving a
+ * broken file. The file name comes from the server.
+ * @param {string} path e.g. "/reports/employees?period=this_month&format=csv"
+ */
+export async function downloadFile(path) {
+  let response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, { credentials: 'include' });
+  } catch {
+    throw new ApiError({ status: 0, code: 'NETWORK_ERROR', message: 'Could not reach the server.' });
+  }
+  if (response.headers.get('content-type')?.includes('application/json')) {
+    const payload = await response.json().catch(() => null);
+    if (response.status === 401) window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+    throw new ApiError({
+      status: response.status,
+      code: payload?.error?.code ?? 'UNKNOWN_ERROR',
+      message: payload?.error?.message ?? 'The download failed.',
+      requestId: payload?.requestId,
+    });
+  }
+  const name = /filename="([^"]+)"/.exec(response.headers.get('content-disposition') ?? '')?.[1] ?? 'download';
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+  return name;
+}

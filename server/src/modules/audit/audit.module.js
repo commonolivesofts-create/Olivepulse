@@ -19,7 +19,7 @@ const listSchema = {
       .max(80)
       .optional(),
     resourceType: z
-      .enum(['employee', 'user', 'role', 'auth_session', 'project', 'task', 'daily_report', 'setting'])
+      .enum(['employee', 'user', 'role', 'auth_session', 'project', 'task', 'daily_report', 'setting', 'report'])
       .optional(),
     // A record ID, or the name of a setting such as "reporting_policy".
     resourceId: z

@@ -44,9 +44,9 @@ Update the Status column at the end of every stage.
 | NOT-002 | In-app inbox, unread counts, deep links, mark read, email channel, preferences, templates | 5.2 | P0/P1 | 4 | ✅ (4C in-app; 4D email, templates, personal email choices) |
 | NOT-003 | Delivery failures logged and retried; admin health alerts; no private data in subjects | 5.2 | P0 | 4 | ✅ (4D, D-66, D-68, D-69) |
 | NOT-EVT† | Event table: assigned, completed/reopened, due soon, overdue, missing report, escalation — with dedup keys | 5.2 | P0/P1 | 3–4 | ⬜ (decided: D-5) |
-| RPT-001 | Date presets with consistent time-zone boundaries | 6.3 | P0 | 5 | ⬜ |
-| RPT-002 | Drill-down, sorting, stable pagination, CSV export (XLSX/PDF P1) | 6.3 | P0/P1 | 5 | ⬜ (decided: D-7) |
-| RPT-003 | No opaque productivity score; explained indicators only | 6.3 | P0 | 5 | ⬜ |
+| RPT-001 | Date presets with consistent time-zone boundaries | 6.3 | P0 | 5 | ✅ (5A: today, this week, this month, last month, custom — company time zone, Monday weeks, D-76) |
+| RPT-002 | Drill-down, sorting, stable pagination, CSV export (XLSX/PDF P1) | 6.3 | P0/P1 | 5 | 🟡 5A for the register and work summary (D-79, D-80); 5B for the other reports; no XLSX for now (D-88) |
+| RPT-003 | No opaque productivity score; explained indicators only | 6.3 | P0 | 5 | 🟡 5A reports explain every number, no score (D-85 for all reports in 5B) |
 
 ## Access control (Section 3)
 
@@ -131,7 +131,7 @@ Update the Status column at the end of every stage.
 | AC-09 | Missing-report alert; duplicate scheduler run never duplicates | 4 | ✅ (4C tests) |
 | AC-10 | Submitted/exempt/excused/non-working days not counted as missing | 4 | ✅ (4A tests) |
 | AC-11 | Late reports, edits and exceptions keep revision/audit history | 4 | ✅ (4A late flag, revisions, audited exceptions; 4B audited corrections with reasons) |
-| AC-12 | Reports reconcile to source and honor scope on screen and export | 5 | ⬜ (4E: past compliance no longer moves, so the Stage 5 reports can reconcile) |
+| AC-12 | Reports reconcile to source and honor scope on screen and export | 5 | 🟡 5A: one query for screen, totals and CSV; scope tests (`tests/reports.test.js`); full reconciliation tests in 5D (D-92) |
 | AC-13 | Reset token hashed, single-use, expiring, no account enumeration | 2 | ✅ tested (2B) |
 | AC-14 | Clean MySQL migration + upgrade without data loss; only reference data seeded | 2–5 (+ MySQL 8 check before launch) | ⬜ |
 | AC-15 | Compact, readable, shadowless UI on desktop/tablet/mobile | 2–5 | ⬜ |

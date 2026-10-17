@@ -326,6 +326,34 @@ export const STAGE_4E_MODULES = [
 ];
 
 /**
+ * Stage 5A: reports and CSV exports (docs/architecture/stage-5-plan.md, D-75). Every report uses the caller's
+ * data scope. Seeded by …-reports-catalog.js.
+ */
+export const STAGE_5A_MODULES = [
+  {
+    code: 'reports',
+    title: 'Reports',
+    sortOrder: 60,
+    resources: [
+      {
+        code: 'reports',
+        type: 'PAGE',
+        label: 'Reports',
+        actions: {
+          view: 'See reports for the people in scope (Employees: only themselves)',
+          export: 'Download reports as CSV (same rows and access rules as the screen)',
+        },
+      },
+    ],
+  },
+];
+
+export const STAGE_5A_ROLE_GRANTS = {
+  MANAGER: ['reports.view', 'reports.export'],
+  EMPLOYEE: ['reports.view'],
+};
+
+/**
  * Which permissions the permission matrix may turn on for each non-Admin role
  * (docs/architecture/roles-and-access.md: the defaults plus the ones marked "G" = can be granted).
  * Everything else is Admin-only, so nobody can be given power over security settings by accident.
@@ -345,6 +373,7 @@ export const GRANTABLE = {
     'daily_reports.manage_exceptions', // G: own team only
     ...STAGE_4B_ROLE_GRANTS.MANAGER,
     ...STAGE_4C_ROLE_GRANTS.MANAGER,
+    ...STAGE_5A_ROLE_GRANTS.MANAGER,
   ],
   EMPLOYEE: [
     ...STAGE_2_ROLE_GRANTS.EMPLOYEE,
@@ -353,6 +382,8 @@ export const GRANTABLE = {
     ...STAGE_3C_ROLE_GRANTS.EMPLOYEE,
     ...STAGE_4A_ROLE_GRANTS.EMPLOYEE,
     ...STAGE_4C_ROLE_GRANTS.EMPLOYEE,
+    ...STAGE_5A_ROLE_GRANTS.EMPLOYEE,
+    'reports.export', // G: off by default (D-75)
   ],
 };
 

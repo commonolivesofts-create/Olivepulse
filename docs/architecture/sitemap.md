@@ -50,6 +50,18 @@ Access: **A** Admin · **M** Manager (own + descendants) · **E** Employee (self
 
 One URL; the content depends on the role. What the Stage 2 "shell" contains is [D-11](open-decisions.md#d-11).
 
+### Reports — Stage 5 (✅ 5A: register and work summary)
+
+| Page | URL | Access | Perm |
+|---|---|---|---|
+| Daily submission register (counts per person) | `/reports/daily-compliance` | A, M, E (own) | `reports.view` |
+| The days behind a register number | `/reports/daily-compliance/days` | A, M, E (own) | `reports.view` |
+| Employee work summary | `/reports/employees` | A, M, E (own) | `reports.view` |
+| Tasks behind a summary number | `/reports/employees/:id/tasks?kind=…` | A, M, E (own) | `reports.view` |
+| Daily updates with blockers | `/reports/employees/:id/blockers` | A, M, E (own) | `reports.view` |
+
+Filters live in the URL, so every drill-down link and bookmark keeps the period and people. *Download CSV* (with `reports.export`) downloads the rows of the page you are on.
+
 ### Employees — Stage 2 (✅ built in 2B)
 
 | Page | URL | Access | Perm |

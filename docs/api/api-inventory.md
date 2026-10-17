@@ -163,11 +163,16 @@ Notifications are created only by the **worker** (`npm run worker`), from outbox
 
 | Method | Path | Auth | Permission | Scope | Source |
 |---|---|---|---|---|---|
-| GET | `/reports/employees` | 🔒 | `reports.view` | ALL / TREE / SELF | spec |
-| GET | `/reports/tasks` | 🔒 | `reports.view` | ALL / TREE | spec |
-| GET | `/reports/projects` | 🔒 | `reports.view` | ALL / TREE + MEMBER | spec |
-| GET | `/reports/daily-compliance` | 🔒 | `reports.view` | ALL / TREE | spec |
-| POST | `/reports/exports` | 🔒 | `reports.export` | same query + scope as the screen | spec |
+| GET | `/reports/options` | 🔒 | `reports.view` | ALL / TREE / SELF — the people and managers the filters offer (also inactive people) | added (5A) |
+| GET | `/reports/daily-compliance` | 🔒 | `reports.view` (+ `reports.export` for CSV) | ALL / TREE / SELF; `period` (today, this_week, this_month, last_month, custom + `from`/`to`), `managerId`, `employeeId`, `sort`, `order`, `page`, `limit` (25/50/100), `format=csv` | spec (✅ 5A, D-77) |
+| GET | `/reports/daily-compliance/days` | 🔒 | `reports.view` (+ `reports.export` for CSV) | same, plus `group` (all, expected, submitted, on_time, late, missing, due, excused, exempt) — the days behind a number | added (5A, D-80) |
+| GET | `/reports/employees` | 🔒 | `reports.view` (+ `reports.export` for CSV) | ALL / TREE / SELF; `period` (today, this_week, this_month, last_month, custom + `from`/`to`), `managerId`, `employeeId`, `sort`, `order`, `page`, `limit` (25/50/100), `format=csv` | spec (✅ 5A, D-78) |
+| GET | `/reports/employees/:employeeId/tasks` | 🔒 | `reports.view` (+ export) | the person must be in scope (else 404); `kind` = assigned / completed / overdue; only tasks the viewer may see | added (5A) |
+| GET | `/reports/employees/:employeeId/blockers` | 🔒 | `reports.view` (+ export) | the person must be in scope (else 404); the text only with `daily_reports.view` or for yourself | added (5A) |
+| GET | `/reports/tasks` | 🔒 | `reports.view` | ALL / TREE + visible tasks | spec (5B) |
+| GET | `/reports/projects` | 🔒 | `reports.view` | ALL / TREE + MEMBER | spec (5B) |
+
+**Exports (D-79):** instead of the spec's `POST /reports/exports`, every report GET accepts `format=csv` and returns **the same rows** (all pages) as a download — one query for screen, totals and file (AC-12). Needs `reports.export`; rate-limited to 30 downloads per user per 15 minutes; each download is audited (`REPORT_EXPORTED`, resource type `report`, with the filters and row count — never the data); at most 100,000 rows (`EXPORT_TOO_LARGE`). A GET needs no CSRF token and changes nothing except the audit row.
 
 ## Administration — Stage 4
 

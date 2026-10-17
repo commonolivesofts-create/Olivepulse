@@ -8,7 +8,7 @@ Source: requirements 6.1 (dashboards), 6.2 (reports), 6.3 (metric definitions, R
 
 | Part | Contents | New tables |
 |---|---|---|
-| **5A — Report foundation, compliance and employee reports** | Shared report engine (filters, date presets, scope, sorting, stable pagination, totals and CSV from **one** query per report — AC-12); *Daily submission register* and *Employee work summary* (6.2) with compliance from the saved finished days; CSV export with audit; Reports menu | — |
+| **5A — Report foundation, compliance and employee reports** (✅ built 2026-10-17) | Shared report engine (filters, date presets, scope, sorting, stable pagination, totals and CSV from **one** query per report — AC-12); *Daily submission register* and *Employee work summary* (6.2) with compliance from the saved finished days; CSV export with audit; Reports menu | — |
 | **5B — Task, project, team and activity reports** | *Task performance*, *Project progress*, *Team capacity signal*, *Activity/audit* (6.2) with drill-downs and CSV; metric definitions shown on every report (RPT-003) | — |
 | **5C — Dashboards and speed** | Complete role dashboards (6.1) from the same report queries, 8-week trends, Admin delivery/job failures; code splitting (future-ideas) | — |
 | **5D — Hardening** | Security review against 10.1 with fixes; accessibility review (WCAG 2.2 AA-oriented) with fixes; automated E2E suite in the repo and in CI (incl. accessibility scan); performance check with 500 employees; data retention; optional authenticator-app MFA for Admins (D-90) | `user_mfa` (approved in principle; columns shown at 5D) |
@@ -37,6 +37,19 @@ Each part ends with a test stop and a commit, as before. 5A comes first because 
 
 <a id="d-80"></a>
 **D-80 · Drill-down, sorting and paging (RPT-002)** — every number links to the records it counts (e.g. *Missing 3* → those three days); columns sort on the server; paging is stable (sort key + id), 25/50/100 per page; totals cover all pages.
+
+### Built in 5A — details worth knowing
+
+- **Exports** use `format=csv` on each report GET instead of a separate `POST /reports/exports`, so screen, totals and file come from one query (see the API inventory).
+- **Register numbers** count expected days only: a report written on a day off is not counted; today's day before its deadline (*Due today*) is left out of the rate.
+- **Live days**: days that are not saved yet (today, or a worker that is behind) are worked out with today's rules, and the report says how many.
+- **Employees** see the Reports menu with only themselves and no download button (D-75).
+- New shared components `SortTh` and `CountLink` (`ui/Table.jsx`), shown in the style guide.
+
+### Found while building 5A — for the 5D review
+
+- `FilterSelect` (`ui/SelectField.jsx`) wraps its `<select>` in a `<label>`; automated tools read the label **plus every option** as its name ("PeriodTodayThis week…"). Check with a screen reader and fix in the accessibility review (D-91).
+- Grids like `grid gap-4 lg:grid-cols-2` let a wide child (e.g. a scrolling board) stretch the column on phones. Fixed on the style guide with `grid-cols-1`; check the other pages that use the pattern (employee, project, task detail, profile).
 
 ## 5B decisions (✅ confirmed 2026-10-17)
 

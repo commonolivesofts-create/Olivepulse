@@ -20,6 +20,7 @@ import { createNotificationsRouter } from './modules/notifications/notifications
 import { createEmailRouter } from './modules/email/email.routes.js';
 import { createAuditRouter } from './modules/audit/audit.module.js';
 import { createAdminSessionsRouter } from './modules/admin/sessions.module.js';
+import { createReportsRouter } from './modules/reports/reports.routes.js';
 
 /**
  * Builds the Express app without starting it, so tests can use it directly.
@@ -49,11 +50,12 @@ export function createApp({
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
 
+  const rateLimiters = createRateLimiters(rateLimits);
   const api = express.Router();
   api.use(createSystemRouter({ checkDatabase }));
   api.use(csrfProtection(allowedOrigins));
   api.use(authenticate);
-  api.use(createAuthRouter({ rateLimiters: createRateLimiters(rateLimits) }));
+  api.use(createAuthRouter({ rateLimiters }));
   api.use(createProfileRouter());
   api.use(createAccessRouter());
   api.use(createAuditRouter());
@@ -64,6 +66,7 @@ export function createApp({
   api.use(createDailyReportsRouter());
   api.use(createNotificationsRouter());
   api.use(createEmailRouter());
+  api.use(createReportsRouter({ exportLimiter: rateLimiters.exports }));
   app.use('/api/v1', api);
 
   app.use(notFound);

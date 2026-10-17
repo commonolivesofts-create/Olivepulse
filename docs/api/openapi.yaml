@@ -1365,6 +1365,57 @@ paths:
       responses:
         '200': { description: Removed; returns the calendar }
 
+  /reports/options:
+    get:
+      tags: [Reports]
+      summary: People and managers for the report filters (caller's scope, also inactive people)
+      operationId: reportOptions
+      responses:
+        '200': { description: '{ people: [{ id, displayName, employeeCode, status, isManager }], scope }' }
+  /reports/daily-compliance:
+    get:
+      tags: [Reports]
+      summary: Daily submission register — counts per person (D-77); format=csv downloads every row (D-79)
+      operationId: dailyComplianceReport
+      parameters: [{ $ref: '#/components/parameters/ReportPeriod' }, { $ref: '#/components/parameters/ReportFrom' }, { $ref: '#/components/parameters/ReportTo' }, { name: managerId, in: query, schema: { type: integer } }, { name: employeeId, in: query, schema: { type: integer } }, { name: sort, in: query, schema: { type: string, enum: [name, expected, submitted, onTime, late, missing, excused, exempt, rate] } }, { name: order, in: query, schema: { type: string, enum: [asc, desc] } }, { name: page, in: query, schema: { type: integer, default: 1 } }, { name: limit, in: query, schema: { type: integer, enum: [25, 50, 100], default: 25 } }, { $ref: '#/components/parameters/ReportFormat' }]
+      responses:
+        '200': { description: '{ setup, period: { preset, from, to, today }, totals: { people, expected, submitted, onTime, late, missing, due, excused, exempt, liveDays, rate }, rows: [{ employee, ...same counts }] } + meta; or text/csv' }
+        '403': { description: 'FORBIDDEN (CSV without reports.export)' }
+        '429': { description: 'RATE_LIMITED (too many downloads)' }
+  /reports/daily-compliance/days:
+    get:
+      tags: [Reports]
+      summary: The days behind a register number (drill-down)
+      operationId: dailyComplianceDays
+      parameters: [{ $ref: '#/components/parameters/ReportPeriod' }, { $ref: '#/components/parameters/ReportFrom' }, { $ref: '#/components/parameters/ReportTo' }, { name: employeeId, in: query, schema: { type: integer } }, { name: group, in: query, schema: { type: string, enum: [all, expected, submitted, on_time, late, missing, due, excused, exempt] } }, { $ref: '#/components/parameters/ReportFormat' }]
+      responses:
+        '200': { description: '[{ employee, date, state, expected, saved, kind, holidayName, excuse, report }]' }
+  /reports/employees:
+    get:
+      tags: [Reports]
+      summary: Employee work summary (D-78)
+      operationId: workSummaryReport
+      parameters: [{ $ref: '#/components/parameters/ReportPeriod' }, { $ref: '#/components/parameters/ReportFrom' }, { $ref: '#/components/parameters/ReportTo' }, { name: managerId, in: query, schema: { type: integer } }, { name: employeeId, in: query, schema: { type: integer } }, { $ref: '#/components/parameters/ReportFormat' }]
+      responses:
+        '200': { description: '{ totals, rows: [{ employee, assigned, completed, overdue, loggedMinutes (null = unknown), blockers, expected, submitted, late, missing, rate }] }' }
+  /reports/employees/{employeeId}/tasks:
+    get:
+      tags: [Reports]
+      summary: The tasks behind a work-summary number
+      operationId: workSummaryTasks
+      parameters: [{ name: employeeId, in: path, required: true, schema: { type: integer } }, { name: kind, in: query, required: true, schema: { type: string, enum: [assigned, completed, overdue] } }, { $ref: '#/components/parameters/ReportPeriod' }, { $ref: '#/components/parameters/ReportFormat' }]
+      responses:
+        '200': { description: 'Task rows (as the task list)' }
+        '404': { description: 'NOT_FOUND (person not in scope)' }
+  /reports/employees/{employeeId}/blockers:
+    get:
+      tags: [Reports]
+      summary: Submitted daily updates with blockers
+      operationId: workSummaryBlockers
+      parameters: [{ name: employeeId, in: path, required: true, schema: { type: integer } }, { $ref: '#/components/parameters/ReportPeriod' }, { $ref: '#/components/parameters/ReportFormat' }]
+      responses:
+        '200': { description: '{ canReadReports, rows: [{ id, date, blockers (null when not readable), submittedAt }] }' }
+        '404': { description: 'NOT_FOUND (person not in scope)' }
   /admin/compliance-days:
     get:
       tags: [Settings]
@@ -1650,6 +1701,26 @@ components:
       required: true
       description: Value of the op_csrf cookie
       schema: { type: string }
+    ReportPeriod:
+      name: period
+      in: query
+      schema: { type: string, enum: [today, this_week, this_month, last_month, custom], default: this_month }
+      description: Company time zone; weeks start on Monday; periods end today (D-76)
+    ReportFrom:
+      name: from
+      in: query
+      schema: { type: string, format: date }
+      description: First day (period=custom)
+    ReportTo:
+      name: to
+      in: query
+      schema: { type: string, format: date }
+      description: Last day (period=custom; never after today; at most 366 days)
+    ReportFormat:
+      name: format
+      in: query
+      schema: { type: string, enum: [json, csv], default: json }
+      description: csv downloads every row of the same report (needs reports.export; audited; rate-limited)
     ReauthHeader:
       name: X-Reauth-Token
       in: header

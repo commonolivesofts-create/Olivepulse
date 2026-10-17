@@ -135,6 +135,7 @@ describe('PATCH /access/roles/:id/permissions', () => {
       'tasks',
       'daily_reports',
       'notifications',
+      'reports',
       'settings',
       'access',
     ]);

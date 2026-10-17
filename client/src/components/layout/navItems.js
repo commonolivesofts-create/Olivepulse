@@ -1,5 +1,6 @@
 import {
   Activity,
+  BarChart3,
   Bell,
   BellRing,
   CalendarCheck,
@@ -39,6 +40,7 @@ export const NAV_SECTIONS = [
       { to: '/employees', label: 'Employees', icon: Users, permission: 'employees.view', when: seesOthers, end: true },
       { to: '/projects', label: 'Projects', icon: FolderKanban, permission: 'projects.view' },
       { to: '/employees/tree', label: 'Reporting tree', icon: Network, permission: 'employees.view_tree' },
+      { to: '/reports', label: 'Reports', icon: BarChart3, permission: 'reports.view' },
       { to: '/notifications', label: 'Notifications', icon: Bell, permission: 'notifications.view_own' },
     ],
   },

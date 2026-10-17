@@ -41,6 +41,8 @@ import { DeliveryLogPage } from '../features/notifications/DeliveryLogPage.jsx';
 import { EmailChoicesPage } from '../features/notifications/EmailChoicesPage.jsx';
 import { WorkCalendarPage } from '../features/settings/WorkCalendarPage.jsx';
 import { FinishedDaysPage } from '../features/settings/FinishedDaysPage.jsx';
+import { DailyRegisterPage, RegisterDaysPage } from '../features/reports/DailyRegisterPage.jsx';
+import { PersonBlockersPage, PersonTasksPage, WorkSummaryPage } from '../features/reports/WorkSummaryPage.jsx';
 import { AuditLogPage } from '../features/audit/AuditLogPage.jsx';
 import { SessionsAdminPage } from '../features/admin/SessionsAdminPage.jsx';
 
@@ -121,6 +123,14 @@ export const router = createBrowserRouter([
           ]),
           guarded('work_calendar.configure', [{ path: 'admin/work-calendar', element: <WorkCalendarPage /> }]),
           guarded('daily_reports.recalculate', [{ path: 'admin/finished-days', element: <FinishedDaysPage /> }]),
+          guarded('reports.view', [
+            { path: 'reports', element: <Navigate to="/reports/daily-compliance" replace /> },
+            { path: 'reports/daily-compliance', element: <DailyRegisterPage /> },
+            { path: 'reports/daily-compliance/days', element: <RegisterDaysPage /> },
+            { path: 'reports/employees', element: <WorkSummaryPage /> },
+            { path: 'reports/employees/:employeeId/tasks', element: <PersonTasksPage /> },
+            { path: 'reports/employees/:employeeId/blockers', element: <PersonBlockersPage /> },
+          ]),
           guarded('audit.view', [{ path: 'admin/audit', element: <AuditLogPage /> }]),
           guarded('sessions.manage', [{ path: 'admin/sessions', element: <SessionsAdminPage /> }]),
           guarded('system.view_status', [

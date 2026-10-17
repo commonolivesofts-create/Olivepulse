@@ -36,7 +36,18 @@ import { PersonList } from '../../components/ui/PersonList.jsx';
 import { SearchInput } from '../../components/ui/SearchInput.jsx';
 import { FilterSelect, SelectField } from '../../components/ui/SelectField.jsx';
 import { Spinner } from '../../components/ui/Spinner.jsx';
-import { CodeChip, Table, TableBody, TableGroupRow, TableHead, Td, Th, Tr } from '../../components/ui/Table.jsx';
+import {
+  CodeChip,
+  CountLink,
+  SortTh,
+  Table,
+  TableBody,
+  TableGroupRow,
+  TableHead,
+  Td,
+  Th,
+  Tr,
+} from '../../components/ui/Table.jsx';
 import { Checkbox } from '../../components/ui/Checkbox.jsx';
 import { TextButton } from '../../components/ui/TextButton.jsx';
 import { TextAreaField } from '../../components/ui/TextAreaField.jsx';
@@ -85,6 +96,10 @@ export function StyleGuidePage() {
   const [policy, setPolicy] = useState('INHERIT');
   const [checked, setChecked] = useState(true);
   const [reauthOpen, setReauthOpen] = useState(false);
+  const [nameOrder, setNameOrder] = useState('asc');
+  const sortedRows = rows
+    ? [...rows].sort((a, b) => a.displayName.localeCompare(b.displayName) * (nameOrder === 'asc' ? 1 : -1))
+    : rows;
 
   return (
     <>
@@ -214,7 +229,7 @@ export function StyleGuidePage() {
           </div>
         </Panel>
 
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <Panel title="Form fields" icon={Pencil}>
             <div className="flex flex-col gap-4">
               <TextField label="Display name" placeholder="e.g. Sam Khan" hint="How colleagues see your name." />
@@ -315,14 +330,16 @@ export function StyleGuidePage() {
             <>
               <Table>
                 <TableHead>
-                  <Th>Name</Th>
+                  <SortTh column="name" sort="name" order={nameOrder} onSort={(_, order) => setNameOrder(order)}>
+                    Name (SortTh)
+                  </SortTh>
                   <Th>Code</Th>
                   <Th>Role</Th>
                   <Th>Status</Th>
                 </TableHead>
                 <TableBody>
                   <TableGroupRow colSpan={4}>Group row (TableGroupRow)</TableGroupRow>
-                  {rows.map((row) => (
+                  {sortedRows.map((row) => (
                     <Tr key={row.id}>
                       <Td>
                         <span className="flex items-center gap-2.5">
@@ -346,11 +363,16 @@ export function StyleGuidePage() {
               <div className="border-t border-line">
                 <Pagination page={1} limit={3} total={rows.length} onPageChange={() => {}} />
               </div>
+              <p className="border-t border-line px-4 py-2.5 text-[13px] text-ink-muted">
+                A number that opens its records (CountLink):{' '}
+                <CountLink value={rows.length} to="/employees" label={`${rows.length} employees, open the list`} />{' '}
+                shown here; zero is plain text: <CountLink value={0} to="/employees" label="none" />
+              </p>
             </>
           )}
         </Panel>
 
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <Panel title="Empty state" icon={Inbox} bodyClassName="">
             <EmptyState
               icon={Users}
@@ -381,7 +403,7 @@ export function StyleGuidePage() {
           </Panel>
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <Panel title="Numbers" description="StatGrid — every number links to the list it counts">
             <StatGrid
               items={[
