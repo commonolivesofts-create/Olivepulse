@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router';
 import { ListChecks, SlidersHorizontal } from 'lucide-react';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
+import { FilterBar } from '../../components/ui/FilterBar.jsx';
 import { Pagination } from '../../components/ui/Pagination.jsx';
 import { Panel } from '../../components/ui/Panel.jsx';
 import { SearchInput } from '../../components/ui/SearchInput.jsx';
@@ -124,96 +125,99 @@ export function TaskListPage({ view }) {
       <p className="mb-4 text-ink-muted">{text.description}</p>
 
       <Panel bodyClassName="">
-        <div className="flex flex-col gap-2 border-b border-line p-3">
-          <div className="flex flex-col flex-wrap gap-2 sm:flex-row">
-            <div className="sm:min-w-64 sm:flex-1">
-              <SearchInput
-                value={searchParams.get('q') ?? ''}
-                onChange={onSearch}
-                placeholder="Search title or number…"
-              />
-            </div>
-            <FilterSelect
-              label="Status"
-              value={searchParams.get('status') ?? 'open'}
-              options={STATUS_OPTIONS}
-              onChange={(status) => update({ status: status === 'open' ? '' : status })}
-            />
-            <FilterSelect
-              label="Priority"
-              value={searchParams.get('priority') ?? ''}
-              options={PRIORITY_OPTIONS}
-              onChange={(priority) => update({ priority })}
-            />
-            <FilterSelect
-              label="Project"
-              value={searchParams.get('projectId') ?? ''}
-              options={projectOptions}
-              onChange={(projectId) => update({ projectId })}
-            />
-            <FilterSelect
-              label="Due"
-              value={searchParams.get('due') ?? ''}
-              options={DUE_OPTIONS}
-              onChange={(due) => update({ due })}
-            />
-            {showAssignee && seesOthers && (
-              <FilterSelect
-                label="Assignee"
-                value={searchParams.get('assigneeId') ?? ''}
-                options={personOptions('Any assignee')}
-                onChange={(assigneeId) => update({ assigneeId })}
-              />
-            )}
-            <FilterSelect
-              label="Sort"
-              value={searchParams.get('sort') ?? 'dueAt'}
-              options={SORT_OPTIONS}
-              onChange={(sort) => update({ sort: sort === 'dueAt' ? '' : sort })}
-            />
-          </div>
-          <div>
-            <TextButton icon={SlidersHorizontal} onClick={() => setMoreFilters((open) => !open)}>
-              {moreFilters ? 'Fewer filters' : 'More filters'}
-            </TextButton>
-          </div>
-          {moreFilters && (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-              <TextField
-                label="Due from"
-                type="date"
-                value={searchParams.get('dueFrom') ?? ''}
-                onChange={(e) => update({ dueFrom: e.target.value })}
-              />
-              <TextField
-                label="Due until"
-                type="date"
-                value={searchParams.get('dueTo') ?? ''}
-                onChange={(e) => update({ dueTo: e.target.value })}
-              />
-              <TextField
-                label="Created from"
-                type="date"
-                value={searchParams.get('createdFrom') ?? ''}
-                onChange={(e) => update({ createdFrom: e.target.value })}
-              />
-              <TextField
-                label="Created until"
-                type="date"
-                value={searchParams.get('createdTo') ?? ''}
-                onChange={(e) => update({ createdTo: e.target.value })}
-              />
-              {seesOthers && (
-                <SelectField
-                  label="Created by"
-                  value={searchParams.get('creatorId') ?? ''}
-                  options={personOptions('Anyone')}
-                  onChange={(e) => update({ creatorId: e.target.value })}
-                />
+        <FilterBar
+          extra={
+            <>
+              <div>
+                <TextButton icon={SlidersHorizontal} onClick={() => setMoreFilters((open) => !open)}>
+                  {moreFilters ? 'Fewer filters' : 'More filters'}
+                </TextButton>
+              </div>
+              {moreFilters && (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                  <TextField
+                    label="Due from"
+                    type="date"
+                    value={searchParams.get('dueFrom') ?? ''}
+                    onChange={(e) => update({ dueFrom: e.target.value })}
+                  />
+                  <TextField
+                    label="Due until"
+                    type="date"
+                    value={searchParams.get('dueTo') ?? ''}
+                    onChange={(e) => update({ dueTo: e.target.value })}
+                  />
+                  <TextField
+                    label="Created from"
+                    type="date"
+                    value={searchParams.get('createdFrom') ?? ''}
+                    onChange={(e) => update({ createdFrom: e.target.value })}
+                  />
+                  <TextField
+                    label="Created until"
+                    type="date"
+                    value={searchParams.get('createdTo') ?? ''}
+                    onChange={(e) => update({ createdTo: e.target.value })}
+                  />
+                  {seesOthers && (
+                    <SelectField
+                      label="Created by"
+                      value={searchParams.get('creatorId') ?? ''}
+                      options={personOptions('Anyone')}
+                      onChange={(e) => update({ creatorId: e.target.value })}
+                    />
+                  )}
+                </div>
               )}
-            </div>
+            </>
+          }
+        >
+          <div className="sm:min-w-64 sm:flex-1">
+            <SearchInput
+              value={searchParams.get('q') ?? ''}
+              onChange={onSearch}
+              placeholder="Search title or number…"
+            />
+          </div>
+          <FilterSelect
+            label="Status"
+            value={searchParams.get('status') ?? 'open'}
+            options={STATUS_OPTIONS}
+            onChange={(status) => update({ status: status === 'open' ? '' : status })}
+          />
+          <FilterSelect
+            label="Priority"
+            value={searchParams.get('priority') ?? ''}
+            options={PRIORITY_OPTIONS}
+            onChange={(priority) => update({ priority })}
+          />
+          <FilterSelect
+            label="Project"
+            value={searchParams.get('projectId') ?? ''}
+            options={projectOptions}
+            onChange={(projectId) => update({ projectId })}
+          />
+          <FilterSelect
+            label="Due"
+            value={searchParams.get('due') ?? ''}
+            options={DUE_OPTIONS}
+            onChange={(due) => update({ due })}
+          />
+          {showAssignee && seesOthers && (
+            <FilterSelect
+              label="Assignee"
+              value={searchParams.get('assigneeId') ?? ''}
+              options={personOptions('Any assignee')}
+              onChange={(assigneeId) => update({ assigneeId })}
+            />
           )}
-        </div>
+          <FilterSelect
+            label="Sort"
+            value={searchParams.get('sort') ?? 'dueAt'}
+            options={SORT_OPTIONS}
+            onChange={(sort) => update({ sort: sort === 'dueAt' ? '' : sort })}
+          />
+        </FilterBar>
 
         {error && (
           <Alert tone="error" className="m-3">

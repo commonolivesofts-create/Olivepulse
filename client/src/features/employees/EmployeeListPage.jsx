@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Network, UserPlus, Users } from 'lucide-react';
+import { FilterBar } from '../../components/ui/FilterBar.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Avatar } from '../../components/ui/Avatar.jsx';
 import { CodeChip, Table, TableBody, TableHead, Td, Th, Tr } from '../../components/ui/Table.jsx';
@@ -88,7 +89,7 @@ export function EmployeeListPage() {
       />
 
       <Panel bodyClassName="">
-        <div className="flex flex-col gap-2 border-b border-line p-3 sm:flex-row">
+        <FilterBar>
           <SearchInput
             value={searchParams.get('q') ?? ''}
             onChange={onSearch}
@@ -106,7 +107,7 @@ export function EmployeeListPage() {
             options={ROLE_OPTIONS}
             onChange={(role) => update({ role })}
           />
-        </div>
+        </FilterBar>
 
         {special.length > 0 && (
           <div className="flex items-center justify-between gap-2 border-b border-line bg-info-soft/50 px-4 py-2 text-small">
@@ -152,7 +153,7 @@ export function EmployeeListPage() {
 
 function EmployeeTable({ rows, loading }) {
   return (
-    <Table busy={loading}>
+    <Table stack busy={loading}>
       <TableHead>
         <Th>Name</Th>
         <Th>Code</Th>

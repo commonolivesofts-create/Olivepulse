@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { BellOff, CheckCheck } from 'lucide-react';
+import { FilterBar } from '../../components/ui/FilterBar.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
@@ -81,14 +82,14 @@ export function NotificationsPage() {
         </Alert>
       )}
       <Panel bodyClassName="">
-        <div className="flex border-b border-line p-3">
+        <FilterBar>
           <FilterSelect
             label="Show"
             value={searchParams.get('unread') ?? ''}
             options={SHOW_OPTIONS}
             onChange={(unread) => update({ unread })}
           />
-        </div>
+        </FilterBar>
         {error && (
           <Alert tone="error" className="m-3">
             {error.message}

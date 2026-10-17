@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { FolderKanban, FolderPlus } from 'lucide-react';
+import { FilterBar } from '../../components/ui/FilterBar.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Avatar } from '../../components/ui/Avatar.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
@@ -76,7 +77,7 @@ export function ProjectListPage() {
       />
 
       <Panel bodyClassName="">
-        <div className="flex flex-col gap-2 border-b border-line p-3 sm:flex-row">
+        <FilterBar>
           <SearchInput value={searchParams.get('q') ?? ''} onChange={onSearch} placeholder="Search name or code…" />
           <FilterSelect
             label="Status"
@@ -96,7 +97,7 @@ export function ProjectListPage() {
             options={MINE_OPTIONS}
             onChange={(mine) => update({ mine })}
           />
-        </div>
+        </FilterBar>
 
         {error && (
           <Alert tone="error" className="m-3">
@@ -113,7 +114,7 @@ export function ProjectListPage() {
         )}
         {rows && rows.length > 0 && (
           <>
-            <Table busy={loading}>
+            <Table stack busy={loading}>
               <TableHead>
                 <Th>Project</Th>
                 <Th>Owner</Th>

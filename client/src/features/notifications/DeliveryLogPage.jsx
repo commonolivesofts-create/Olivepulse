@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { useSearchParams } from 'react-router';
 import { MailCheck } from 'lucide-react';
+import { FilterBar } from '../../components/ui/FilterBar.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { BackLink } from '../../components/ui/BackLink.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
@@ -52,14 +53,14 @@ export function DeliveryLogPage() {
         description="Each try to send a notification email. Failed emails are tried again after 1, 5, 30 and 120 minutes."
       />
       <Panel bodyClassName="">
-        <div className="flex border-b border-line p-3">
+        <FilterBar>
           <FilterSelect
             label="Status"
             value={searchParams.get('status') ?? ''}
             options={STATUS_OPTIONS}
             onChange={(status) => update({ status })}
           />
-        </div>
+        </FilterBar>
         {error && (
           <Alert tone="error" className="m-3">
             {error.message}
@@ -69,7 +70,7 @@ export function DeliveryLogPage() {
         {rows?.length === 0 && <EmptyState icon={MailCheck} title="No emails yet" />}
         {rows?.length > 0 && (
           <>
-            <Table busy={loading}>
+            <Table stack busy={loading}>
               <TableHead>
                 <Th>When</Th>
                 <Th>Notification</Th>

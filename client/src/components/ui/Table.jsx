@@ -1,62 +1,150 @@
+import { Children, cloneElement, createContext, isValidElement, useContext } from 'react';
 import { Link } from 'react-router';
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 
 /**
  * Table building blocks with the shared look: tinted micro-header, hairline rows, 44px row height, hover tint.
  * Wrap in <Table> so wide tables scroll sideways on phones instead of breaking the page.
+ *
+ * `stack` (Stage 5F): on phones each row becomes a small card — the first column is its title, the others are
+ * "Label  value" lines with the column names from the header. It stays a real table for screen readers (the
+ * roles are set explicitly because a table drawn as blocks loses them in some browsers). Use it for lists whose
+ * first column names the row (tasks, people, projects); keep wide number grids (reports) scrolling sideways.
+ * Do not stack a table with SortTh: on phones the header row is hidden, so its sort buttons would be too.
  */
-export function Table({ children, minWidth = 'min-w-160', busy = false }) {
+const TableContext = createContext({ stack: false, columns: [] });
+
+/** The column names, read from the <TableHead> among the table's children (for the phone card labels). */
+function columnLabels(children) {
+  const head = Children.toArray(children).find((child) => isValidElement(child) && child.type === TableHead);
+  if (!head) return [];
+  return Children.toArray(head.props.children).map((th) =>
+    isValidElement(th) ? (th.props.label ?? th.props.children) : null,
+  );
+}
+
+export function Table({ children, minWidth = 'min-w-160', busy = false, stack = false }) {
+  const columns = stack ? columnLabels(children) : [];
   return (
     // `relative` keeps hidden screen-reader labels inside the scroll area (otherwise they widen the page on phones).
-    <div className={`relative overflow-x-auto ${busy ? 'opacity-60' : ''}`} aria-busy={busy || undefined}>
-      <table className={`w-full ${minWidth} text-left`}>{children}</table>
+    <div
+      className={`relative overflow-x-auto transition-opacity ${busy ? 'opacity-60' : ''}`}
+      aria-busy={busy || undefined}
+    >
+      <TableContext.Provider value={{ stack, columns }}>
+        <table
+          role={stack ? 'table' : undefined}
+          className={`w-full ${minWidth} text-left ${stack ? 'max-sm:block max-sm:min-w-0' : ''}`}
+        >
+          {children}
+        </table>
+      </TableContext.Provider>
     </div>
   );
 }
 
 export function TableHead({ children }) {
+  const { stack } = useContext(TableContext);
   return (
-    <thead className="bg-surface-alt text-overline tracking-wider text-ink-muted uppercase">
-      <tr>{children}</tr>
+    <thead
+      role={stack ? 'rowgroup' : undefined}
+      className={`bg-surface-alt text-overline tracking-wider text-ink-muted uppercase ${stack ? 'max-sm:sr-only' : ''}`}
+    >
+      <tr role={stack ? 'row' : undefined}>{children}</tr>
     </thead>
   );
 }
 
+/** Column header. `label` replaces the header text as the phone card label (when the header is not plain text). */
 export function Th({ children, className = '' }) {
+  const { stack } = useContext(TableContext);
   return (
-    <th scope="col" className={`border-b border-line px-4 py-2 font-semibold ${className}`}>
+    <th
+      scope="col"
+      role={stack ? 'columnheader' : undefined}
+      className={`border-b border-line px-4 py-2.5 font-semibold whitespace-nowrap ${className}`}
+    >
       {children}
     </th>
   );
 }
 
 export function TableBody({ children }) {
-  return <tbody className="divide-y divide-line">{children}</tbody>;
+  const { stack } = useContext(TableContext);
+  return (
+    <tbody role={stack ? 'rowgroup' : undefined} className={`divide-y divide-line ${stack ? 'max-sm:block' : ''}`}>
+      {children}
+    </tbody>
+  );
 }
 
 export function Tr({ children }) {
-  return <tr className="h-11 transition-colors hover:bg-surface-alt/70">{children}</tr>;
+  const { stack } = useContext(TableContext);
+  // Each cell learns its column number, so on phones it can show that column's name.
+  let column = 0;
+  const cells = stack
+    ? Children.map(children, (child) => {
+        if (!isValidElement(child)) return child;
+        const index = column++;
+        // Only <Td> shows a label; a cell made by another component still counts, so the next labels stay right.
+        return child.type === Td ? cloneElement(child, { column: index }) : child;
+      })
+    : children;
+  return (
+    <tr
+      role={stack ? 'row' : undefined}
+      className={`h-11 transition-colors hover:bg-surface-alt/70 ${
+        stack ? 'max-sm:flex max-sm:h-auto max-sm:flex-col max-sm:gap-1.5 max-sm:px-4 max-sm:py-3' : ''
+      }`}
+    >
+      {cells}
+    </tr>
+  );
 }
 
-export function Td({ children, className = '' }) {
-  return <td className={`px-4 py-2 ${className}`}>{children}</td>;
+export function Td({ children, className = '', column }) {
+  const { stack, columns } = useContext(TableContext);
+  const label = stack && column > 0 ? columns[column] : null;
+  return (
+    <td
+      role={stack ? 'cell' : undefined}
+      className={`px-4 py-2 ${className} ${stack ? 'max-sm:flex max-sm:items-center max-sm:gap-3 max-sm:p-0 max-sm:[&:has(>div:empty)]:hidden' : ''}`}
+    >
+      {label && (
+        // Screen readers already hear the column header; this copy is for sighted phone users only.
+        // A cell with nothing in it is left out on phones (a label without a value is noise).
+        <span
+          aria-hidden="true"
+          className="w-24 shrink-0 text-overline font-semibold tracking-wider text-ink-muted uppercase sm:hidden"
+        >
+          {label}
+        </span>
+      )}
+      {stack ? <div className="min-w-0 max-sm:flex-1">{children}</div> : children}
+    </td>
+  );
 }
 
 /** A heading row that groups the rows below it (e.g. a module in the permission matrix). */
 export function TableGroupRow({ colSpan, children }) {
+  const { stack } = useContext(TableContext);
   return (
-    <tr className="bg-surface-alt/70">
-      <td colSpan={colSpan} className="px-4 py-2 font-heading font-semibold text-ink">
+    <tr role={stack ? 'row' : undefined} className={`bg-surface-alt/70 ${stack ? 'max-sm:block' : ''}`}>
+      <td
+        colSpan={colSpan}
+        role={stack ? 'cell' : undefined}
+        className={`px-4 py-2 font-heading font-semibold text-ink ${stack ? 'max-sm:block' : ''}`}
+      >
         {children}
       </td>
     </tr>
   );
 }
 
-/** Small bordered chip for codes such as EMP-0001. */
+/** Small bordered chip for codes such as EMP-0001 (6px radius, like every chip). */
 export function CodeChip({ children }) {
   return (
-    <span className="inline-flex rounded-md border border-line-strong bg-surface-alt px-1.5 text-caption whitespace-nowrap text-ink-muted tabular-nums">
+    <span className="inline-flex rounded-sm border border-line-strong bg-surface-alt px-1.5 text-caption whitespace-nowrap text-ink-muted tabular-nums">
       {children}
     </span>
   );
@@ -80,17 +168,20 @@ export function SortTh({ column, sort, order, onSort, firstOrder = 'asc', align 
     <th
       scope="col"
       aria-sort={ariaSort}
-      className={`border-b border-line px-4 py-2 font-semibold ${align === 'right' ? 'text-right' : ''}`}
+      className={`border-b border-line px-4 py-2.5 font-semibold whitespace-nowrap ${align === 'right' ? 'text-right' : ''}`}
     >
       <button
         type="button"
         onClick={() => onSort(column, active ? flipped : firstOrder)}
-        className={`inline-flex items-center gap-1 rounded-md uppercase hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+        className={`group inline-flex items-center gap-1 rounded-sm uppercase transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
           active ? 'text-ink' : ''
         }`}
       >
         {children}
-        <Icon className={`size-3.5 ${active ? '' : 'opacity-50'}`} aria-hidden="true" />
+        <Icon
+          className={`size-3.5 transition-opacity ${active ? '' : 'opacity-50 group-hover:opacity-100'}`}
+          aria-hidden="true"
+        />
       </button>
     </th>
   );
@@ -111,7 +202,7 @@ export function CountLink({ value, to, tone = 'default', label, empty = '—' })
     <Link
       to={to}
       aria-label={label}
-      className={`font-medium tabular-nums underline-offset-2 hover:text-primary hover:underline ${COUNT_TONES[tone]}`}
+      className={`font-medium tabular-nums underline-offset-2 transition-colors hover:text-primary hover:underline ${COUNT_TONES[tone]}`}
     >
       {value}
     </Link>

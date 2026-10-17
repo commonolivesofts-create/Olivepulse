@@ -82,22 +82,23 @@ Placement: icons sit **before** the label in buttons and links, always with `ari
 | TextField, PasswordField, SelectField, FilterSelect, SearchInput | `ui/*` | Label (13px, medium), hint and error wired for screen readers. Focus: evergreen border + 1px outline (red when the field has an error). Errors always carry an icon: `FieldError` (and `FieldHint` for help text) — also for groups such as a fieldset of checkboxes |
 | RadioCards | `ui/RadioCards.jsx` | One choice of a few, as cards with a title and a help line (e.g. Inherit / Required / Exempt); real radio buttons in a fieldset, the whole card is the click target; error and an optional note under the cards |
 | Panel, DetailList | `ui/Panel.jsx` | Optional `icon` tile in the header |
-| Table, TableHead, Th, TableBody, Tr, Td, CodeChip | `ui/Table.jsx` | 44px rows, scrolls sideways on phones |
+| Table, TableHead, Th, TableBody, Tr, Td, CodeChip | `ui/Table.jsx` | 44px rows, scrolls sideways on phones. `stack` (5F): on phones each row becomes a card — first column as its title, the others as "LABEL value" lines named from the header; empty cells are left out; still a real table for screen readers. Use `stack` for lists whose first column names the row (tasks, people, projects, days, the audit and delivery logs); keep wide number grids (reports, permission matrix) scrolling sideways, and never stack a table with `SortTh`. CodeChip has the 6px chip radius |
 | Badge | `ui/Badge.jsx` | Pills; tones `success`, `warning`, `danger`, `info`, `primary`, `neutral` |
 | Avatar | `ui/Avatar.jsx` | Round initials; decorative (name always shown next to it) |
 | PersonList | `ui/PersonList.jsx` | Initials + linked name + detail |
 | Checkbox | `ui/Checkbox.jsx` | Real checkbox; `locked` + `lockedReason` (lock icon, green when on); `changed` shows a pollen dot |
 | StatGrid | `ui/StatGrid.jsx` | Numbers with labels; each number links to the list it counts; a tone colours only non-zero values |
-| InboxList, InboxItem | `ui/InboxList.jsx` | Clickable messages with an unread dot (the notification inbox) |
+| InboxList, InboxItem | `ui/InboxList.jsx` | Clickable messages with an unread dot, bold title and a soft evergreen tint (the notification inbox) |
+| FilterBar | `ui/FilterBar.jsx` | The filter row above a list or report: search, filters and actions on one wrapping line; on phones two filters per row and the search box across the whole row. `extra` goes under the row ("More filters", the chosen period, an error). Every list and report uses it |
 | Board, BoardColumn, BoardCard | `ui/Board.jsx` | Columns side by side (tasks by status); scrolls sideways inside itself on narrow screens |
 | Tabs | `ui/Tabs.jsx` | Page-level tabs that are links (each tab has its own URL), e.g. My tasks / Team tasks / All tasks |
 | TextAreaField | `ui/TextAreaField.jsx` | Multi-line text with the same label, hint and error wiring as TextField |
 | TextButton | `ui/TextButton.jsx` | Small link-style action inside text ("Change") |
 | TableGroupRow | `ui/Table.jsx` | Heading row grouping table rows |
-| SortTh | `ui/Table.jsx` | Column header that sorts on the server; arrow + `aria-sort` (reports, RPT-002) |
+| SortTh | `ui/Table.jsx` | Column header that sorts on the server; arrow + `aria-sort` (reports, RPT-002); the faint arrow brightens on hover |
 | CountLink | `ui/Table.jsx` | A number that opens the records it counts (drill-down, D-80); 0 is plain text; red/amber tones; needs an `aria-label` |
 | TrendBars | `ui/TrendBars.jsx` | Small bar chart for trends (D-86): value written above each bar (readable without the bars), each bar links to its report, `max` for percentages; no chart library |
-| Alert, EmptyState, Spinner, Pagination, Dialog, PageHeader, BackLink | `ui/*` | Dialog titles get unique ids (dialogs can stack) |
+| Alert, EmptyState, Spinner, Pagination, Dialog, PageHeader, BackLink | `ui/*` | Dialog titles get unique ids (dialogs can stack). Pagination shows "Page 2 of 7" and the arrows only when there is more than one page |
 | AppShell, Sidebar, Brand, navItems | `layout/*` | Deep-ink sidebar ≥ 1024px; drawer below |
 
 ## Built-in accessibility of the shared components (5D-2)

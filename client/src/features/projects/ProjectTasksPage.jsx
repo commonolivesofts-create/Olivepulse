@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 import { ListChecks, ListPlus } from 'lucide-react';
+import { FilterBar } from '../../components/ui/FilterBar.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { BackLink } from '../../components/ui/BackLink.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
@@ -103,7 +104,7 @@ export function ProjectTasksPage() {
       />
 
       <Panel bodyClassName="">
-        <div className="flex flex-col flex-wrap gap-2 border-b border-line p-3 sm:flex-row">
+        <FilterBar>
           <div className="sm:min-w-64 sm:flex-1">
             <SearchInput
               value={searchParams.get('q') ?? ''}
@@ -129,7 +130,7 @@ export function ProjectTasksPage() {
             options={memberOptions}
             onChange={(assigneeId) => update({ assigneeId })}
           />
-        </div>
+        </FilterBar>
 
         {error && (
           <Alert tone="error" className="m-3">

@@ -34,6 +34,7 @@ import { DetailList, Panel } from '../../components/ui/Panel.jsx';
 import { PasswordField } from '../../components/ui/PasswordField.jsx';
 import { PersonList } from '../../components/ui/PersonList.jsx';
 import { SearchInput } from '../../components/ui/SearchInput.jsx';
+import { FilterBar } from '../../components/ui/FilterBar.jsx';
 import { FilterSelect, SelectField } from '../../components/ui/SelectField.jsx';
 import { Spinner } from '../../components/ui/Spinner.jsx';
 import {
@@ -285,7 +286,7 @@ export function StyleGuidePage() {
                   { value: 'MANAGER', label: 'Manager' },
                 ]}
               />
-              <div className="flex flex-col gap-2 sm:flex-row">
+              <FilterBar>
                 <SearchInput value="" onChange={() => {}} placeholder="Search name, code or email…" />
                 <FilterSelect
                   label="Status"
@@ -296,7 +297,7 @@ export function StyleGuidePage() {
                     { value: 'ALL', label: 'All statuses' },
                   ]}
                 />
-              </div>
+              </FilterBar>
               <ReportingPolicyField value={policy} onChange={setPolicy} companyDefault />
               <p className="text-small text-ink-muted">
                 Press Tab into a field to see its focus ring: the border turns evergreen with a 1px outline (red on a
@@ -405,6 +406,32 @@ export function StyleGuidePage() {
                 <CountLink value={rows.length} to="/employees" label={`${rows.length} employees, open the list`} />{' '}
                 shown here; zero is plain text: <CountLink value={0} to="/employees" label="none" />
               </p>
+              <p className="border-t border-line px-4 pt-3 text-small text-ink-muted">
+                The same people with <code>stack</code>: on a phone each row becomes a card (narrow the window to see
+                it). For lists whose first column names the row; never with sortable columns.
+              </p>
+              <Table stack>
+                <TableHead>
+                  <Th>Name</Th>
+                  <Th>Code</Th>
+                  <Th>Status</Th>
+                </TableHead>
+                <TableBody>
+                  {rows.map((row) => (
+                    <Tr key={row.id}>
+                      <Td>
+                        <span className="font-medium">{row.displayName}</span>
+                      </Td>
+                      <Td>
+                        <CodeChip>{row.employeeCode}</CodeChip>
+                      </Td>
+                      <Td>
+                        <EmployeeStatusBadge status={row.status} accountStatus={row.accountStatus} />
+                      </Td>
+                    </Tr>
+                  ))}
+                </TableBody>
+              </Table>
             </>
           )}
         </Panel>

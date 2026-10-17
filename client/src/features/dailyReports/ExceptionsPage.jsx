@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { CalendarCheck, CalendarPlus, Trash2 } from 'lucide-react';
+import { FilterBar } from '../../components/ui/FilterBar.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Avatar } from '../../components/ui/Avatar.jsx';
 import { Button } from '../../components/ui/Button.jsx';
@@ -86,14 +87,14 @@ export function ExceptionsPage() {
       )}
 
       <Panel bodyClassName="">
-        <div className="flex flex-col flex-wrap gap-2 border-b border-line p-3 sm:flex-row">
+        <FilterBar>
           <FilterSelect
             label="Employee"
             value={searchParams.get('employeeId') ?? ''}
             options={[{ value: '', label: 'Everyone' }, ...personOptions]}
             onChange={(employeeId) => update({ employeeId })}
           />
-        </div>
+        </FilterBar>
         {error && (
           <Alert tone="error" className="m-3">
             {error.message}
@@ -107,7 +108,7 @@ export function ExceptionsPage() {
         )}
         {rows?.length > 0 && (
           <>
-            <Table busy={loading}>
+            <Table stack busy={loading}>
               <TableHead>
                 <Th>Employee</Th>
                 <Th>Day</Th>

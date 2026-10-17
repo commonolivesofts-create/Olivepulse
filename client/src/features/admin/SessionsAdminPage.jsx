@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { LogOut, MonitorSmartphone } from 'lucide-react';
+import { FilterBar } from '../../components/ui/FilterBar.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Avatar } from '../../components/ui/Avatar.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
@@ -64,9 +65,9 @@ export function SessionsAdminPage() {
         </Alert>
       )}
       <Panel bodyClassName="">
-        <div className="border-b border-line p-3">
+        <FilterBar>
           <SearchInput value={q} onChange={onSearch} placeholder="Search name, code or email…" />
-        </div>
+        </FilterBar>
         {error && (
           <Alert tone="error" className="m-3">
             {error.message}
@@ -80,7 +81,7 @@ export function SessionsAdminPage() {
         )}
         {rows && rows.length > 0 && (
           <>
-            <Table busy={loading}>
+            <Table stack busy={loading}>
               <TableHead>
                 <Th>Person</Th>
                 <Th>Device</Th>

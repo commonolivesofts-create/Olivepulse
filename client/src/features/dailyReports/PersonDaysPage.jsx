@@ -66,7 +66,7 @@ export function PersonDaysPage() {
           />
         </Panel>
         <Panel bodyClassName="">
-          <Table minWidth="min-w-140">
+          <Table stack minWidth="min-w-140">
             <TableHead>
               <Th>Day</Th>
               <Th>State</Th>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Download, Info } from 'lucide-react';
+import { FilterBar } from '../../components/ui/FilterBar.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Avatar } from '../../components/ui/Avatar.jsx';
 import { Button } from '../../components/ui/Button.jsx';
@@ -63,79 +64,82 @@ export function ReportFilters({ path, params, update, period, peopleFilters = tr
   };
 
   return (
-    <div className="flex flex-col gap-2 border-b border-line p-3">
-      <div className="flex flex-col flex-wrap gap-2 sm:flex-row sm:items-end">
-        <FilterSelect
-          label="Period"
-          value={preset}
-          options={PERIODS}
-          onChange={(value) =>
-            update(
-              value === 'custom'
-                ? { period: value, from: period?.from, to: period?.to }
-                : { period: value, from: '', to: '' },
-            )
-          }
-        />
-        {preset === 'custom' && (
-          <>
-            <TextField
-              label="From"
-              type="date"
-              value={params.from ?? ''}
-              max={period?.today}
-              onChange={(e) => update({ from: e.target.value })}
-            />
-            <TextField
-              label="To"
-              type="date"
-              value={params.to ?? ''}
-              max={period?.today}
-              onChange={(e) => update({ to: e.target.value })}
-            />
-          </>
-        )}
-        {peopleFilters && seesOthers && (
-          <>
-            <FilterSelect
-              label="Manager"
-              value={params.managerId ?? ''}
-              options={[
-                { value: '', label: 'All teams' },
-                ...people
-                  .filter((p) => p.isManager)
-                  .map((p) => ({ value: String(p.id), label: `Team of ${personLabel(p)}` })),
-              ]}
-              onChange={(managerId) => update({ managerId })}
-            />
-            <FilterSelect
-              label="Person"
-              value={params.employeeId ?? ''}
-              options={[
-                { value: '', label: 'Everyone' },
-                ...people.map((p) => ({ value: String(p.id), label: personLabel(p) })),
-              ]}
-              onChange={(employeeId) => update({ employeeId })}
-            />
-          </>
-        )}
-        {children}
-        {hasPermission('reports.export') && (
-          <div className="sm:ml-auto">
-            <Button variant="secondary" icon={Download} loading={download.busy} onClick={runDownload}>
-              Download CSV
-            </Button>
-          </div>
-        )}
-      </div>
-      {period && (
-        <p className="text-small text-ink-muted">
-          {formatDate(period.from)} – {formatDate(period.to)}
-          {preset === 'custom' && ' · custom periods can be at most 366 days'}
-        </p>
+    <FilterBar
+      extra={
+        <>
+          {period && (
+            <p className="text-small text-ink-muted">
+              {formatDate(period.from)} – {formatDate(period.to)}
+              {preset === 'custom' && ' · custom periods can be at most 366 days'}
+            </p>
+          )}
+          {download.error && <Alert tone="error">{download.error}</Alert>}
+        </>
+      }
+    >
+      <FilterSelect
+        label="Period"
+        value={preset}
+        options={PERIODS}
+        onChange={(value) =>
+          update(
+            value === 'custom'
+              ? { period: value, from: period?.from, to: period?.to }
+              : { period: value, from: '', to: '' },
+          )
+        }
+      />
+      {preset === 'custom' && (
+        <>
+          <TextField
+            label="From"
+            type="date"
+            value={params.from ?? ''}
+            max={period?.today}
+            onChange={(e) => update({ from: e.target.value })}
+          />
+          <TextField
+            label="To"
+            type="date"
+            value={params.to ?? ''}
+            max={period?.today}
+            onChange={(e) => update({ to: e.target.value })}
+          />
+        </>
       )}
-      {download.error && <Alert tone="error">{download.error}</Alert>}
-    </div>
+      {peopleFilters && seesOthers && (
+        <>
+          <FilterSelect
+            label="Manager"
+            value={params.managerId ?? ''}
+            options={[
+              { value: '', label: 'All teams' },
+              ...people
+                .filter((p) => p.isManager)
+                .map((p) => ({ value: String(p.id), label: `Team of ${personLabel(p)}` })),
+            ]}
+            onChange={(managerId) => update({ managerId })}
+          />
+          <FilterSelect
+            label="Person"
+            value={params.employeeId ?? ''}
+            options={[
+              { value: '', label: 'Everyone' },
+              ...people.map((p) => ({ value: String(p.id), label: personLabel(p) })),
+            ]}
+            onChange={(employeeId) => update({ employeeId })}
+          />
+        </>
+      )}
+      {children}
+      {hasPermission('reports.export') && (
+        <div className="sm:ml-auto">
+          <Button variant="secondary" icon={Download} loading={download.busy} onClick={runDownload}>
+            Download CSV
+          </Button>
+        </div>
+      )}
+    </FilterBar>
   );
 }
 

@@ -13,7 +13,7 @@ import { formatDue } from './taskLabels.js';
 /** Rows of tasks: title with number and project, assignee, status, priority and due date. */
 export function TaskTable({ rows, busy, showAssignee = true, showProject = true }) {
   return (
-    <Table busy={busy}>
+    <Table stack busy={busy}>
       <TableHead>
         <Th>Task</Th>
         {showAssignee && <Th>Assignee</Th>}

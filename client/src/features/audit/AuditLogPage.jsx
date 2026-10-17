@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { ScrollText, X } from 'lucide-react';
+import { FilterBar } from '../../components/ui/FilterBar.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Avatar } from '../../components/ui/Avatar.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
@@ -81,7 +82,7 @@ export function AuditLogPage() {
       <PageHeader title="Audit log" description="Who did what, and when. Records can't be edited or deleted." />
 
       <Panel bodyClassName="">
-        <div className="flex flex-col gap-3 border-b border-line p-3 sm:flex-row sm:items-end">
+        <FilterBar>
           <SelectField
             label="Action"
             className="sm:w-64"
@@ -112,7 +113,7 @@ export function AuditLogPage() {
               Clear filters
             </Button>
           )}
-        </div>
+        </FilterBar>
 
         {['project', 'task'].includes(searchParams.get('resourceType')) && (
           <p className="border-b border-line bg-info-soft/50 px-4 py-2 text-small">
@@ -137,7 +138,7 @@ export function AuditLogPage() {
         )}
         {rows && rows.length > 0 && (
           <>
-            <Table busy={loading} minWidth="min-w-200">
+            <Table stack busy={loading} minWidth="min-w-200">
               <TableHead>
                 <Th>When</Th>
                 <Th>Who</Th>

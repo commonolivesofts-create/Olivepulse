@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { FilterBar } from '../../components/ui/FilterBar.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Avatar } from '../../components/ui/Avatar.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
@@ -123,7 +124,7 @@ export function TeamDayPage() {
           </Panel>
 
           <Panel bodyClassName="">
-            <div className="flex flex-col flex-wrap gap-2 border-b border-line p-3 sm:flex-row sm:items-end">
+            <FilterBar>
               <TextField
                 label="Day"
                 type="date"
@@ -144,11 +145,11 @@ export function TeamDayPage() {
                 options={STATE_OPTIONS}
                 onChange={(state) => update({ state })}
               />
-            </div>
+            </FilterBar>
             {data.rows.length === 0 ? (
               <p className="p-4 text-ink-muted">Nobody matches.</p>
             ) : (
-              <Table busy={loading}>
+              <Table stack busy={loading}>
                 <TableHead>
                   <Th>Person</Th>
                   <Th>State</Th>
@@ -229,7 +230,7 @@ export function TeamPeriodPage() {
             />
           </Panel>
           <Panel bodyClassName="">
-            <div className="flex flex-col flex-wrap gap-2 border-b border-line p-3 sm:flex-row sm:items-end">
+            <FilterBar>
               <TextField
                 label="From"
                 type="date"
@@ -252,11 +253,11 @@ export function TeamPeriodPage() {
                   placeholder="Search name or code…"
                 />
               </div>
-            </div>
+            </FilterBar>
             {data.rows.length === 0 ? (
               <p className="p-4 text-ink-muted">Nobody matches.</p>
             ) : (
-              <Table busy={loading} minWidth="min-w-150">
+              <Table stack busy={loading} minWidth="min-w-150">
                 <TableHead>
                   <Th>Person</Th>
                   <Th>Expected</Th>

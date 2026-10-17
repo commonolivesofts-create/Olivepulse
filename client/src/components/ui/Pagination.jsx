@@ -2,7 +2,8 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from './Button.jsx';
 
 /**
- * "1–20 of 134" with previous/next buttons.
+ * "1–20 of 134" with previous/next buttons. When everything fits on one page only the count is shown
+ * (two disabled arrows would just be noise).
  * @param {{ page: number, limit: number, total: number, onPageChange: (page: number) => void }} props
  */
 export function Pagination({ page, limit, total, onPageChange }) {
@@ -19,24 +20,29 @@ export function Pagination({ page, limit, total, onPageChange }) {
       <p aria-live="polite" className="tabular-nums">
         {first}–{last} of {total}
       </p>
-      <div className="flex gap-1.5">
-        <Button
-          variant="secondary"
-          icon={ChevronLeft}
-          iconOnly
-          label="Previous page"
-          onClick={() => onPageChange(page - 1)}
-          disabled={page <= 1}
-        />
-        <Button
-          variant="secondary"
-          icon={ChevronRight}
-          iconOnly
-          label="Next page"
-          onClick={() => onPageChange(page + 1)}
-          disabled={page >= lastPage}
-        />
-      </div>
+      {lastPage > 1 && (
+        <div className="flex items-center gap-1.5">
+          <span className="mr-1 tabular-nums max-sm:sr-only">
+            Page {page} of {lastPage}
+          </span>
+          <Button
+            variant="secondary"
+            icon={ChevronLeft}
+            iconOnly
+            label="Previous page"
+            onClick={() => onPageChange(page - 1)}
+            disabled={page <= 1}
+          />
+          <Button
+            variant="secondary"
+            icon={ChevronRight}
+            iconOnly
+            label="Next page"
+            onClick={() => onPageChange(page + 1)}
+            disabled={page >= lastPage}
+          />
+        </div>
+      )}
     </nav>
   );
 }

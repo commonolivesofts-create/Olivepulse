@@ -15,7 +15,7 @@ export function InboxItem({ title, body, meta, unread = false, onOpen }) {
       <button
         type="button"
         onClick={onOpen}
-        className="flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-surface-alt focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary max-sm:min-h-touch"
+        className={`flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-alt focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary max-sm:min-h-touch ${unread ? 'bg-primary-soft/35' : ''}`}
       >
         <span
           aria-hidden="true"
