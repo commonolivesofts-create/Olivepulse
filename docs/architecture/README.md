@@ -17,6 +17,7 @@ Stage 0 turns the requirements into concrete plans before any business code is w
 | [Future ideas](future-ideas.md) | Improvements noticed while building, not planned yet |
 | [Open decisions](open-decisions.md) | Decisions D-1…D-21 (Section 12.2 + gaps found in Stage 0) — all approved |
 | [Stage 2 file plan](stage-2-file-plan.md) | Every file Stage 2 will create or change |
+| [Stage 3 plan](stage-3-plan.md), [Stage 4 plan](stage-4-plan.md), [Stage 5 plan](stage-5-plan.md) | Checkpoints and decisions of each later stage |
 
 ## Architecture in one picture
 

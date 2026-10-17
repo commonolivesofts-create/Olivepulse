@@ -1,0 +1,104 @@
+# Stage 5 plan — Reporting and launch
+
+> **Status (2026-10-17):** D-75 … D-87, D-89, D-91 and D-92 ✅ confirmed as proposed. D-88 ✅ decided: **no XLSX for now** (kept in [future-ideas](future-ideas.md)). D-90 ✅ decided: **option (a)**, optional authenticator-app MFA for Admins; the `user_mfa` table is approved in principle — its exact columns are shown for approval when 5D starts, and the blueprint is updated then. **Order:** build 5A → 5D first; the deployment questions are asked again before 5E is planned.
+
+Source: requirements 6.1 (dashboards), 6.2 (reports), 6.3 (metric definitions, RPT-001 … RPT-003), 10.1 (security controls), 10.2 (quality targets), 11.4 (AC-12, AC-14, AC-15), 12 (Stage 5: "Employee/project/task/time analytics, exports, hardening, deployment — verified KPI reconciliation, E2E, security checks, ops runbook"); master prompt "Productivity analytics and reporting" and Stage 5; decisions D-7 (CSV first), D-11 (no fake dashboards), D-15 (MFA later), risk R-21 / D-70 … D-74 (saved finished days).
+
+## Split into checkpoints
+
+| Part | Contents | New tables |
+|---|---|---|
+| **5A — Report foundation, compliance and employee reports** | Shared report engine (filters, date presets, scope, sorting, stable pagination, totals and CSV from **one** query per report — AC-12); *Daily submission register* and *Employee work summary* (6.2) with compliance from the saved finished days; CSV export with audit; Reports menu | — |
+| **5B — Task, project, team and activity reports** | *Task performance*, *Project progress*, *Team capacity signal*, *Activity/audit* (6.2) with drill-downs and CSV; metric definitions shown on every report (RPT-003) | — |
+| **5C — Dashboards and speed** | Complete role dashboards (6.1) from the same report queries, 8-week trends, Admin delivery/job failures; code splitting (future-ideas) | — |
+| **5D — Hardening** | Security review against 10.1 with fixes; accessibility review (WCAG 2.2 AA-oriented) with fixes; automated E2E suite in the repo and in CI (incl. accessibility scan); performance check with 500 employees; data retention; optional authenticator-app MFA for Admins (D-90) | `user_mfa` (approved in principle; columns shown at 5D) |
+| **5E — Deployment and operations** (planned after the deployment questions are answered) | Production set-up for the chosen server, HTTPS, MySQL 8, worker as a service, backups and a restore drill, monitoring and alerts, upgrade test (AC-14), runbook | — |
+
+Each part ends with a test stop and a commit, as before. 5A comes first because every later part (dashboards, exports, the KPI reconciliation tests) reuses its report engine.
+
+**Not in Stage 5 unless you ask:** task attachments (P1), bulk employee import (P1, EMP-005b), XLSX and PDF export, dark theme, custom scorecards (P2).
+
+## 5A decisions (✅ confirmed 2026-10-17)
+
+<a id="d-75"></a>
+**D-75 · Who sees reports** — new permissions (rows in the catalog, no new columns): `reports.view` and `reports.export`. Every report uses the caller's **data scope** (Admin everyone, Manager themselves + their reporting tree, Employee only themselves), exactly like the screens — out-of-scope filters return nothing, never an error that reveals data. Defaults: Admin both; Manager both; Employee `reports.view` (their own work summary and register only), `reports.export` off but grantable. The *Activity/audit* report stays Admin-only (`audit.view`).
+
+<a id="d-76"></a>
+**D-76 · Date presets and boundaries (RPT-001)** — *Today, This week, This month, Last month, Custom*. Days are counted in the **company time zone**; a week is **Monday to Sunday**; "This week/month" end today. Custom ranges up to 366 days. Instants (completed, due) are placed on the company-zone date they fall on.
+
+<a id="d-77"></a>
+**D-77 · Daily submission register (6.2)** — filters: period, manager (their tree), employee, state. Columns per person: expected days, submitted, on time, late, missing, excused, exempt (*Optional* days), and the **compliance rate = submitted ÷ expected** with late shown separately (6.3). Finished days come from `daily_compliance_days`; days not saved yet (today, or a worker that is behind) are worked out live with the same rules (`compliance.js`), and the report says so. People appear when they had at least one saved or live day in the period — also people who are inactive now, so past months stay complete. Drafts never count.
+
+<a id="d-78"></a>
+**D-78 · Employee work summary (6.2)** — per person (or one person): tasks **assigned** in the period (assignment history), **completed** in the period, **overdue** (open and past due at the end of the period, or now for current periods), **logged work** = minutes in submitted daily reports (self-reported, 6.3; shown as *Unknown* when no time was entered, never 0), compliance (D-77), and **blockers** = submitted reports with blockers, each a link to the report.
+
+<a id="d-79"></a>
+**D-79 · CSV export (D-7, RPT-002)** — a *Download CSV* button on every report downloads **exactly** the rows of the screen with the same filters and scope (the same service function builds both). UTF-8 with a BOM so Excel shows names correctly; dates in the company time zone; cells starting with `= + - @` are made safe (no spreadsheet formulas); at most 100,000 rows (otherwise "narrow the filters"). Each export is **audited** (report, filters, row count — not the data) and rate-limited. Downloads are generated on request and never stored on the server, so no export table is needed.
+
+<a id="d-80"></a>
+**D-80 · Drill-down, sorting and paging (RPT-002)** — every number links to the records it counts (e.g. *Missing 3* → those three days); columns sort on the server; paging is stable (sort key + id), 25/50/100 per page; totals cover all pages.
+
+## 5B decisions (✅ confirmed 2026-10-17)
+
+<a id="d-81"></a>
+**D-81 · Task performance (6.2)** — filters: project, assignee, status, priority, due range. Metrics: **cycle time** = completed − first *In progress* (from status history), shown as *Unavailable* when the task never was in progress (6.3: "display unavailable rather than fabricate"); **status aging** = time since the last status change for open tasks; **completion timeliness** = on-time completion rate (completed on/before due ÷ completed with a due date); **reopen count** from status history. Only tasks the viewer may see (D-30).
+
+<a id="d-82"></a>
+**D-82 · Project progress (6.2)** — filters: project, owner, member, date range. **Completion %** = completed non-cancelled ÷ non-cancelled tasks (6.3); status mix; **due risk** = open tasks overdue and due in the next 7 days; **remaining effort** = sum of estimates of open tasks, with "N tasks without an estimate" (never counted as 0). Counts include only tasks the viewer may see, so a member never learns about hidden tasks (AC-12 "honor scope").
+
+<a id="d-83"></a>
+**D-83 · Team capacity signal (6.2)** — Managers' tree / Admin everyone, per person: open tasks, estimated open work (with the unknown count), overdue open tasks, due in the next 7 days, share of the team's open tasks. **No score or ranking** (RPT-003); a short note explains that these are signals, not performance ratings.
+
+<a id="d-84"></a>
+**D-84 · Activity/audit report (6.2)** — the audit log with filters for employee, task, project, date range and event type, showing actor, old/new value, time and reason, plus CSV. Admin only.
+
+<a id="d-85"></a>
+**D-85 · Explaining the numbers (RPT-003)** — each report has a "How these numbers are calculated" panel with the 6.3 definitions in plain words. No single productivity score anywhere; nothing triggers employment or pay actions.
+
+## 5C decisions (✅ confirmed 2026-10-17; D-88 decided)
+
+<a id="d-86"></a>
+**D-86 · Dashboards (6.1)** — built from the same report queries, so a dashboard number always equals the report it links to. *Admin:* headcount, active projects, work by status, urgent overdue tasks, compliance by team (each direct report of the Admin's tree), 8-week trends (compliance and completed tasks), email/worker failures. *Manager:* team workload, blocked/overdue tasks, missing updates, project progress of their projects, this week's summary. *Employee:* the current widgets plus project assignments and recent submission history. Trends use a small shared **bar-chart component** (added to the style guide) with a text/table alternative for screen readers — no chart library.
+
+<a id="d-87"></a>
+**D-87 · Code splitting (future-ideas)** — pages are loaded per section (React `lazy` + a loading spinner), so the first download is smaller and the build's 500 kB warning disappears. Measured before/after.
+
+<a id="d-88"></a>
+**D-88 · XLSX (optional, P1)** — ✅ **Decided: no XLSX for now.** CSV only (D-79). Added to [future-ideas](future-ideas.md): "add XLSX if users ask for it".
+
+## 5D decisions (✅ confirmed 2026-10-17; D-90 decided: option a)
+
+<a id="d-89"></a>
+**D-89 · Security review (10.1)** — a written checklist in `docs/security/review.md`, each control marked *done / fixed / accepted*: hashing, sessions, rate limits; permission **and** scope on every route including counts, lookups, exports and deep links (a test that walks all routes); validation and parameterized SQL; a strict Content-Security-Policy checked against the built app; HSTS and secure cookies in production; CORS allowlist; CSRF; secrets only in `.env`; least-privilege SQL account; trusted proxy; logging with request IDs; `npm audit` in CI; no secrets in Git history. File uploads are not built (attachments are P1), so those controls are marked *not applicable*.
+
+<a id="d-90"></a>
+**D-90 · MFA for Admins (AUTH-003, 10.1 "optional MFA for privileged accounts")** — two options:
+- **(a) Authenticator-app codes (TOTP) for Admins**, optional or required for Admins, with one-time recovery codes. Needs a new table, e.g. `user_mfa` (user, encrypted secret, enabled at, hashed recovery codes) — **blueprint approval required**.
+- **(b) No MFA in V1**: keep the password confirmation for sensitive actions (D-15) and record it as an accepted risk.
+Recommended: **(a), optional for Admins**, because Admins can change roles, permissions and email settings.
+✅ **Decided: (a)** — optional for Admins. The `user_mfa` table is approved in principle; its exact columns are shown to the product owner when 5D starts, then added to the blueprint.
+
+<a id="d-91"></a>
+**D-91 · Accessibility review (10.2, WCAG 2.2 AA-oriented)** — automated scan (axe) of every main page in the E2E suite with **no serious or critical issues**; a manual keyboard pass (tab order, visible focus, dialogs, menus, skip link); colour contrast of the design tokens checked; form errors read out by screen readers; table headers and chart text alternatives. Results and fixes listed in `docs/testing/accessibility.md`.
+
+<a id="d-92"></a>
+**D-92 · Tests, speed and retention** —
+- **E2E in the repo:** the browser checks I ran by hand become a Playwright test suite in `e2e/`, run in CI against `olivepulse_test`, covering the master prompt's acceptance flows and the accessibility scan.
+- **KPI reconciliation (AC-12):** tests that every dashboard number, report total and CSV row count match the underlying records, for each role.
+- **Performance (10.2):** a script fills **only `olivepulse_test`** with 500 employees, ~20,000 tasks and a year of daily reports, then measures the report endpoints; target p95 under 2 seconds with 50 simultaneous users. This made-up data never goes into `olivepulse_dev` or production.
+- **Retention:** audit logs kept forever (append-only); read notifications older than 12 months removed; expired sessions and used tokens removed after 30 days; job records 30 days (already). Done by the worker's daily housekeeping.
+
+## 5E — Deployment (after your answers — the questions are asked again before 5E)
+
+Planned once the questions below are answered: production `.env` and secrets, HTTPS, MySQL 8 set-up and least-privilege account, running the API and the worker as services that restart by themselves, serving the built web app, migrations on deploy (never `sync`), backups with a tested restore, monitoring/alerts (health, worker, email, disk), the upgrade test on a copy of real data (AC-14) and an operations runbook in `docs/deployment/`.
+
+### Questions for the product owner
+
+1. **Where will it run?** A company server (on-premises), a cloud virtual machine (which provider?), or a managed platform?
+2. **Which operating system?** Windows Server or Linux (e.g. Ubuntu)? Is Docker allowed?
+3. **Database:** MySQL 8 on the same server, a separate company database server, or a managed cloud database?
+4. **Who can reach it?** Only inside the company network / VPN, or from the internet?
+5. **Address and HTTPS:** is there a domain name (e.g. pulse.yourcompany.com)? Who provides the certificate — company IT or free Let's Encrypt?
+6. **Email:** which real SMTP service will send the emails (Microsoft 365, Google Workspace, another)?
+7. **Backups:** where may backups be stored, and how long should they be kept?
+8. **Who operates it**, and how do they connect (Remote Desktop, SSH)? Do you want a separate staging (test) copy before production?
