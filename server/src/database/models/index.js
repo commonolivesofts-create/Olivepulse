@@ -2,7 +2,7 @@ import { sequelize } from '../index.js';
 import { Employee, initEmployee } from './Employee.js';
 import { User, initUser } from './User.js';
 import { Role, UserRole, AccessModule, Resource, Permission, RolePermission, initAccessModels } from './access.js';
-import { AuthSession, PasswordResetToken, EmailVerificationToken, initAuthModels } from './auth.js';
+import { AuthSession, PasswordResetToken, EmailVerificationToken, UserMfa, initAuthModels } from './auth.js';
 import { AuditLog, SystemSetting, initSystemModels } from './system.js';
 import { Project, ProjectMember, initProjectModels } from './projects.js';
 import { Task, TaskStatusHistory, TaskAssignmentHistory, TaskComment, initTaskModels } from './tasks.js';
@@ -71,6 +71,7 @@ User.hasMany(AuthSession, { as: 'sessions', foreignKey: 'userId' });
 AuthSession.belongsTo(User, { as: 'user', foreignKey: 'userId' });
 EmailVerificationToken.belongsTo(User, { as: 'user', foreignKey: 'userId' });
 PasswordResetToken.belongsTo(User, { as: 'user', foreignKey: 'userId' });
+User.hasOne(UserMfa, { as: 'mfa', foreignKey: 'userId' });
 
 // Projects (Stage 3A)
 Project.belongsTo(Employee, { as: 'owner', foreignKey: 'ownerEmployeeId' });
@@ -139,6 +140,7 @@ export {
   AuthSession,
   PasswordResetToken,
   EmailVerificationToken,
+  UserMfa,
   AuditLog,
   SystemSetting,
 };

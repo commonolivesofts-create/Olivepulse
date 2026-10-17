@@ -34,6 +34,8 @@ export default defineConfig({
       MAIL_TRANSPORT: 'memory',
       // Test-only key for the encrypted SMTP password (32 bytes of zeros, base64).
       EMAIL_SECRET_KEY: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=',
+      // Test-only key for two-step sign-in secrets (32 bytes of ones, base64) — different from the email key.
+      MFA_SECRET_KEY: 'AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=',
     },
   },
 });

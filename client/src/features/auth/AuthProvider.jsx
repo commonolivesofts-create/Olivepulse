@@ -37,8 +37,16 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
   }, []);
 
+  // Returns { mfaRequired, challenge } when the password was right but a code is needed (5D-1).
   const login = useCallback(async (email, password) => {
     const { data } = await authApi.login(email, password);
+    if (data.mfaRequired) return data;
+    setState({ status: 'authenticated', me: data, sessionExpired: false, error: null });
+    return null;
+  }, []);
+
+  const verifyMfa = useCallback(async (challenge, code) => {
+    const { data } = await authApi.verifyMfa(challenge, code);
     setState({ status: 'authenticated', me: data, sessionExpired: false, error: null });
   }, []);
 
@@ -58,8 +66,8 @@ export function AuthProvider({ children }) {
 
   const value = useMemo(() => {
     const permissions = new Set(state.me?.permissions ?? []);
-    return { ...state, login, logout, refresh, hasPermission: (key) => permissions.has(key) };
-  }, [state, login, logout, refresh]);
+    return { ...state, login, verifyMfa, logout, refresh, hasPermission: (key) => permissions.has(key) };
+  }, [state, login, verifyMfa, logout, refresh]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

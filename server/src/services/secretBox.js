@@ -3,13 +3,39 @@ import { env } from '../config/env.js';
 import { AppError } from '../utils/AppError.js';
 
 /**
- * Encrypts small secrets (the SMTP password, AUTH-004) with AES-256-GCM and EMAIL_SECRET_KEY from server/.env.
- * Stored as "v1:<iv>:<tag>:<ciphertext>" (base64). The key never touches the database, so a copy of the
- * database alone does not reveal the password.
+ * Encrypts small secrets with AES-256-GCM: the SMTP password (AUTH-004, EMAIL_SECRET_KEY) and the
+ * authenticator-app secrets of two-step sign-in (5D-1, MFA_SECRET_KEY). Stored as
+ * "v1:<iv>:<tag>:<ciphertext>" (base64). The keys never touch the database, so a copy of the database alone
+ * does not reveal the secrets.
  */
 const VERSION = 'v1';
 
-function key() {
+function seal(plain, key) {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv('aes-256-gcm', key, iv);
+  const data = Buffer.concat([cipher.update(String(plain), 'utf8'), cipher.final()]);
+  return [VERSION, iv.toString('base64'), cipher.getAuthTag().toString('base64'), data.toString('base64')].join(':');
+}
+
+/** The secret, or null when it cannot be read (no key, another key, or damaged). */
+function open(stored, key) {
+  if (!stored || !key) return null;
+  try {
+    const [version, iv, tag, data] = stored.split(':');
+    if (version !== VERSION) return null;
+    const decipher = createDecipheriv('aes-256-gcm', key, Buffer.from(iv, 'base64'));
+    decipher.setAuthTag(Buffer.from(tag, 'base64'));
+    return Buffer.concat([decipher.update(Buffer.from(data, 'base64')), decipher.final()]).toString('utf8');
+  } catch {
+    return null;
+  }
+}
+
+// ---------- SMTP password (EMAIL_SECRET_KEY) ----------
+
+export const canEncrypt = () => Boolean(env.emailSecretKey);
+
+export function encryptSecret(plain) {
   if (!env.emailSecretKey) {
     throw new AppError(
       409,
@@ -17,28 +43,24 @@ function key() {
       'EMAIL_SECRET_KEY is not set in server/.env, so the password cannot be stored safely. Ask the administrator of the server to add it.',
     );
   }
-  return env.emailSecretKey;
+  return seal(plain, env.emailSecretKey);
 }
 
-export const canEncrypt = () => Boolean(env.emailSecretKey);
+export const decryptSecret = (stored) => open(stored, env.emailSecretKey);
 
-export function encryptSecret(plain) {
-  const iv = randomBytes(12);
-  const cipher = createCipheriv('aes-256-gcm', key(), iv);
-  const data = Buffer.concat([cipher.update(String(plain), 'utf8'), cipher.final()]);
-  return [VERSION, iv.toString('base64'), cipher.getAuthTag().toString('base64'), data.toString('base64')].join(':');
-}
+// ---------- Two-step sign-in secrets (MFA_SECRET_KEY) ----------
 
-/** Returns the secret, or null when it cannot be read (no key, another key, or damaged). */
-export function decryptSecret(stored) {
-  if (!stored || !env.emailSecretKey) return null;
-  try {
-    const [version, iv, tag, data] = stored.split(':');
-    if (version !== VERSION) return null;
-    const decipher = createDecipheriv('aes-256-gcm', env.emailSecretKey, Buffer.from(iv, 'base64'));
-    decipher.setAuthTag(Buffer.from(tag, 'base64'));
-    return Buffer.concat([decipher.update(Buffer.from(data, 'base64')), decipher.final()]).toString('utf8');
-  } catch {
-    return null;
+export const canEncryptMfa = () => Boolean(env.mfaSecretKey);
+
+export function encryptMfaSecret(plain) {
+  if (!env.mfaSecretKey) {
+    throw new AppError(
+      409,
+      'MFA_KEY_MISSING',
+      'Two-step sign-in is not available yet: MFA_SECRET_KEY is not set in server/.env. Ask the administrator of the server to add it.',
+    );
   }
+  return seal(plain, env.mfaSecretKey);
 }
+
+export const decryptMfaSecret = (stored) => open(stored, env.mfaSecretKey);

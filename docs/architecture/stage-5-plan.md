@@ -97,6 +97,23 @@ Each part ends with a test stop and a commit, as before. 5A comes first because 
 - New shared component `TrendBars` (`ui/TrendBars.jsx`), in the style guide.
 - Fixed: the home page grid on phones (the same `grid-cols-1` fix as the style guide); the four detail pages remain on the 5D list.
 
+## 5D split (✅ confirmed 2026-10-17)
+
+| Part | Contents |
+|---|---|
+| **5D-1 — Two-step sign-in** (✅ built 2026-10-17) | `user_mfa` (recovery codes as JSON hashes), `MFA_SECRET_KEY`, set-up with QR code, sign-in step, recovery codes, turning off, removal by another Admin, emergency `npm run mfa:reset`; note recommending two Admin accounts ([admin-accounts.md](../deployment/admin-accounts.md)) |
+| **5D-2 — Security and accessibility review** | `docs/security/review.md`, route walker test, CSP, `npm audit` in CI, axe scan, keyboard pass, contrast, FilterSelect name, the four detail pages |
+| **5D-3 — Browser tests, speed, retention** | `e2e/` Playwright suite as a third CI job, CSV/screen reconciliation per role, speed test on `olivepulse_test` only, retention in housekeeping |
+
+### Built in 5D-1 — details worth knowing
+
+- **Codes:** RFC 6238 (SHA-1, 6 digits, 30 seconds — what every authenticator app supports), one step of clock difference allowed, built on Node's crypto. The step of the last accepted code is saved, so a code never works twice.
+- **Sign-in:** the password step answers `mfaRequired` with a 5-minute signed challenge and **no session**; the session is created only after a correct code. Wrong codes: 10 per IP per 15 minutes. A password reset does not skip the code.
+- **Recovery codes:** 10, like `ABCDE-FGHJK`, stored as HMAC hashes, each used once; making new ones replaces all.
+- **Who:** only Admins can turn it on; someone who had it keeps it if their role changes. Removal by another Admin needs `users.reset_mfa` (Admin only, never grantable) and a password confirmation — never for yourself.
+- **Security emails** (no codes or secrets in them): on, off, recovery code used, new codes, removed by an Admin, removed on the server.
+- **New dependency:** `qrcode` 1.5.4 (server) draws the QR code as SVG.
+
 ## 5D decisions (✅ confirmed 2026-10-17; D-90 decided: option a)
 
 <a id="d-89"></a>

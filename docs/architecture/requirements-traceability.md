@@ -21,7 +21,7 @@ Update the Status column at the end of every stage.
 | EMP-005b | Safe bulk import | 4.1 | P1 | — | ⏸ only if approved |
 | AUTH-001 | Login, logout, idle/absolute expiry, password change, session revocation, secure cookies, hashing, audit, rate limits | 4.2 | P0 | 2 | ✅ (2A) |
 | AUTH-002 | Forgot/reset password: uniform response, hashed single-use short-lived tokens, sessions invalidated | 4.2 | P0 | 2 | ✅ (2B) |
-| AUTH-003 | Role changes and sensitive updates: server-side authZ, old/new logged, optional reauth/MFA | 4.2 | P0 | 2 | ✅ (2C: password confirmation; MFA planned for Stage 5) |
+| AUTH-003 | Role changes and sensitive updates: server-side authZ, old/new logged, optional reauth/MFA | 4.2 | P0 | 2 | ✅ (2C: password confirmation; 5D-1: optional authenticator-app two-step sign-in for Admins, D-90) |
 | AUTH-004 | SMTP credentials encrypted, never revealed; test email; health visibility | 4.2 | P0 | 4 | ✅ (4D, D-69) |
 | PRJ-001 | Create/view/edit/archive projects | 4.3 | P0 | 3 | ✅ (3A) |
 | PRJ-002 | Project members and member roles, separate from company RBAC | 4.3 | P0 | 3 | ✅ (3A) |

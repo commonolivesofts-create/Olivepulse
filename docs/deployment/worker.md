@@ -1,5 +1,7 @@
 # The background worker
 
+> See also: [Admin accounts and two-step sign-in](admin-accounts.md).
+
 ## What it is, and why it runs separately
 
 The **API** (`npm run dev`) only works when someone asks it something: a page loads, a button is pressed. Reminders, though, must happen **at a certain time even if nobody has OlivePulse open** — for example "your daily update is missing" at 18:30. Something has to keep watching the clock. That is the **worker**: a second, small program (`server/src/worker.js`) that uses the same code and database as the API but no web server.

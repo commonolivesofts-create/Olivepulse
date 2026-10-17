@@ -60,6 +60,14 @@ const ACTION_LABELS = {
   EXCUSED_DAY_REMOVED: 'Excused day removed',
   COMPLIANCE_RECALCULATED: 'Finished days recalculated',
   REPORT_EXPORTED: 'Report downloaded',
+  LOGIN_CODE_REQUESTED: 'Password correct, code asked',
+  MFA_SETUP_STARTED: 'Two-step sign-in set-up started',
+  MFA_ENABLED: 'Two-step sign-in turned on',
+  MFA_DISABLED: 'Two-step sign-in turned off',
+  MFA_RECOVERY_CODE_USED: 'Recovery code used',
+  MFA_RECOVERY_CODES_REPLACED: 'New recovery codes',
+  MFA_REMOVED_BY_ADMIN: 'Two-step sign-in removed by an Admin',
+  MFA_RESET_ON_SERVER: 'Two-step sign-in removed on the server',
 };
 
 const FAILURE_ACTIONS = new Set(['LOGIN_FAILED', 'REAUTH_FAILED', 'INVITATION_FAILED', 'EMAIL_TEST_FAILED']);
@@ -77,6 +85,10 @@ const SECURITY_ACTIONS = new Set([
   'DAILY_REPORT_CORRECTED',
   'EMAIL_SETTINGS_CHANGED',
   'COMPLIANCE_RECALCULATED',
+  'MFA_DISABLED',
+  'MFA_RECOVERY_CODE_USED',
+  'MFA_REMOVED_BY_ADMIN',
+  'MFA_RESET_ON_SERVER',
 ]);
 
 export function actionLabel(action) {

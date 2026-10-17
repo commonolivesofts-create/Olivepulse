@@ -53,3 +53,42 @@ export function passwordResetEmail({ firstName, url, expiresInMinutes }) {
     html: layout({ heading: 'Reset your password', paragraphs, buttonLabel: 'Choose a new password', url, footer }),
   };
 }
+
+const MFA_CHANGES = {
+  ENABLED: {
+    heading: 'Two-step sign-in is on',
+    text: 'Two-step sign-in was turned on for your OlivePulse account. From now on you sign in with your password and a code from your authenticator app.',
+  },
+  DISABLED: {
+    heading: 'Two-step sign-in is off',
+    text: 'Two-step sign-in was turned off for your OlivePulse account. You now sign in with your password only.',
+  },
+  RECOVERY_USED: {
+    heading: 'A recovery code was used',
+    text: 'Someone signed in to your OlivePulse account with one of your recovery codes. Each code works only once.',
+  },
+  CODES_REPLACED: {
+    heading: 'New recovery codes',
+    text: 'New recovery codes were made for your OlivePulse account. The old ones no longer work.',
+  },
+  REMOVED_BY_ADMIN: {
+    heading: 'Two-step sign-in was removed',
+    text: 'An administrator removed two-step sign-in from your OlivePulse account, for example because you lost your phone. You can turn it on again under My account → Two-step sign-in.',
+  },
+  RESET_ON_SERVER: {
+    heading: 'Two-step sign-in was removed',
+    text: 'Two-step sign-in was removed from your OlivePulse account with the emergency command on the server. You can turn it on again under My account → Two-step sign-in.',
+  },
+};
+
+/** Security notice when two-step sign-in changes (5D-1). No codes or secrets are ever in the email. */
+export function mfaChangedEmail({ firstName, change, url }) {
+  const { heading, text } = MFA_CHANGES[change];
+  const paragraphs = [`Hello ${firstName},`, text];
+  const footer = 'If this was not you or someone you asked, tell your administrator straight away.';
+  return {
+    subject: 'Security notice for your OlivePulse account',
+    text: `${paragraphs.join('\n\n')}\n\n${url}\n\n${footer}\n`,
+    html: layout({ heading, paragraphs, buttonLabel: 'Open OlivePulse', url, footer }),
+  };
+}

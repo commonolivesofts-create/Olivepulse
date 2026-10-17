@@ -10,6 +10,7 @@ export const DEFAULT_RATE_LIMITS = Object.freeze({
   resetPassword: 10,
   reauth: 10, // failed password confirmations per IP per 15 minutes
   exports: 30, // report downloads per user per 15 minutes (D-79)
+  mfa: 10, // wrong two-step sign-in codes per IP per 15 minutes (5D-1)
 });
 
 /**
@@ -37,6 +38,8 @@ export function createRateLimiters(overrides = {}) {
     forgotPassword: make(limits.forgotPassword),
     resetPassword: make(limits.resetPassword),
     reauth: make(limits.reauth, { skipSuccessfulRequests: true }),
+    // Only wrong codes count. 10 wrong 6-digit guesses in 15 minutes leave a chance of about 1 in 100,000.
+    mfa: make(limits.mfa, { skipSuccessfulRequests: true }),
     // Counted per signed-in user, not per IP, so one office does not share a limit.
     exports: make(limits.exports, {
       keyGenerator: (req) => `user:${req.auth.user.id}`,

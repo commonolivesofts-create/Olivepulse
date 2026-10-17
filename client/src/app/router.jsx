@@ -18,6 +18,7 @@ const ReportingTreePage = lazyPage(() => import('../features/employees/Reporting
 const ProfilePage = lazyPage(() => import('../features/profile/ProfilePage.jsx'), 'ProfilePage');
 const ChangePasswordPage = lazyPage(() => import('../features/profile/ChangePasswordPage.jsx'), 'ChangePasswordPage');
 const SessionsPage = lazyPage(() => import('../features/profile/SessionsPage.jsx'), 'SessionsPage');
+const TwoStepPage = lazyPage(() => import('../features/profile/TwoStepPage.jsx'), 'TwoStepPage');
 const SystemStatusPage = lazyPage(() => import('../features/system/SystemStatusPage.jsx'), 'SystemStatusPage');
 const StyleGuidePage = lazyPage(() => import('../features/styleGuide/StyleGuidePage.jsx'), 'StyleGuidePage');
 const PermissionMatrixPage = lazyPage(
@@ -101,6 +102,7 @@ export const router = createBrowserRouter([
 
           { path: 'me/profile', element: <ProfilePage /> },
           { path: 'me/password', element: <ChangePasswordPage /> },
+          { path: 'me/two-step', element: <TwoStepPage /> },
           guarded('sessions.view_own', [{ path: 'me/sessions', element: <SessionsPage /> }]),
           guarded('tasks.view', [
             { path: 'tasks', element: <TasksIndexPage /> },

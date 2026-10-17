@@ -156,5 +156,6 @@ All analytics pages share the date presets (Today, This Week, This Month, Last M
 |---|---|---|---|
 | My profile (safe fields only) | `/me/profile` | All | `profile.update_own` |
 | Change password | `/me/password` | All | — |
+| Two-step sign-in (authenticator app, recovery codes) | `/me/two-step` | A (optional, D-90) | — |
 | My sessions (sign out other devices) | `/me/sessions` | All | `sessions.view_own` |
 | Preferences (notification preferences) | `/me/preferences` | All | — (Stage 4) |

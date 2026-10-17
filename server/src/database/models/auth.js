@@ -1,8 +1,10 @@
 import { DataTypes, Model } from 'sequelize';
+import { jsonColumn } from './jsonColumn.js';
 
 export class AuthSession extends Model {}
 export class PasswordResetToken extends Model {}
 export class EmailVerificationToken extends Model {}
+export class UserMfa extends Model {}
 
 const id = { type: DataTypes.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true };
 const userId = { type: DataTypes.BIGINT.UNSIGNED, allowNull: false };
@@ -46,4 +48,16 @@ export function initAuthModels(sequelize) {
     modelName: 'EmailVerificationToken',
     updatedAt: false,
   });
+
+  // Two-step sign-in with an authenticator app (5D-1, D-90). One row per user.
+  UserMfa.init(
+    {
+      userId: { type: DataTypes.BIGINT.UNSIGNED, primaryKey: true },
+      secretEncrypted: { type: DataTypes.TEXT, allowNull: false },
+      enabledAt: { type: DataTypes.DATE(3), allowNull: true },
+      lastUsedStep: { type: DataTypes.BIGINT.UNSIGNED, allowNull: true },
+      recoveryCodesJson: jsonColumn('recoveryCodesJson', { allowNull: false }),
+    },
+    { sequelize, tableName: 'user_mfa', modelName: 'UserMfa' },
+  );
 }

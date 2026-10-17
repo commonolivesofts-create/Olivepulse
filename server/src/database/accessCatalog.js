@@ -354,6 +354,26 @@ export const STAGE_5A_ROLE_GRANTS = {
 };
 
 /**
+ * Stage 5D-1: remove someone's two-step sign-in after a lost phone (D-90). Admin only — never grantable.
+ * Seeded by …-mfa-catalog.js.
+ */
+export const STAGE_5D_MODULES = [
+  {
+    code: 'access',
+    title: 'Access control',
+    sortOrder: 80,
+    resources: [
+      {
+        code: 'users',
+        type: 'ACTION',
+        label: 'User accounts',
+        actions: { reset_mfa: "Remove another person's two-step sign-in (lost phone)" },
+      },
+    ],
+  },
+];
+
+/**
  * Which permissions the permission matrix may turn on for each non-Admin role
  * (docs/architecture/roles-and-access.md: the defaults plus the ones marked "G" = can be granted).
  * Everything else is Admin-only, so nobody can be given power over security settings by accident.

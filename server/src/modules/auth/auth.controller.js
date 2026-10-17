@@ -14,7 +14,22 @@ export async function csrf(req, res) {
 }
 
 export async function login(req, res) {
-  const { token, session, context } = await authService.login(req.validated.body, req);
+  const result = await authService.login(req.validated.body, req);
+  if (result.mfaRequired) {
+    // Password correct; no session yet until the code is checked (5D-1).
+    return sendSuccess(res, {
+      data: { mfaRequired: true, challenge: result.challenge, expiresAt: result.expiresAt },
+      message: 'Enter the code from your authenticator app.',
+    });
+  }
+  return signedIn(res, result);
+}
+
+export async function verifyMfa(req, res) {
+  return signedIn(res, await authService.verifyMfaLogin(req.validated.body, req));
+}
+
+function signedIn(res, { token, session, context }) {
   setSessionCookie(res, token);
   // A fresh CSRF token for the new session.
   const csrfToken = issueCsrfToken(res);

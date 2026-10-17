@@ -22,6 +22,7 @@
     "db:seed": "sequelize-cli db:seed:all",
     "db:seed:undo": "sequelize-cli db:seed:undo:all",
     "admin:create": "node src/scripts/create-admin.js",
+    "mfa:reset": "node src/scripts/mfa-reset.js",
     "worker": "node src/worker.js",
     "worker:dev": "node --watch src/worker.js",
     "worker:once": "node src/worker.js --once"
@@ -37,6 +38,7 @@
     "nodemailer": "^10.1.1",
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",
+    "qrcode": "^1.5.4",
     "sequelize": "^6.37.8",
     "zod": "^4.6.7"
   },

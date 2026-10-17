@@ -13,6 +13,7 @@ import * as notificationsCatalogSeeder from '../src/database/seeders/20261016230
 import * as emailCatalogSeeder from '../src/database/seeders/20261016235100-email-catalog.js';
 import * as freezeCatalogSeeder from '../src/database/seeders/20261017090100-compliance-freeze-catalog.js';
 import * as reportsCatalogSeeder from '../src/database/seeders/20261017100100-reports-catalog.js';
+import * as mfaCatalogSeeder from '../src/database/seeders/20261017120100-mfa-catalog.js';
 import * as policySettingsSeeder from '../src/database/seeders/20261016190200-reporting-policy-settings.js';
 import * as systemSettingsSeeder from '../src/database/seeders/20261015140100-system-settings.js';
 
@@ -25,6 +26,7 @@ export const PASSWORD = 'Correct-Horse-Battery-42';
 const DATA_TABLES = [
   'notification_deliveries',
   'notification_preferences',
+  'user_mfa',
   'email_settings',
   'notifications',
   'notification_outbox',
@@ -72,6 +74,7 @@ export async function resetData() {
   await oversightCatalogSeeder.up(sequelize.getQueryInterface());
   await freezeCatalogSeeder.up(sequelize.getQueryInterface());
   await reportsCatalogSeeder.up(sequelize.getQueryInterface());
+  await mfaCatalogSeeder.up(sequelize.getQueryInterface());
   // Tests may change reminder rules: put the defaults back.
   await sequelize.query('DELETE FROM notification_rules');
   await notificationsCatalogSeeder.up(sequelize.getQueryInterface());

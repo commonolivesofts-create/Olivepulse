@@ -592,6 +592,82 @@ paths:
         '200': { description: 'data: { sent, expiresAt }' }
         '400': { description: NOT_INVITED }
 
+  /auth/mfa/verify:
+    post:
+      tags: [Auth]
+      summary: Second sign-in step (5D-1) — challenge + 6-digit code or recovery code
+      operationId: verifyMfa
+      parameters: [{ $ref: '#/components/parameters/CsrfHeader' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [challenge, code], properties: { challenge: { type: string }, code: { type: string, maxLength: 20 } } }
+      responses:
+        '200': { description: 'Signed in (same as /auth/login); sets the session cookie' }
+        '400': { description: 'VALIDATION_ERROR on code (wrong or already used)' }
+        '401': { description: 'MFA_CHALLENGE_EXPIRED — enter email and password again' }
+        '429': { description: RATE_LIMITED }
+  /auth/mfa:
+    get:
+      tags: [Auth]
+      summary: Your two-step sign-in status
+      operationId: mfaStatus
+      responses:
+        '200': { description: '{ available, keyConfigured, enabled, enabledAt, recoveryCodesLeft }' }
+  /auth/mfa/setup:
+    post:
+      tags: [Auth]
+      summary: Start set-up (Admins; password confirmation)
+      operationId: startMfaSetup
+      parameters: [{ $ref: '#/components/parameters/CsrfHeader' }, { $ref: '#/components/parameters/ReauthHeader' }]
+      responses:
+        '200': { description: '{ secret (grouped text), otpauthUrl, qrSvg }' }
+        '409': { description: 'MFA_ALREADY_ON or MFA_KEY_MISSING' }
+  /auth/mfa/confirm:
+    post:
+      tags: [Auth]
+      summary: Confirm set-up with a first code; returns the recovery codes once
+      operationId: confirmMfa
+      parameters: [{ $ref: '#/components/parameters/CsrfHeader' }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [code], properties: { code: { type: string } } } } } }
+      responses:
+        '200': { description: '{ recoveryCodes: [10] }' }
+  /auth/mfa/disable:
+    post:
+      tags: [Auth]
+      summary: Turn off (password confirmation + a code)
+      operationId: disableMfa
+      parameters: [{ $ref: '#/components/parameters/CsrfHeader' }, { $ref: '#/components/parameters/ReauthHeader' }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [code], properties: { code: { type: string } } } } } }
+      responses:
+        '200': { description: Off }
+  /auth/mfa/recovery-codes:
+    post:
+      tags: [Auth]
+      summary: New recovery codes (password confirmation + a code)
+      operationId: replaceRecoveryCodes
+      parameters: [{ $ref: '#/components/parameters/CsrfHeader' }, { $ref: '#/components/parameters/ReauthHeader' }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [code], properties: { code: { type: string } } } } } }
+      responses:
+        '200': { description: '{ recoveryCodes: [10] }' }
+  /employees/{id}/mfa:
+    get:
+      tags: [Employees]
+      summary: Whether this person uses two-step sign-in (users.reset_mfa)
+      operationId: employeeMfa
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses:
+        '200': { description: '{ enabled, enabledAt }' }
+    delete:
+      tags: [Employees]
+      summary: Remove someone else's two-step sign-in (lost phone; password confirmation; audited; they are emailed)
+      operationId: removeEmployeeMfa
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }, { $ref: '#/components/parameters/CsrfHeader' }, { $ref: '#/components/parameters/ReauthHeader' }]
+      requestBody: { content: { application/json: { schema: { type: object, properties: { reason: { type: string, maxLength: 500 } } } } } }
+      responses:
+        '200': { description: '{ removed }' }
+        '400': { description: NOT_FOR_YOURSELF }
   /auth/reauth:
     post:
       tags: [Auth]

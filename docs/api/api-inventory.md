@@ -36,6 +36,12 @@ Common errors: `400 VALIDATION_ERROR` (with `details` per field), `401 UNAUTHENT
 | DELETE | `/auth/sessions/:id` | 🔒 | `sessions.revoke_own` | SELF | Sign out one device | added |
 | POST | `/auth/sessions/revoke-others` | 🔒 | `sessions.revoke_own` | SELF | Sign out all other devices, keep this one | added (2A) |
 | POST | `/auth/change-password` | 🔒 | — | SELF | Requires current password; revokes other sessions | added |
+| POST | `/auth/mfa/verify` | public | — | — | Second sign-in step: `challenge` from `/auth/login` (when it answered `mfaRequired`) + a 6-digit code or a recovery code → session cookie; wrong codes rate-limited (10 per IP per 15 min) | added (5D-1) |
+| GET | `/auth/mfa` | 🔒 | — | SELF | Your two-step sign-in: available, key configured, on, since, recovery codes left | added (5D-1) |
+| POST | `/auth/mfa/setup` | 🔒 | Admin role + password confirmation | SELF | New secret: QR code (SVG) and the key as text; not on until confirmed | added (5D-1) |
+| POST | `/auth/mfa/confirm` | 🔒 | — | SELF | First code → on; returns the 10 recovery codes once | added (5D-1) |
+| POST | `/auth/mfa/disable` | 🔒 | password confirmation + a code | SELF | Turns it off | added (5D-1) |
+| POST | `/auth/mfa/recovery-codes` | 🔒 | password confirmation + a code | SELF | New recovery codes (the old ones stop working) | added (5D-1) |
 | POST | `/auth/reauth` | 🔒 | — | SELF | Confirm password → 15-minute `X-Reauth-Token` for role and permission changes (D-15); failed attempts rate-limited | added (2C) |
 
 ## Profile — Stage 2 (✅ built in 2A)
@@ -63,6 +69,8 @@ Common errors: `400 VALIDATION_ERROR` (with `details` per field), `401 UNAUTHENT
 | PATCH | `/employees/:id/reports-policy` | 🔒 | `employees.set_report_policy` | ALL (TREE if granted) | INHERIT / REQUIRED / EXEMPT | added |
 | PATCH | `/employees/:id/role` | 🔒 | `users.change_role` + password confirmation | ALL | Not your own role; not the last Admin; only Admins give/remove Admin; no Employee role while managing people (D-17); audited (2C ✅) | added |
 | POST | `/employees/:id/resend-invite` | 🔒 | `employees.resend_invite` | ALL | Invalidates older links | added |
+| GET | `/employees/:id/mfa` | 🔒 | `users.reset_mfa` | ALL | Whether the person uses two-step sign-in | added (5D-1) |
+| DELETE | `/employees/:id/mfa` | 🔒 | `users.reset_mfa` + password confirmation | ALL, never yourself | Removes it after a lost phone (optional `reason`); audited, the person is emailed | added (5D-1) |
 | GET | `/employees/:id/audit` | 🔒 | `audit.view` | ALL | History of this employee (employee record + login) (2C ✅) | added |
 | POST | `/employees/:id/revoke-sessions` | 🔒 | `sessions.manage` | ALL | Sign a person out of every device (not yourself) (2C ✅) | added |
 

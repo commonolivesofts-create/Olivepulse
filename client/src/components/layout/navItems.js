@@ -18,6 +18,7 @@ import {
   Palette,
   ScrollText,
   ShieldCheck,
+  Smartphone,
   SlidersHorizontal,
   UserRound,
   Users,
@@ -74,6 +75,8 @@ export const NAV_SECTIONS = [
     items: [
       { to: '/me/profile', label: 'Profile', icon: UserRound },
       { to: '/me/password', label: 'Password', icon: KeyRound },
+      // Optional for Admins (D-90); the page itself explains it to anyone else who opens it.
+      { to: '/me/two-step', label: 'Two-step sign-in', icon: Smartphone, when: (me) => me.role.code === 'ADMIN' },
       { to: '/me/notifications', label: 'Email choices', icon: MailCheck, permission: 'notifications.view_own' },
       { to: '/me/sessions', label: 'Sessions', icon: MonitorSmartphone, permission: 'sessions.view_own' },
     ],

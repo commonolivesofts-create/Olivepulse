@@ -52,6 +52,16 @@ const envSchema = z
         message: 'must be 32 random bytes in base64 (see server/.env.example)',
       }),
 
+    // Key that encrypts the authenticator-app secrets of two-step sign-in (5D-1). 32 random bytes, base64.
+    // Separate from EMAIL_SECRET_KEY, so changing one never breaks the other. Without it, two-step sign-in
+    // cannot be set up; people who already use it cannot sign in until it is restored (or npm run mfa:reset).
+    MFA_SECRET_KEY: z
+      .string()
+      .optional()
+      .refine((value) => !value || Buffer.from(value, 'base64').length === 32, {
+        message: 'must be 32 random bytes in base64 (see server/.env.example)',
+      }),
+
     // Background worker (npm run worker): how often it looks for work, in seconds.
     WORKER_INTERVAL_SECONDS: z.coerce.number().int().min(5).max(600).default(30),
   })
@@ -121,6 +131,7 @@ function loadEnv() {
       }),
     }),
     emailSecretKey: env.EMAIL_SECRET_KEY ? Buffer.from(env.EMAIL_SECRET_KEY, 'base64') : null,
+    mfaSecretKey: env.MFA_SECRET_KEY ? Buffer.from(env.MFA_SECRET_KEY, 'base64') : null,
     worker: Object.freeze({ intervalSeconds: env.WORKER_INTERVAL_SECONDS }),
   });
 }

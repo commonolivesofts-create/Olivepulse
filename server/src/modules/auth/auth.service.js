@@ -11,6 +11,7 @@ import {
   verifyAgainstDummy,
 } from '../../services/password.service.js';
 import { createSession, loadAuthContext, revokeAllSessions, revokeSession } from './session.service.js';
+import { isMfaEnabled, issueChallenge, notifyRecoveryUsed, readChallenge, useSignInCode } from './mfa.service.js';
 
 const INVALID_CREDENTIALS = () => new AppError(401, 'INVALID_CREDENTIALS', 'Email or password is incorrect.');
 
@@ -28,7 +29,8 @@ function assertPasswordPolicy(password, email, field = 'password') {
 }
 
 /**
- * Signs a user in. Returns the session token for the cookie.
+ * Signs a user in. Returns the session token for the cookie — or, when the user has two-step sign-in on
+ * (5D-1), { mfaRequired, challenge, expiresAt } and no session: the code is checked by verifyMfaLogin.
  * Every failure returns the same message, so attackers cannot tell which emails have accounts.
  */
 export async function login({ email, password }, req) {
@@ -74,16 +76,71 @@ export async function login({ email, password }, req) {
     throw new AppError(403, 'ACCOUNT_DISABLED', 'This account is not active. Please contact your administrator.');
   }
 
-  return sequelize.transaction(async (transaction) => {
-    const { token, session } = await createSession(user, req, transaction);
-    user.lastLoginAt = new Date();
-    await user.save({ fields: ['lastLoginAt'], transaction });
-    await recordAudit(
-      { ...audit, actorUserId: user.id, action: 'LOGIN_SUCCEEDED', resourceType: 'user', resourceId: user.id },
-      transaction,
-    );
-    return { token, session, context };
+  if (await isMfaEnabled(user.id)) {
+    await recordAudit({
+      ...audit,
+      actorUserId: user.id,
+      action: 'LOGIN_CODE_REQUESTED',
+      resourceType: 'user',
+      resourceId: user.id,
+    });
+    return { mfaRequired: true, ...issueChallenge(user.id) };
+  }
+  return sequelize.transaction((transaction) => startSession(user, context, req, transaction));
+}
+
+/** Creates the session after a successful sign-in (with or without a code). */
+async function startSession(user, context, req, transaction, method = null) {
+  const { token, session } = await createSession(user, req, transaction);
+  user.lastLoginAt = new Date();
+  await user.save({ fields: ['lastLoginAt'], transaction });
+  await recordAudit(
+    {
+      ...auditContext(req),
+      actorUserId: user.id,
+      action: 'LOGIN_SUCCEEDED',
+      resourceType: 'user',
+      resourceId: user.id,
+      ...(method ? { newValue: { secondStep: method } } : {}),
+    },
+    transaction,
+  );
+  return { token, session, context };
+}
+
+const INVALID_CHALLENGE = () =>
+  new AppError(401, 'MFA_CHALLENGE_EXPIRED', 'Your sign-in took too long. Please enter your email and password again.');
+
+/**
+ * Second sign-in step (5D-1): the challenge from login() plus a 6-digit code or a recovery code.
+ * The account is checked again (it may have been disabled in the meantime).
+ */
+export async function verifyMfaLogin({ challenge, code }, req) {
+  const userId = readChallenge(challenge);
+  if (!userId) throw INVALID_CHALLENGE();
+  const user = await User.findByPk(userId, { include: [{ model: Employee, as: 'employee' }] });
+  const context = user && (await loadAuthContext(user.id));
+  if (!context) throw INVALID_CHALLENGE();
+
+  const result = await sequelize.transaction(async (transaction) => {
+    const method = await useSignInCode(user.id, code, transaction);
+    if (!method) return null;
+    return { method, ...(await startSession(user, context, req, transaction, method)) };
   });
+  if (!result) {
+    await recordAudit({
+      ...auditContext(req),
+      action: 'LOGIN_FAILED',
+      resourceType: 'user',
+      resourceId: user.id,
+      newValue: { reason: 'WRONG_CODE' },
+    });
+    throw new AppError(400, 'VALIDATION_ERROR', 'Some fields are not valid.', [
+      { field: 'code', message: 'This code is not correct. Check the time on your phone and try again.' },
+    ]);
+  }
+  if (result.method === 'RECOVERY_CODE') await notifyRecoveryUsed(user.id, req.id);
+  return result;
 }
 
 /** Signs out the current session. */

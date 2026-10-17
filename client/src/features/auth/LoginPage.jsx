@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router';
-import { LogIn } from 'lucide-react';
+import { KeyRound, LogIn } from 'lucide-react';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Button } from '../../components/ui/Button.jsx';
+import { TextButton } from '../../components/ui/TextButton.jsx';
 import { TextField } from '../../components/ui/TextField.jsx';
 import { PasswordField } from '../../components/ui/PasswordField.jsx';
 import { useAuth } from './authContext.js';
@@ -17,8 +18,22 @@ export function LoginPage() {
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  // Set when the password was right and a code from the authenticator app is needed (5D-1).
+  const [challenge, setChallenge] = useState(null);
 
   if (status === 'authenticated') return <Navigate to={safeNextPath(searchParams.get('next'))} replace />;
+
+  if (challenge) {
+    return (
+      <CodeStep
+        challenge={challenge}
+        onRestart={(message) => {
+          setChallenge(null);
+          setFormError(message ?? null);
+        }}
+      />
+    );
+  }
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -32,8 +47,13 @@ export function LoginPage() {
 
     setSubmitting(true);
     try {
-      await login(email.trim(), password);
-      // The redirect happens on the next render, once status is "authenticated".
+      const next = await login(email.trim(), password);
+      setPassword('');
+      if (next?.mfaRequired) {
+        setChallenge(next.challenge);
+        setSubmitting(false);
+      }
+      // Otherwise the redirect happens on the next render, once status is "authenticated".
     } catch (error) {
       setPassword('');
       if (error.code === 'VALIDATION_ERROR') setFieldErrors(error.fieldErrors);
@@ -72,6 +92,76 @@ export function LoginPage() {
         <Link to="/forgot-password" className="text-center text-[13px] font-medium text-primary hover:underline">
           Forgot your password?
         </Link>
+      </form>
+    </AuthLayout>
+  );
+}
+
+/** Second step: the 6-digit code from the authenticator app, or a recovery code. */
+function CodeStep({ challenge, onRestart }) {
+  const { verifyMfa } = useAuth();
+  const [code, setCode] = useState('');
+  const [recovery, setRecovery] = useState(false);
+  const [error, setError] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    if (!code.trim()) {
+      setError(recovery ? 'Enter one of your recovery codes.' : 'Enter the 6-digit code.');
+      return;
+    }
+    setSubmitting(true);
+    setError(null);
+    try {
+      await verifyMfa(challenge, code.trim());
+      // Signed in: the login page redirects on the next render.
+    } catch (err) {
+      setSubmitting(false);
+      setCode('');
+      if (err.code === 'MFA_CHALLENGE_EXPIRED') onRestart(err.message);
+      else setError(err.fieldErrors?.code ?? err.message);
+    }
+  };
+
+  return (
+    <AuthLayout
+      title="Two-step sign-in"
+      description={
+        recovery
+          ? 'Enter one of the recovery codes you saved. Each code works only once.'
+          : 'Open your authenticator app and enter the 6-digit code for OlivePulse.'
+      }
+    >
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+        <TextField
+          key={recovery ? 'recovery' : 'code'}
+          label={recovery ? 'Recovery code' : 'Code'}
+          name="code"
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          error={error}
+          autoComplete="one-time-code"
+          inputMode={recovery ? 'text' : 'numeric'}
+          placeholder={recovery ? 'ABCDE-FGHJK' : '123456'}
+          maxLength={recovery ? 20 : 6}
+          autoFocus
+        />
+        <Button type="submit" icon={KeyRound} loading={submitting} className="w-full">
+          Continue
+        </Button>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
+          <TextButton
+            onClick={() => {
+              setRecovery((v) => !v);
+              setCode('');
+              setError(null);
+            }}
+          >
+            {recovery ? 'Use the code from my app' : 'Use a recovery code instead'}
+          </TextButton>
+          <TextButton onClick={() => onRestart()}>Start again</TextButton>
+        </div>
       </form>
     </AuthLayout>
   );

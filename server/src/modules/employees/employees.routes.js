@@ -1,5 +1,10 @@
 import { Router } from 'express';
+import { z } from 'zod';
 import { requirePermission } from '../../middleware/authenticate.js';
+import { requireRecentAuth } from '../../middleware/requireRecentAuth.js';
+import { User, UserMfa } from '../../database/models/index.js';
+import { AppError } from '../../utils/AppError.js';
+import { removeFor } from '../auth/mfa.service.js';
 import { validate } from '../../middleware/validate.js';
 import { sendSuccess } from '../../utils/response.js';
 import * as service from './employees.service.js';
@@ -107,6 +112,45 @@ export function createEmployeesRouter() {
         req,
       );
       sendSuccess(res, { data, message: 'Daily report requirement saved.' });
+    },
+  );
+
+  // ---------- Someone else's two-step sign-in (5D-1, Admin only, users.reset_mfa) ----------
+  const mfaUser = async (req) => {
+    const user = await User.findOne({ where: { employeeId: v(req).params.id }, attributes: ['id', 'employeeId'] });
+    if (!user) throw new AppError(404, 'NOT_FOUND', 'Employee not found.');
+    return user;
+  };
+
+  router.get('/employees/:id/mfa', requirePermission('users.reset_mfa'), validate(idParams), async (req, res) => {
+    const row = await UserMfa.findByPk((await mfaUser(req)).id, { attributes: ['enabledAt'] });
+    sendSuccess(res, { data: { enabled: Boolean(row?.enabledAt), enabledAt: row?.enabledAt ?? null } });
+  });
+
+  router.delete(
+    '/employees/:id/mfa',
+    requirePermission('users.reset_mfa'),
+    requireRecentAuth,
+    validate({
+      ...idParams,
+      body: z
+        .object({ reason: z.string().trim().max(500).optional() })
+        .strict()
+        .default({}),
+    }),
+    async (req, res) => {
+      const user = await mfaUser(req);
+      // Your own is turned off with a code under My account; this is for someone who lost theirs.
+      if (Number(user.id) === Number(req.auth.user.id)) {
+        throw new AppError(400, 'NOT_FOR_YOURSELF', 'Turn off your own two-step sign-in under My account.');
+      }
+      const removed = await removeFor(user.id, { auth: req.auth, req, reason: v(req).body?.reason });
+      sendSuccess(res, {
+        data: { removed },
+        message: removed
+          ? 'Two-step sign-in removed. They were told by email.'
+          : 'This person does not use two-step sign-in.',
+      });
     },
   );
 

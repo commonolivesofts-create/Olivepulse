@@ -49,3 +49,14 @@ export const reauthSchema = {
 export const sessionIdSchema = {
   params: z.object({ id: z.coerce.number().int().positive() }),
 };
+
+// Two-step sign-in (5D-1): a 6-digit code or a recovery code such as ABCDE-FGHJK.
+const code = z.string().trim().min(1, 'Enter the code.').max(20, 'This code is too long.');
+
+export const mfaVerifySchema = {
+  body: z.object({ challenge: z.string().min(20).max(300), code }).strict(),
+};
+
+export const mfaCodeSchema = {
+  body: z.object({ code }).strict(),
+};

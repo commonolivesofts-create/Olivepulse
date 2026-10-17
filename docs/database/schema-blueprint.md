@@ -36,6 +36,7 @@ Source: requirements Section 9 (33 tables), master prompt "Normalized MySQL desi
 | 9 | `auth_sessions` | `user_id`, `session_token_hash` UQ, `expires_at`, **`last_seen_at`** ➕, `revoked_at` NULL, **`revoked_reason`** ➕, **`device_label`** ➕, `user_agent_hash`, `ip_hash` | user 1–N sessions |
 | 10 | `password_reset_tokens` | `user_id`, `token_hash` UQ, `expires_at`, `used_at` NULL | user 1–N |
 | 11 | `email_verification_tokens` | `user_id`, `token_hash` UQ, `expires_at`, `used_at` NULL | user 1–N (activation links) |
+| 36 ➕ | `user_mfa` | PK `user_id`, `secret_encrypted` (AES-256-GCM, `MFA_SECRET_KEY`), `enabled_at` NULL (empty = set-up not finished), `last_used_step` NULL (no code works twice), `recovery_codes_json` ([{ hash, usedAt }], hashes only), `created_at`, `updated_at` | 1–0..1 with `users` (Stage 5D-1, migration `20261017120000-create-user-mfa.js`) |
 | 12 | `audit_logs` | `actor_user_id` NULL, `action`, `resource_type`, `resource_id`, `old_value_json`, `new_value_json`, `reason`, `request_id`, `created_at` | user 1–N (append-only) |
 | 13 | `system_settings` | `setting_key` PK, `value_json`, `changed_by_user_id` NULL, `updated_at` | Created in Stage 2 so the effective daily-report requirement can be shown; filled out in Stage 4 |
 
@@ -86,6 +87,7 @@ Built in 4D (migration `20261016235000-create-email.js`): `email_settings`, `not
 - `auth_sessions.last_seen_at` — needed to enforce the idle timeout (AUTH-001).
 - `auth_sessions.revoked_reason`, `auth_sessions.device_label`, `permissions.description` — small additions made while building Stage 2A (see [stage-2-tables.md](stage-2-tables.md)).
 - `notification_preferences` (table 34) — NOT-002 asks for personal notification preferences and the spec has no table for them; approved by the product owner on 2026-10-16.
+- `user_mfa` (table 36) — optional two-step sign-in for Admins (D-90, AUTH-003, spec 10.1 "optional MFA for privileged accounts"); approved by the product owner on 2026-10-17, recovery codes as a JSON list of hashes.
 - `daily_compliance_days` (table 35) — risk R-21: without it, past compliance is re-judged with today's rules; approved by the product owner on 2026-10-16 (Stage 4E).
 - `daily_reports.is_late`, `daily_reports.cutoff_at` — DAY-006 says "store lateness"; saving the cutoff that applied at submission keeps old reports correct if the Admin later changes the cutoff time.
 
@@ -107,6 +109,7 @@ erDiagram
   users ||--o{ auth_sessions : "signs in"
   users ||--o{ password_reset_tokens : ""
   users ||--o{ email_verification_tokens : ""
+  users ||--o| user_mfa : "two-step sign-in"
   users |o--o{ audit_logs : "acts"
   users |o--o{ system_settings : "changes"
 
@@ -175,6 +178,13 @@ erDiagram
     char token_hash UK
     datetime expires_at
     datetime used_at
+  }
+  user_mfa {
+    bigint user_id PK
+    text secret_encrypted
+    datetime enabled_at
+    bigint last_used_step
+    json recovery_codes_json
   }
   audit_logs {
     bigint id PK

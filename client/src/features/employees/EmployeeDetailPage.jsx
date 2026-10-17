@@ -32,6 +32,7 @@ import { EmployeeHistory } from '../audit/EmployeeHistory.jsx';
 import { revokeEmployeeSessions } from '../admin/adminApi.js';
 import { EmployeeStatusBadge, RoleBadge } from './EmployeeBadges.jsx';
 import { ReportingPolicyField } from './ReportingPolicyField.jsx';
+import { EmployeeMfa } from './EmployeeMfa.jsx';
 import { effectiveText } from './reportingPolicy.js';
 import { fetchEmployee, resendInvite, setReportsPolicy } from './employeesApi.js';
 
@@ -213,6 +214,13 @@ function EmployeeDetail({ id }) {
                 </Button>
               )}
             </div>
+          )}
+          {hasPermission('users.reset_mfa') && employee.account && (
+            <EmployeeMfa
+              employee={employee}
+              isSelf={isSelf}
+              onMessage={(message) => setFlash({ tone: 'success', message })}
+            />
           )}
         </Panel>
 
