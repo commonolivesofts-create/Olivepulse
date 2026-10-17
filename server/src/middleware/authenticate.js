@@ -31,7 +31,7 @@ export function requireAuth(req, res, next) {
  * @param {...string} keys e.g. 'employees.view'
  */
 export function requirePermission(...keys) {
-  return (req, res, next) => {
+  const check = (req, res, next) => {
     if (!req.auth) return next(new AppError(401, 'UNAUTHENTICATED', 'Please sign in to continue.'));
     const missing = keys.filter((key) => !req.auth.permissions.has(key));
     if (missing.length > 0) {
@@ -40,11 +40,14 @@ export function requirePermission(...keys) {
     }
     next();
   };
+  // Lets the route walker test (tests/security.routes.test.js) see which permission every route needs.
+  check.permissionKeys = { all: keys };
+  return check;
 }
 
 /** Like requirePermission, but one of the keys is enough (e.g. "own reports" or "others' reports"). */
 export function requireAnyPermission(...keys) {
-  return (req, res, next) => {
+  const check = (req, res, next) => {
     if (!req.auth) return next(new AppError(401, 'UNAUTHENTICATED', 'Please sign in to continue.'));
     if (!keys.some((key) => req.auth.permissions.has(key))) {
       req.log.warn({ anyOf: keys }, 'Permission denied');
@@ -52,4 +55,6 @@ export function requireAnyPermission(...keys) {
     }
     next();
   };
+  check.permissionKeys = { any: keys };
+  return check;
 }

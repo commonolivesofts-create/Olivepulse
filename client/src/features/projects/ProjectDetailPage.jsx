@@ -57,7 +57,9 @@ function ProjectDetail({ id }) {
     return (
       <>
         <BackLink to="/projects">Projects</BackLink>
-        <Alert tone="error" title={error.status === 404 ? 'Project not found' : 'Could not load the project'}>
+        {/* A page heading also when the record cannot be shown (WCAG 2.4.6, 5D-2). */}
+        <PageHeader title={error.status === 404 ? 'Project not found' : 'Could not load the project'} />
+        <Alert tone="error">
           {error.status === 404 ? 'This project does not exist or is not one you can see.' : error.message}
         </Alert>
       </>
@@ -130,7 +132,7 @@ function ProjectDetail({ id }) {
         </Alert>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Panel title="Details" icon={Info}>
           <DetailList
             items={[

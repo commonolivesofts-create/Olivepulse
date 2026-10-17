@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { TextField, inputClassName } from './TextField.jsx';
 
@@ -35,12 +36,20 @@ export function SelectField({ options, placeholder, ...props }) {
   );
 }
 
-/** Compact select for filter bars (the label is given to screen readers only). */
+/**
+ * Compact select for filter bars (the label is given to screen readers only). The label is linked by id rather
+ * than wrapped around the select, so the accessible name is just the label ("Period"), not the label plus every
+ * option (5D-2).
+ */
 export function FilterSelect({ label, options, value, onChange }) {
+  const id = useId();
   return (
-    <label className="relative block">
-      <span className="sr-only">{label}</span>
+    <div className="relative">
+      <label htmlFor={id} className="sr-only">
+        {label}
+      </label>
       <select
+        id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className={`${inputClassName} appearance-none border-field pr-9 sm:w-auto`}
@@ -52,6 +61,6 @@ export function FilterSelect({ label, options, value, onChange }) {
         ))}
       </select>
       <SelectChevron />
-    </label>
+    </div>
   );
 }

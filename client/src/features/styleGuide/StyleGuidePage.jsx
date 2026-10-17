@@ -111,7 +111,7 @@ export function StyleGuidePage() {
 
       <div className="flex flex-col gap-4">
         <Panel title="Colours" description="Tokens from styles/index.css" icon={Palette}>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {COLOR_GROUPS.map(([group, names]) => (
               <div key={group}>
                 <h3 className="mb-2 text-[13px] font-semibold text-ink">{group}</h3>
@@ -138,7 +138,7 @@ export function StyleGuidePage() {
         </Panel>
 
         <Panel title="Type, icons and shape" icon={Type}>
-          <div className="grid gap-6 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
             <div className="flex flex-col gap-2">
               <p className="font-heading text-[24px] leading-tight font-semibold">Page title · Bricolage 24</p>
               <p className="font-heading text-[15px] font-semibold">Panel title · Bricolage 15</p>

@@ -250,7 +250,7 @@ function AddExceptionDialog({ personOptions, onClose, onSaved }) {
           placeholder="Choose a person…"
           error={errors.employeeId}
         />
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <TextField label="First day" type="date" value={values.from} onChange={set('from')} error={errors.from} />
           <TextField
             label="Last day (optional)"

@@ -92,6 +92,14 @@ Placement: icons sit **before** the label in buttons and links, always with `ari
 | Alert, EmptyState, Spinner, Pagination, Dialog, PageHeader, BackLink | `ui/*` | Dialog titles get unique ids (dialogs can stack) |
 | AppShell, Sidebar, Brand, navItems | `layout/*` | Deep-ink sidebar ≥ 1024px; drawer below |
 
+## Built-in accessibility of the shared components (5D-2)
+
+- **Dialog** starts in its first field (or an element with `data-autofocus`) and gives focus back to the button that opened it when it closes.
+- **FilterSelect** links its hidden label by id: the name is the label only.
+- **TrendBars** names each bar with its visible text; pass `labelPrefix` (e.g. "week of") for extra words for screen readers.
+- **AppShell** moves focus to the page content after a page change (not after a filter change).
+- Responsive grids start with `grid-cols-1`, so a wide child can never stretch the page on phones.
+
 ## Accessibility checklist for new screens
 
 - Keyboard: every action reachable with Tab; visible focus ring (2px evergreen; teal on the sidebar).

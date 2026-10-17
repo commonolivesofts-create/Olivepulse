@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
-import { Outlet } from 'react-router';
+import { Outlet, useLocation } from 'react-router';
 import { LogOut, Menu, X } from 'lucide-react';
 import { useAuth } from '../../features/auth/authContext.js';
 import { Avatar } from '../ui/Avatar.jsx';
@@ -19,6 +19,19 @@ export function AppShell() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const menuButtonRef = useRef(null);
+  const mainRef = useRef(null);
+  const { pathname } = useLocation();
+  const firstPage = useRef(true);
+
+  // After moving to another page, put the keyboard focus at the start of the page content, so screen readers
+  // read the new page and Tab continues there instead of in the menu (WCAG 2.4.3, 5D-2). Not on the first page.
+  useEffect(() => {
+    if (firstPage.current) {
+      firstPage.current = false;
+      return;
+    }
+    mainRef.current?.focus({ preventScroll: true });
+  }, [pathname]);
 
   // Close the drawer with Escape and return focus to the menu button.
   useEffect(() => {
@@ -116,7 +129,12 @@ export function AppShell() {
           </div>
         </header>
 
-        <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+        <main
+          id="main"
+          ref={mainRef}
+          tabIndex={-1}
+          className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 outline-none sm:px-6 sm:py-8"
+        >
           {/* Pages are downloaded when first opened (D-87); the menu stays usable meanwhile. */}
           <Suspense fallback={<Spinner />}>
             <Outlet />

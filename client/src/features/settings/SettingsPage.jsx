@@ -112,7 +112,7 @@ function PolicyForm({ policy, canEdit, onSaved }) {
       <Panel title="Daily reporting policy" icon={SlidersHorizontal}>
         <div className="flex flex-col gap-4">
           {flash && <Alert tone={flash.tone}>{flash.message}</Alert>}
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <SelectField
               label="Employees must report by default"
               value={values.defaultRequired}

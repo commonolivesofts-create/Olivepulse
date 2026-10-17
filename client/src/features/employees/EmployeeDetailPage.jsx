@@ -64,7 +64,9 @@ function EmployeeDetail({ id }) {
     return (
       <>
         <BackToList />
-        <Alert tone="error" title={error.status === 404 ? 'Employee not found' : 'Could not load the employee'}>
+        {/* A page heading also when the record cannot be shown (WCAG 2.4.6, 5D-2). */}
+        <PageHeader title={error.status === 404 ? 'Employee not found' : 'Could not load the employee'} />
+        <Alert tone="error">
           {error.status === 404 ? 'This person does not exist or is outside the people you can see.' : error.message}
         </Alert>
       </>
@@ -145,7 +147,7 @@ function EmployeeDetail({ id }) {
         </Alert>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Panel title="Details" icon={IdCard}>
           <DetailList
             items={[

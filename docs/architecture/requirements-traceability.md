@@ -101,14 +101,14 @@ Update the Status column at the end of every stage.
 | DB-01† | 33-table normalized schema, BIGINT PKs, UTC DATETIME(3), DATE work dates | 9 | 2–4 | ⬜ see [blueprint](../database/schema-blueprint.md) |
 | DB-02† | Essential indexes, FKs with RESTRICT, no cascade-delete of audit/security records | 9.3 | 2–4 | 🟡 Stage 2 tables complete; missing unique constraints added in 2C and guarded by a schema test |
 | SEC-01† | Argon2id hashing, invitation/reset security, session invalidation, rate limiting | 10.1 | 2 | ✅ (2A + 2B) |
-| SEC-02† | Permission + scope on every path incl. lookups, KPIs, exports, downloads, deep links; deny by default | 10.1 | 2–5 | 🟡 all Stage 2 routes, with negative-permission suite (2C) |
-| SEC-03† | Validation, parameterized queries, CSP, CORS allowlist, CSRF | 10.1 | 1–2 | ✅ (CSRF + validation in 2A) |
-| SEC-04† | Secrets encrypted / not in Git, logs, web storage or email; least-privilege SQL user; TLS | 10.1 | 1–5 | 🟡 log redaction + .env done |
-| SEC-05† | File upload controls, private storage, signed downloads | 10.1 | 3 (P1) | ⬜ |
+| SEC-02† | Permission + scope on every path incl. lookups, KPIs, exports, downloads, deep links; deny by default | 10.1 | 2–5 | ✅ route walker over all 125 routes (5D-2, `tests/security.routes.test.js`); scope tests per module |
+| SEC-03† | Validation, parameterized queries, CSP, CORS allowlist, CSRF | 10.1 | 1–2 | ✅ (CSRF + validation in 2A; 5D-2: web-app CSP and headers, CORS test, raw SQL reviewed) |
+| SEC-04† | Secrets encrypted / not in Git, logs, web storage or email; least-privilege SQL user; TLS | 10.1 | 1–5 | 🟡 secrets encrypted or hashed, Git history clean, logs redacted (5D-2); least-privilege SQL user and TLS in 5E |
+| SEC-05† | File upload controls, private storage, signed downloads | 10.1 | 3 (P1) | — not applicable in V1 (no uploads; 5D-2 review) |
 | SEC-06† | Audit login and sensitive actions; request correlation; backups | 10.1 | 2 + 5 | 🟡 audit of all Stage 2 actions + audit screen (2C); backups Stage 5 |
 | NFR-01† | p95 list/report latency < 2 s at 500 employees / 50 users | 10.2 | 5 | ⬜ |
 | NFR-02† | Monitoring, restartable worker, backup/restore docs | 10.2 | 4–5 | ⬜ |
-| NFR-03† | WCAG 2.2 AA-oriented review | 10.2 | 5 | ⬜ |
+| NFR-03† | WCAG 2.2 AA-oriented review | 10.2 | 5 | ✅ (5D-2: axe 0 findings on 43 page states, keyboard pass, contrast, phones — [accessibility.md](../testing/accessibility.md)) |
 | NFR-04† | Idempotent reference seeds | 10.2 | 2 | ✅ (2A) |
 | NFR-05† | English UI, i18n-ready labels, time-zone-aware dates | 10.2 | 2–5 | ⬜ |
 | OPS-01† | Health/readiness endpoints | Master prompt | 1 | ✅ |

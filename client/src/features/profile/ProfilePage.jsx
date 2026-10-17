@@ -22,7 +22,7 @@ export function ProfilePage() {
       {loading && <Spinner />}
       {error && <Alert tone="error">{error.message}</Alert>}
       {profile && (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <Panel title="Details" description="Managed by your administrator." icon={IdCard}>
             <DetailList
               items={[

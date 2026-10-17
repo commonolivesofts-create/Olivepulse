@@ -55,7 +55,9 @@ export function ReportDetailPage() {
     return (
       <>
         <BackLink to="/daily-updates/history">My history</BackLink>
-        <Alert tone="error" title={error.status === 404 ? 'Report not found' : 'Could not load the report'}>
+        {/* A page heading also when the record cannot be shown (WCAG 2.4.6, 5D-2). */}
+        <PageHeader title={error.status === 404 ? 'Report not found' : 'Could not load the report'} />
+        <Alert tone="error">
           {error.status === 404 ? 'This report does not exist or is not one you can see.' : error.message}
         </Alert>
       </>

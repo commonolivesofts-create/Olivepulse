@@ -15,9 +15,30 @@ export function Dialog({ open, onClose, title, description, children, footer }) 
 
   useEffect(() => {
     const dialog = ref.current;
-    if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
+    if (!dialog) return undefined;
+    if (!open) {
+      if (dialog.open) dialog.close();
+      return undefined;
+    }
+    // Remember what had focus, to give it back when the dialog closes — also when the page removes the
+    // dialog completely, where the browser alone would send focus to the top of the page (5D-2, WCAG 2.4.3).
+    const opener = document.activeElement;
+    if (!dialog.open) dialog.showModal();
+    // Start in the first field (or the first button of the content), not on the Close button in the corner.
+    const first = dialog.querySelector('[data-autofocus], input:not([type="hidden"]), select, textarea');
+    first?.focus();
+    return () => {
+      if (!(opener instanceof HTMLElement)) return;
+      // The opener can be disabled for a moment (e.g. a button showing "loading" while the dialog was open):
+      // try again for a few frames until it can take the focus.
+      let tries = 0;
+      const giveBack = () => {
+        if (!opener.isConnected) return;
+        if (!opener.disabled) opener.focus();
+        else if (tries++ < 20) requestAnimationFrame(giveBack);
+      };
+      giveBack();
+    };
   }, [open]);
 
   return (

@@ -83,7 +83,6 @@ function Trends({ data, seesOthers }) {
     data.trends.map((week) => ({
       key: week.from,
       label: weekLabel(week.from),
-      description: `Week of ${formatDate(week.from)}`,
       ...pick(week),
       to: `${path}?${custom(week.from, week.to)}`,
     }));
@@ -98,6 +97,7 @@ function Trends({ data, seesOthers }) {
           <h3 className="mb-2 text-[13px] font-semibold text-ink">Daily update compliance</h3>
           <TrendBars
             label="Daily update compliance per week, in percent"
+            labelPrefix="week of"
             max={100}
             items={bars((w) => ({ value: w.rate, display: rateLabel(w.rate) }), '/reports/daily-compliance')}
           />
@@ -106,6 +106,7 @@ function Trends({ data, seesOthers }) {
           <h3 className="mb-2 text-[13px] font-semibold text-ink">Tasks completed</h3>
           <TrendBars
             label="Tasks completed per week"
+            labelPrefix="week of"
             items={bars((w) => ({ value: w.completed }), '/reports/employees')}
           />
         </div>

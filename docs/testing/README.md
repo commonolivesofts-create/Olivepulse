@@ -37,6 +37,8 @@ npm test
 | `tests/dashboard.test.js` | Stage 5C dashboards: 8 Monday weeks ending today; **every dashboard number equals its report** for Admin, Manager and Employee (weekly rate and completed tasks, tasks by status, open, overdue, active projects, compliance per team); urgent overdue most urgent first; scope (Managers see only their tree; Employees get no team blocks); not set up |
 | `tests/notifications.test.js` | Outbox written with the change; assignment, completion, reopening and comment notifications to the right people (never the actor, never inactive people, off rules skipped); no duplicates when dispatched twice; due soon / overdue (once a day, optional manager); missing daily update after deadline + grace (submitted, exempt, excused not reminded; nothing without a deadline); escalation off by default, then once; scheduler slots run once; worker rounds; inbox, unread count, mark read, rules (Admin only, audited), worker status |
 | `tests/email.test.js` | SMTP password encrypted, needs password confirmation, never returned or audited; test email to yourself only; email health; notification emails to one person with no private details, once; skipped when off (rule or personal choice); retries 1/5/30/120 min then gave up; no double sending; Admin alert when the last 3 attempts failed; safe template placeholders, edit and reset; email log Admin-only |
+| `tests/security.routes.test.js` | Route walker (5D-2): lists all routes; none unguarded; 401 for every non-public route signed out; every change refuses a missing CSRF token; a person without the route's permission gets 403 before any input is read; every route is in the API inventory |
+| `tests/security.headers.test.js` | API headers (CSP, nosniff, frame options, referrer policy, HSTS, no X-Powered-By), session cookie HttpOnly + SameSite, 1 MB body limit, CORS answers only name the own app, changes from another site refused |
 | `tests/schema.test.js` | Every unique constraint from the blueprint exists in the database; automatic created_at / updated_at keep milliseconds (DATETIME(3)) |
 | `tests/employees.hierarchy.test.js` | Manager changes with loop protection, deactivation moves direct reports and signs the person out, reactivation, reporting requirement, profile edits (AC-02) |
 
@@ -61,6 +63,10 @@ node src/index.js
 # second terminal, inside client/
 $env:VITE_API_PROXY_TARGET='http://localhost:4100'; npx vite --port 5199
 ```
+
+## Security and accessibility reviews
+
+See [security review](../security/review.md) and [accessibility review](accessibility.md) (Stage 5D-2).
 
 ## Client tests (`client/`)
 

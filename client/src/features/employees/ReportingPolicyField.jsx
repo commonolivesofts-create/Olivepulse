@@ -16,7 +16,7 @@ export function ReportingPolicyField({ value, onChange, companyDefault, disabled
   return (
     <fieldset disabled={disabled}>
       <legend className="mb-1.5 font-medium text-ink">Daily report requirement</legend>
-      <div className="grid gap-2 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         {CHOICES.map((choice) => (
           <label
             key={choice.value}

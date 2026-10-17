@@ -97,7 +97,7 @@ export function ReportFields({ form, setForm, errors, tasks, projects, requireMi
       </Panel>
 
       <Panel title="Blockers and next steps">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <TextAreaField
             label="Blockers (optional)"
             value={form.blockers}
@@ -144,7 +144,7 @@ function EntryEditor({
 
   return (
     <Panel bodyClassName="p-3">
-      <div className="grid gap-3 sm:grid-cols-[12rem_1fr_auto]">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[12rem_1fr_auto]">
         <SelectField
           label="Type"
           value={entry.workType}

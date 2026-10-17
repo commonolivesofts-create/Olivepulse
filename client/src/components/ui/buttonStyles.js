@@ -19,8 +19,8 @@ export const BUTTON_VARIANTS = {
     'border-field bg-surface text-ink hover:border-ink-muted hover:bg-surface-alt active:bg-line ' +
     'data-[force=hover]:border-ink-muted data-[force=hover]:bg-surface-alt data-[force=pressed]:bg-line',
   ghost:
-    'border-transparent bg-transparent text-ink-muted hover:bg-surface-alt hover:text-ink active:bg-line ' +
-    'data-[force=hover]:bg-surface-alt data-[force=hover]:text-ink data-[force=pressed]:bg-line',
+    'border-transparent bg-transparent text-ink-muted hover:bg-surface-alt hover:text-ink active:bg-line active:text-ink ' +
+    'data-[force=hover]:bg-surface-alt data-[force=hover]:text-ink data-[force=pressed]:bg-line data-[force=pressed]:text-ink',
   danger:
     'border-danger bg-surface text-danger-text hover:bg-danger-soft active:bg-[#f2d3d1] ' +
     'data-[force=hover]:bg-danger-soft data-[force=pressed]:bg-[#f2d3d1]',

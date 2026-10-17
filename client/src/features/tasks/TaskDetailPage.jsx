@@ -59,7 +59,9 @@ function TaskDetail({ id }) {
     return (
       <>
         <BackLink to="/tasks/mine">Tasks</BackLink>
-        <Alert tone="error" title={error.status === 404 ? 'Task not found' : 'Could not load the task'}>
+        {/* A page heading also when the record cannot be shown (WCAG 2.4.6, 5D-2). */}
+        <PageHeader title={error.status === 404 ? 'Task not found' : 'Could not load the task'} />
+        <Alert tone="error">
           {error.status === 404 ? 'This task does not exist or is not one you can see.' : error.message}
         </Alert>
       </>
@@ -134,7 +136,7 @@ function TaskDetail({ id }) {
         </Alert>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Panel
           title="Status"
           icon={ListTodo}
