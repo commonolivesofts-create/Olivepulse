@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { CountLink } from '../../components/ui/Table.jsx';
-import { rateLabel, reportLink } from './reportLabels.js';
+import { formatDuration, rateLabel, reportLink } from './reportLabels.js';
 
 describe('report drill-down links (D-80)', () => {
   it('keep the period and people filters, and add or remove extras', () => {
@@ -47,5 +47,15 @@ describe('CountLink', () => {
       </MemoryRouter>,
     );
     expect(screen.getByText('—')).toBeInTheDocument();
+  });
+});
+
+describe('formatDuration (5B)', () => {
+  it('shows minutes, hours or days, and a dash when there is no value', () => {
+    expect(formatDuration(null)).toBe('—');
+    expect(formatDuration(45)).toBe('45 min');
+    expect(formatDuration(120)).toBe('2 h');
+    expect(formatDuration(310)).toBe('5 h 10 min');
+    expect(formatDuration(1440 * 3 + 240)).toBe('3 d 4 h');
   });
 });

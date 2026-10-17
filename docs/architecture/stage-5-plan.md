@@ -9,7 +9,7 @@ Source: requirements 6.1 (dashboards), 6.2 (reports), 6.3 (metric definitions, R
 | Part | Contents | New tables |
 |---|---|---|
 | **5A — Report foundation, compliance and employee reports** (✅ built 2026-10-17) | Shared report engine (filters, date presets, scope, sorting, stable pagination, totals and CSV from **one** query per report — AC-12); *Daily submission register* and *Employee work summary* (6.2) with compliance from the saved finished days; CSV export with audit; Reports menu | — |
-| **5B — Task, project, team and activity reports** | *Task performance*, *Project progress*, *Team capacity signal*, *Activity/audit* (6.2) with drill-downs and CSV; metric definitions shown on every report (RPT-003) | — |
+| **5B — Task, project, team and activity reports** (✅ built 2026-10-17) | *Task performance*, *Project progress*, *Team capacity signal*, *Activity/audit* (6.2) with drill-downs and CSV; metric definitions shown on every report (RPT-003) | — |
 | **5C — Dashboards and speed** | Complete role dashboards (6.1) from the same report queries, 8-week trends, Admin delivery/job failures; code splitting (future-ideas) | — |
 | **5D — Hardening** | Security review against 10.1 with fixes; accessibility review (WCAG 2.2 AA-oriented) with fixes; automated E2E suite in the repo and in CI (incl. accessibility scan); performance check with 500 employees; data retention; optional authenticator-app MFA for Admins (D-90) | `user_mfa` (approved in principle; columns shown at 5D) |
 | **5E — Deployment and operations** (planned after the deployment questions are answered) | Production set-up for the chosen server, HTTPS, MySQL 8, worker as a service, backups and a restore drill, monitoring and alerts, upgrade test (AC-14), runbook | — |
@@ -67,6 +67,14 @@ Each part ends with a test stop and a commit, as before. 5A comes first because 
 
 <a id="d-85"></a>
 **D-85 · Explaining the numbers (RPT-003)** — each report has a "How these numbers are calculated" panel with the 6.3 definitions in plain words. No single productivity score anywhere; nothing triggers employment or pay actions.
+
+### Built in 5B — details worth knowing
+
+- **Task performance** is also the drill-down for the project and capacity numbers. Those numbers describe tasks *as they are now*, so their links use "All tasks, any time" (`when=any`); the report itself defaults to tasks active in the period (created before it ended, not closed before it began).
+- **Completion timeliness** uses the last completion inside the period and the task's due time; the rate leaves out tasks without a due date (6.3). Median values are shown for cycle time and time in status, so one very old task does not distort the number.
+- **Project progress** status mix, open, overdue and remaining effort are *now*; "Completed in period" uses the period.
+- **Activity** is paged by the database (the audit log can be very large); everything else is computed in memory for the people in scope.
+- The audit log page and the activity report now share `AuditActor` and `AuditRecord` (`features/audit/AuditParts.jsx`).
 
 ## 5C decisions (✅ confirmed 2026-10-17; D-88 decided)
 

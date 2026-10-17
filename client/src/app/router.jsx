@@ -43,6 +43,12 @@ import { WorkCalendarPage } from '../features/settings/WorkCalendarPage.jsx';
 import { FinishedDaysPage } from '../features/settings/FinishedDaysPage.jsx';
 import { DailyRegisterPage, RegisterDaysPage } from '../features/reports/DailyRegisterPage.jsx';
 import { PersonBlockersPage, PersonTasksPage, WorkSummaryPage } from '../features/reports/WorkSummaryPage.jsx';
+import {
+  ActivityReportPage,
+  ProjectProgressPage,
+  TaskPerformancePage,
+  TeamCapacityPage,
+} from '../features/reports/WorkReportPages.jsx';
 import { AuditLogPage } from '../features/audit/AuditLogPage.jsx';
 import { SessionsAdminPage } from '../features/admin/SessionsAdminPage.jsx';
 
@@ -130,6 +136,10 @@ export const router = createBrowserRouter([
             { path: 'reports/employees', element: <WorkSummaryPage /> },
             { path: 'reports/employees/:employeeId/tasks', element: <PersonTasksPage /> },
             { path: 'reports/employees/:employeeId/blockers', element: <PersonBlockersPage /> },
+            { path: 'reports/tasks', element: <TaskPerformancePage /> },
+            { path: 'reports/projects', element: <ProjectProgressPage /> },
+            { path: 'reports/team-capacity', element: <TeamCapacityPage /> },
+            guarded('audit.view', [{ path: 'reports/activity', element: <ActivityReportPage /> }]),
           ]),
           guarded('audit.view', [{ path: 'admin/audit', element: <AuditLogPage /> }]),
           guarded('sessions.manage', [{ path: 'admin/sessions', element: <SessionsAdminPage /> }]),

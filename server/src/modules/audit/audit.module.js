@@ -48,7 +48,17 @@ const FROM = `FROM audit_logs a
  * Audit records, newest first, with readable names for the actor and the affected record.
  * `employeeId` = everything that happened to that employee (their employee record or their login).
  */
-async function findAuditPage({ page, limit, action, resourceType, resourceId, employeeId, actorUserId, from, to }) {
+export async function findAuditPage({
+  page,
+  limit,
+  action,
+  resourceType,
+  resourceId,
+  employeeId,
+  actorUserId,
+  from,
+  to,
+}) {
   const conditions = [];
   const replacements = {};
   if (action) {

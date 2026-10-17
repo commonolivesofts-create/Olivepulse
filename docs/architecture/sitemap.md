@@ -50,7 +50,7 @@ Access: **A** Admin · **M** Manager (own + descendants) · **E** Employee (self
 
 One URL; the content depends on the role. What the Stage 2 "shell" contains is [D-11](open-decisions.md#d-11).
 
-### Reports — Stage 5 (✅ 5A: register and work summary)
+### Reports — Stage 5 (✅ 5A: register and work summary; ✅ 5B: task, project, team and activity reports)
 
 | Page | URL | Access | Perm |
 |---|---|---|---|
@@ -59,6 +59,10 @@ One URL; the content depends on the role. What the Stage 2 "shell" contains is [
 | Employee work summary | `/reports/employees` | A, M, E (own) | `reports.view` |
 | Tasks behind a summary number | `/reports/employees/:id/tasks?kind=…` | A, M, E (own) | `reports.view` |
 | Daily updates with blockers | `/reports/employees/:id/blockers` | A, M, E (own) | `reports.view` |
+| Task performance (also the drill-down for project and capacity numbers) | `/reports/tasks` | A, M, E (visible tasks) | `reports.view` |
+| Project progress | `/reports/projects` | A, M, E (visible projects) | `reports.view` |
+| Team capacity signal | `/reports/team-capacity` | A, M, E (own) | `reports.view` |
+| Activity (audit log as a report, with CSV) | `/reports/activity` | A | `audit.view` |
 
 Filters live in the URL, so every drill-down link and bookmark keeps the period and people. *Download CSV* (with `reports.export`) downloads the rows of the page you are on.
 

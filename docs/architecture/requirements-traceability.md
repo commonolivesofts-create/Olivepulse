@@ -45,8 +45,8 @@ Update the Status column at the end of every stage.
 | NOT-003 | Delivery failures logged and retried; admin health alerts; no private data in subjects | 5.2 | P0 | 4 | ✅ (4D, D-66, D-68, D-69) |
 | NOT-EVT† | Event table: assigned, completed/reopened, due soon, overdue, missing report, escalation — with dedup keys | 5.2 | P0/P1 | 3–4 | ⬜ (decided: D-5) |
 | RPT-001 | Date presets with consistent time-zone boundaries | 6.3 | P0 | 5 | ✅ (5A: today, this week, this month, last month, custom — company time zone, Monday weeks, D-76) |
-| RPT-002 | Drill-down, sorting, stable pagination, CSV export (XLSX/PDF P1) | 6.3 | P0/P1 | 5 | 🟡 5A for the register and work summary (D-79, D-80); 5B for the other reports; no XLSX for now (D-88) |
-| RPT-003 | No opaque productivity score; explained indicators only | 6.3 | P0 | 5 | 🟡 5A reports explain every number, no score (D-85 for all reports in 5B) |
+| RPT-002 | Drill-down, sorting, stable pagination, CSV export (XLSX/PDF P1) | 6.3 | P0/P1 | 5 | ✅ all six reports (5A–5B, D-79, D-80); no XLSX for now (D-88) |
+| RPT-003 | No opaque productivity score; explained indicators only | 6.3 | P0 | 5 | ✅ every report explains its numbers; no score or ranking anywhere (D-83, D-85) |
 
 ## Access control (Section 3)
 
@@ -67,14 +67,14 @@ Update the Status column at the end of every stage.
 | DSH-01† | Admin dashboard | 6.1 | 5 (shell in 2) | 🟡 shell + real employee counts (2B) |
 | DSH-02† | Manager dashboard | 6.1 | 5 (shell in 2) | 🟡 shell + direct reports (2B); my and team task widgets (3C); team daily updates (4B) |
 | DSH-03† | Employee "My dashboard" | 6.1 | 3–4 (shell in 2) | 🟡 shell (2A); My tasks and next due (3C); Today's update (4A); notifications in 4C |
-| REP-01† | Employee work summary report | 6.2 | 5 | ⬜ |
-| REP-02† | Daily submission register | 6.2 | 4–5 | ⬜ |
-| REP-03† | Task performance report | 6.2 | 5 | ⬜ |
-| REP-04† | Project progress report | 6.2 | 5 | ⬜ |
-| REP-05† | Team capacity signal | 6.2 | 5 | ⬜ |
-| REP-06† | Activity/audit report | 6.2 | 2 (log) + 5 (report) | 🟡 audit log screen with filters (2C); export in Stage 5 |
-| MET-01† | Metric definitions (on-time rate, compliance, cycle time, project completion, hours as self-reported) | 6.3 | 5 | ⬜ |
-| MET-02† | Dashboards, tables and exports share one scoped query layer | 6.3 | 5 | ⬜ |
+| REP-01† | Employee work summary report | 6.2 | 5 | ✅ (5A, D-78) |
+| REP-02† | Daily submission register | 6.2 | 4–5 | ✅ (5A, D-77, on the saved finished days of 4E) |
+| REP-03† | Task performance report | 6.2 | 5 | ✅ (5B, D-81) |
+| REP-04† | Project progress report | 6.2 | 5 | ✅ (5B, D-82) |
+| REP-05† | Team capacity signal | 6.2 | 5 | ✅ (5B, D-83, no score) |
+| REP-06† | Activity/audit report | 6.2 | 2 (log) + 5 (report) | ✅ audit log screen (2C); activity report with period, people, project, event filters and CSV (5B, D-84) |
+| MET-01† | Metric definitions (on-time rate, compliance, cycle time, project completion, hours as self-reported) | 6.3 | 5 | ✅ (5A–5B: "How these numbers are calculated" on every report, D-85) |
+| MET-02† | Dashboards, tables and exports share one scoped query layer | 6.3 | 5 | 🟡 reports: one query for screen, totals and CSV (5A–5B); dashboards in 5C (D-86) |
 
 ## UI / UX (Section 7)
 

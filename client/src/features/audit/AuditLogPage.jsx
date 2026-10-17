@@ -17,6 +17,7 @@ import { useApiData } from '../../hooks/useApiData.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { formatDateTime } from '../../utils/format.js';
 import { AuditChanges } from './AuditChanges.jsx';
+import { AuditActor, AuditRecord } from './AuditParts.jsx';
 import { actionLabel, actionTone } from './auditFormat.js';
 import { fetchAudit, fetchAuditActions } from './auditApi.js';
 
@@ -149,46 +150,13 @@ export function AuditLogPage() {
                   <Tr key={entry.id}>
                     <Td className="whitespace-nowrap text-ink-muted">{formatDateTime(entry.createdAt)}</Td>
                     <Td>
-                      {entry.actor ? (
-                        <span className="flex items-center gap-2">
-                          <Avatar name={entry.actor.name ?? entry.actor.email} />
-                          <span className="min-w-0">
-                            <span className="block font-medium text-ink">{entry.actor.name ?? '—'}</span>
-                            <span className="block truncate text-[12px] text-ink-muted">{entry.actor.email}</span>
-                          </span>
-                        </span>
-                      ) : (
-                        <span className="text-ink-muted">System / not signed in</span>
-                      )}
+                      <AuditActor actor={entry.actor} />
                     </Td>
                     <Td>
                       <Badge tone={actionTone(entry.action)}>{actionLabel(entry.action)}</Badge>
                     </Td>
                     <Td>
-                      {entry.resource.taskId ? (
-                        <Link
-                          to={`/tasks/${entry.resource.taskId}`}
-                          className="font-medium text-ink hover:text-primary hover:underline"
-                        >
-                          {entry.resource.label}
-                        </Link>
-                      ) : entry.resource.projectId ? (
-                        <Link
-                          to={`/projects/${entry.resource.projectId}`}
-                          className="font-medium text-ink hover:text-primary hover:underline"
-                        >
-                          {entry.resource.label}
-                        </Link>
-                      ) : entry.resource.employeeId ? (
-                        <Link
-                          to={`/employees/${entry.resource.employeeId}`}
-                          className="font-medium text-ink hover:text-primary hover:underline"
-                        >
-                          {entry.resource.label}
-                        </Link>
-                      ) : (
-                        <span className="text-ink">{entry.resource.label ?? entry.resource.type}</span>
-                      )}
+                      <AuditRecord resource={entry.resource} />
                     </Td>
                     <Td className="max-w-80">
                       <AuditChanges entry={entry} />

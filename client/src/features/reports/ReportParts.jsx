@@ -8,14 +8,15 @@ import { DetailList, Panel } from '../../components/ui/Panel.jsx';
 import { FilterSelect } from '../../components/ui/SelectField.jsx';
 import { Tabs } from '../../components/ui/Tabs.jsx';
 import { TextField } from '../../components/ui/TextField.jsx';
-import { useApiData } from '../../hooks/useApiData.js';
 import { formatDate } from '../../utils/format.js';
 import { useAuth } from '../auth/authContext.js';
 import { PAGE_SIZES, PERIODS } from './reportLabels.js';
-import { downloadReport, fetchReportOptions } from './reportsApi.js';
+import { downloadReport } from './reportsApi.js';
+import { useReportOptions } from './useReportParams.js';
 
 /** "Reports" title with a tab per report. */
 export function ReportsHeader() {
+  const { hasPermission } = useAuth();
   return (
     <>
       <PageHeader
@@ -28,13 +29,15 @@ export function ReportsHeader() {
         items={[
           { to: '/reports/daily-compliance', label: 'Daily submission register', end: false },
           { to: '/reports/employees', label: 'Employee work summary', end: false },
+          { to: '/reports/tasks', label: 'Task performance', end: false },
+          { to: '/reports/projects', label: 'Project progress', end: false },
+          { to: '/reports/team-capacity', label: 'Team capacity', end: false },
+          ...(hasPermission('audit.view') ? [{ to: '/reports/activity', label: 'Activity', end: false }] : []),
         ]}
       />
     </>
   );
 }
-
-const loadOptions = (signal) => fetchReportOptions(signal);
 
 /**
  * The filter bar every report shares (D-76): period (with custom dates), manager and person — the last two
@@ -42,7 +45,7 @@ const loadOptions = (signal) => fetchReportOptions(signal);
  */
 export function ReportFilters({ path, params, update, period, peopleFilters = true, children }) {
   const { hasPermission } = useAuth();
-  const { data: options } = useApiData(loadOptions);
+  const options = useReportOptions();
   const [download, setDownload] = useState({ busy: false, error: null });
   const preset = params.period ?? 'this_month';
   const seesOthers = options && options.scope !== 'SELF';

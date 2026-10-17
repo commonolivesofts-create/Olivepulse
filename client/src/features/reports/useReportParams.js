@@ -1,5 +1,7 @@
 import { useCallback } from 'react';
 import { useSearchParams } from 'react-router';
+import { useApiData } from '../../hooks/useApiData.js';
+import { fetchReportOptions } from './reportsApi.js';
 
 /**
  * Report filters live in the URL (shareable, and drill-down links carry them). Changing a filter goes back
@@ -24,4 +26,12 @@ export function useReportParams() {
   );
   const onSort = useCallback((sort, order) => update({ sort, order }), [update]);
   return { params, queryKey, update, onSort };
+}
+
+const loadOptions = (signal) => fetchReportOptions(signal);
+
+/** The people, managers and projects the report filters may offer (the caller's scope). */
+export function useReportOptions() {
+  const { data } = useApiData(loadOptions);
+  return data;
 }

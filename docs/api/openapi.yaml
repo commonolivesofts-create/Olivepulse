@@ -1416,6 +1416,39 @@ paths:
       responses:
         '200': { description: '{ canReadReports, rows: [{ id, date, blockers (null when not readable), submittedAt }] }' }
         '404': { description: 'NOT_FOUND (person not in scope)' }
+  /reports/tasks:
+    get:
+      tags: [Reports]
+      summary: Task performance — cycle time, time in status, on-time completion, reopens (D-81)
+      operationId: taskPerformanceReport
+      parameters: [{ $ref: '#/components/parameters/ReportPeriod' }, { $ref: '#/components/parameters/ReportFrom' }, { $ref: '#/components/parameters/ReportTo' }, { name: projectId, in: query, schema: { oneOf: [{ type: integer }, { type: string, enum: [none] }] } }, { name: employeeId, in: query, schema: { type: integer }, description: Assignee }, { name: status, in: query, schema: { type: string, enum: [open, closed, TODO, IN_PROGRESS, BLOCKED, IN_REVIEW, COMPLETED, CANCELLED] } }, { name: priority, in: query, schema: { type: string } }, { name: due, in: query, schema: { type: string, enum: [overdue, next7, none] } }, { name: estimate, in: query, schema: { type: string, enum: [none] } }, { name: when, in: query, schema: { type: string, enum: [period, any], default: period } }, { $ref: '#/components/parameters/ReportFormat' }]
+      responses:
+        '200': { description: '{ totals: { tasks, open, completedInPeriod, onTimeRate, completedWithDue, medianCycleMinutes, cycleUnavailable, medianAgingMinutes, reopens }, rows: [{ id, taskNo, title, status, priority, project, assignee, dueAt, completedAt, overdue, cycleMinutes (null = unavailable), agingMinutes, onTime, reopens, completedInPeriod }] }' }
+  /reports/projects:
+    get:
+      tags: [Reports]
+      summary: Project progress — completion, status mix, due risk, remaining estimate (D-82)
+      operationId: projectProgressReport
+      parameters: [{ $ref: '#/components/parameters/ReportPeriod' }, { name: projectId, in: query, schema: { type: integer } }, { name: ownerId, in: query, schema: { type: integer } }, { name: memberId, in: query, schema: { type: integer } }, { name: archived, in: query, schema: { type: string, enum: [active, archived, all], default: active } }, { $ref: '#/components/parameters/ReportFormat' }]
+      responses:
+        '200': { description: '{ totals, rows: [{ project, tasks, completed, completionPct, statusMix, open, overdue, dueSoon, remainingMinutes, unestimated, completedInPeriod, createdInPeriod }] }' }
+  /reports/team-capacity:
+    get:
+      tags: [Reports]
+      summary: Team capacity signal — open work per person, no score (D-83)
+      operationId: teamCapacityReport
+      parameters: [{ $ref: '#/components/parameters/ReportPeriod' }, { name: managerId, in: query, schema: { type: integer } }, { name: employeeId, in: query, schema: { type: integer } }, { $ref: '#/components/parameters/ReportFormat' }]
+      responses:
+        '200': { description: '{ totals, rows: [{ employee, open, blocked, overdue, dueSoon, estimatedMinutes, unestimated, share, assignedInPeriod }] }' }
+  /reports/activity:
+    get:
+      tags: [Reports]
+      summary: Activity / audit report (Admin, D-84)
+      operationId: activityReport
+      parameters: [{ $ref: '#/components/parameters/ReportPeriod' }, { name: employeeId, in: query, schema: { type: integer }, description: What happened to this employee }, { name: actorEmployeeId, in: query, schema: { type: integer }, description: Done by }, { name: taskId, in: query, schema: { type: integer } }, { name: projectId, in: query, schema: { type: integer } }, { name: action, in: query, schema: { type: string } }, { $ref: '#/components/parameters/ReportFormat' }]
+      responses:
+        '200': { description: 'Audit entries (as /admin/audit), newest first, paged' }
+        '403': { description: 'FORBIDDEN (not an Admin)' }
   /admin/compliance-days:
     get:
       tags: [Settings]

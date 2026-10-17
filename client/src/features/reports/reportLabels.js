@@ -52,3 +52,47 @@ export function reportLink(path, params, extra = {}) {
 }
 
 export const rateLabel = (rate) => (rate === null || rate === undefined ? '—' : `${rate}%`);
+
+// ---------- Stage 5B ----------
+
+export const TASK_STATUS_FILTERS = [
+  { value: '', label: 'All statuses' },
+  { value: 'open', label: 'Open tasks' },
+  { value: 'closed', label: 'Completed or cancelled' },
+  { value: 'TODO', label: 'To do' },
+  { value: 'IN_PROGRESS', label: 'In progress' },
+  { value: 'BLOCKED', label: 'Blocked' },
+  { value: 'IN_REVIEW', label: 'In review' },
+  { value: 'COMPLETED', label: 'Completed' },
+  { value: 'CANCELLED', label: 'Cancelled' },
+];
+
+export const DUE_FILTERS = [
+  { value: '', label: 'Any due date' },
+  { value: 'overdue', label: 'Overdue' },
+  { value: 'next7', label: 'Due in the next 7 days' },
+  { value: 'none', label: 'No due date' },
+];
+
+export const WHEN_FILTERS = [
+  { value: 'period', label: 'Tasks active in the period' },
+  { value: 'any', label: 'All tasks, any time' },
+];
+
+export const ARCHIVED_FILTERS = [
+  { value: 'active', label: 'Active projects' },
+  { value: 'archived', label: 'Archived projects' },
+  { value: 'all', label: 'All projects' },
+];
+
+/** A length of time from minutes: "45 min", "5 h 10 min", "3 d 4 h"; "—" when there is none. */
+export function formatDuration(minutes) {
+  if (minutes === null || minutes === undefined) return '—';
+  if (minutes < 60) return `${minutes} min`;
+  if (minutes < 1440) {
+    const rest = minutes % 60;
+    return rest ? `${Math.floor(minutes / 60)} h ${rest} min` : `${minutes / 60} h`;
+  }
+  const hours = Math.floor((minutes % 1440) / 60);
+  return hours ? `${Math.floor(minutes / 1440)} d ${hours} h` : `${Math.floor(minutes / 1440)} d`;
+}
