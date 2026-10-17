@@ -1,4 +1,5 @@
 import { Navigate, createBrowserRouter } from 'react-router';
+import { lazyPage } from './lazyPage.js';
 import { AppShell } from '../components/layout/AppShell.jsx';
 import { RequireAuth, RequirePermission } from '../features/auth/guards.jsx';
 import { LoginPage } from '../features/auth/LoginPage.jsx';
@@ -6,51 +7,70 @@ import { ActivatePage } from '../features/auth/ActivatePage.jsx';
 import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage.jsx';
 import { ResetPasswordPage } from '../features/auth/ResetPasswordPage.jsx';
 import { HomePage } from '../features/home/HomePage.jsx';
-import { EmployeeListPage } from '../features/employees/EmployeeListPage.jsx';
-import { EditEmployeePage, NewEmployeePage } from '../features/employees/EmployeeFormPage.jsx';
-import { EmployeeDetailPage } from '../features/employees/EmployeeDetailPage.jsx';
-import { ReportingTreePage } from '../features/employees/ReportingTreePage.jsx';
-import { ProfilePage } from '../features/profile/ProfilePage.jsx';
-import { ChangePasswordPage } from '../features/profile/ChangePasswordPage.jsx';
-import { SessionsPage } from '../features/profile/SessionsPage.jsx';
-import { SystemStatusPage } from '../features/system/SystemStatusPage.jsx';
 import { NotFoundPage } from '../features/system/NotFoundPage.jsx';
-import { StyleGuidePage } from '../features/styleGuide/StyleGuidePage.jsx';
-import { PermissionMatrixPage } from '../features/access/PermissionMatrixPage.jsx';
-import { ProjectListPage } from '../features/projects/ProjectListPage.jsx';
-import { ProjectDetailPage } from '../features/projects/ProjectDetailPage.jsx';
-import { EditProjectPage, NewProjectPage } from '../features/projects/ProjectFormPage.jsx';
-import { TaskListPage } from '../features/tasks/TaskListPage.jsx';
-import { TaskDetailPage } from '../features/tasks/TaskDetailPage.jsx';
-import { EditTaskPage, NewTaskPage } from '../features/tasks/TaskFormPage.jsx';
-import { TasksIndexPage } from '../features/tasks/TasksIndexPage.jsx';
-import { TaskBoardPage } from '../features/tasks/TaskBoardPage.jsx';
-import { ProjectTasksPage } from '../features/projects/ProjectTasksPage.jsx';
-import { DailyReportPage } from '../features/dailyReports/DailyReportPage.jsx';
-import { DailyHistoryPage } from '../features/dailyReports/DailyHistoryPage.jsx';
-import { ReportDetailPage } from '../features/dailyReports/ReportDetailPage.jsx';
-import { ExceptionsPage } from '../features/dailyReports/ExceptionsPage.jsx';
-import { TeamDayPage, TeamPeriodPage } from '../features/dailyReports/TeamMonitorPage.jsx';
-import { PersonDaysPage } from '../features/dailyReports/PersonDaysPage.jsx';
-import { CorrectReportPage } from '../features/dailyReports/CorrectReportPage.jsx';
-import { SettingsPage } from '../features/settings/SettingsPage.jsx';
-import { NotificationsPage } from '../features/notifications/NotificationsPage.jsx';
-import { NotificationRulesPage } from '../features/notifications/NotificationRulesPage.jsx';
-import { EmailSettingsPage } from '../features/notifications/EmailSettingsPage.jsx';
-import { DeliveryLogPage } from '../features/notifications/DeliveryLogPage.jsx';
-import { EmailChoicesPage } from '../features/notifications/EmailChoicesPage.jsx';
-import { WorkCalendarPage } from '../features/settings/WorkCalendarPage.jsx';
-import { FinishedDaysPage } from '../features/settings/FinishedDaysPage.jsx';
-import { DailyRegisterPage, RegisterDaysPage } from '../features/reports/DailyRegisterPage.jsx';
-import { PersonBlockersPage, PersonTasksPage, WorkSummaryPage } from '../features/reports/WorkSummaryPage.jsx';
-import {
-  ActivityReportPage,
-  ProjectProgressPage,
-  TaskPerformancePage,
-  TeamCapacityPage,
-} from '../features/reports/WorkReportPages.jsx';
-import { AuditLogPage } from '../features/audit/AuditLogPage.jsx';
-import { SessionsAdminPage } from '../features/admin/SessionsAdminPage.jsx';
+
+// Every other page is downloaded the first time it is opened (code splitting, D-87).
+const EmployeeListPage = lazyPage(() => import('../features/employees/EmployeeListPage.jsx'), 'EmployeeListPage');
+const EditEmployeePage = lazyPage(() => import('../features/employees/EmployeeFormPage.jsx'), 'EditEmployeePage');
+const NewEmployeePage = lazyPage(() => import('../features/employees/EmployeeFormPage.jsx'), 'NewEmployeePage');
+const EmployeeDetailPage = lazyPage(() => import('../features/employees/EmployeeDetailPage.jsx'), 'EmployeeDetailPage');
+const ReportingTreePage = lazyPage(() => import('../features/employees/ReportingTreePage.jsx'), 'ReportingTreePage');
+const ProfilePage = lazyPage(() => import('../features/profile/ProfilePage.jsx'), 'ProfilePage');
+const ChangePasswordPage = lazyPage(() => import('../features/profile/ChangePasswordPage.jsx'), 'ChangePasswordPage');
+const SessionsPage = lazyPage(() => import('../features/profile/SessionsPage.jsx'), 'SessionsPage');
+const SystemStatusPage = lazyPage(() => import('../features/system/SystemStatusPage.jsx'), 'SystemStatusPage');
+const StyleGuidePage = lazyPage(() => import('../features/styleGuide/StyleGuidePage.jsx'), 'StyleGuidePage');
+const PermissionMatrixPage = lazyPage(
+  () => import('../features/access/PermissionMatrixPage.jsx'),
+  'PermissionMatrixPage',
+);
+const ProjectListPage = lazyPage(() => import('../features/projects/ProjectListPage.jsx'), 'ProjectListPage');
+const ProjectDetailPage = lazyPage(() => import('../features/projects/ProjectDetailPage.jsx'), 'ProjectDetailPage');
+const EditProjectPage = lazyPage(() => import('../features/projects/ProjectFormPage.jsx'), 'EditProjectPage');
+const NewProjectPage = lazyPage(() => import('../features/projects/ProjectFormPage.jsx'), 'NewProjectPage');
+const TaskListPage = lazyPage(() => import('../features/tasks/TaskListPage.jsx'), 'TaskListPage');
+const TaskDetailPage = lazyPage(() => import('../features/tasks/TaskDetailPage.jsx'), 'TaskDetailPage');
+const EditTaskPage = lazyPage(() => import('../features/tasks/TaskFormPage.jsx'), 'EditTaskPage');
+const NewTaskPage = lazyPage(() => import('../features/tasks/TaskFormPage.jsx'), 'NewTaskPage');
+const TasksIndexPage = lazyPage(() => import('../features/tasks/TasksIndexPage.jsx'), 'TasksIndexPage');
+const TaskBoardPage = lazyPage(() => import('../features/tasks/TaskBoardPage.jsx'), 'TaskBoardPage');
+const ProjectTasksPage = lazyPage(() => import('../features/projects/ProjectTasksPage.jsx'), 'ProjectTasksPage');
+const DailyReportPage = lazyPage(() => import('../features/dailyReports/DailyReportPage.jsx'), 'DailyReportPage');
+const DailyHistoryPage = lazyPage(() => import('../features/dailyReports/DailyHistoryPage.jsx'), 'DailyHistoryPage');
+const ReportDetailPage = lazyPage(() => import('../features/dailyReports/ReportDetailPage.jsx'), 'ReportDetailPage');
+const ExceptionsPage = lazyPage(() => import('../features/dailyReports/ExceptionsPage.jsx'), 'ExceptionsPage');
+const TeamDayPage = lazyPage(() => import('../features/dailyReports/TeamMonitorPage.jsx'), 'TeamDayPage');
+const TeamPeriodPage = lazyPage(() => import('../features/dailyReports/TeamMonitorPage.jsx'), 'TeamPeriodPage');
+const PersonDaysPage = lazyPage(() => import('../features/dailyReports/PersonDaysPage.jsx'), 'PersonDaysPage');
+const CorrectReportPage = lazyPage(() => import('../features/dailyReports/CorrectReportPage.jsx'), 'CorrectReportPage');
+const SettingsPage = lazyPage(() => import('../features/settings/SettingsPage.jsx'), 'SettingsPage');
+const NotificationsPage = lazyPage(
+  () => import('../features/notifications/NotificationsPage.jsx'),
+  'NotificationsPage',
+);
+const NotificationRulesPage = lazyPage(
+  () => import('../features/notifications/NotificationRulesPage.jsx'),
+  'NotificationRulesPage',
+);
+const EmailSettingsPage = lazyPage(
+  () => import('../features/notifications/EmailSettingsPage.jsx'),
+  'EmailSettingsPage',
+);
+const DeliveryLogPage = lazyPage(() => import('../features/notifications/DeliveryLogPage.jsx'), 'DeliveryLogPage');
+const EmailChoicesPage = lazyPage(() => import('../features/notifications/EmailChoicesPage.jsx'), 'EmailChoicesPage');
+const WorkCalendarPage = lazyPage(() => import('../features/settings/WorkCalendarPage.jsx'), 'WorkCalendarPage');
+const FinishedDaysPage = lazyPage(() => import('../features/settings/FinishedDaysPage.jsx'), 'FinishedDaysPage');
+const DailyRegisterPage = lazyPage(() => import('../features/reports/DailyRegisterPage.jsx'), 'DailyRegisterPage');
+const RegisterDaysPage = lazyPage(() => import('../features/reports/DailyRegisterPage.jsx'), 'RegisterDaysPage');
+const PersonBlockersPage = lazyPage(() => import('../features/reports/WorkSummaryPage.jsx'), 'PersonBlockersPage');
+const PersonTasksPage = lazyPage(() => import('../features/reports/WorkSummaryPage.jsx'), 'PersonTasksPage');
+const WorkSummaryPage = lazyPage(() => import('../features/reports/WorkSummaryPage.jsx'), 'WorkSummaryPage');
+const ActivityReportPage = lazyPage(() => import('../features/reports/WorkReportPages.jsx'), 'ActivityReportPage');
+const ProjectProgressPage = lazyPage(() => import('../features/reports/WorkReportPages.jsx'), 'ProjectProgressPage');
+const TaskPerformancePage = lazyPage(() => import('../features/reports/WorkReportPages.jsx'), 'TaskPerformancePage');
+const TeamCapacityPage = lazyPage(() => import('../features/reports/WorkReportPages.jsx'), 'TeamCapacityPage');
+const AuditLogPage = lazyPage(() => import('../features/audit/AuditLogPage.jsx'), 'AuditLogPage');
+const SessionsAdminPage = lazyPage(() => import('../features/admin/SessionsAdminPage.jsx'), 'SessionsAdminPage');
 
 /** Routes that need a permission. The API checks the same permission on every request. */
 const guarded = (permission, children) => ({ element: <RequirePermission permission={permission} />, children });

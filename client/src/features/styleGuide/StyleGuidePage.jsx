@@ -55,6 +55,7 @@ import { PriorityBadge, ProjectStatusBadge } from '../projects/ProjectBadges.jsx
 import { OverdueBadge, TaskStatusBadge } from '../tasks/TaskBadges.jsx';
 import { Tabs } from '../../components/ui/Tabs.jsx';
 import { StatGrid } from '../../components/ui/StatGrid.jsx';
+import { TrendBars } from '../../components/ui/TrendBars.jsx';
 import { Board, BoardCard, BoardColumn } from '../../components/ui/Board.jsx';
 import { InboxItem, InboxList } from '../../components/ui/InboxList.jsx';
 import { ConfirmPasswordDialog } from '../auth/ConfirmPasswordDialog.jsx';
@@ -427,6 +428,25 @@ export function StyleGuidePage() {
             </Board>
           </Panel>
         </div>
+
+        <Panel
+          title="Trend bars"
+          description="TrendBars — a value above every bar, each bar opens its report; no chart library"
+        >
+          <TrendBars
+            label="Example: compliance per week, in percent"
+            max={100}
+            items={[
+              { key: 'w1', label: '7 Sep', value: 92, display: '92%', to: '/style-guide' },
+              { key: 'w2', label: '14 Sep', value: 85, display: '85%', to: '/style-guide' },
+              { key: 'w3', label: '21 Sep', value: null },
+              { key: 'w4', label: '28 Sep', value: 100, display: '100%', to: '/style-guide' },
+            ]}
+          />
+          <p className="mt-3 text-[13px] text-ink-muted">
+            Example numbers. An empty week shows “—” and no bar; use <code>max</code> for percentages.
+          </p>
+        </Panel>
 
         <Panel
           title="Inbox list"

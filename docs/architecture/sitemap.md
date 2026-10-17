@@ -44,9 +44,9 @@ Access: **A** Admin · **M** Manager (own + descendants) · **E** Employee (self
 
 | Page | URL | Access | Perm | Stage |
 |---|---|---|---|---|
-| Admin dashboard | `/` | A | `reports.view` | Shell 2 → widgets 5 |
-| Manager dashboard | `/` | M | `reports.view` | Shell 2 → widgets 3–5 |
-| My dashboard | `/` | E | — | Shell 2 → widgets 3–4 |
+| Admin dashboard | `/` | A | `reports.view` | ✅ 5C |
+| Manager dashboard | `/` | M | `reports.view` | ✅ 5C |
+| My dashboard | `/` | E | — (report blocks with `reports.view`) | ✅ 5C |
 
 One URL; the content depends on the role. What the Stage 2 "shell" contains is [D-11](open-decisions.md#d-11).
 

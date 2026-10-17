@@ -88,6 +88,7 @@ Placement: icons sit **before** the label in buttons and links, always with `ari
 | TableGroupRow | `ui/Table.jsx` | Heading row grouping table rows |
 | SortTh | `ui/Table.jsx` | Column header that sorts on the server; arrow + `aria-sort` (reports, RPT-002) |
 | CountLink | `ui/Table.jsx` | A number that opens the records it counts (drill-down, D-80); 0 is plain text; red/amber tones; needs an `aria-label` |
+| TrendBars | `ui/TrendBars.jsx` | Small bar chart for trends (D-86): value written above each bar (readable without the bars), each bar links to its report, `max` for percentages; no chart library |
 | Alert, EmptyState, Spinner, Pagination, Dialog, PageHeader, BackLink | `ui/*` | Dialog titles get unique ids (dialogs can stack) |
 | AppShell, Sidebar, Brand, navItems | `layout/*` | Deep-ink sidebar ≥ 1024px; drawer below |
 

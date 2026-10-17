@@ -10,6 +10,7 @@ import { isValidDate } from '../../utils/workTime.js';
 import { DAY_GROUPS } from './compliance.report.js';
 import { activityPage, activityRows } from './activity.report.js';
 import { sendCsv, toCsv } from './csv.js';
+import { dashboard } from './dashboard.js';
 import { filterOptions } from './people.js';
 import { PRESETS } from './period.js';
 import * as reports from './reports.service.js';
@@ -176,6 +177,11 @@ export function createReportsRouter({ exportLimiter }) {
   router.get('/reports/employees/:employeeId/blockers', view, limitExports, validate(personSchema), (req, res) =>
     respond(req, res, 'employee_blockers', reports.personBlockers, req.validated.params),
   );
+
+  // Role dashboards on the home page (5C, D-86): the same report functions, so the numbers match the reports.
+  router.get('/reports/dashboard', view, async (req, res) => {
+    sendSuccess(res, { data: await dashboard(req.auth) });
+  });
 
   // ---------- Stage 5B ----------
   router.get('/reports/tasks', view, limitExports, validate(taskSchema), (req, res) =>

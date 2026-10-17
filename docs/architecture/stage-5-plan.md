@@ -10,7 +10,7 @@ Source: requirements 6.1 (dashboards), 6.2 (reports), 6.3 (metric definitions, R
 |---|---|---|
 | **5A — Report foundation, compliance and employee reports** (✅ built 2026-10-17) | Shared report engine (filters, date presets, scope, sorting, stable pagination, totals and CSV from **one** query per report — AC-12); *Daily submission register* and *Employee work summary* (6.2) with compliance from the saved finished days; CSV export with audit; Reports menu | — |
 | **5B — Task, project, team and activity reports** (✅ built 2026-10-17) | *Task performance*, *Project progress*, *Team capacity signal*, *Activity/audit* (6.2) with drill-downs and CSV; metric definitions shown on every report (RPT-003) | — |
-| **5C — Dashboards and speed** | Complete role dashboards (6.1) from the same report queries, 8-week trends, Admin delivery/job failures; code splitting (future-ideas) | — |
+| **5C — Dashboards and speed** (✅ built 2026-10-17) | Complete role dashboards (6.1) from the same report queries, 8-week trends, Admin delivery/job failures; code splitting (future-ideas) | — |
 | **5D — Hardening** | Security review against 10.1 with fixes; accessibility review (WCAG 2.2 AA-oriented) with fixes; automated E2E suite in the repo and in CI (incl. accessibility scan); performance check with 500 employees; data retention; optional authenticator-app MFA for Admins (D-90) | `user_mfa` (approved in principle; columns shown at 5D) |
 | **5E — Deployment and operations** (planned after the deployment questions are answered) | Production set-up for the chosen server, HTTPS, MySQL 8, worker as a service, backups and a restore drill, monitoring and alerts, upgrade test (AC-14), runbook | — |
 
@@ -86,6 +86,16 @@ Each part ends with a test stop and a commit, as before. 5A comes first because 
 
 <a id="d-88"></a>
 **D-88 · XLSX (optional, P1)** — ✅ **Decided: no XLSX for now.** CSV only (D-79). Added to [future-ideas](future-ideas.md): "add XLSX if users ask for it".
+
+### Built in 5C — details worth knowing
+
+- **One request** (`GET /reports/dashboard`) builds the home blocks by calling the report functions themselves (register, work summary, task performance, project progress), so a number and the report it opens always agree; `tests/dashboard.test.js` checks this for every role.
+- **Teams** are the people reporting directly to you, each with everyone below them (an Admin at the top without direct reports sees the top-level people instead).
+- **Trends**: 8 Monday-to-Sunday weeks, the last one up to today. Weeks before the calendar start show "—".
+- **System health** on the Admin home uses the same worker and email checks as System status.
+- **Code splitting**: 49 pages are downloaded when first opened (`app/lazyPage.js`, a loading spinner in the page area). Sign-in pages, Home and Not found stay in the first download. If a page file is missing after a new version is deployed, the page reloads once to fetch the new files. First download 619 kB → 299 kB (175 → 91 kB compressed); no build warning.
+- New shared component `TrendBars` (`ui/TrendBars.jsx`), in the style guide.
+- Fixed: the home page grid on phones (the same `grid-cols-1` fix as the style guide); the four detail pages remain on the 5D list.
 
 ## 5D decisions (✅ confirmed 2026-10-17; D-90 decided: option a)
 

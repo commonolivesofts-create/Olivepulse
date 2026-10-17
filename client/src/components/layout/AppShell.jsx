@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Outlet } from 'react-router';
 import { LogOut, Menu, X } from 'lucide-react';
 import { useAuth } from '../../features/auth/authContext.js';
 import { Avatar } from '../ui/Avatar.jsx';
 import { Button } from '../ui/Button.jsx';
 import { ICON } from '../ui/iconSizes.js';
+import { Spinner } from '../ui/Spinner.jsx';
 import { Brand } from './Brand.jsx';
 import { SidebarNav } from './Sidebar.jsx';
 import { NotificationBell } from './NotificationBell.jsx';
@@ -116,7 +117,10 @@ export function AppShell() {
         </header>
 
         <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
-          <Outlet />
+          {/* Pages are downloaded when first opened (D-87); the menu stays usable meanwhile. */}
+          <Suspense fallback={<Spinner />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>

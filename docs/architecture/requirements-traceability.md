@@ -64,9 +64,9 @@ Update the Status column at the end of every stage.
 
 | ID | Requirement (short) | Spec | Stage | Status |
 |---|---|---|---|---|
-| DSH-01† | Admin dashboard | 6.1 | 5 (shell in 2) | 🟡 shell + real employee counts (2B) |
-| DSH-02† | Manager dashboard | 6.1 | 5 (shell in 2) | 🟡 shell + direct reports (2B); my and team task widgets (3C); team daily updates (4B) |
-| DSH-03† | Employee "My dashboard" | 6.1 | 3–4 (shell in 2) | 🟡 shell (2A); My tasks and next due (3C); Today's update (4A); notifications in 4C |
+| DSH-01† | Admin dashboard | 6.1 | 5 (shell in 2) | ✅ (5C, D-86): headcount, active projects, work by status, most urgent overdue, compliance by team, 8-week trends, worker and email health |
+| DSH-02† | Manager dashboard | 6.1 | 5 (shell in 2) | ✅ team tasks (3C), team daily updates (4B); 5C: this week, 8-week trends, compliance by team, work by status, urgent overdue, project progress |
+| DSH-03† | Employee "My dashboard" | 6.1 | 3–4 (shell in 2) | ✅ My tasks and next due (3C); Today's update (4A); notifications (4C); 5C: recent days (submission history), your projects, this week, own 8-week trends |
 | REP-01† | Employee work summary report | 6.2 | 5 | ✅ (5A, D-78) |
 | REP-02† | Daily submission register | 6.2 | 4–5 | ✅ (5A, D-77, on the saved finished days of 4E) |
 | REP-03† | Task performance report | 6.2 | 5 | ✅ (5B, D-81) |
@@ -74,7 +74,7 @@ Update the Status column at the end of every stage.
 | REP-05† | Team capacity signal | 6.2 | 5 | ✅ (5B, D-83, no score) |
 | REP-06† | Activity/audit report | 6.2 | 2 (log) + 5 (report) | ✅ audit log screen (2C); activity report with period, people, project, event filters and CSV (5B, D-84) |
 | MET-01† | Metric definitions (on-time rate, compliance, cycle time, project completion, hours as self-reported) | 6.3 | 5 | ✅ (5A–5B: "How these numbers are calculated" on every report, D-85) |
-| MET-02† | Dashboards, tables and exports share one scoped query layer | 6.3 | 5 | 🟡 reports: one query for screen, totals and CSV (5A–5B); dashboards in 5C (D-86) |
+| MET-02† | Dashboards, tables and exports share one scoped query layer | 6.3 | 5 | ✅ reports (5A–5B) and dashboards (5C) call the same report functions; `tests/dashboard.test.js` checks every dashboard number against its report for each role |
 
 ## UI / UX (Section 7)
 

@@ -163,6 +163,7 @@ Notifications are created only by the **worker** (`npm run worker`), from outbox
 
 | Method | Path | Auth | Permission | Scope | Source |
 |---|---|---|---|---|---|
+| GET | `/reports/dashboard` | 🔒 | `reports.view` | ALL / TREE / SELF — home page blocks from the same report functions: this week, 8 weekly trends (register rate + completed tasks), teams (compliance this month per direct report's tree), work by status + most urgent overdue (not for Employees), active projects | added (✅ 5C, D-86) |
 | GET | `/reports/options` | 🔒 | `reports.view` | ALL / TREE / SELF — the people and managers the filters offer (also inactive people), and the visible projects (5B) | added (5A) |
 | GET | `/reports/daily-compliance` | 🔒 | `reports.view` (+ `reports.export` for CSV) | ALL / TREE / SELF; `period` (today, this_week, this_month, last_month, custom + `from`/`to`), `managerId`, `employeeId`, `sort`, `order`, `page`, `limit` (25/50/100), `format=csv` | spec (✅ 5A, D-77) |
 | GET | `/reports/daily-compliance/days` | 🔒 | `reports.view` (+ `reports.export` for CSV) | same, plus `group` (all, expected, submitted, on_time, late, missing, due, excused, exempt) — the days behind a number | added (5A, D-80) |

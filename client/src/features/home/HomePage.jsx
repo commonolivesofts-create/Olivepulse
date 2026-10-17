@@ -11,12 +11,14 @@ import { EmployeeWidgets } from './EmployeeWidgets.jsx';
 import { TaskWidgets } from './TaskWidgets.jsx';
 import { DailyUpdateWidget } from './DailyUpdateWidget.jsx';
 import { TeamDailyWidget } from './TeamDailyWidget.jsx';
+import { DashboardWidgets, HealthWidget } from './DashboardWidgets.jsx';
 
 const loadSessions = () => fetchSessions();
 
 /**
- * Role-based home page. Shows only real data that exists at this stage (decision D-11):
- * today's update (4A), team daily updates (4B) and task widgets (3C) come first.
+ * Role-based home page (spec 6.1, D-86). Real data only (D-11): today's update, team daily updates and system
+ * health first, then the report-based blocks (this week, trends, teams, work by status, projects) whose
+ * numbers equal the reports they link to, then tasks, employees and the account.
  */
 export function HomePage() {
   const { me, hasPermission } = useAuth();
@@ -29,9 +31,11 @@ export function HomePage() {
     <>
       <PageHeader title={`Welcome, ${employee.displayName}`} description={`${role.name} · ${employee.employeeCode}`} />
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {hasPermission('daily_reports.submit_own') && <DailyUpdateWidget />}
         {hasPermission('daily_reports.view_compliance') && <TeamDailyWidget />}
+        {hasPermission('system.view_status') && <HealthWidget />}
+        {hasPermission('reports.view') && <DashboardWidgets />}
         {hasPermission('tasks.view') && <TaskWidgets />}
 
         <Panel title="Your account" icon={UserRound}>

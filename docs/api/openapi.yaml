@@ -1416,6 +1416,13 @@ paths:
       responses:
         '200': { description: '{ canReadReports, rows: [{ id, date, blockers (null when not readable), submittedAt }] }' }
         '404': { description: 'NOT_FOUND (person not in scope)' }
+  /reports/dashboard:
+    get:
+      tags: [Reports]
+      summary: Home page dashboard blocks — the same report functions as the report pages (D-86)
+      operationId: dashboard
+      responses:
+        '200': { description: '{ setup, today, month: { from, to }, thisWeek: { from, to, rate, expected, completed }, trends: [8 weeks, same shape], teams: [{ lead, people, expected, submitted, missing, rate }], tasks: { byStatus, open, overdue, urgent: [5 tasks] } | null (Employees), projects: { total, top: [5] } }' }
   /reports/tasks:
     get:
       tags: [Reports]
