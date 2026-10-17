@@ -20,7 +20,7 @@ export function TrendBars({ label, items, max, labelPrefix }) {
         const height = item.value ? Math.max(4, Math.round((item.value / top) * 100)) : 0;
         const bar = (
           <span className="flex h-full flex-col items-center justify-end gap-1">
-            <span className="text-[12px] text-ink tabular-nums">{shown}</span>
+            <span className="text-caption text-ink tabular-nums">{shown}</span>
             <span
               className="flex h-24 w-full items-end rounded-md border border-line bg-surface-alt"
               aria-hidden="true"
@@ -32,7 +32,7 @@ export function TrendBars({ label, items, max, labelPrefix }) {
                 />
               )}
             </span>
-            <span className="text-[11px] whitespace-nowrap text-ink-muted">
+            <span className="text-overline whitespace-nowrap text-ink-muted">
               {labelPrefix && <span className="sr-only">, {labelPrefix}</span>}
               {labelPrefix && ' '}
               {item.label}

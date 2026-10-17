@@ -89,7 +89,7 @@ export function LoginPage() {
         <Button type="submit" icon={LogIn} loading={submitting} className="w-full">
           Sign in
         </Button>
-        <Link to="/forgot-password" className="text-center text-[13px] font-medium text-primary hover:underline">
+        <Link to="/forgot-password" className="text-center text-small font-medium text-primary hover:underline">
           Forgot your password?
         </Link>
       </form>
@@ -150,7 +150,7 @@ function CodeStep({ challenge, onRestart }) {
         <Button type="submit" icon={KeyRound} loading={submitting} className="w-full">
           Continue
         </Button>
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-small">
           <TextButton
             onClick={() => {
               setRecovery((v) => !v);

@@ -109,7 +109,7 @@ export function EmployeeListPage() {
         </div>
 
         {special.length > 0 && (
-          <div className="flex items-center justify-between gap-2 border-b border-line bg-info-soft/50 px-4 py-2 text-[13px]">
+          <div className="flex items-center justify-between gap-2 border-b border-line bg-info-soft/50 px-4 py-2 text-small">
             <span>Showing: {special.join(', ')}</span>
             <button
               type="button"
@@ -171,7 +171,7 @@ function EmployeeTable({ rows, loading }) {
                   <Link to={`/employees/${row.id}`} className="font-medium text-ink hover:text-primary hover:underline">
                     {row.displayName}
                   </Link>
-                  <span className="block truncate text-[12px] text-ink-muted">{row.email}</span>
+                  <span className="block truncate text-caption text-ink-muted">{row.email}</span>
                 </span>
               </span>
             </Td>

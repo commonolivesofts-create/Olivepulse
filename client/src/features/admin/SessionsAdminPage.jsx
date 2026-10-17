@@ -103,7 +103,7 @@ export function SessionsAdminPage() {
                           >
                             {session.employee.displayName}
                           </Link>
-                          <span className="block truncate text-[12px] text-ink-muted">{session.user.email}</span>
+                          <span className="block truncate text-caption text-ink-muted">{session.user.email}</span>
                         </span>
                       </span>
                     </Td>

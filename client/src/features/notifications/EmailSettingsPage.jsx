@@ -231,7 +231,7 @@ function SettingsForm({ data, onSaved }) {
               checked={values.active}
               onChange={(active) => setValues((prev) => ({ ...prev, active }))}
             />
-            <p className="text-[13px] text-ink-muted">
+            <p className="text-small text-ink-muted">
               While this is off, emails follow MAIL_TRANSPORT in server/.env — in development they are saved in
               server/.mail and nothing is sent. Saving asks for your password.
             </p>

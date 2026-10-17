@@ -56,10 +56,10 @@ export function Dialog({ open, onClose, title, description, children, footer }) 
         <div>
           <header className="flex items-start justify-between gap-3 border-b border-line px-4 py-3">
             <div>
-              <h2 id={titleId} className="text-[16px] font-semibold">
+              <h2 id={titleId} className="text-heading font-semibold">
                 {title}
               </h2>
-              {description && <p className="text-[13px] text-ink-muted">{description}</p>}
+              {description && <p className="text-small text-ink-muted">{description}</p>}
             </div>
             <Button variant="ghost" icon={X} iconOnly label="Close" onClick={onClose} className="-mt-1 -mr-2" />
           </header>

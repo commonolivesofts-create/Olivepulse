@@ -42,7 +42,7 @@ export function TaskWidgets() {
             { label: 'Blocked', value: mine.blocked, to: '/tasks/mine?status=BLOCKED', tone: 'danger' },
           ]}
         />
-        <h3 className="mt-4 mb-2 text-[13px] font-semibold text-ink">Next due</h3>
+        <h3 className="mt-4 mb-2 text-small font-semibold text-ink">Next due</h3>
         {nextDue.length === 0 ? (
           <p className="text-ink-muted">No open tasks with a due date.</p>
         ) : (
@@ -55,7 +55,7 @@ export function TaskWidgets() {
                 >
                   {task.title}
                 </Link>
-                <span className="flex items-center gap-2 text-[13px] text-ink-muted">
+                <span className="flex items-center gap-2 text-small text-ink-muted">
                   <TaskStatusBadge status={task.status} />
                   {formatDue(task.dueAt)}
                   {task.overdue && <OverdueBadge />}

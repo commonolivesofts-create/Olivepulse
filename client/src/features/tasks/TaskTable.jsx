@@ -28,7 +28,7 @@ export function TaskTable({ rows, busy, showAssignee = true, showProject = true 
               <Link to={`/tasks/${task.id}`} className="font-medium text-ink hover:text-primary hover:underline">
                 {task.title}
               </Link>
-              <span className="mt-0.5 flex flex-wrap items-center gap-2 text-[12px] text-ink-muted">
+              <span className="mt-0.5 flex flex-wrap items-center gap-2 text-caption text-ink-muted">
                 <CodeChip>{task.taskNo}</CodeChip>
                 {showProject && task.project && <span>{task.project.projectCode}</span>}
               </span>

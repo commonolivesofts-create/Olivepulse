@@ -132,7 +132,7 @@ export function TaskBoardPage() {
                     <Link to={`/tasks/${task.id}`} className="font-medium text-ink hover:text-primary hover:underline">
                       {task.title}
                     </Link>
-                    <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[12px] text-ink-muted">
+                    <p className="mt-1 flex flex-wrap items-center gap-1.5 text-caption text-ink-muted">
                       <CodeChip>{task.taskNo}</CodeChip>
                       {task.project && <span>{task.project.projectCode}</span>}
                     </p>
@@ -140,11 +140,11 @@ export function TaskBoardPage() {
                       <PriorityBadge value={task.priority} />
                       {task.overdue && <OverdueBadge />}
                     </div>
-                    <p className="mt-2 flex min-w-0 items-center gap-1.5 text-[13px] text-ink">
+                    <p className="mt-2 flex min-w-0 items-center gap-1.5 text-small text-ink">
                       <Avatar name={task.assignee?.displayName} />
                       <span className="truncate">{task.assignee?.displayName}</span>
                     </p>
-                    {task.dueAt && <p className="mt-1 text-[13px] text-ink-muted">Due {formatDue(task.dueAt)}</p>}
+                    {task.dueAt && <p className="mt-1 text-small text-ink-muted">Due {formatDue(task.dueAt)}</p>}
                   </BoardCard>
                 ))}
               </BoardColumn>

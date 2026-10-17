@@ -66,7 +66,7 @@ function ChoicesForm({ preferences }) {
               <li key={p.eventCode} className="flex items-start gap-3 py-3 first:pt-0">
                 <div className="min-w-0 flex-1">
                   <p className="font-medium text-ink">{RULE_TEXT[p.eventCode]?.title ?? p.eventCode}</p>
-                  <p className="text-[13px] text-ink-muted">{RULE_TEXT[p.eventCode]?.when}</p>
+                  <p className="text-small text-ink-muted">{RULE_TEXT[p.eventCode]?.when}</p>
                 </div>
                 <Checkbox
                   label={`Email me: ${RULE_TEXT[p.eventCode]?.title ?? p.eventCode}`}

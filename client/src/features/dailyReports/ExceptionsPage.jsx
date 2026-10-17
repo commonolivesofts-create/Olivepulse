@@ -129,7 +129,7 @@ export function ExceptionsPage() {
                     <Td className="whitespace-nowrap">{formatDate(row.workDate)}</Td>
                     <Td>
                       {excuseLabel(row.reasonCode)}
-                      {row.note && <span className="block text-[13px] text-ink-muted">{row.note}</span>}
+                      {row.note && <span className="block text-small text-ink-muted">{row.note}</span>}
                     </Td>
                     <Td className="text-ink-muted">{row.recordedBy ?? '—'}</Td>
                     <Td>

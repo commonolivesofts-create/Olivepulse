@@ -200,7 +200,7 @@ function ProjectDetail({ id }) {
                     {member.isOwner && <Badge tone="primary">Owner</Badge>}
                     {member.status === 'INACTIVE' && <Badge>Inactive</Badge>}
                   </p>
-                  <p className="text-[13px] text-ink-muted">{member.jobTitle || member.employeeCode}</p>
+                  <p className="text-small text-ink-muted">{member.jobTitle || member.employeeCode}</p>
                 </div>
                 {can.manageMembers && !member.isOwner ? (
                   <>

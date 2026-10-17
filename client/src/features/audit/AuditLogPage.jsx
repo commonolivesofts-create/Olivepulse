@@ -115,12 +115,12 @@ export function AuditLogPage() {
         </div>
 
         {['project', 'task'].includes(searchParams.get('resourceType')) && (
-          <p className="border-b border-line bg-info-soft/50 px-4 py-2 text-[13px]">
+          <p className="border-b border-line bg-info-soft/50 px-4 py-2 text-small">
             Showing one {searchParams.get('resourceType')}'s history only.
           </p>
         )}
         {searchParams.get('employeeId') && (
-          <p className="border-b border-line bg-info-soft/50 px-4 py-2 text-[13px]">
+          <p className="border-b border-line bg-info-soft/50 px-4 py-2 text-small">
             Showing one employee's history only.
           </p>
         )}

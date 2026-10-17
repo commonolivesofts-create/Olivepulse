@@ -8,7 +8,7 @@ import { PageHeader } from '../../components/ui/PageHeader.jsx';
 import { Panel } from '../../components/ui/Panel.jsx';
 import { SelectField } from '../../components/ui/SelectField.jsx';
 import { Spinner } from '../../components/ui/Spinner.jsx';
-import { TextField } from '../../components/ui/TextField.jsx';
+import { FieldError, TextField } from '../../components/ui/TextField.jsx';
 import { useApiData } from '../../hooks/useApiData.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { formatDate } from '../../utils/format.js';
@@ -125,7 +125,7 @@ function CalendarForm({ calendar, onSaved }) {
             />
           </div>
           <fieldset>
-            <legend className="mb-2 font-medium text-ink">Working days</legend>
+            <legend className="mb-2 text-small font-medium text-ink">Working days</legend>
             <div className="flex flex-wrap gap-x-5 gap-y-2">
               {WEEKDAYS.map((day) => (
                 <Checkbox
@@ -136,10 +136,10 @@ function CalendarForm({ calendar, onSaved }) {
                 />
               ))}
             </div>
-            {errors.workingWeekdays && <p className="mt-1 text-[13px] text-danger-text">{errors.workingWeekdays}</p>}
+            {errors.workingWeekdays && <FieldError>{errors.workingWeekdays}</FieldError>}
           </fieldset>
           {calendar && (
-            <p className="text-[13px] text-ink-muted">
+            <p className="text-small text-ink-muted">
               Changes apply to today and the days ahead. Finished days are saved and keep their result; to apply a
               change to them, use Finished days → Recalculate these dates.
             </p>

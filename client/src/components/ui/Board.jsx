@@ -30,9 +30,9 @@ export function BoardColumn({ title, count, children, footer, empty = 'Nothing h
           {children}
         </ul>
       ) : (
-        <p className="p-3 text-[13px] text-ink-muted">{empty}</p>
+        <p className="p-3 text-small text-ink-muted">{empty}</p>
       )}
-      {footer && <div className="mt-auto border-t border-line px-3 py-2 text-[13px]">{footer}</div>}
+      {footer && <div className="mt-auto border-t border-line px-3 py-2 text-small">{footer}</div>}
     </div>
   );
 }

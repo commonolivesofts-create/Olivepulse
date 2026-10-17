@@ -23,7 +23,7 @@ function RecentDays({ days, today }) {
   if (recent.length === 0) return null;
   return (
     <div className="mt-4">
-      <h3 className="mb-2 text-[13px] font-semibold text-ink">Recent days</h3>
+      <h3 className="mb-2 text-small font-semibold text-ink">Recent days</h3>
       <ul className="divide-y divide-line">
         {recent.map((day) => (
           <li key={day.date} className="flex items-center justify-between gap-3 py-1.5 first:pt-0 last:pb-0">

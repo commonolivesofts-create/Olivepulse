@@ -134,7 +134,7 @@ function SavedStatus({ status }) {
             },
           ]}
         />
-        <p className="text-[13px] text-ink-muted">
+        <p className="text-small text-ink-muted">
           Today is never saved: it follows the current rules until its deadline has passed.
         </p>
       </div>
@@ -294,7 +294,7 @@ function Recalculate({ status, onDone }) {
                       error={errors.reason}
                       hint="Shown in the audit log with the dates and the number of changed days."
                     />
-                    <p className="text-[13px] text-ink-muted">
+                    <p className="text-small text-ink-muted">
                       Recalculating asks for your password (valid for 15 minutes, like role changes).
                     </p>
                     <div>

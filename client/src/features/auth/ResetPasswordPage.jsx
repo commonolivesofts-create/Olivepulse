@@ -38,7 +38,7 @@ export function ResetPasswordPage() {
         <Alert tone="error">{linkError}</Alert>
         <Link
           to="/forgot-password"
-          className="mt-4 block text-center text-[13px] font-medium text-primary hover:underline"
+          className="mt-4 block text-center text-small font-medium text-primary hover:underline"
         >
           Request a new link
         </Link>

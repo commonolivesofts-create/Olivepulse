@@ -62,7 +62,7 @@ export function ForgotPasswordPage() {
 
 function BackToSignIn() {
   return (
-    <Link to="/login" className="mt-1 block text-center text-[13px] font-medium text-primary hover:underline">
+    <Link to="/login" className="mt-1 block text-center text-small font-medium text-primary hover:underline">
       Back to sign in
     </Link>
   );

@@ -12,7 +12,7 @@ export function EmptyState({ icon: Icon, title, children, action }) {
           <Icon size={ICON.feature} aria-hidden="true" />
         </span>
       )}
-      <p className="font-heading text-[15px] font-semibold text-ink">{title}</p>
+      <p className="font-heading text-heading font-semibold text-ink">{title}</p>
       {children && <p className="max-w-sm text-ink-muted">{children}</p>}
       {action && <div className="mt-2">{action}</div>}
     </div>

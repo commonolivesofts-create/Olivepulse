@@ -89,7 +89,7 @@ export function DeliveryLogPage() {
                         {DELIVERY_STATUS[d.status]?.label ?? d.status}
                       </Badge>
                       {d.errorCode && (
-                        <span className="mt-0.5 block text-[12px] text-ink-muted">
+                        <span className="mt-0.5 block text-caption text-ink-muted">
                           {SKIP_REASONS[d.errorCode] ?? d.errorCode}
                         </span>
                       )}

@@ -120,7 +120,7 @@ export function AppShell() {
               <Avatar name={me.employee.displayName} size="md" />
               <div className="leading-tight">
                 <p className="font-medium text-ink">{me.employee.displayName}</p>
-                <p className="text-[12px] text-ink-muted">{me.role.name}</p>
+                <p className="text-caption text-ink-muted">{me.role.name}</p>
               </div>
             </div>
             <Button variant="secondary" icon={LogOut} loading={signingOut} onClick={handleSignOut}>

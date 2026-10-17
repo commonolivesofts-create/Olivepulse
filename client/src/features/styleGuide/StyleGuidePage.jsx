@@ -76,6 +76,23 @@ const COLOR_GROUPS = [
   ['Status (cont.)', ['danger', 'danger-text', 'danger-soft', 'info', 'info-soft']],
 ];
 
+// The type scale (styles/index.css, Stage 5F): token, where it is used, the classes a screen writes, a sample.
+const TYPE_SCALE = [
+  ['text-title', 'Page title · 24', 'font-heading text-title font-semibold', 'Team tasks'],
+  ['text-headline', 'Sign-in, day · 20', 'font-heading text-headline font-semibold', 'Friday, 16 October'],
+  ['text-figure', 'Numbers · 22', 'font-heading text-figure font-semibold tabular-nums', '1,284'],
+  ['text-heading', 'Panel, dialog · 16', 'font-heading text-heading font-semibold', 'Role and reporting'],
+  ['text-body', 'Body · 14', 'text-body', 'The quick brown fox reports on time.'],
+  ['text-small', 'Labels, hints · 13', 'text-small text-ink-muted', 'Suggested automatically.'],
+  ['text-caption', 'Badges, meta · 12', 'text-caption text-ink-muted', 'Updated 5 minutes ago'],
+  [
+    'text-overline',
+    'Table header · 11',
+    'text-overline font-semibold tracking-wider text-ink-muted uppercase',
+    'Assignee',
+  ],
+];
+
 const STATES = [
   ['Normal', undefined],
   ['Hover', 'hover'],
@@ -114,10 +131,10 @@ export function StyleGuidePage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {COLOR_GROUPS.map(([group, names]) => (
               <div key={group}>
-                <h3 className="mb-2 text-[13px] font-semibold text-ink">{group}</h3>
+                <h3 className="mb-2 text-small font-semibold text-ink">{group}</h3>
                 <ul className="flex flex-col gap-1.5">
                   {names.map((name) => (
-                    <li key={name} className="flex items-center gap-2 text-[13px]">
+                    <li key={name} className="flex items-center gap-2 text-small">
                       <span
                         className="size-6 shrink-0 rounded-md border border-line-strong"
                         style={{ background: `var(--color-${name})` }}
@@ -130,7 +147,7 @@ export function StyleGuidePage() {
               </div>
             ))}
           </div>
-          <p className="mt-4 text-[13px] text-ink-muted">
+          <p className="mt-4 text-small text-ink-muted">
             Use <code>*-text</code> for small status text on <code>*-soft</code> backgrounds (WCAG AA). The base status
             colours are for icons, borders and dots. Pollen <code>accent</code> is for small highlights only, never
             text.
@@ -139,18 +156,20 @@ export function StyleGuidePage() {
 
         <Panel title="Type, icons and shape" icon={Type}>
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            <div className="flex flex-col gap-2">
-              <p className="font-heading text-[24px] leading-tight font-semibold">Page title · Bricolage 24</p>
-              <p className="font-heading text-[15px] font-semibold">Panel title · Bricolage 15</p>
-              <p>Body text · Figtree 14. The quick brown fox reports on time.</p>
-              <p className="text-[13px] text-ink-muted">Secondary text · Figtree 13</p>
-              <p className="text-[11px] font-semibold tracking-wider text-ink-muted uppercase">
-                Table header · 11 caps
-              </p>
-            </div>
+            <dl className="flex flex-col gap-2.5">
+              {TYPE_SCALE.map(([token, use, className, sample]) => (
+                <div key={token} className="grid grid-cols-[6.5rem_1fr] items-baseline gap-3">
+                  <dt className="text-caption text-ink-muted">
+                    <code>{token}</code>
+                    <span className="block">{use}</span>
+                  </dt>
+                  <dd className={`min-w-0 ${className}`}>{sample}</dd>
+                </div>
+              ))}
+            </dl>
             <div>
-              <p className="mb-2 text-[13px] text-ink-muted">Icon scale (lucide, stroke 1.75)</p>
-              <ul className="flex flex-col gap-2 text-[13px]">
+              <p className="mb-2 text-small text-ink-muted">Icon scale (lucide, stroke 1.75)</p>
+              <ul className="flex flex-col gap-2 text-small">
                 {Object.entries(ICON).map(([name, size]) => (
                   <li key={name} className="flex items-center gap-3">
                     <Users size={size} aria-hidden="true" />
@@ -161,7 +180,7 @@ export function StyleGuidePage() {
                 ))}
               </ul>
             </div>
-            <div className="flex flex-col gap-3 text-[13px]">
+            <div className="flex flex-col gap-3 text-small">
               <p className="text-ink-muted">
                 Radius: 6 (chips) · 8 (tiles) · 10 (controls, panels); badges and initials round
               </p>
@@ -185,7 +204,7 @@ export function StyleGuidePage() {
           <div className="flex flex-col gap-4">
             {STATES.map(([label, force]) => (
               <div key={label}>
-                <p className="mb-1.5 text-[11px] font-semibold tracking-wider text-ink-muted uppercase">{label}</p>
+                <p className="mb-1.5 text-overline font-semibold tracking-wider text-ink-muted uppercase">{label}</p>
                 <div className="flex flex-wrap gap-2">
                   <Button icon={Plus} data-force={force}>
                     Primary
@@ -204,7 +223,7 @@ export function StyleGuidePage() {
               </div>
             ))}
             <div>
-              <p className="mb-1.5 text-[11px] font-semibold tracking-wider text-ink-muted uppercase">
+              <p className="mb-1.5 text-overline font-semibold tracking-wider text-ink-muted uppercase">
                 Loading, disabled and links
               </p>
               <div className="flex flex-wrap gap-2">
@@ -218,14 +237,21 @@ export function StyleGuidePage() {
                 <Button variant="secondary" disabled>
                   Disabled
                 </Button>
+                <Button variant="ghost" disabled>
+                  Disabled
+                </Button>
+                <Button variant="danger" icon={Trash2} disabled>
+                  Disabled
+                </Button>
                 <LinkButton to="/style-guide" icon={Mail}>
                   Link styled as button
                 </LinkButton>
               </div>
             </div>
-            <p className="text-[13px] text-ink-muted">
-              38px high (44px on phones). Pressed moves 1px down unless reduced motion is on. Icon-only buttons always
-              have a label for screen readers and a tooltip.
+            <p className="text-small text-ink-muted">
+              38px high (44px on phones). Pressed moves 1px down unless reduced motion is on. Disabled buttons use quiet
+              colours; a loading button keeps its colours and shows a waiting cursor. Icon-only buttons always have a
+              label for screen readers and a tooltip.
             </p>
           </div>
         </Panel>
@@ -236,6 +262,12 @@ export function StyleGuidePage() {
               <TextField label="Display name" placeholder="e.g. Sam Khan" hint="How colleagues see your name." />
               <TextField label="With an error" defaultValue="not-an-email" error="Enter a valid email address." />
               <TextField label="Disabled" defaultValue="EMP-0001" disabled />
+              <SelectField
+                label="Select with an error"
+                placeholder="Choose a manager"
+                error="Choose who this person reports to."
+                options={[{ value: 'm', label: 'Test Manager' }]}
+              />
               <PasswordField label="Password" defaultValue="example-passphrase" />
               <TextAreaField label="Text area (TextAreaField)" placeholder="Longer text, e.g. a project description" />
               <div className="flex flex-wrap gap-1.5">
@@ -266,6 +298,10 @@ export function StyleGuidePage() {
                 />
               </div>
               <ReportingPolicyField value={policy} onChange={setPolicy} companyDefault />
+              <p className="text-small text-ink-muted">
+                Press Tab into a field to see its focus ring: the border turns evergreen with a 1px outline (red on a
+                field with an error). Errors always have an icon, never colour alone.
+              </p>
               <div className="flex flex-wrap items-center gap-4">
                 <Checkbox checked={checked} onChange={setChecked} label="Checkbox" />
                 <Checkbox checked onChange={() => {}} label="Changed, not saved" changed />
@@ -364,7 +400,7 @@ export function StyleGuidePage() {
               <div className="border-t border-line">
                 <Pagination page={1} limit={3} total={rows.length} onPageChange={() => {}} />
               </div>
-              <p className="border-t border-line px-4 py-2.5 text-[13px] text-ink-muted">
+              <p className="border-t border-line px-4 py-2.5 text-small text-ink-muted">
                 A number that opens its records (CountLink):{' '}
                 <CountLink value={rows.length} to="/employees" label={`${rows.length} employees, open the list`} />{' '}
                 shown here; zero is plain text: <CountLink value={0} to="/employees" label="none" />
@@ -414,14 +450,14 @@ export function StyleGuidePage() {
                 { label: 'Blocked', value: 0, to: '/style-guide', tone: 'danger' },
               ]}
             />
-            <p className="mt-3 text-[13px] text-ink-muted">A tone only colours non-zero values. Example numbers.</p>
+            <p className="mt-3 text-small text-ink-muted">A tone only colours non-zero values. Example numbers.</p>
           </Panel>
           <Panel title="Board" description="Board, BoardColumn, BoardCard — scrolls sideways inside itself">
             <Board label="Example board">
               <BoardColumn title="To do" count={1}>
                 <BoardCard>
                   <span className="font-medium text-ink">Example card</span>
-                  <p className="mt-1 text-[12px] text-ink-muted">Title, number, badges, assignee</p>
+                  <p className="mt-1 text-caption text-ink-muted">Title, number, badges, assignee</p>
                 </BoardCard>
               </BoardColumn>
               <BoardColumn title="Blocked" count={0} empty="No tasks." />
@@ -443,7 +479,7 @@ export function StyleGuidePage() {
               { key: 'w4', label: '28 Sep', value: 100, display: '100%', to: '/style-guide' },
             ]}
           />
-          <p className="mt-3 text-[13px] text-ink-muted">
+          <p className="mt-3 text-small text-ink-muted">
             Example numbers. An empty week shows “—” and no bar; use <code>max</code> for percentages.
           </p>
         </Panel>
@@ -482,13 +518,13 @@ export function StyleGuidePage() {
               { to: '/tasks/team', label: 'Team tasks' },
             ]}
           />
-          <p className="mt-3 text-[13px] text-ink-muted">
+          <p className="mt-3 text-small text-ink-muted">
             Active tab: teal text with a 2px teal underline. Scrolls sideways inside itself on narrow screens.
           </p>
         </Panel>
 
         <Panel title="Sidebar" description="The deep-ink sidebar on the left of this page is the real component.">
-          <p className="text-[13px] text-ink-muted">
+          <p className="text-small text-ink-muted">
             Active item: filled ink-teal block, white text, teal icon. Section labels in small caps. On phones it opens
             as a drawer from the menu button, with 44px touch targets.
           </p>

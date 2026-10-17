@@ -136,7 +136,7 @@ function DayEditor({ day, flash, setFlash, onSaved, onReload }) {
   return (
     <div className="flex max-w-4xl flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="font-heading text-[20px] font-semibold text-ink">{title}</h2>
+        <h2 className="font-heading text-headline font-semibold text-ink">{title}</h2>
         <DayStateBadge state={day.state} />
         {dayOff && <span className="text-ink-muted">{dayOff}</span>}
       </div>

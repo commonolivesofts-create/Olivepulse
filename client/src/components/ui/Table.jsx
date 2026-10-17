@@ -16,7 +16,7 @@ export function Table({ children, minWidth = 'min-w-160', busy = false }) {
 
 export function TableHead({ children }) {
   return (
-    <thead className="bg-surface-alt text-[11px] tracking-wider text-ink-muted uppercase">
+    <thead className="bg-surface-alt text-overline tracking-wider text-ink-muted uppercase">
       <tr>{children}</tr>
     </thead>
   );
@@ -56,7 +56,7 @@ export function TableGroupRow({ colSpan, children }) {
 /** Small bordered chip for codes such as EMP-0001. */
 export function CodeChip({ children }) {
   return (
-    <span className="inline-flex rounded-md border border-line-strong bg-surface-alt px-1.5 text-[12px] whitespace-nowrap text-ink-muted tabular-nums">
+    <span className="inline-flex rounded-md border border-line-strong bg-surface-alt px-1.5 text-caption whitespace-nowrap text-ink-muted tabular-nums">
       {children}
     </span>
   );

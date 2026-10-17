@@ -26,8 +26,8 @@ export function InboxItem({ title, body, meta, unread = false, onOpen }) {
             {title}
             {unread && <span className="sr-only"> (unread)</span>}
           </span>
-          {body && <span className="mt-0.5 block break-words text-[13px] text-ink-muted">{body}</span>}
-          {meta && <span className="mt-1 block text-[12px] text-ink-muted">{meta}</span>}
+          {body && <span className="mt-0.5 block break-words text-small text-ink-muted">{body}</span>}
+          {meta && <span className="mt-1 block text-caption text-ink-muted">{meta}</span>}
         </span>
       </button>
     </li>

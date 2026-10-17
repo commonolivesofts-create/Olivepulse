@@ -14,7 +14,7 @@ export function Pagination({ page, limit, total, onPageChange }) {
   return (
     <nav
       aria-label="Pagination"
-      className="flex items-center justify-between gap-3 px-4 py-2.5 text-[13px] text-ink-muted"
+      className="flex items-center justify-between gap-3 px-4 py-2.5 text-small text-ink-muted"
     >
       <p aria-live="polite" className="tabular-nums">
         {first}–{last} of {total}

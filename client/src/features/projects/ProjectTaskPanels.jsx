@@ -65,7 +65,7 @@ export function ProjectRecentUpdates({ projectId, className = '' }) {
         <ol className="divide-y divide-line">
           {updates.map((update) => (
             <li key={update.id} className="py-2.5 first:pt-0 last:pb-0">
-              <p className="text-[13px] text-ink-muted">
+              <p className="text-small text-ink-muted">
                 {formatDateTime(update.at)} · {update.actor}
               </p>
               <p className="mt-0.5 text-ink">
@@ -78,7 +78,7 @@ export function ProjectRecentUpdates({ projectId, className = '' }) {
                   <TaskStatusBadge status={update.from} /> → <TaskStatusBadge status={update.to} />
                 </p>
               ) : (
-                <p className="mt-1 break-words text-[13px] text-ink-muted">“{update.excerpt}”</p>
+                <p className="mt-1 break-words text-small text-ink-muted">“{update.excerpt}”</p>
               )}
             </li>
           ))}

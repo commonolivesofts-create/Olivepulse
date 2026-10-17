@@ -16,10 +16,10 @@ export function SearchInput({ value, onChange, label = 'Search', placeholder = '
   }, [text, value, onChange]);
 
   return (
-    <label className="relative block min-w-0 flex-1">
+    <label className="group relative block min-w-0 flex-1">
       <span className="sr-only">{label}</span>
       <Search
-        className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-muted"
+        className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-muted transition-colors group-focus-within:text-primary"
         aria-hidden="true"
       />
       <input

@@ -9,11 +9,11 @@ export function AuthLayout({ title, description, children }) {
         <Brand />
       </header>
       <main className="w-full max-w-sm rounded-lg border border-line bg-surface p-6">
-        <h1 className="text-[22px] leading-tight font-semibold text-ink">{title}</h1>
+        <h1 className="text-headline font-semibold text-ink">{title}</h1>
         {description && <p className="mt-1 text-ink-muted">{description}</p>}
         <div className="mt-5">{children}</div>
       </main>
-      <footer className="mt-6 text-[12px] text-ink-muted">Employee tasks, projects and daily reports</footer>
+      <footer className="mt-6 text-caption text-ink-muted">Employee tasks, projects and daily reports</footer>
     </div>
   );
 }

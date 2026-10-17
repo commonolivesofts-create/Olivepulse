@@ -158,7 +158,7 @@ function TaskDetail({ id }) {
               <TaskStatusBadge status={task.status} />
               {task.overdue && <OverdueBadge />}
               {task.completedAt && (
-                <span className="text-[13px] text-ink-muted">Completed {formatDateTime(task.completedAt)}</span>
+                <span className="text-small text-ink-muted">Completed {formatDateTime(task.completedAt)}</span>
               )}
             </p>
             {task.status === 'BLOCKED' && task.blockedReason && (
@@ -167,7 +167,7 @@ function TaskDetail({ id }) {
               </Alert>
             )}
             {can.transitions.length === 0 && (
-              <p className="text-[13px] text-ink-muted">You cannot change the status of this task.</p>
+              <p className="text-small text-ink-muted">You cannot change the status of this task.</p>
             )}
           </div>
         </Panel>

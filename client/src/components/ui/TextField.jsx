@@ -1,9 +1,17 @@
 import { useId } from 'react';
+import { CircleAlert } from 'lucide-react';
+import { ICON } from './iconSizes.js';
 
-/** Border, colours and focus ring shared by every text control (10px radius, 3:1 border). */
+/**
+ * Border, colours and focus ring shared by every text control (10px radius, 3:1 border).
+ * Focus: the border turns evergreen and a 1px outline hugs it, so the field reads as one crisp 2px ring.
+ * A field with an error keeps a red border and gets a red ring.
+ */
 const fieldClassName =
-  'w-full rounded-lg border bg-surface px-3 text-ink placeholder:text-ink-muted ' +
-  'transition-colors hover:border-ink-muted focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary ' +
+  'peer w-full rounded-lg border bg-surface px-3 text-ink placeholder:text-ink-muted ' +
+  'transition-[border-color,outline-color,background-color] hover:border-ink-muted ' +
+  'focus-visible:border-primary focus-visible:outline-1 focus-visible:outline-offset-0 focus-visible:outline-primary ' +
+  'aria-invalid:hover:border-danger aria-invalid:focus-visible:border-danger aria-invalid:focus-visible:outline-danger ' +
   'disabled:cursor-not-allowed disabled:border-line-strong disabled:bg-surface-alt disabled:text-ink-muted';
 
 /** Single-line inputs and selects: 38px high (44px on phones). */
@@ -11,6 +19,28 @@ export const inputClassName = `h-control max-sm:h-touch ${fieldClassName}`;
 
 /** Multi-line text areas: grow with their rows instead of the fixed control height. */
 const textareaClassName = `${fieldClassName} min-h-20 resize-y py-2 leading-relaxed`;
+
+/** Label above a field (13px, medium). */
+export const labelClassName = 'mb-1.5 block text-small font-medium text-ink';
+
+/** Help text under a field. */
+export function FieldHint({ id, children }) {
+  return (
+    <p id={id} className="mt-1.5 text-small text-ink-muted">
+      {children}
+    </p>
+  );
+}
+
+/** Error under a field, with an icon so it is not told by colour alone. */
+export function FieldError({ id, children }) {
+  return (
+    <p id={id} className="mt-1.5 flex items-start gap-1.5 text-small text-danger-text">
+      <CircleAlert size={ICON.inline} className="mt-0.5 shrink-0" aria-hidden="true" />
+      <span>{children}</span>
+    </p>
+  );
+}
 
 /**
  * Label + input + hint/error, wired together for screen readers.
@@ -34,20 +64,12 @@ export function TextField({ label, error, hint, id, className = '', multiline = 
 
   return (
     <div className={className}>
-      <label htmlFor={inputId} className="mb-1.5 block font-medium text-ink">
+      <label htmlFor={inputId} className={labelClassName}>
         {label}
       </label>
       {children ? children(controlProps) : <input {...controlProps} />}
-      {hint && !error && (
-        <p id={hintId} className="mt-1 text-[13px] text-ink-muted">
-          {hint}
-        </p>
-      )}
-      {error && (
-        <p id={errorId} className="mt-1 text-[13px] text-danger-text">
-          {error}
-        </p>
-      )}
+      {hint && !error && <FieldHint id={hintId}>{hint}</FieldHint>}
+      {error && <FieldError id={errorId}>{error}</FieldError>}
     </div>
   );
 }

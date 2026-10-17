@@ -46,7 +46,7 @@ export function ReportContent({ content }) {
             <ol className="divide-y divide-line rounded-lg border border-line">
               {content.entries.map((entry, index) => (
                 <li key={index} className="flex flex-col gap-1 px-3 py-2.5">
-                  <p className="flex flex-wrap items-center gap-2 text-[13px] text-ink-muted">
+                  <p className="flex flex-wrap items-center gap-2 text-small text-ink-muted">
                     <Badge>{workTypeLabel(entry.workType)}</Badge>
                     {entry.task && (
                       <span>
@@ -60,7 +60,7 @@ export function ReportContent({ content }) {
                   </p>
                   <p className="break-words whitespace-pre-line text-ink">{entry.description}</p>
                   {entry.progressNote && (
-                    <p className="text-[13px] whitespace-pre-line text-ink-muted">Progress: {entry.progressNote}</p>
+                    <p className="text-small whitespace-pre-line text-ink-muted">Progress: {entry.progressNote}</p>
                   )}
                 </li>
               ))}
@@ -77,7 +77,7 @@ export function ReportContent({ content }) {
 function Section({ title, children }) {
   return (
     <div>
-      <h3 className="mb-1 text-[13px] font-semibold text-ink">{title}</h3>
+      <h3 className="mb-1 text-small font-semibold text-ink">{title}</h3>
       <div className="break-words whitespace-pre-line text-ink">{children}</div>
     </div>
   );

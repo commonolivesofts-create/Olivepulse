@@ -94,7 +94,7 @@ function Trends({ data, seesOthers }) {
     >
       <div className="flex flex-col gap-5">
         <div>
-          <h3 className="mb-2 text-[13px] font-semibold text-ink">Daily update compliance</h3>
+          <h3 className="mb-2 text-small font-semibold text-ink">Daily update compliance</h3>
           <TrendBars
             label="Daily update compliance per week, in percent"
             labelPrefix="week of"
@@ -103,7 +103,7 @@ function Trends({ data, seesOthers }) {
           />
         </div>
         <div>
-          <h3 className="mb-2 text-[13px] font-semibold text-ink">Tasks completed</h3>
+          <h3 className="mb-2 text-small font-semibold text-ink">Tasks completed</h3>
           <TrendBars
             label="Tasks completed per week"
             labelPrefix="week of"
@@ -182,7 +182,7 @@ function WorkOverview({ tasks }) {
     >
       <StatGrid columns={4} items={OPEN_STATUSES.map(byStatus)} />
       <div className="mt-4 flex items-center justify-between gap-2">
-        <h3 className="flex items-center gap-1.5 text-[13px] font-semibold text-ink">
+        <h3 className="flex items-center gap-1.5 text-small font-semibold text-ink">
           <AlarmClock className="size-4 text-danger-text" aria-hidden="true" />
           Most urgent overdue
         </h3>
@@ -205,7 +205,7 @@ function WorkOverview({ tasks }) {
               >
                 {task.title}
               </Link>
-              <span className="flex items-center gap-2 text-[13px] text-ink-muted">
+              <span className="flex items-center gap-2 text-small text-ink-muted">
                 <PriorityBadge value={task.priority} />
                 {task.assignee.displayName} · due {formatDue(task.dueAt)}
               </span>
@@ -241,7 +241,7 @@ function Projects({ projects, seesOthers }) {
               >
                 {row.project.name}
               </Link>
-              <span className="text-[13px] text-ink-muted tabular-nums">
+              <span className="text-small text-ink-muted tabular-nums">
                 {rateLabel(row.completionPct)} done ({row.completed} of {row.tasks})
                 {row.overdue > 0 && <span className="text-danger-text"> · {row.overdue} overdue</span>}
               </span>

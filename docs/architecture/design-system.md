@@ -15,14 +15,20 @@ Direction: **"Field Studio" with the deep-ink console sidebar** — chosen 15 Oc
 
 Both are bundled with the app; there are no requests to Google Fonts. Tailwind: `font-sans` (default) and `font-heading`.
 
-| Text | Size |
-|---|---|
-| Page title | 24px heading |
-| Panel / dialog title | 15–16px heading |
-| Body | 14px |
-| Secondary, hints, table cells | 13px |
-| Badges | 12px |
-| Table header, section labels | 11px uppercase, wide tracking |
+**Type scale (Stage 5F).** Screens name the kind of text, never a pixel size: each token sets the size and its line height (and tracking for the big sizes) once, in `index.css`. Hand-typed sizes such as `text-[13px]` are no longer used.
+
+| Token | Size / line height | Font | Use |
+|---|---|---|---|
+| `text-title` | 24 / 1.2, tracking −0.02em | Bricolage, semibold | Page titles |
+| `text-headline` | 20 / 1.25 | Bricolage, semibold | Sign-in card title, a day's heading |
+| `text-figure` | 22 / 1.1 | Bricolage, semibold, tabular | Big numbers in counters |
+| `text-heading` | 16 / 1.35 | Bricolage, semibold | Panel, dialog and empty-state titles |
+| `text-body` | 14 / 1.5 | Figtree | Default text (also the page default) |
+| `text-small` | 13 / 1.45 | Figtree | Field labels (medium), hints, table cells, secondary text |
+| `text-caption` | 12 / 1.35 | Figtree | Badges, help under choices, meta lines |
+| `text-overline` | 11 / 1.3 | Figtree | Table headers and section labels (with `uppercase tracking-wider`), counters |
+
+Headings balance their line breaks, and paragraphs avoid a lone last word (`text-wrap`).
 
 ## Colours
 
@@ -41,7 +47,7 @@ Both are bundled with the app; there are no requests to Google Fonts. Tailwind: 
 | `side-text`, `side-muted`, `side-accent` | `#C3D0D8`, `#7F95A3`, `#4FB3A6` | Sidebar text, labels, active icon and focus ring |
 | `success` / `-text` / `-soft` | `#2F8767` / `#23704F` / `#E4F2EC` | Completed, active |
 | `warning` / `-text` / `-soft` | `#A66D24` / `#85561A` / `#F7EEDF` | Due, invited, at risk |
-| `danger` / `-text` / `-soft` | `#BD5552` / `#A0403D` / `#F9E8E7` | Overdue, errors, destructive |
+| `danger` / `-text` / `-soft` / `-tint` | `#BD5552` / `#A0403D` / `#F9E8E7` / `#F2D3D1` | Overdue, errors, destructive; `-tint` = danger button pressed |
 | `info` / `-soft` | `#3663A4` / `#E8EEF8` | Information |
 
 **Contrast rule:** small text on a `*-soft` background uses the `*-text` shade (≥ 5:1). The base status colour is for icons, dots and borders.
@@ -50,6 +56,7 @@ Both are bundled with the app; there are no requests to Google Fonts. Tailwind: 
 
 - Radius: `rounded-sm` 6px (chips) · `rounded-md` 8px (tiles) · `rounded-lg` 10px (buttons, inputs, panels, dialogs) · `rounded-full` for badges and initials only (Amendment 7.2-A).
 - Controls: `h-control` 38px; `h-touch` 44px on phones (`max-sm:`), applied automatically by buttons and inputs.
+- **Motion:** every state change (hover, focus, press) uses one quick, calm curve — 150 ms, `--ease-standard` — set once as Tailwind's default transition. `prefers-reduced-motion` turns it off.
 - **No shadows.** Tailwind's shadow utilities are removed. Separate things with 1px borders and surface tints. Dialog backdrop: `bg-side/45`.
 
 ## Icons (lucide-react)
@@ -70,9 +77,10 @@ Placement: icons sit **before** the label in buttons and links, always with `ari
 
 | Component | File | Notes |
 |---|---|---|
-| Button | `ui/Button.jsx` | `primary` / `secondary` / `ghost` / `danger`; `icon`, `iconOnly` + `label`, `loading`, `disabled`. States: hover, pressed (darker + 1px nudge), focus ring, loading (spinner + `aria-busy`) |
+| Button | `ui/Button.jsx` | `primary` / `secondary` / `ghost` / `danger`; `icon`, `iconOnly` + `label`, `loading`, `disabled`. States: hover, pressed (darker + 1px nudge), focus ring, loading (spinner + `aria-busy`; keeps its colours, waiting cursor), disabled (quiet colours per variant, not faded) |
 | LinkButton | `ui/LinkButton.jsx` | A router link that looks like a Button |
-| TextField, PasswordField, SelectField, FilterSelect, SearchInput | `ui/*` | Label, hint and error wired for screen readers |
+| TextField, PasswordField, SelectField, FilterSelect, SearchInput | `ui/*` | Label (13px, medium), hint and error wired for screen readers. Focus: evergreen border + 1px outline (red when the field has an error). Errors always carry an icon: `FieldError` (and `FieldHint` for help text) — also for groups such as a fieldset of checkboxes |
+| RadioCards | `ui/RadioCards.jsx` | One choice of a few, as cards with a title and a help line (e.g. Inherit / Required / Exempt); real radio buttons in a fieldset, the whole card is the click target; error and an optional note under the cards |
 | Panel, DetailList | `ui/Panel.jsx` | Optional `icon` tile in the header |
 | Table, TableHead, Th, TableBody, Tr, Td, CodeChip | `ui/Table.jsx` | 44px rows, scrolls sideways on phones |
 | Badge | `ui/Badge.jsx` | Pills; tones `success`, `warning`, `danger`, `info`, `primary`, `neutral` |

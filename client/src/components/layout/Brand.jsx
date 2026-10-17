@@ -12,11 +12,11 @@ export function Brand({ subtitle = true, onDark = false }) {
         <Activity size={ICON.nav} strokeWidth={2} aria-hidden="true" />
       </span>
       <span className="leading-tight">
-        <span className={`block font-heading text-[16px] font-semibold ${onDark ? 'text-white' : 'text-ink'}`}>
+        <span className={`block font-heading text-heading font-semibold ${onDark ? 'text-white' : 'text-ink'}`}>
           OlivePulse
         </span>
         {subtitle && (
-          <span className={`block text-[11px] ${onDark ? 'text-side-muted' : 'text-ink-muted'}`}>by OliveSoft</span>
+          <span className={`block text-overline ${onDark ? 'text-side-muted' : 'text-ink-muted'}`}>by OliveSoft</span>
         )}
       </span>
     </span>

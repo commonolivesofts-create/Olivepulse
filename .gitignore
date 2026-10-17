@@ -30,3 +30,6 @@ desktop.ini
 e2e/.state/
 e2e/test-results/
 e2e/playwright-report/
+
+# UI before/after screenshots (Stage 5F), kept locally only
+screenshots/

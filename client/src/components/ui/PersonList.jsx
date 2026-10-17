@@ -14,7 +14,7 @@ export function PersonList({ people }) {
           <Link to={person.to} className="min-w-0 truncate font-medium text-ink hover:text-primary hover:underline">
             {person.name}
           </Link>
-          {person.detail && <span className="ml-auto shrink-0 text-[13px] text-ink-muted">{person.detail}</span>}
+          {person.detail && <span className="ml-auto shrink-0 text-small text-ink-muted">{person.detail}</span>}
         </li>
       ))}
     </ul>

@@ -107,7 +107,7 @@ function RuleForm({ rule, onSaved }) {
       <Panel title={text.title} description={text.who} icon={BellRing}>
         <div className="flex flex-col gap-3">
           {flash && <Alert tone={flash.tone}>{flash.message}</Alert>}
-          <p className="text-[13px] text-ink-muted">{text.when}</p>
+          <p className="text-small text-ink-muted">{text.when}</p>
           <Checkbox
             label="Send this notification"
             checked={values.enabled}

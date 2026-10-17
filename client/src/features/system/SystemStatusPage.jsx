@@ -51,7 +51,7 @@ export function SystemStatusPage() {
         </ul>
 
         {!isChecking && !allUp && detail && (
-          <div role="alert" className="border-t border-line bg-danger-soft/50 px-4 py-3 text-[13px]">
+          <div role="alert" className="border-t border-line bg-danger-soft/50 px-4 py-3 text-small">
             <p className="font-medium text-danger-text">{detail.message}</p>
             <p className="mt-0.5 text-ink-muted">
               {api === 'down'
@@ -63,7 +63,7 @@ export function SystemStatusPage() {
         )}
 
         {checkedAt && (
-          <p className="border-t border-line px-4 py-2 text-[13px] text-ink-muted">
+          <p className="border-t border-line px-4 py-2 text-small text-ink-muted">
             Last checked at {timeFormat.format(checkedAt)}
           </p>
         )}
@@ -102,7 +102,7 @@ function WorkerStatus() {
         />
       </ul>
       {data && (
-        <p className="border-t border-line px-4 py-2 text-[13px] text-ink-muted">
+        <p className="border-t border-line px-4 py-2 text-small text-ink-muted">
           {data.healthy
             ? `Running. ${data.pendingEvents} events waiting to be sent.`
             : 'Not running (no run in the last 15 minutes). Start it in a separate terminal: cd server, then npm run worker.'}
@@ -147,7 +147,7 @@ function EmailStatus() {
         />
       </ul>
       {data && (
-        <p className="border-t border-line px-4 py-2 text-[13px] text-ink-muted">
+        <p className="border-t border-line px-4 py-2 text-small text-ink-muted">
           Last 24 hours: {data.sent24h} sent, {data.failed24h} failed (will retry), {data.gaveUp24h} given up.
           {data.lastFailure &&
             ` Last failure ${formatDateTime(data.lastFailure.at)}: ${SKIP_REASONS[data.lastFailure.errorCode] ?? data.lastFailure.errorCode}.`}

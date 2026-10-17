@@ -151,7 +151,7 @@ export function PermissionMatrixPage() {
                       <Tr key={permission.key}>
                         <Td>
                           <span className="block text-ink">{permission.description}</span>
-                          <span className="block text-[12px] text-ink-muted">
+                          <span className="block text-caption text-ink-muted">
                             {resource.label} · <code>{permission.key}</code>
                           </span>
                         </Td>
@@ -180,7 +180,7 @@ export function PermissionMatrixPage() {
             </TableBody>
           </Table>
           {changeCount > 0 && (
-            <div className="flex flex-wrap items-center gap-2 border-t border-line px-4 py-3 text-[13px] text-ink-muted">
+            <div className="flex flex-wrap items-center gap-2 border-t border-line px-4 py-3 text-small text-ink-muted">
               <Badge tone="warning">Not saved</Badge>
               {changes.map((c) => (
                 <span key={c.role.id}>

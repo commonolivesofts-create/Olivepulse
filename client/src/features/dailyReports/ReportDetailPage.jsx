@@ -124,14 +124,14 @@ export function ReportDetailPage() {
                     <Badge tone={rev.correction ? 'warning' : 'neutral'}>
                       {rev.correction ? `Correction ${rev.revisionNo}` : `Change ${rev.revisionNo}`}
                     </Badge>
-                    <span className="text-[13px] text-ink-muted">
+                    <span className="text-small text-ink-muted">
                       {formatDateTime(rev.changedAt)} · {rev.actor}
                     </span>
                   </p>
                   <p className="mt-1 text-ink">Changed: {changedParts(rev.before, rev.after).join(', ') || '—'}</p>
-                  {rev.changeReason && <p className="mt-0.5 text-[13px] text-ink-muted">Reason: {rev.changeReason}</p>}
+                  {rev.changeReason && <p className="mt-0.5 text-small text-ink-muted">Reason: {rev.changeReason}</p>}
                   <details className="mt-2">
-                    <summary className="cursor-pointer text-[13px] font-medium text-primary">
+                    <summary className="cursor-pointer text-small font-medium text-primary">
                       Show the version before
                     </summary>
                     <Panel className="mt-2" bodyClassName="p-3">

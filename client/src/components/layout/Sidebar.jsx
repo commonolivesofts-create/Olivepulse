@@ -15,7 +15,7 @@ export function SidebarNav({ onNavigate }) {
       {visibleSections(me, hasPermission).map((section) => (
         <div key={section.label ?? 'main'}>
           {section.label && (
-            <p className="mb-1.5 px-2.5 text-[11px] font-semibold tracking-widest text-side-muted uppercase">
+            <p className="mb-1.5 px-2.5 text-overline font-semibold tracking-widest text-side-muted uppercase">
               {section.label}
             </p>
           )}

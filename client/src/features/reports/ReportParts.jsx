@@ -129,7 +129,7 @@ export function ReportFilters({ path, params, update, period, peopleFilters = tr
         )}
       </div>
       {period && (
-        <p className="text-[13px] text-ink-muted">
+        <p className="text-small text-ink-muted">
           {formatDate(period.from)} – {formatDate(period.to)}
           {preset === 'custom' && ' · custom periods can be at most 366 days'}
         </p>
@@ -157,7 +157,7 @@ export function PersonCell({ employee }) {
       <Avatar name={employee.displayName} muted={employee.status !== 'ACTIVE'} />
       <span className="min-w-0">
         <span className="block font-medium whitespace-nowrap text-ink">{employee.displayName}</span>
-        <span className="block text-[12px] whitespace-nowrap text-ink-muted">
+        <span className="block text-caption whitespace-nowrap text-ink-muted">
           {employee.employeeCode}
           {employee.status !== 'ACTIVE' && ' · inactive'}
         </span>
@@ -178,7 +178,7 @@ export function Definitions({ items }) {
 /** Explains that finished days are saved and today is worked out live (D-77, Stage 4E). */
 export function SavedDaysNote({ liveDays }) {
   return (
-    <p className="text-[13px] text-ink-muted">
+    <p className="text-small text-ink-muted">
       Finished days use the result saved after their deadline, so later changes to the calendar or to someone&apos;s
       requirement do not change them.
       {liveDays > 0 &&

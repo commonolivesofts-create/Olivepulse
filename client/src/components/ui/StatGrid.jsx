@@ -13,12 +13,12 @@ export function StatGrid({ items, columns = 2 }) {
   return (
     <dl className={`grid ${cols} gap-px overflow-hidden rounded-lg border border-line bg-line`}>
       {items.map(({ label, value, to, tone = 'default' }) => {
-        const valueClass = `font-heading text-[22px] leading-tight font-semibold tabular-nums ${
+        const valueClass = `font-heading text-figure font-semibold tabular-nums ${
           value > 0 ? VALUE_TONES[tone] : 'text-ink'
         }`;
         return (
           <div key={label} className="bg-surface px-3 py-3">
-            <dt className="text-[13px] text-ink-muted">{label}</dt>
+            <dt className="text-small text-ink-muted">{label}</dt>
             <dd>
               {to ? (
                 <Link to={to} className={`${valueClass} hover:text-primary hover:underline`}>

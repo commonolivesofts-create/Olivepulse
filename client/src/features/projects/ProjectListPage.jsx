@@ -132,7 +132,7 @@ export function ProjectListPage() {
                       >
                         {project.name}
                       </Link>
-                      <span className="mt-0.5 flex items-center gap-2 text-[12px] text-ink-muted">
+                      <span className="mt-0.5 flex items-center gap-2 text-caption text-ink-muted">
                         <CodeChip>{project.projectCode}</CodeChip>
                         {project.myRole && <span>You: {memberRoleLabel(project.myRole)}</span>}
                       </span>

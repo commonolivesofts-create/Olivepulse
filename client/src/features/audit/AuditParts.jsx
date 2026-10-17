@@ -9,7 +9,7 @@ export function AuditActor({ actor }) {
       <Avatar name={actor.name ?? actor.email} />
       <span className="min-w-0">
         <span className="block font-medium text-ink">{actor.name ?? '—'}</span>
-        <span className="block truncate text-[12px] text-ink-muted">{actor.email}</span>
+        <span className="block truncate text-caption text-ink-muted">{actor.email}</span>
       </span>
     </span>
   );

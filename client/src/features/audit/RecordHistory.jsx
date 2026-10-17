@@ -41,7 +41,7 @@ export function RecordHistory({ load, fullHistoryTo, className = '' }) {
             <li key={entry.id} className="grid gap-1 py-2.5 first:pt-0 last:pb-0 sm:grid-cols-[11rem_1fr] sm:gap-4">
               <div>
                 <Badge tone={actionTone(entry.action)}>{actionLabel(entry.action)}</Badge>
-                <p className="mt-1 text-[12px] text-ink-muted">
+                <p className="mt-1 text-caption text-ink-muted">
                   {formatDateTime(entry.createdAt)}
                   {entry.actor?.name ? ` · ${entry.actor.name}` : ''}
                 </p>

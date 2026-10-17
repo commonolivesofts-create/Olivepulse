@@ -5,7 +5,7 @@ import { TextField, inputClassName } from './TextField.jsx';
 function SelectChevron() {
   return (
     <ChevronDown
-      className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-ink-muted"
+      className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-ink-muted transition-colors peer-hover:text-ink peer-focus-visible:text-primary peer-disabled:text-ink-muted/60"
       aria-hidden="true"
     />
   );

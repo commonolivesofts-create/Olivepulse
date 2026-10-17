@@ -30,7 +30,7 @@ const show = (field, value) => (SHOW[field] ? SHOW[field](value) : (value ?? '�
 function EditedFields({ item }) {
   const fields = Object.keys({ ...item.oldValue, ...item.newValue });
   return (
-    <dl className="flex flex-col gap-0.5 text-[13px]">
+    <dl className="flex flex-col gap-0.5 text-small">
       {fields.map((field) => (
         <div key={field} className="flex flex-wrap gap-x-1.5">
           <dt className="text-ink-muted">{FIELD_LABELS[field] ?? field}:</dt>
@@ -66,7 +66,7 @@ function Describe({ item }) {
           <p className="flex flex-wrap items-center gap-1.5 text-ink">
             <TaskStatusBadge status={item.from} /> → <TaskStatusBadge status={item.to} />
           </p>
-          {item.reason && <p className="text-[13px] text-ink-muted">“{item.reason}”</p>}
+          {item.reason && <p className="text-small text-ink-muted">“{item.reason}”</p>}
         </div>
       );
     default:
@@ -93,7 +93,7 @@ export function TaskActivity({ load, className = '' }) {
             <li key={item.id} className="grid gap-1 py-2.5 first:pt-0 last:pb-0 sm:grid-cols-[11rem_1fr] sm:gap-4">
               <div>
                 <Badge tone={item.type === 'status' ? 'info' : 'neutral'}>{TYPE_LABELS[item.type]}</Badge>
-                <p className="mt-1 text-[12px] text-ink-muted">
+                <p className="mt-1 text-caption text-ink-muted">
                   {formatDateTime(item.at)}
                   {item.actor ? ` · ${item.actor}` : ''}
                 </p>

@@ -79,7 +79,7 @@ export function TaskComments({ taskId, load, onChanged, className = '' }) {
             <li key={comment.id} className="flex gap-3 py-3 first:pt-0">
               <Avatar name={comment.author} muted={comment.deleted} />
               <div className="min-w-0 flex-1">
-                <p className="flex flex-wrap items-baseline gap-x-2 text-[13px]">
+                <p className="flex flex-wrap items-baseline gap-x-2 text-small">
                   <span className="font-medium text-ink">{comment.author}</span>
                   <span className="text-ink-muted">
                     {formatDateTime(comment.createdAt)}

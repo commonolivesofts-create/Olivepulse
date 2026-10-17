@@ -17,8 +17,8 @@ export function Panel({ title, description, icon: Icon, actions, children, class
               </span>
             )}
             <div className="min-w-0">
-              {title && <h2 className="text-[15px] font-semibold text-ink">{title}</h2>}
-              {description && <p className="text-[13px] text-ink-muted">{description}</p>}
+              {title && <h2 className="text-heading font-semibold text-ink">{title}</h2>}
+              {description && <p className="text-small text-ink-muted">{description}</p>}
             </div>
           </div>
           {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

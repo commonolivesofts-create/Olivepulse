@@ -8,7 +8,7 @@ function initialsOf(name) {
     .join('');
 }
 
-const SIZES = { sm: 'size-7 text-[11px]', md: 'size-8 text-[12px]' };
+const SIZES = { sm: 'size-7 text-overline', md: 'size-8 text-caption' };
 
 /**
  * Round initials for a person (approved exception to the 6–10px radius rule).

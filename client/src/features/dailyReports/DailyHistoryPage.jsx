@@ -64,12 +64,12 @@ export function DailyHistoryPage() {
                     <Tr key={day.date}>
                       <Td className="whitespace-nowrap">
                         <span className="font-medium text-ink">{formatDate(day.date)}</span>
-                        <span className="ml-2 text-[13px] text-ink-muted">{weekdayOf(day.date)}</span>
+                        <span className="ml-2 text-small text-ink-muted">{weekdayOf(day.date)}</span>
                       </Td>
                       <Td>
                         <DayStateBadge state={day.state} />
                       </Td>
-                      <Td className="text-[13px] text-ink-muted">
+                      <Td className="text-small text-ink-muted">
                         {day.excuse
                           ? `${excuseLabel(day.excuse.reasonCode)}${day.excuse.note ? ` · ${day.excuse.note}` : ''}`
                           : day.report?.submittedAt

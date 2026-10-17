@@ -10,6 +10,7 @@ import { FilterSelect } from '../../components/ui/SelectField.jsx';
 import { Spinner } from '../../components/ui/Spinner.jsx';
 import { StatGrid } from '../../components/ui/StatGrid.jsx';
 import { CodeChip, CountLink, SortTh, Table, TableBody, TableHead, Td, Th, Tr } from '../../components/ui/Table.jsx';
+import { TextButton } from '../../components/ui/TextButton.jsx';
 import { useApiData } from '../../hooks/useApiData.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { formatDateTime } from '../../utils/format.js';
@@ -205,7 +206,7 @@ export function TaskPerformancePage() {
                           >
                             {task.title}
                           </Link>
-                          <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[12px] text-ink-muted">
+                          <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-caption text-ink-muted">
                             <CodeChip>{task.taskNo}</CodeChip>
                             {task.project && <span>{task.project.projectCode}</span>}
                           </span>
@@ -396,7 +397,7 @@ export function ProjectProgressPage() {
                           >
                             {row.project.name}
                           </Link>
-                          <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[12px] text-ink-muted">
+                          <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-caption text-ink-muted">
                             <CodeChip>{row.project.projectCode}</CodeChip>
                             <span>{row.project.owner.displayName}</span>
                             {row.project.archived && <Badge>Archived</Badge>}
@@ -404,11 +405,11 @@ export function ProjectProgressPage() {
                         </Td>
                         <Td className="tabular-nums whitespace-nowrap">
                           {rateLabel(row.completionPct)}
-                          <span className="block text-[12px] text-ink-muted">
+                          <span className="block text-caption text-ink-muted">
                             {row.completed} of {row.tasks}
                           </span>
                         </Td>
-                        <Td className="text-[12px] text-ink-muted">
+                        <Td className="text-caption text-ink-muted">
                           {STATUS_ORDER.filter((s) => row.statusMix[s] > 0)
                             .map((s) => `${taskStatus(s).label} ${row.statusMix[s]}`)
                             .join(' · ') || '—'}
@@ -439,7 +440,7 @@ export function ProjectProgressPage() {
                         <Td className="whitespace-nowrap">
                           {formatMinutes(row.remainingMinutes)}
                           {row.unestimated > 0 && (
-                            <span className="block text-[12px] text-ink-muted">
+                            <span className="block text-caption text-ink-muted">
                               <CountLink
                                 value={row.unestimated}
                                 to={tasks(row, { status: 'open', estimate: 'none' })}
@@ -594,7 +595,7 @@ export function TeamCapacityPage() {
                           <Td className="whitespace-nowrap">
                             {formatMinutes(row.estimatedMinutes)}
                             {row.unestimated > 0 && (
-                              <span className="block text-[12px] text-ink-muted">
+                              <span className="block text-caption text-ink-muted">
                                 <CountLink
                                   value={row.unestimated}
                                   to={tasks(row, { status: 'open', estimate: 'none' })}
@@ -698,11 +699,9 @@ export function ActivityReportPage() {
             />
           </ReportFilters>
           {params.taskId && (
-            <p className="border-b border-line px-3 py-2 text-[13px] text-ink-muted">
+            <p className="border-b border-line px-3 py-2 text-small text-ink-muted">
               Showing one task&apos;s events only.{' '}
-              <button type="button" className="text-primary hover:underline" onClick={() => update({ taskId: '' })}>
-                Show all
-              </button>
+              <TextButton onClick={() => update({ taskId: '' })}>Show all</TextButton>
             </p>
           )}
           {data.rows.length === 0 ? (

@@ -24,11 +24,11 @@ export function StatusRow({ icon: Icon, name, description, status, extra, label 
       </span>
       <div className="min-w-0 flex-1">
         <p className="font-medium text-ink">{name}</p>
-        <p className="truncate text-[13px] text-ink-muted">{description}</p>
+        <p className="truncate text-small text-ink-muted">{description}</p>
       </div>
-      {extra && <span className="hidden text-[13px] text-ink-muted tabular-nums sm:inline">{extra}</span>}
+      {extra && <span className="hidden text-small text-ink-muted tabular-nums sm:inline">{extra}</span>}
       <span
-        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12px] font-medium ${style.className}`}
+        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-caption font-medium ${style.className}`}
       >
         <StatusIcon
           size={ICON.inline}

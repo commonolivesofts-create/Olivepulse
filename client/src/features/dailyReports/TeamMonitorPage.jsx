@@ -75,7 +75,7 @@ function Person({ employee }) {
           {employee.displayName}
         </Link>
         {employee.manager && (
-          <span className="block text-[12px] text-ink-muted">Reports to {employee.manager.displayName}</span>
+          <span className="block text-caption text-ink-muted">Reports to {employee.manager.displayName}</span>
         )}
       </span>
     </span>
@@ -166,7 +166,7 @@ export function TeamDayPage() {
                       <Td>
                         <DayStateBadge state={row.state} />
                       </Td>
-                      <Td className="text-[13px] text-ink-muted">
+                      <Td className="text-small text-ink-muted">
                         {row.report
                           ? `${formatDateTime(row.report.submittedAt)} · ${row.report.entries} ${row.report.entries === 1 ? 'entry' : 'entries'}${row.report.minutes ? ` · ${formatMinutes(row.report.minutes)}` : ''}`
                           : row.excuse
@@ -271,7 +271,7 @@ export function TeamPeriodPage() {
                       <Td>
                         <Person employee={row.employee} />
                         {!row.required && (
-                          <span className="mt-0.5 block text-[12px] text-ink-muted">Reporting optional</span>
+                          <span className="mt-0.5 block text-caption text-ink-muted">Reporting optional</span>
                         )}
                       </Td>
                       <Td className="tabular-nums">{row.expected}</Td>

@@ -90,7 +90,7 @@ export function SessionsPage() {
                     {session.deviceLabel}
                     {session.current && <Badge tone="primary">This device</Badge>}
                   </p>
-                  <p className="text-[13px] text-ink-muted">
+                  <p className="text-small text-ink-muted">
                     Signed in {formatDateTime(session.createdAt)} · Last active {formatDateTime(session.lastSeenAt)}
                   </p>
                 </div>

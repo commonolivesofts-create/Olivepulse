@@ -96,12 +96,12 @@ function TreeNode({ node, depth, collapsed, onToggle }) {
         >
           {node.displayName}
         </Link>
-        <span className="truncate text-[13px] text-ink-muted">{node.jobTitle ? `· ${node.jobTitle}` : ''}</span>
+        <span className="truncate text-small text-ink-muted">{node.jobTitle ? `· ${node.jobTitle}` : ''}</span>
         <span className="ml-auto flex shrink-0 items-center gap-1.5">
           {inactive && <Badge>Inactive</Badge>}
           {!inactive && node.accountStatus === 'INVITED' && <Badge tone="warning">Invited</Badge>}
           {hasChildren && (
-            <span className="text-[12px] text-ink-muted tabular-nums">{countDescendants(node)} below</span>
+            <span className="text-caption text-ink-muted tabular-nums">{countDescendants(node)} below</span>
           )}
         </span>
       </div>

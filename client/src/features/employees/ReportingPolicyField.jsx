@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { RadioCards } from '../../components/ui/RadioCards.jsx';
 import { effectiveText } from './reportingPolicy.js';
 
 const CHOICES = [
@@ -12,38 +12,19 @@ const CHOICES = [
  * @param {{ value: string, onChange: (value: string) => void, companyDefault: boolean, disabled?: boolean, error?: string }} props
  */
 export function ReportingPolicyField({ value, onChange, companyDefault, disabled = false, error }) {
-  const name = useId();
   return (
-    <fieldset disabled={disabled}>
-      <legend className="mb-1.5 font-medium text-ink">Daily report requirement</legend>
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-        {CHOICES.map((choice) => (
-          <label
-            key={choice.value}
-            className={`flex cursor-pointer gap-2 rounded-lg border px-3 py-2 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary ${
-              value === choice.value ? 'border-primary bg-primary-soft' : 'border-field bg-surface hover:bg-surface-alt'
-            } ${disabled ? 'cursor-not-allowed opacity-70' : ''}`}
-          >
-            <input
-              type="radio"
-              name={name}
-              value={choice.value}
-              checked={value === choice.value}
-              onChange={() => onChange(choice.value)}
-              className="mt-0.5 accent-primary"
-            />
-            <span>
-              <span className="block font-medium text-ink">{choice.label}</span>
-              <span className="block text-[12px] text-ink-muted">{choice.help}</span>
-            </span>
-          </label>
-        ))}
-      </div>
-      <p className="mt-2 text-[13px] text-ink" aria-live="polite">
+    <RadioCards
+      legend="Daily report requirement"
+      options={CHOICES}
+      value={value}
+      onChange={onChange}
+      disabled={disabled}
+      error={error}
+    >
+      <p className="mt-2 text-small text-ink" aria-live="polite">
         <span className="text-ink-muted">Effective: </span>
         {effectiveText(value, companyDefault)}
       </p>
-      {error && <p className="mt-1 text-[13px] text-danger-text">{error}</p>}
-    </fieldset>
+    </RadioCards>
   );
 }

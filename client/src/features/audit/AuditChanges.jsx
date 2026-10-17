@@ -6,7 +6,7 @@ export function AuditChanges({ entry }) {
   if (changes.length === 0 && !entry.reason) return <span className="text-ink-muted">—</span>;
 
   return (
-    <dl className="flex flex-col gap-0.5 text-[13px]">
+    <dl className="flex flex-col gap-0.5 text-small">
       {changes.map((change) => (
         <div key={change.field} className="flex flex-wrap gap-x-1.5">
           <dt className="text-ink-muted">{change.field}:</dt>
