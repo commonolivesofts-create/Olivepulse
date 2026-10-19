@@ -89,7 +89,8 @@ npm test           # about 2–3 minutes
 | `tests/04-daily-reports.spec.js` | Missing-update reminder: one per day even when the worker runs twice, none for someone exempt; a submitted update appears in the manager's team monitor (AC-09, AC-10) |
 | `tests/05-reports.spec.js` | A Manager's report and its CSV show the same people, only their tree; an Employee sees only their own row and cannot download (AC-12) |
 | `tests/06-two-step.spec.js` | An Admin turns on two-step sign-in and signs in with a code; a wrong code is refused (5D-1) |
-| `tests/07-accessibility.spec.js` | axe scan (WCAG 2.0–2.2 A/AA) of the main pages for Admin, Manager and Employee: no serious or critical problems (D-91) |
+| `tests/07-accessibility.spec.js` | axe scan (WCAG 2.0–2.2 A/AA) of the main pages for Admin, Manager and Employee, in **both themes** (light and dark, Stage 5G): no serious or critical problems (D-91) |
+| `tests/08-theme.spec.js` | Light/dark theme (Stage 5G): follows the system setting until the person chooses, the sun/moon choice is remembered after a reload, and the theme is set before the app runs (no flash) |
 
 ## Speed test
 

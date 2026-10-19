@@ -18,9 +18,9 @@ const BASE =
 
 export const BUTTON_VARIANTS = {
   primary:
-    'border-primary-press bg-primary text-white hover:bg-primary-hover active:bg-primary-press ' +
-    'data-[force=hover]:bg-primary-hover data-[force=pressed]:bg-primary-press ' +
-    `${DISABLED}border-transparent ${DISABLED}bg-primary/45`,
+    'border-fill-press bg-fill text-on-fill hover:bg-fill-hover active:bg-fill-press ' +
+    'data-[force=hover]:bg-fill-hover data-[force=pressed]:bg-fill-press ' +
+    `${DISABLED}border-transparent ${DISABLED}bg-fill/45`,
   secondary:
     'border-field bg-surface text-ink hover:border-ink-muted hover:bg-surface-alt active:bg-line ' +
     'data-[force=hover]:border-ink-muted data-[force=hover]:bg-surface-alt data-[force=pressed]:bg-line ' +

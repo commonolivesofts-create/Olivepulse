@@ -8,7 +8,7 @@ import { ICON } from '../ui/iconSizes.js';
 export function Brand({ subtitle = true, onDark = false }) {
   return (
     <span className="flex items-center gap-2.5">
-      <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-white">
+      <span className="flex size-8 items-center justify-center rounded-lg bg-fill text-on-fill">
         <Activity size={ICON.nav} strokeWidth={2} aria-hidden="true" />
       </span>
       <span className="leading-tight">

@@ -63,18 +63,21 @@ import { ConfirmPasswordDialog } from '../auth/ConfirmPasswordDialog.jsx';
 import { TextField } from '../../components/ui/TextField.jsx';
 import { useApiData } from '../../hooks/useApiData.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
+import { useTheme } from '../../hooks/useTheme.js';
 import { EmployeeStatusBadge, RoleBadge } from '../employees/EmployeeBadges.jsx';
 import { ReportingPolicyField } from '../employees/ReportingPolicyField.jsx';
 import { listEmployees } from '../employees/employeesApi.js';
 
-// Token names only; the values are read from the live CSS, so this page always matches styles/index.css.
+// Token names only; the values are read from the live CSS for the theme on screen, so this page always matches
+// styles/index.css. Switch the theme with the sun/moon button to see the other set.
 const COLOR_GROUPS = [
-  ['Brand', ['primary', 'primary-hover', 'primary-press', 'primary-soft', 'accent']],
+  ['Amber (text)', ['primary', 'primary-hover', 'primary-press', 'primary-soft', 'accent']],
+  ['Amber (fill) and teal', ['fill', 'fill-hover', 'fill-press', 'on-fill', 'teal', 'teal-soft']],
   ['Text', ['ink', 'ink-muted']],
-  ['Surfaces', ['app', 'surface', 'surface-alt', 'line', 'line-strong', 'field']],
+  ['Surfaces', ['app', 'surface', 'surface-alt', 'raised', 'line', 'line-strong', 'field']],
   ['Sidebar', ['side', 'side-active', 'side-line', 'side-text', 'side-muted', 'side-accent']],
   ['Status', ['success', 'success-text', 'success-soft', 'warning', 'warning-text', 'warning-soft']],
-  ['Status (cont.)', ['danger', 'danger-text', 'danger-soft', 'info', 'info-soft']],
+  ['Status (cont.)', ['danger', 'danger-text', 'danger-soft', 'on-danger', 'info', 'info-soft']],
 ];
 
 // The type scale (styles/index.css, Stage 5F): token, where it is used, the classes a screen writes, a sample.
@@ -110,6 +113,8 @@ function tokenValue(name) {
 
 export function StyleGuidePage() {
   useDocumentTitle('Style guide');
+  // Re-draws the colour values when the theme changes.
+  useTheme();
   const { data: rows } = useApiData(loadRows);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [policy, setPolicy] = useState('INHERIT');

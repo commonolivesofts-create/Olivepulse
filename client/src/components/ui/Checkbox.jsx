@@ -27,13 +27,13 @@ export function Checkbox({
           checked={checked}
           disabled={locked}
           onChange={(e) => onChange?.(e.target.checked)}
-          className="peer absolute inset-0 m-0 cursor-[inherit] appearance-none rounded-sm border border-field bg-surface transition-[background-color,border-color,scale] checked:border-primary checked:bg-primary hover:border-ink-muted checked:hover:border-primary-hover checked:hover:bg-primary-hover active:scale-90 motion-reduce:active:scale-100 disabled:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:border-line-strong disabled:bg-surface-alt disabled:checked:border-primary/40 disabled:checked:bg-primary-soft"
+          className="peer absolute inset-0 m-0 cursor-[inherit] appearance-none rounded-sm border border-field bg-surface transition-[background-color,border-color,scale] checked:border-fill-press checked:bg-fill hover:border-ink-muted checked:hover:border-fill-press checked:hover:bg-fill-hover active:scale-90 motion-reduce:active:scale-100 disabled:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:border-line-strong disabled:bg-surface-alt disabled:checked:border-primary/40 disabled:checked:bg-primary-soft"
         />
         {checked && !locked && (
           <Check
             size={ICON.inline}
             strokeWidth={3}
-            className="pointer-events-none absolute inset-0 m-auto text-white"
+            className="pointer-events-none absolute inset-0 m-auto text-on-fill"
             aria-hidden="true"
           />
         )}

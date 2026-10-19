@@ -4,7 +4,8 @@ const VALUE_TONES = { default: 'text-ink', danger: 'text-danger-text', warning: 
 
 /**
  * Grid of numbers with labels (home widgets, project counts). Each number links to the list it counts,
- * so it can be checked against the records (decision D-11).
+ * so it can be checked against the records (decision D-11). The whole tile is the click target (the link
+ * stretches over it), with a hover tint and the focus ring around the tile.
  * @param {{ items: { label: string, value: number, to?: string, tone?: 'default'|'danger'|'warning' }[],
  *           columns?: 2|3|4 }} props  `tone` highlights a non-zero value (e.g. overdue in red).
  */
@@ -17,11 +18,21 @@ export function StatGrid({ items, columns = 2 }) {
           value > 0 ? VALUE_TONES[tone] : 'text-ink'
         }`;
         return (
-          <div key={label} className="bg-surface px-3 py-3">
+          <div
+            key={label}
+            className={`relative bg-surface px-3.5 py-3 transition-colors ${
+              to
+                ? 'has-[a:hover]:bg-surface-alt has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-primary'
+                : ''
+            }`}
+          >
             <dt className="text-small text-ink-muted">{label}</dt>
-            <dd>
+            <dd className="mt-0.5">
               {to ? (
-                <Link to={to} className={`${valueClass} hover:text-primary hover:underline`}>
+                <Link
+                  to={to}
+                  className={`${valueClass} after:absolute after:inset-0 hover:text-primary focus-visible:outline-none`}
+                >
                   {value}
                 </Link>
               ) : (

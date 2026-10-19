@@ -4,13 +4,20 @@ import { company, expectAccessible, signIn, welcome } from '../support/helpers.j
 /**
  * Accessibility scan in every CI run (D-91, 5D-2): no serious or critical WCAG 2.2 A/AA problems on the
  * signed-out pages and the main pages of each role. A new page that breaks this fails the build.
+ * Every page is scanned in BOTH themes (Amendment 7.2-B): the browser reports a light or dark system setting and
+ * nobody has chosen a theme yet, so the app follows it.
  */
-test('signed-out pages', async ({ page }) => {
-  for (const url of ['/login', '/forgot-password']) {
-    await page.goto(url);
-    await expectAccessible(page, url);
-  }
-});
+const THEMES = ['light', 'dark'];
+
+for (const theme of THEMES) {
+  test(`signed-out pages (${theme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: theme });
+    for (const url of ['/login', '/forgot-password']) {
+      await page.goto(url);
+      await expectAccessible(page, `${url} (${theme})`);
+    }
+  });
+}
 
 const PAGES = {
   admin: [
@@ -42,16 +49,19 @@ const PAGES = {
   indirect: ['/', '/tasks/mine', '/daily-updates/history', '/me/profile', '/notifications'],
 };
 
-for (const [who, urls] of Object.entries(PAGES)) {
-  test(`main pages as ${who}`, async ({ page }) => {
-    // Several pages are scanned in one test (the Admin has the most), so it gets more than the usual minute.
-    test.setTimeout(180000);
-    await signIn(page, company().people[who].email);
-    await welcome(page);
-    for (const url of urls) {
-      await page.goto(url);
-      await page.waitForLoadState('networkidle');
-      await expectAccessible(page, `${who} ${url}`);
-    }
-  });
+for (const theme of THEMES) {
+  for (const [who, urls] of Object.entries(PAGES)) {
+    test(`main pages as ${who} (${theme})`, async ({ page }) => {
+      // Several pages are scanned in one test (the Admin has the most), so it gets more than the usual minute.
+      test.setTimeout(180000);
+      await page.emulateMedia({ colorScheme: theme });
+      await signIn(page, company().people[who].email);
+      await welcome(page);
+      for (const url of urls) {
+        await page.goto(url);
+        await page.waitForLoadState('networkidle');
+        await expectAccessible(page, `${who} ${url} (${theme})`);
+      }
+    });
+  }
 }

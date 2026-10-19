@@ -120,7 +120,7 @@ function SetUp({ onDone }) {
             <img
               src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(setup.qrSvg)}`}
               alt="QR code to add OlivePulse to your authenticator app"
-              className="mt-2 size-44 rounded-md border border-line bg-white p-1"
+              className="mt-2 size-44 rounded-md border border-line bg-paper p-1"
             />
           </li>
           <li>

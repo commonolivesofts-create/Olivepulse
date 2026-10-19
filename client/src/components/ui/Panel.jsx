@@ -18,7 +18,7 @@ export function Panel({ title, description, icon: Icon, actions, children, class
             )}
             <div className="min-w-0">
               {title && <h2 className="text-heading font-semibold text-ink">{title}</h2>}
-              {description && <p className="text-small text-ink-muted">{description}</p>}
+              {description && <p className="mt-0.5 text-small text-ink-muted">{description}</p>}
             </div>
           </div>
           {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -30,7 +30,7 @@ export function Panel({ title, description, icon: Icon, actions, children, class
 }
 
 /**
- * Label/value rows, e.g. on profile pages.
+ * Label/value rows, e.g. on profile pages. Labels are smaller and muted so the values stand out.
  * @param {{ items: { label: string, value: import('react').ReactNode }[] }} props
  */
 export function DetailList({ items }) {
@@ -38,7 +38,7 @@ export function DetailList({ items }) {
     <dl className="divide-y divide-line">
       {items.map(({ label, value }) => (
         <div key={label} className="grid gap-1 py-2.5 first:pt-0 last:pb-0 sm:grid-cols-3 sm:gap-4">
-          <dt className="text-ink-muted">{label}</dt>
+          <dt className="text-small text-ink-muted sm:pt-px">{label}</dt>
           <dd className="text-ink sm:col-span-2">{value}</dd>
         </div>
       ))}

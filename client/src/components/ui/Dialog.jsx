@@ -4,7 +4,8 @@ import { Button } from './Button.jsx';
 
 /**
  * Modal dialog built on the native <dialog> element, which traps focus and closes on Escape.
- * Shadowless: a thin border and a dimmed backdrop separate it from the page.
+ * Shadowless: a thin border and a dimmed backdrop separate it from the page. It rises in slightly and the
+ * backdrop fades in (instant with reduced motion).
  * @param {{ open: boolean, onClose: () => void, title: string, description?: string,
  *           children: import('react').ReactNode, footer?: import('react').ReactNode }} props
  */
@@ -50,7 +51,7 @@ export function Dialog({ open, onClose, title, description, children, footer }) 
         onClose();
       }}
       aria-labelledby={titleId}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-lg border border-line bg-surface p-0 text-ink backdrop:bg-side/45"
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-lg border border-line bg-surface p-0 text-ink open:animate-dialog-in backdrop:bg-side/45 backdrop:animate-fade-in"
     >
       {open && (
         <div>
@@ -59,7 +60,7 @@ export function Dialog({ open, onClose, title, description, children, footer }) 
               <h2 id={titleId} className="text-heading font-semibold">
                 {title}
               </h2>
-              {description && <p className="text-small text-ink-muted">{description}</p>}
+              {description && <p className="mt-0.5 text-small text-ink-muted">{description}</p>}
             </div>
             <Button variant="ghost" icon={X} iconOnly label="Close" onClick={onClose} className="-mt-1 -mr-2" />
           </header>

@@ -611,7 +611,7 @@ Panels, drawers, tables; thin borders and no shadows
 
 •  Use accessible focus rings, labels, keyboard paths, screen reader notices for async actions and reduced\-motion preference\.
 
-> **Amendment 7.2‑A (approved 15 October 2026 — UI refresh, direction "Field Studio with the deep‑ink sidebar")**
+> **Amendment 7.2‑A (approved 15 October 2026 — UI refresh, direction "Field Studio with the deep‑ink sidebar") — replaced by Amendment 7.2‑B on 19 October 2026**
 >
 > 1. **Radius exception:** status badges are fully rounded **pills** and person initials are **circles**. All other elements keep the 6–10px radius (chips 6, tiles 8, controls and panels 10).
 > 2. **Surfaces:** the app background is warm sand `#F5F2EA` (instead of cool gray `#F4F7F8`) and surfaces are warm white `#FFFDF8` / `#F8F4EA` (instead of `#FFFFFF` / `#F9FBFA`). Primary evergreen `#136C65`, the semantic colours and the shadowless, thin‑border rules are unchanged.
@@ -619,6 +619,38 @@ Panels, drawers, tables; thin borders and no shadows
 > 4. **Accessibility additions:** darker text shades for small status text on light backgrounds (`#23704F`, `#85561A`, `#A0403D`, all ≥ 5:1) and a 3:1 input border `#8F8672`.
 >
 > Full token list and usage rules: `docs/architecture/design-system.md`; live reference: the Admin style guide at `/style-guide`.
+
+> **Amendment 7.2‑B (approved 19 October 2026 — Stage 5G "New visual identity"; replaces Amendment 7.2‑A and the colour, radius and navigation rules of Section 7.2)**
+>
+> Reference: `docs/design/reference-dark.png`. Approved from the `/design-preview` page in both themes, on desktop and phone.
+>
+> 1. **Two themes.** *Dark* (the reference look: warm near‑black charcoal) and *Light* (the same character on warm off‑white). A sun/moon switch in the top bar changes the theme instantly. Until a person chooses, the theme follows their system setting; their choice is remembered in that browser (local storage — no database change). The page never shows the wrong theme while loading.
+> 2. **Colours** (every colour is a token in `client/src/styles/index.css`, one set per theme; no screen hard‑codes a colour):
+>
+>    | Token | Dark | Light | Use |
+>    |---|---|---|---|
+>    | app | `#121110` | `#F5F2EB` | Page background |
+>    | surface | `#191816` | `#FCFAF6` | Panels, tables, dialogs |
+>    | surface‑alt | `#201E1B` | `#F0ECE3` | Table headers, hover, subtle fills |
+>    | raised | `#1C1B18` | `#FCFAF6` | Floating top bar, menus, command palette |
+>    | line / line‑strong | `#2A2825` / `#3A3732` | `#E5DFD3` / `#D2CABB` | Thin borders / stronger dividers |
+>    | field | `#77726A` | `#8A8273` | Input and control borders (≥ 3:1) |
+>    | ink / ink‑muted | `#F3F0EA` / `#A39E93` | `#1C1A16` / `#615B50` | Text / secondary text |
+>    | fill (amber) | `#F5A83A` | `#F2A33A` | The one accent as a fill: primary buttons, the highlighted chart value — always with on‑fill text `#1B1305` |
+>    | primary (amber text) | `#F5A83A` | `#8F5300` | Links, icons, the active menu item and the focus ring. The light theme uses a darker amber because plain amber on off‑white is only about 2:1 |
+>    | primary‑soft | `#2C2416` | `#F7EAD3` | Background of the active item |
+>    | teal | `#5D807E` | `#4F7573` | Secondary data (normal chart bars, progress) |
+>    | success / warning / danger / info text | `#6CC79A` / `#F2955A` / `#F2837A` / `#8AB2E8` | `#23704F` / `#96480F` / `#A0403D` / `#3663A4` | Status text on the matching soft background |
+>
+>    *Warning* becomes orange (instead of ochre) so it cannot be mistaken for the amber accent.
+> 3. **Grid texture:** a faint graph‑paper grid (white 3.5% / ink 5%) on the page background, inside large panels and in empty areas — never behind text‑dense content in a way that distracts.
+> 4. **Type:** **Geist** for headings and text, **Geist Mono** for codes (TSK‑0001), numbers, tags and small labels; both self‑hosted with @fontsource (no outside requests).
+> 5. **Shape:** large panels and dialogs have **16px** corners; number tiles and cards 12–14px; inputs keep 10px. Buttons, tags, chips, badges, the segmented switches and the navigation bar are **pills**; icon‑only buttons and initials are circles. Still **shadowless** with thin, low‑contrast borders.
+> 6. **Navigation (option B):** a floating pill top bar with grouped menus — Home · Work · People · Reports · Admin — plus search with **Ctrl K** (⌘ K on Mac), the theme switch, notifications and an avatar menu with the "My account" pages and Sign out. The **Ctrl K command palette** lists, and searches with the keyboard, only the pages the person may open. Below 1024px the groups move into a full‑screen menu. This replaces the deep‑ink sidebar of 7.2‑A.
+> 7. **Charts:** rounded bars, teal for normal values and amber for the highlighted one; trends as a thin amber line with a soft fill; values always written as text too. **Illustrations:** simple line‑and‑node drawings in the same colours for empty states and the sign‑in page.
+> 8. **Unchanged from Section 7.2:** compact 38px controls (44px touch targets on phones), visible keyboard focus, labels and keyboard paths, screen‑reader notices, reduced motion respected, no fake data or decorative charts without source data. Both themes must meet **WCAG 2.2 AA** contrast and pass the accessibility scan with zero serious problems.
+>
+> Full token list and usage rules: `docs/architecture/design-system.md`; live reference: the Admin style guide at `/style-guide` (both themes).
 
 # 8  Technical architecture and project structure
 

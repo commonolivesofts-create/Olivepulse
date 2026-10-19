@@ -1,0 +1,91 @@
+/*
+ * TEMPORARY — Stage 5G step 1 preview only (/design-preview). Removed at the end of 5G.
+ *
+ * Every rule is scoped to `.p5g`, so the rest of the app is unchanged. The colours are set as CSS variables on
+ * the preview root (previewTheme.js); the real shared components inside take the new look because their
+ * Tailwind classes read those variables (bg-surface → var(--color-surface)). The shape and font rules below stand
+ * in for the component changes of step 2 (pill buttons, rounder panels, monospace labels).
+ */
+
+.p5g {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --radius-panel: 16px;
+  --grid-size: 28px;
+
+  font-family: var(--font-sans);
+  background-color: var(--color-app);
+  color: var(--color-ink);
+}
+
+/* Graph-paper texture for large panels and empty areas */
+.p5g .p5g-grid {
+  background-image:
+    linear-gradient(to right, var(--color-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-grid) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+  background-position: -1px -1px;
+}
+
+/* ---------- Stand-ins for the step 2 component changes ---------- */
+
+/* Primary buttons (amber-filled with white text today) use the amber fill with dark text. */
+.p5g .bg-primary.text-white {
+  background-color: var(--color-fill);
+  color: var(--color-on-fill);
+}
+.p5g .bg-primary.text-white:hover,
+.p5g .bg-primary.text-white[data-force='hover'] {
+  background-color: var(--color-fill-hover);
+}
+.p5g .bg-primary.text-white:active,
+.p5g .bg-primary.text-white[data-force='pressed'] {
+  background-color: var(--color-fill-press);
+}
+.p5g .bg-primary.text-white:disabled:not([aria-busy]) {
+  background-color: color-mix(in oklab, var(--color-fill) 40%, transparent);
+  color: color-mix(in oklab, var(--color-on-fill) 70%, transparent);
+}
+.p5g .border-primary-press {
+  border-color: var(--color-fill-press);
+}
+
+/* Pill buttons; icon-only buttons become circles. */
+.p5g :is(button, a).h-control.rounded-lg {
+  border-radius: 9999px;
+}
+
+/* Softly rounded panels, dialogs and number tiles */
+.p5g section.rounded-lg.border,
+.p5g dialog.rounded-lg {
+  border-radius: var(--radius-panel);
+}
+.p5g dl.rounded-lg {
+  border-radius: 12px;
+}
+
+/* Monospace for codes, numbers, small labels, badges and tags */
+.p5g thead,
+.p5g .text-overline,
+.p5g .text-figure,
+.p5g td.tabular-nums,
+.p5g span.rounded-full.text-caption,
+.p5g span.rounded-sm.text-caption {
+  font-family: var(--font-mono);
+}
+.p5g span.rounded-full.text-caption {
+  font-size: 11.5px;
+}
+.p5g span.rounded-sm.text-caption {
+  border-radius: 9999px;
+  padding-inline: 0.5rem;
+}
+.p5g .text-figure {
+  letter-spacing: -0.03em;
+}
+.p5g h1,
+.p5g h2,
+.p5g h3 {
+  letter-spacing: -0.02em;
+}

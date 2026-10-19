@@ -1,59 +1,77 @@
 @import 'tailwindcss';
 
 /*
- * OlivePulse design tokens — "Field Studio" with the deep-ink console sidebar (chosen 15 Oct 2026).
- * Base: requirements Section 7.2 (evergreen/ink, shadowless, thin borders, compact controls),
- * with the approved amendment: warm sand surfaces, pill badges and round initials.
+ * OlivePulse design tokens — Stage 5G "New visual identity" (Amendment 7.2-B, approved 19 Oct 2026).
+ * Two themes with the same character: warm charcoal (dark, the reference look) and warm off-white (light),
+ * one amber accent, slate-teal for secondary data, a faint grid texture, shadowless with thin borders.
  * Full reference: docs/architecture/design-system.md and the Admin style guide (/style-guide).
  *
- * Everything in @theme becomes both a CSS variable (var(--color-primary))
- * and a Tailwind utility (bg-primary, text-ink, border-line, rounded-lg ...).
- * "static" keeps every token in the CSS even when no component uses it yet (e.g. accent).
+ * Everything in @theme becomes both a CSS variable (var(--color-primary)) and a Tailwind utility
+ * (bg-primary, text-ink, border-line, rounded-lg ...). The values here are the LIGHT theme; the dark theme
+ * redefines the same variables under :root[data-theme='dark'] (below), so every utility follows the theme and
+ * no screen ever names a colour. public/theme-init.js sets data-theme before the page is drawn.
+ * "static" keeps every token in the CSS even when no component uses it yet.
  */
 @theme static {
-  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-heading: 'Bricolage Grotesque Variable', 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  /* Codes (TSK-0001), numbers, tags and small labels */
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
-  /* Brand */
-  --color-primary: #136c65; /* Primary evergreen: primary buttons, links, selected states */
-  --color-primary-hover: #0f5a54;
-  --color-primary-press: #0b4743;
-  --color-primary-soft: #e3efe9;
-  --color-accent: #d9a441; /* Pollen: small highlights only, never text */
+  /* Amber as text: links, icons, the active item and the focus ring. Darker in the light theme (5.9:1),
+     because plain amber on off-white is only about 2:1. */
+  --color-primary: #8f5300;
+  --color-primary-hover: #7a4600;
+  --color-primary-press: #663a00;
+  --color-primary-soft: #f7ead3; /* Background of the active item */
+  /* Amber as a fill: primary buttons, a checked box, the highlighted chart value — always with on-fill text */
+  --color-fill: #f2a33a;
+  --color-fill-hover: #e8962a;
+  --color-fill-press: #d6861c;
+  --color-on-fill: #1b1305;
+  --color-accent: #f2a33a; /* Small highlights (the "changed" dot), never text */
+  /* Slate-teal: secondary data (normal chart bars, progress) */
+  --color-teal: #4f7573;
+  --color-teal-soft: #e3ecea;
 
   /* Text */
-  --color-ink: #22313a; /* Headings and body text */
-  --color-ink-muted: #5f6a70; /* Secondary text (4.9:1 on the app background) */
+  --color-ink: #1c1a16; /* Headings and body text */
+  --color-ink-muted: #615b50; /* Secondary text (6.0:1 on the page, 5.7:1 on a table header) */
 
-  /* Semantic colours (Section 7.2). *-text variants are darker so small text on *-soft passes WCAG AA. */
+  /* Semantic colours. *-text variants are the ones for small text on *-soft (all ≥ 5:1). Warning is orange,
+     so it is never mistaken for the amber accent. */
   --color-info: #3663a4;
   --color-info-soft: #e8eef8;
   --color-success: #2f8767;
   --color-success-soft: #e4f2ec;
   --color-success-text: #23704f;
-  --color-warning: #a66d24;
-  --color-warning-soft: #f7eedf;
-  --color-warning-text: #85561a;
+  --color-warning: #b5601e;
+  --color-warning-soft: #fbeadc;
+  --color-warning-text: #96480f;
   --color-danger: #bd5552;
   --color-danger-soft: #f9e8e7;
   --color-danger-text: #a0403d;
   --color-danger-tint: #f2d3d1; /* Danger button pressed */
+  --color-on-danger: #ffffff; /* Text on a solid danger fill (the unread count) */
 
-  /* Surfaces (warm sand) */
-  --color-app: #f5f2ea; /* App background */
-  --color-surface: #fffdf8; /* Panels, tables, dialogs */
-  --color-surface-alt: #f8f4ea; /* Table headers, hover rows, subtle fills */
-  --color-line: #e7e1d4; /* Hairline dividers (decorative) */
-  --color-line-strong: #cfc7b6; /* Stronger dividers */
-  --color-field: #8f8672; /* Input and control borders (3:1 contrast, WCAG 1.4.11) */
+  /* Surfaces (warm off-white) */
+  --color-app: #f5f2eb; /* Page background */
+  --color-surface: #fcfaf6; /* Panels, tables, dialogs */
+  --color-surface-alt: #f0ece3; /* Table headers, hover rows, subtle fills */
+  --color-raised: #fcfaf6; /* Floating top bar, menus, command palette */
+  --color-line: #e5dfd3; /* Hairline dividers (decorative) */
+  --color-line-strong: #d2cabb; /* Stronger dividers */
+  --color-field: #8a8273; /* Input and control borders (3.7:1, WCAG 1.4.11) */
+  --color-grid-line: rgb(28 26 22 / 0.05); /* Graph-paper texture (bg-grid) */
+  --color-paper: #ffffff; /* Always white in both themes: only behind the QR code, so phones can scan it */
 
-  /* Deep-ink sidebar */
-  --color-side: #14242f;
-  --color-side-line: #22394a;
-  --color-side-text: #c3d0d8;
-  --color-side-muted: #7f95a3;
-  --color-side-active: #1f3a45;
-  --color-side-accent: #4fb3a6; /* Active icon and focus ring on the dark sidebar */
+  /* Sidebar — charcoal in both themes until Stage 5G part 2 replaces it with the top bar */
+  --color-side: #161513;
+  --color-side-line: #2a2825;
+  --color-side-text: #d5d0c6;
+  --color-side-muted: #9a9488;
+  --color-side-active: #2a2722;
+  --color-side-accent: #f5a83a; /* Active icon and focus ring on the dark sidebar */
 
   /* Shape: 6–10px radius; badges and initials are fully round (approved exception) */
   --radius-sm: 6px;
@@ -64,16 +82,16 @@
    * Type scale (Stage 5F). Each size carries its own line height (and tracking where needed), so a screen only
    * says what the text IS: text-title, text-heading, text-small … Sizes in px because the root is 14px.
    */
-  --text-title: 24px; /* Page titles (Bricolage) */
+  --text-title: 24px; /* Page titles */
   --text-title--line-height: 1.2;
   --text-title--letter-spacing: -0.02em;
-  --text-headline: 20px; /* Sign-in card title, a day's heading (Bricolage) */
+  --text-headline: 20px; /* Sign-in card title, a day's heading */
   --text-headline--line-height: 1.25;
   --text-headline--letter-spacing: -0.015em;
-  --text-figure: 22px; /* Big numbers in counters (Bricolage, tabular) */
+  --text-figure: 22px; /* Big numbers in counters (tabular) */
   --text-figure--line-height: 1.1;
   --text-figure--letter-spacing: -0.01em;
-  --text-heading: 16px; /* Panel, dialog and empty-state titles (Bricolage) */
+  --text-heading: 16px; /* Panel, dialog and empty-state titles */
   --text-heading--line-height: 1.35;
   --text-body: 14px; /* Default interface text */
   --text-body--line-height: 1.5;
@@ -88,6 +106,22 @@
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --default-transition-duration: 150ms;
   --default-transition-timing-function: var(--ease-standard);
+  /* Dialogs rise in slightly and their backdrop fades in (Stage 5F); reduced motion makes both instant. */
+  --animate-dialog-in: dialog-in 180ms var(--ease-standard);
+  --animate-fade-in: fade-in 180ms var(--ease-standard);
+
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.98);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
 
   /* Compact controls: 38px (36–40px rule); 44px on small screens for touch */
   --spacing-control: 2.375rem;
@@ -99,20 +133,92 @@
   --drop-shadow-*: initial;
 }
 
+/* Graph-paper texture (Amendment 7.2-B): the page background, large panels and empty areas. */
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, var(--color-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-grid-line) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: -1px -1px;
+}
+
 @layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  /* Dark theme: the same tokens with dark values. Contrast of every text/background pair is in design-system.md. */
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --color-primary: #f5a83a;
+    --color-primary-hover: #f8bb63;
+    --color-primary-press: #e39528;
+    --color-primary-soft: #2c2416;
+    --color-fill: #f5a83a;
+    --color-fill-hover: #f8b85c;
+    --color-fill-press: #e09327;
+    --color-on-fill: #1b1305;
+    --color-accent: #f5a83a;
+    --color-teal: #5d807e;
+    --color-teal-soft: #1e2827;
+
+    --color-ink: #f3f0ea;
+    --color-ink-muted: #a39e93;
+
+    --color-info: #8ab2e8;
+    --color-info-soft: #172131;
+    --color-success: #6cc79a;
+    --color-success-soft: #15251c;
+    --color-success-text: #6cc79a;
+    --color-warning: #f2955a;
+    --color-warning-soft: #2a1d13;
+    --color-warning-text: #f2955a;
+    --color-danger: #f2837a;
+    --color-danger-soft: #2c1715;
+    --color-danger-text: #f2837a;
+    --color-danger-tint: #3a1d1a;
+    --color-on-danger: #1b1305;
+
+    --color-app: #121110;
+    --color-surface: #191816;
+    --color-surface-alt: #201e1b;
+    --color-raised: #1c1b18;
+    --color-line: #2a2825;
+    --color-line-strong: #3a3732;
+    --color-field: #77726a;
+    --color-grid-line: rgb(255 255 255 / 0.035);
+
+    --color-side: #0f0e0d;
+    --color-side-line: #262420;
+    --color-side-active: #24221e;
+  }
+
+  /* The theme switch is instant: no colour transitions while data-theme changes (lib/theme.js). */
+  :root[data-theme-switching] *,
+  :root[data-theme-switching] *::before,
+  :root[data-theme-switching] *::after {
+    transition: none !important;
+  }
+
   html {
     font-size: 14px; /* 13–14px default interface text */
   }
 
   body {
-    @apply bg-app font-sans text-ink antialiased;
+    @apply bg-app bg-grid font-sans text-ink antialiased;
+  }
+
+  code,
+  kbd,
+  samp {
+    font-family: var(--font-mono);
   }
 
   h1,
   h2,
   h3 {
     font-family: var(--font-heading);
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
     /* Even line lengths in headings; no single word left alone on the last line of a paragraph. */
     text-wrap: balance;
   }
@@ -140,7 +246,8 @@
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
-    *::after {
+    *::after,
+    ::backdrop {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;

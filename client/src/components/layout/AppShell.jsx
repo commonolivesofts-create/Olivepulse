@@ -9,6 +9,7 @@ import { Spinner } from '../ui/Spinner.jsx';
 import { Brand } from './Brand.jsx';
 import { SidebarNav } from './Sidebar.jsx';
 import { NotificationBell } from './NotificationBell.jsx';
+import { ThemeToggle } from './ThemeToggle.jsx';
 
 /**
  * Signed-in layout: deep-ink sidebar on large screens, slide-in drawer on small screens,
@@ -115,6 +116,7 @@ export function AppShell() {
           </div>
 
           <div className="ml-auto flex items-center gap-3">
+            <ThemeToggle />
             {hasPermission('notifications.view_own') && <NotificationBell />}
             <div className="hidden items-center gap-2.5 sm:flex">
               <Avatar name={me.employee.displayName} size="md" />
