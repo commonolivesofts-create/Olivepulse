@@ -1,18 +1,19 @@
 import { ICON } from './iconSizes.js';
 
 /**
- * Bordered, shadowless content section with an optional header and icon tile.
+ * Bordered, shadowless content section with softly rounded 16px corners (Stage 5G), an optional header and a
+ * round icon badge.
  * @param {{ title?: string, description?: string, icon?: import('react').ElementType, actions?: import('react').ReactNode,
  *           children: import('react').ReactNode, className?: string, bodyClassName?: string }} props
  */
 export function Panel({ title, description, icon: Icon, actions, children, className = '', bodyClassName = 'p-4' }) {
   return (
-    <section className={`rounded-lg border border-line bg-surface ${className}`}>
+    <section className={`rounded-2xl border border-line bg-surface ${className}`}>
       {(title || actions) && (
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
           <div className="flex min-w-0 items-center gap-2.5">
             {Icon && (
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
                 <Icon size={ICON.nav} aria-hidden="true" />
               </span>
             )}

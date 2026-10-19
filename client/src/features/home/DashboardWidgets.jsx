@@ -11,6 +11,7 @@ import {
   UsersRound,
 } from 'lucide-react';
 import { LinkButton } from '../../components/ui/LinkButton.jsx';
+import { ProgressBar } from '../../components/ui/ProgressBar.jsx';
 import { Panel } from '../../components/ui/Panel.jsx';
 import { Spinner } from '../../components/ui/Spinner.jsx';
 import { StatGrid } from '../../components/ui/StatGrid.jsx';
@@ -92,18 +93,22 @@ function Trends({ data, seesOthers }) {
       description={seesOthers ? 'You and the people you see, week by week' : 'Your weeks'}
       icon={BarChart3}
     >
-      <div className="flex flex-col gap-5">
-        <div>
-          <h3 className="mb-2 text-small font-semibold text-ink">Daily update compliance</h3>
+      {/* The charts sit on the graph-paper texture, like the reference; this week is amber. */}
+      <div className="flex flex-col gap-3">
+        <div className="rounded-xl border border-line bg-app bg-grid p-3 sm:p-4">
+          <h3 className="mb-2 font-mono text-overline tracking-wider text-ink-muted uppercase">
+            Daily update compliance, %
+          </h3>
           <TrendBars
+            variant="line"
             label="Daily update compliance per week, in percent"
             labelPrefix="week of"
             max={100}
             items={bars((w) => ({ value: w.rate, display: rateLabel(w.rate) }), '/reports/daily-compliance')}
           />
         </div>
-        <div>
-          <h3 className="mb-2 text-small font-semibold text-ink">Tasks completed</h3>
+        <div className="rounded-xl border border-line bg-app bg-grid p-3 sm:p-4">
+          <h3 className="mb-2 font-mono text-overline tracking-wider text-ink-muted uppercase">Tasks completed</h3>
           <TrendBars
             label="Tasks completed per week"
             labelPrefix="week of"
@@ -241,9 +246,12 @@ function Projects({ projects, seesOthers }) {
               >
                 {row.project.name}
               </Link>
-              <span className="text-small text-ink-muted tabular-nums">
-                {rateLabel(row.completionPct)} done ({row.completed} of {row.tasks})
-                {row.overdue > 0 && <span className="text-danger-text"> · {row.overdue} overdue</span>}
+              <span className="flex items-center gap-2.5 text-small text-ink-muted tabular-nums">
+                <ProgressBar value={row.completionPct} />
+                <span>
+                  {rateLabel(row.completionPct)} done ({row.completed} of {row.tasks})
+                  {row.overdue > 0 && <span className="text-danger-text"> · {row.overdue} overdue</span>}
+                </span>
               </span>
             </li>
           ))}

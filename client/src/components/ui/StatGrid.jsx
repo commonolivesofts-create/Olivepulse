@@ -4,7 +4,8 @@ const VALUE_TONES = { default: 'text-ink', danger: 'text-danger-text', warning: 
 
 /**
  * Grid of numbers with labels (home widgets, project counts). Each number links to the list it counts,
- * so it can be checked against the records (decision D-11). The whole tile is the click target (the link
+ * so it can be checked against the records (decision D-11). Tiles have 12px corners and the numbers are in
+ * monospace (Stage 5G). The whole tile is the click target (the link
  * stretches over it), with a hover tint and the focus ring around the tile.
  * @param {{ items: { label: string, value: number, to?: string, tone?: 'default'|'danger'|'warning' }[],
  *           columns?: 2|3|4 }} props  `tone` highlights a non-zero value (e.g. overdue in red).
@@ -12,9 +13,9 @@ const VALUE_TONES = { default: 'text-ink', danger: 'text-danger-text', warning: 
 export function StatGrid({ items, columns = 2 }) {
   const cols = { 2: 'grid-cols-2', 3: 'grid-cols-2 sm:grid-cols-3', 4: 'grid-cols-2 sm:grid-cols-4' }[columns];
   return (
-    <dl className={`grid ${cols} gap-px overflow-hidden rounded-lg border border-line bg-line`}>
+    <dl className={`grid ${cols} gap-px overflow-hidden rounded-xl border border-line bg-line`}>
       {items.map(({ label, value, to, tone = 'default' }) => {
-        const valueClass = `font-heading text-figure font-semibold tabular-nums ${
+        const valueClass = `font-mono text-figure font-semibold tracking-tight ${
           value > 0 ? VALUE_TONES[tone] : 'text-ink'
         }`;
         return (

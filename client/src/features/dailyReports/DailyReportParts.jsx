@@ -43,7 +43,7 @@ export function ReportContent({ content }) {
           {content.entries.length === 0 ? (
             <span className="text-ink-muted">No entries.</span>
           ) : (
-            <ol className="divide-y divide-line rounded-lg border border-line">
+            <ol className="divide-y divide-line rounded-xl border border-line">
               {content.entries.map((entry, index) => (
                 <li key={index} className="flex flex-col gap-1 px-3 py-2.5">
                   <p className="flex flex-wrap items-center gap-2 text-small text-ink-muted">

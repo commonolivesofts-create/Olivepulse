@@ -82,7 +82,7 @@ export function SessionsPage() {
           <ul className="divide-y divide-line">
             {sessions.map((session) => (
               <li key={session.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-alt text-ink-muted">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-alt text-ink-muted">
                   <MonitorSmartphone size={ICON.nav} aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">

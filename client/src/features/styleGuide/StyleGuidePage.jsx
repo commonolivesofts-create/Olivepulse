@@ -59,6 +59,7 @@ import { Tag } from '../../components/ui/Tag.jsx';
 import { TaskLayoutSwitch } from '../tasks/TaskCards.jsx';
 import { StatGrid } from '../../components/ui/StatGrid.jsx';
 import { TrendBars } from '../../components/ui/TrendBars.jsx';
+import { ProgressBar } from '../../components/ui/ProgressBar.jsx';
 import { Board, BoardCard, BoardColumn } from '../../components/ui/Board.jsx';
 import { InboxItem, InboxList } from '../../components/ui/InboxList.jsx';
 import { ConfirmPasswordDialog } from '../auth/ConfirmPasswordDialog.jsx';
@@ -501,21 +502,51 @@ export function StyleGuidePage() {
         </div>
 
         <Panel
-          title="Trend bars"
-          description="TrendBars — a value above every bar, each bar opens its report; no chart library"
+          title="Charts"
+          description="TrendBars — a value above every week, each week opens its report; no chart library"
         >
-          <TrendBars
-            label="Example: compliance per week, in percent"
-            max={100}
-            items={[
-              { key: 'w1', label: '7 Sep', value: 92, display: '92%', to: '/style-guide' },
-              { key: 'w2', label: '14 Sep', value: 85, display: '85%', to: '/style-guide' },
-              { key: 'w3', label: '21 Sep', value: null },
-              { key: 'w4', label: '28 Sep', value: 100, display: '100%', to: '/style-guide' },
-            ]}
-          />
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <div className="rounded-xl border border-line bg-app bg-grid p-3 sm:p-4">
+              <h3 className="mb-2 font-mono text-overline tracking-wider text-ink-muted uppercase">
+                Bars · this week amber
+              </h3>
+              <TrendBars
+                label="Example: tasks completed per week"
+                items={[
+                  { key: 'w1', label: '7 Sep', value: 4, to: '/style-guide' },
+                  { key: 'w2', label: '14 Sep', value: 7, to: '/style-guide' },
+                  { key: 'w3', label: '21 Sep', value: 0, to: '/style-guide' },
+                  { key: 'w4', label: '28 Sep', value: 5, to: '/style-guide' },
+                  { key: 'w5', label: '5 Oct', value: 9, to: '/style-guide' },
+                ]}
+              />
+            </div>
+            <div className="rounded-xl border border-line bg-app bg-grid p-3 sm:p-4">
+              <h3 className="mb-2 font-mono text-overline tracking-wider text-ink-muted uppercase">
+                Line · variant=&quot;line&quot;
+              </h3>
+              <TrendBars
+                variant="line"
+                label="Example: compliance per week, in percent"
+                max={100}
+                items={[
+                  { key: 'w1', label: '7 Sep', value: 62, display: '62%', to: '/style-guide' },
+                  { key: 'w2', label: '14 Sep', value: 85, display: '85%', to: '/style-guide' },
+                  { key: 'w3', label: '21 Sep', value: null },
+                  { key: 'w4', label: '28 Sep', value: 74, display: '74%', to: '/style-guide' },
+                  { key: 'w5', label: '5 Oct', value: 92, display: '92%', to: '/style-guide' },
+                ]}
+              />
+            </div>
+          </div>
+          <div className="mt-4 flex items-center gap-3 text-small text-ink-muted">
+            <ProgressBar value={64} />
+            <span>ProgressBar · 64% done</span>
+          </div>
           <p className="mt-3 text-small text-ink-muted">
-            Example numbers. An empty week shows “—” and no bar; use <code>max</code> for percentages.
+            Example numbers. Normal weeks are slate-teal, the highlighted week (by default the last one) amber. An empty
+            week shows “—” and no bar or dot (the line breaks); a zero gets a small mark. Use <code>max</code> for
+            percentages. Charts sit on the grid texture.
           </p>
         </Panel>
 

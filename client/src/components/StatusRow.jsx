@@ -19,7 +19,7 @@ export function StatusRow({ icon: Icon, name, description, status, extra, label 
 
   return (
     <li className="flex items-center gap-3 px-4 py-3">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-alt text-ink-muted">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-alt text-ink-muted">
         <Icon size={ICON.nav} aria-hidden="true" />
       </span>
       <div className="min-w-0 flex-1">
