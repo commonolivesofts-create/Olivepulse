@@ -18,6 +18,8 @@ import { useAuth } from '../auth/authContext.js';
 import { PRIORITIES } from '../projects/projectLabels.js';
 import { TASK_STATUSES, endOfDayExclusive, startOfDay } from './taskLabels.js';
 import { TaskTable, TasksHeader } from './TaskTable.jsx';
+import { TaskCards, TaskLayoutSwitch } from './TaskCards.jsx';
+import { useTaskLayout } from './taskLayout.js';
 import { fetchTaskProjectOptions, listTasks } from './tasksApi.js';
 
 const PAGE_SIZE = 20;
@@ -81,6 +83,7 @@ export function TaskListPage({ view }) {
   const text = VIEWS[view];
   useDocumentTitle(text.title);
   const [searchParams, setSearchParams] = useSearchParams();
+  const [layout, setLayout] = useTaskLayout();
   const queryKey = searchParams.toString();
   const [moreFilters, setMoreFilters] = useState(() => [...DATE_FILTERS, 'creatorId'].some((k) => searchParams.get(k)));
 
@@ -217,6 +220,7 @@ export function TaskListPage({ view }) {
             options={SORT_OPTIONS}
             onChange={(sort) => update({ sort: sort === 'dueAt' ? '' : sort })}
           />
+          <TaskLayoutSwitch value={layout} onChange={setLayout} />
         </FilterBar>
 
         {error && (
@@ -232,7 +236,11 @@ export function TaskListPage({ view }) {
         )}
         {rows && rows.length > 0 && (
           <>
-            <TaskTable rows={rows} busy={loading} showAssignee={showAssignee} />
+            {layout === 'cards' ? (
+              <TaskCards rows={rows} busy={loading} showAssignee={showAssignee} />
+            ) : (
+              <TaskTable rows={rows} busy={loading} showAssignee={showAssignee} />
+            )}
             <div className="border-t border-line">
               <Pagination
                 page={meta.page}

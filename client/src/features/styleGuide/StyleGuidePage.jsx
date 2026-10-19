@@ -55,6 +55,8 @@ import { TextAreaField } from '../../components/ui/TextAreaField.jsx';
 import { PriorityBadge, ProjectStatusBadge } from '../projects/ProjectBadges.jsx';
 import { OverdueBadge, TaskStatusBadge } from '../tasks/TaskBadges.jsx';
 import { Tabs } from '../../components/ui/Tabs.jsx';
+import { Tag } from '../../components/ui/Tag.jsx';
+import { TaskLayoutSwitch } from '../tasks/TaskCards.jsx';
 import { StatGrid } from '../../components/ui/StatGrid.jsx';
 import { TrendBars } from '../../components/ui/TrendBars.jsx';
 import { Board, BoardCard, BoardColumn } from '../../components/ui/Board.jsx';
@@ -119,6 +121,7 @@ export function StyleGuidePage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [policy, setPolicy] = useState('INHERIT');
   const [checked, setChecked] = useState(true);
+  const [layout, setLayout] = useState('cards');
   const [reauthOpen, setReauthOpen] = useState(false);
   const [nameOrder, setNameOrder] = useState('asc');
   const sortedRows = rows
@@ -536,6 +539,22 @@ export function StyleGuidePage() {
               onOpen={() => {}}
             />
           </InboxList>
+        </Panel>
+
+        <Panel
+          title="Cards / Table switch and tags"
+          description="Segmented, Tag and CodeChip — the task lists use the switch; the choice is remembered in the browser."
+        >
+          <div className="flex flex-wrap items-center gap-3">
+            <TaskLayoutSwitch value={layout} onChange={setLayout} />
+            <CodeChip>TSK-0001</CodeChip>
+            <Tag>PRJ-0001</Tag>
+            <Tag>Oracle SQL</Tag>
+          </div>
+          <p className="mt-3 text-small text-ink-muted">
+            Pills in monospace. A Segmented button tells screen readers which view is on (aria-pressed); Tag is a
+            neutral label, Badge a coloured status, CodeChip a record number.
+          </p>
         </Panel>
 
         <Panel

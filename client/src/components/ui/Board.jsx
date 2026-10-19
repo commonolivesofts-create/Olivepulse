@@ -20,7 +20,7 @@ export function Board({ label, children }) {
 export function BoardColumn({ title, count, children, footer, empty = 'Nothing here.' }) {
   const hasCards = Boolean(children) && (!Array.isArray(children) || children.length > 0);
   return (
-    <div className="flex w-72 shrink-0 flex-col rounded-lg border border-line bg-surface-alt/60 lg:w-auto lg:min-w-0 lg:flex-1">
+    <div className="flex w-72 shrink-0 flex-col rounded-2xl border border-line bg-surface-alt/60 lg:w-auto lg:min-w-0 lg:flex-1">
       <h2 className="flex items-center justify-between gap-2 border-b border-line px-3 py-2.5 font-semibold text-ink">
         {title}
         <Badge>{count}</Badge>
@@ -39,5 +39,9 @@ export function BoardColumn({ title, count, children, footer, empty = 'Nothing h
 
 /** One card in a column: a bordered surface for a title line and small details. */
 export function BoardCard({ children }) {
-  return <li className="rounded-lg border border-line bg-surface p-3">{children}</li>;
+  return (
+    <li className="rounded-xl border border-line bg-surface p-3 transition-colors hover:border-line-strong">
+      {children}
+    </li>
+  );
 }

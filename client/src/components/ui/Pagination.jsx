@@ -17,12 +17,12 @@ export function Pagination({ page, limit, total, onPageChange }) {
       aria-label="Pagination"
       className="flex items-center justify-between gap-3 px-4 py-2.5 text-small text-ink-muted"
     >
-      <p aria-live="polite" className="tabular-nums">
+      <p aria-live="polite" className="font-mono text-caption">
         {first}–{last} of {total}
       </p>
       {lastPage > 1 && (
         <div className="flex items-center gap-1.5">
-          <span className="mr-1 tabular-nums max-sm:sr-only">
+          <span className="mr-1 font-mono text-caption max-sm:sr-only">
             Page {page} of {lastPage}
           </span>
           <Button

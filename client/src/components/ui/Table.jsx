@@ -3,7 +3,8 @@ import { Link } from 'react-router';
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 
 /**
- * Table building blocks with the shared look: tinted micro-header, hairline rows, 44px row height, hover tint.
+ * Table building blocks with the shared look (Stage 5G): a quiet monospace header on a hairline, hairline rows,
+ * 44px row height, hover tint; codes in monospace, numbers with even-width digits.
  * Wrap in <Table> so wide tables scroll sideways on phones instead of breaking the page.
  *
  * `stack` (Stage 5F): on phones each row becomes a small card — the first column is its title, the others are
@@ -48,7 +49,7 @@ export function TableHead({ children }) {
   return (
     <thead
       role={stack ? 'rowgroup' : undefined}
-      className={`bg-surface-alt text-overline tracking-wider text-ink-muted uppercase ${stack ? 'max-sm:sr-only' : ''}`}
+      className={`font-mono text-overline tracking-wider text-ink-muted uppercase ${stack ? 'max-sm:sr-only' : ''}`}
     >
       <tr role={stack ? 'row' : undefined}>{children}</tr>
     </thead>
@@ -62,7 +63,7 @@ export function Th({ children, className = '' }) {
     <th
       scope="col"
       role={stack ? 'columnheader' : undefined}
-      className={`border-b border-line px-4 py-2.5 font-semibold whitespace-nowrap ${className}`}
+      className={`border-b border-line px-4 py-2.5 font-medium whitespace-nowrap ${className}`}
     >
       {children}
     </th>
@@ -93,7 +94,7 @@ export function Tr({ children }) {
   return (
     <tr
       role={stack ? 'row' : undefined}
-      className={`h-11 transition-colors hover:bg-surface-alt/70 ${
+      className={`h-touch transition-colors hover:bg-surface-alt/70 ${
         stack ? 'max-sm:flex max-sm:h-auto max-sm:flex-col max-sm:gap-1.5 max-sm:px-4 max-sm:py-3' : ''
       }`}
     >
@@ -115,7 +116,7 @@ export function Td({ children, className = '', column }) {
         // A cell with nothing in it is left out on phones (a label without a value is noise).
         <span
           aria-hidden="true"
-          className="w-24 shrink-0 text-overline font-semibold tracking-wider text-ink-muted uppercase sm:hidden"
+          className="w-24 shrink-0 font-mono text-overline tracking-wider text-ink-muted uppercase sm:hidden"
         >
           {label}
         </span>
@@ -141,10 +142,10 @@ export function TableGroupRow({ colSpan, children }) {
   );
 }
 
-/** Small bordered chip for codes such as EMP-0001 (6px radius, like every chip). */
+/** A record number such as TSK-0001 or EMP-0001: a pill in monospace. */
 export function CodeChip({ children }) {
   return (
-    <span className="inline-flex rounded-sm border border-line-strong bg-surface-alt px-1.5 text-caption whitespace-nowrap text-ink-muted tabular-nums">
+    <span className="inline-flex items-center rounded-full border border-line-strong bg-surface-alt px-2 font-mono text-overline leading-4.5 whitespace-nowrap text-ink-muted">
       {children}
     </span>
   );
@@ -168,7 +169,7 @@ export function SortTh({ column, sort, order, onSort, firstOrder = 'asc', align 
     <th
       scope="col"
       aria-sort={ariaSort}
-      className={`border-b border-line px-4 py-2.5 font-semibold whitespace-nowrap ${align === 'right' ? 'text-right' : ''}`}
+      className={`border-b border-line px-4 py-2.5 font-medium whitespace-nowrap ${align === 'right' ? 'text-right' : ''}`}
     >
       <button
         type="button"

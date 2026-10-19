@@ -7,11 +7,11 @@ const TONES = {
   info: 'bg-info-soft text-info border-info/25',
 };
 
-/** Small status label: a rounded pill (approved exception to the 6–10px radius rule). */
+/** Small status label: a pill in monospace, like the tags of the reference (Amendment 7.2-B). */
 export function Badge({ tone = 'neutral', children }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-caption leading-4 font-medium whitespace-nowrap ${TONES[tone]}`}
+      className={`inline-flex items-center rounded-full border px-2 py-0.5 font-mono text-overline leading-4 font-medium whitespace-nowrap ${TONES[tone]}`}
     >
       {children}
     </span>

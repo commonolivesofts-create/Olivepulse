@@ -17,6 +17,8 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { useAuth } from '../auth/authContext.js';
 import { TASK_STATUSES } from '../tasks/taskLabels.js';
 import { TaskTable } from '../tasks/TaskTable.jsx';
+import { TaskCards, TaskLayoutSwitch } from '../tasks/TaskCards.jsx';
+import { useTaskLayout } from '../tasks/taskLayout.js';
 import { listProjectTasks } from '../tasks/tasksApi.js';
 import { fetchProject } from './projectsApi.js';
 
@@ -39,6 +41,7 @@ export function ProjectTasksPage() {
   const { id } = useParams();
   const { hasPermission } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
+  const [layout, setLayout] = useTaskLayout();
   const queryKey = searchParams.toString();
 
   const loadProject = useCallback((signal) => fetchProject(id, signal), [id]);
@@ -130,6 +133,7 @@ export function ProjectTasksPage() {
             options={memberOptions}
             onChange={(assigneeId) => update({ assigneeId })}
           />
+          <TaskLayoutSwitch value={layout} onChange={setLayout} />
         </FilterBar>
 
         {error && (
@@ -147,7 +151,11 @@ export function ProjectTasksPage() {
         )}
         {rows && rows.length > 0 && (
           <>
-            <TaskTable rows={rows} busy={loading} showProject={false} />
+            {layout === 'cards' ? (
+              <TaskCards rows={rows} busy={loading} showProject={false} />
+            ) : (
+              <TaskTable rows={rows} busy={loading} showProject={false} />
+            )}
             <div className="border-t border-line">
               <Pagination
                 page={meta.page}

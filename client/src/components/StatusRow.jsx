@@ -28,7 +28,7 @@ export function StatusRow({ icon: Icon, name, description, status, extra, label 
       </div>
       {extra && <span className="hidden text-small text-ink-muted tabular-nums sm:inline">{extra}</span>}
       <span
-        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-caption font-medium ${style.className}`}
+        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-overline font-medium ${style.className}`}
       >
         <StatusIcon
           size={ICON.inline}
