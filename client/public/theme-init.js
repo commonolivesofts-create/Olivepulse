@@ -8,7 +8,7 @@
   var theme = null;
   try {
     theme = window.localStorage.getItem('op_theme');
-  } catch (e) {
+  } catch {
     // storage blocked (private window, site data off): follow the system
   }
   if (theme !== 'dark' && theme !== 'light') {
