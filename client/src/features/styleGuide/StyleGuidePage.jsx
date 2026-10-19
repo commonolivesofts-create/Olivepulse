@@ -155,8 +155,8 @@ export function StyleGuidePage() {
           </div>
           <p className="mt-4 text-small text-ink-muted">
             Use <code>*-text</code> for small status text on <code>*-soft</code> backgrounds (WCAG AA). The base status
-            colours are for icons, borders and dots. Pollen <code>accent</code> is for small highlights only, never
-            text.
+            colours are for icons, borders and dots. Amber text is always <code>primary</code>; anything on the amber
+            <code>fill</code> uses <code>on-fill</code>. <code>accent</code> is for small highlights only, never text.
           </p>
         </Panel>
 
@@ -188,7 +188,7 @@ export function StyleGuidePage() {
             </div>
             <div className="flex flex-col gap-3 text-small">
               <p className="text-ink-muted">
-                Radius: 6 (chips) · 8 (tiles) · 10 (controls, panels); badges and initials round
+                Shape: buttons, tabs, the search box, badges and initials are round · inputs 10 · choice cards 12
               </p>
               <div className="flex items-center gap-2">
                 <span className="size-10 rounded-sm border border-field bg-surface" />
@@ -305,8 +305,8 @@ export function StyleGuidePage() {
               </FilterBar>
               <ReportingPolicyField value={policy} onChange={setPolicy} companyDefault />
               <p className="text-small text-ink-muted">
-                Press Tab into a field to see its focus ring: the border turns evergreen with a 1px outline (red on a
-                field with an error). Errors always have an icon, never colour alone.
+                Press Tab into a field to see its focus ring: the border turns amber with a 1px outline (red on a field
+                with an error). Errors always have an icon, never colour alone.
               </p>
               <div className="flex flex-wrap items-center gap-4">
                 <Checkbox checked={checked} onChange={setChecked} label="Checkbox" />
@@ -551,7 +551,7 @@ export function StyleGuidePage() {
             ]}
           />
           <p className="mt-3 text-small text-ink-muted">
-            Active tab: teal text with a 2px teal underline. Scrolls sideways inside itself on narrow screens.
+            Tabs are pills like the top bar; the current one is amber. Scrolls sideways inside itself on narrow screens.
           </p>
         </Panel>
 

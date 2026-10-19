@@ -75,20 +75,19 @@ function TreeNode({ node, depth, collapsed, onToggle }) {
   return (
     <li role="treeitem" aria-expanded={hasChildren ? isOpen : undefined}>
       <div
-        className="flex items-center gap-1 rounded-md py-1 pr-2 hover:bg-surface-alt"
+        className="flex items-center gap-1 rounded-full py-0.5 pr-3 hover:bg-surface-alt"
         style={{ paddingLeft: depth * 20 }}
       >
         {hasChildren ? (
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            iconOnly
+            icon={isOpen ? ChevronDown : ChevronRight}
+            label={`${isOpen ? 'Collapse' : 'Expand'} ${node.displayName}'s team`}
             onClick={() => onToggle(node.id)}
-            aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${node.displayName}'s team`}
-            className="flex size-8 shrink-0 items-center justify-center rounded-md text-ink-muted hover:bg-line/60 max-sm:size-touch"
-          >
-            {isOpen ? <ChevronDown aria-hidden="true" /> : <ChevronRight aria-hidden="true" />}
-          </button>
+          />
         ) : (
-          <span className="size-7 shrink-0" aria-hidden="true" />
+          <span className="size-control shrink-0 max-sm:size-touch" aria-hidden="true" />
         )}
         <Link
           to={`/employees/${node.id}`}

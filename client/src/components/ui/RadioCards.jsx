@@ -20,7 +20,7 @@ export function RadioCards({ legend, options, value, onChange, disabled = false,
           return (
             <label
               key={option.value}
-              className={`flex cursor-pointer gap-2.5 rounded-lg border px-3 py-2.5 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-70 ${
+              className={`flex cursor-pointer gap-2.5 rounded-xl border px-3.5 py-3 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-70 ${
                 selected
                   ? 'border-primary bg-primary-soft'
                   : 'border-field bg-surface hover:border-ink-muted hover:bg-surface-alt'

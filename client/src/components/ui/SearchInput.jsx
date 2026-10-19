@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Search } from 'lucide-react';
-import { inputClassName } from './TextField.jsx';
+import { searchInputClassName } from './TextField.jsx';
 
 /**
- * Search box that reports its value after the user stops typing (300 ms),
+ * Search box (a pill) that reports its value after the user stops typing (300 ms),
  * so the list is not reloaded on every keystroke.
  */
 export function SearchInput({ value, onChange, label = 'Search', placeholder = 'Search…' }) {
@@ -27,7 +27,7 @@ export function SearchInput({ value, onChange, label = 'Search', placeholder = '
         value={text}
         onChange={(e) => setText(e.target.value)}
         placeholder={placeholder}
-        className={`${inputClassName} border-field pl-9`}
+        className={`${searchInputClassName} border-field pl-9`}
       />
     </label>
   );

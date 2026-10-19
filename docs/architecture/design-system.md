@@ -1,6 +1,6 @@
 # OlivePulse design system
 
-Direction: **Stage 5G "New visual identity"** — approved 19 October 2026 as [Amendment 7.2-B](../requirements/OlivePulse_Requirements.md) (replaces 7.2-A). Reference image: [docs/design/reference-dark.png](../design/reference-dark.png). Stage 5G is built in parts; parts 1 (tokens, fonts, theme switch) and 2 (top bar navigation) are done. The sections on shape and components below still describe the 5F look until parts 3–6 change them.
+Direction: **Stage 5G "New visual identity"** — approved 19 October 2026 as [Amendment 7.2-B](../requirements/OlivePulse_Requirements.md) (replaces 7.2-A). Reference image: [docs/design/reference-dark.png](../design/reference-dark.png). Stage 5G is built in parts; parts 1 (tokens, fonts, theme switch), 2 (top bar navigation) and 3 (controls) are done. Tables, panels, dialogs and empty states below still describe the 5F look until parts 4–6 change them.
 
 - **Source of truth:** tokens in [`client/src/styles/index.css`](../../client/src/styles/index.css); components in [`client/src/components/ui`](../../client/src/components/ui) and [`components/layout`](../../client/src/components/layout).
 - **Live reference:** the Admin-only style guide at `/style-guide` (top bar → Admin → Style guide, or Ctrl K “style”). It renders the real components and reads token values from the live CSS, for the theme on screen.
@@ -69,7 +69,7 @@ Headings balance their line breaks, and paragraphs avoid a lone last word (`text
 
 ## Shape, spacing, elevation
 
-- Radius: `rounded-sm` 6px (chips) · `rounded-md` 8px (tiles) · `rounded-lg` 10px (buttons, inputs, panels, dialogs) · `rounded-full` for badges and initials only (Amendment 7.2-A).
+- Radius (Amendment 7.2-B, 5G part 3): **pills** (`rounded-full`) for buttons, tabs, the search box, badges, menu items and the top bar; icon-only buttons and initials are circles · inputs, selects and text areas keep `rounded-lg` 10px · choice cards (RadioCards) `rounded-xl` 12px · checkboxes `rounded-sm` 6px. Panels and dialogs move to 16px in part 5.
 - Controls: `h-control` 38px; `h-touch` 44px on phones (`max-sm:`), applied automatically by buttons and inputs. Both are set in **px**: the root text size is 14px, so the earlier rem values gave only 33px / 38.5px (fixed in 5G part 2).
 - **Motion:** every state change (hover, focus, press) uses one quick, calm curve — 150 ms, `--ease-standard` — set once as Tailwind's default transition. `prefers-reduced-motion` turns it off.
 - **No shadows.** Tailwind's shadow utilities are removed. Separate things with 1px borders and surface tints. Dialog backdrop: `bg-scrim/50`. Dialogs rise in slightly (180 ms) and the backdrop fades in; both are instant with reduced motion.
@@ -102,21 +102,21 @@ Placement: icons sit **before** the label in buttons and links, always with `ari
 
 | Component | File | Notes |
 |---|---|---|
-| Button | `ui/Button.jsx` | `primary` / `secondary` / `ghost` / `danger`; `icon`, `iconOnly` + `label`, `loading`, `disabled`. States: hover, pressed (darker + 1px nudge), focus ring, loading (spinner + `aria-busy`; keeps its colours, waiting cursor), disabled (quiet colours per variant, not faded) |
+| Button | `ui/Button.jsx` | Pills: `primary` (amber `fill`, dark `on-fill` text) / `secondary` (thin `line-strong` border, `field` on hover) / `ghost` / `danger` (soft red border). `icon`, `iconOnly` + `label` (a circle), `loading`, `disabled`. States: hover, pressed (darker + 1px nudge), amber focus ring, loading (spinner + `aria-busy`; keeps its colours, waiting cursor), disabled (quiet colours per variant, not faded) |
 | LinkButton | `ui/LinkButton.jsx` | A router link that looks like a Button |
-| TextField, PasswordField, SelectField, FilterSelect, SearchInput | `ui/*` | Label (13px, medium), hint and error wired for screen readers. Focus: evergreen border + 1px outline (red when the field has an error). Errors always carry an icon: `FieldError` (and `FieldHint` for help text) — also for groups such as a fieldset of checkboxes |
+| TextField, PasswordField, SelectField, FilterSelect, SearchInput | `ui/*` | Label (13px, medium), hint and error wired for screen readers. 10px corners; **SearchInput is a pill** like the top-bar search. Focus: amber border + 1px outline (red when the field has an error). Errors always carry an icon: `FieldError` (and `FieldHint` for help text) — also for groups such as a fieldset of checkboxes |
 | RadioCards | `ui/RadioCards.jsx` | One choice of a few, as cards with a title and a help line (e.g. Inherit / Required / Exempt); real radio buttons in a fieldset, the whole card is the click target; error and an optional note under the cards |
 | Panel, DetailList | `ui/Panel.jsx` | Optional `icon` tile in the header. DetailList labels are 13px and muted, so the values stand out |
 | Table, TableHead, Th, TableBody, Tr, Td, CodeChip | `ui/Table.jsx` | 44px rows, scrolls sideways on phones. `stack` (5F): on phones each row becomes a card — first column as its title, the others as "LABEL value" lines named from the header; empty cells are left out; still a real table for screen readers. Use `stack` for lists whose first column names the row (tasks, people, projects, days, the audit and delivery logs); keep wide number grids (reports, permission matrix) scrolling sideways, and never stack a table with `SortTh`. CodeChip has the 6px chip radius |
 | Badge | `ui/Badge.jsx` | Pills; tones `success`, `warning`, `danger`, `info`, `primary`, `neutral` |
 | Avatar | `ui/Avatar.jsx` | Round initials; decorative (name always shown next to it) |
 | PersonList | `ui/PersonList.jsx` | Initials + linked name + detail |
-| Checkbox | `ui/Checkbox.jsx` | Real checkbox; `locked` + `lockedReason` (lock icon, green when on); `changed` shows a pollen dot |
+| Checkbox | `ui/Checkbox.jsx` | Real checkbox; checked = amber `fill` with a dark tick; `locked` + `lockedReason` (lock icon, amber when on); `changed` shows an amber dot |
 | StatGrid | `ui/StatGrid.jsx` | Numbers with labels; each number links to the list it counts; a tone colours only non-zero values. The whole tile is the click target (the link stretches over it), with a hover tint and the focus ring around the tile |
 | InboxList, InboxItem | `ui/InboxList.jsx` | Clickable messages with an unread dot, bold title and a soft evergreen tint (the notification inbox) |
 | FilterBar | `ui/FilterBar.jsx` | The filter row above a list or report: search, filters and actions on one wrapping line; on phones two filters per row and the search box across the whole row. `extra` goes under the row ("More filters", the chosen period, an error). Every list and report uses it |
 | Board, BoardColumn, BoardCard | `ui/Board.jsx` | Columns side by side (tasks by status); scrolls sideways inside itself on narrow screens |
-| Tabs | `ui/Tabs.jsx` | Page-level tabs that are links (each tab has its own URL), e.g. My tasks / Team tasks / All tasks |
+| Tabs | `ui/Tabs.jsx` | Page-level tabs that are links (each tab has its own URL), e.g. My tasks / Team tasks / All tasks. Pills like the top bar: the current tab is amber (`bg-primary-soft text-primary`), the others have a thin border; 36px (44px on phones); scrolls sideways on narrow screens |
 | TextAreaField | `ui/TextAreaField.jsx` | Multi-line text with the same label, hint and error wiring as TextField |
 | TextButton | `ui/TextButton.jsx` | Small link-style action inside text ("Change") |
 | TableGroupRow | `ui/Table.jsx` | Heading row grouping table rows |

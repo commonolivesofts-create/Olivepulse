@@ -1,5 +1,5 @@
 /**
- * Page title row: heading (Bricolage Grotesque), optional description and actions on the right.
+ * Page title row: heading (Geist), optional description and actions on the right.
  * @param {{ title: string, description?: string, actions?: import('react').ReactNode }} props
  */
 export function PageHeader({ title, description, actions }) {

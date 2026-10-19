@@ -13,6 +13,7 @@ import { Panel } from '../../components/ui/Panel.jsx';
 import { SearchInput } from '../../components/ui/SearchInput.jsx';
 import { FilterSelect } from '../../components/ui/SelectField.jsx';
 import { Spinner } from '../../components/ui/Spinner.jsx';
+import { TextButton } from '../../components/ui/TextButton.jsx';
 import { useApiData } from '../../hooks/useApiData.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { useAuth } from '../auth/authContext.js';
@@ -112,13 +113,7 @@ export function EmployeeListPage() {
         {special.length > 0 && (
           <div className="flex items-center justify-between gap-2 border-b border-line bg-info-soft/50 px-4 py-2 text-small">
             <span>Showing: {special.join(', ')}</span>
-            <button
-              type="button"
-              className="font-medium text-primary hover:underline"
-              onClick={() => update({ account: '', noManager: '' })}
-            >
-              Clear
-            </button>
+            <TextButton onClick={() => update({ account: '', noManager: '' })}>Clear</TextButton>
           </div>
         )}
 
