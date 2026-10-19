@@ -1,9 +1,9 @@
 # OlivePulse design system
 
-Direction: **Stage 5G "New visual identity"** — approved 19 October 2026 as [Amendment 7.2-B](../requirements/OlivePulse_Requirements.md) (replaces 7.2-A). Reference image: [docs/design/reference-dark.png](../design/reference-dark.png). Stage 5G is built in parts; part 1 (tokens, fonts, theme switch) is done, the sections on shape, components and navigation below still describe the 5F look until parts 2–7 change them.
+Direction: **Stage 5G "New visual identity"** — approved 19 October 2026 as [Amendment 7.2-B](../requirements/OlivePulse_Requirements.md) (replaces 7.2-A). Reference image: [docs/design/reference-dark.png](../design/reference-dark.png). Stage 5G is built in parts; parts 1 (tokens, fonts, theme switch) and 2 (top bar navigation) are done. The sections on shape and components below still describe the 5F look until parts 3–6 change them.
 
 - **Source of truth:** tokens in [`client/src/styles/index.css`](../../client/src/styles/index.css); components in [`client/src/components/ui`](../../client/src/components/ui) and [`components/layout`](../../client/src/components/layout).
-- **Live reference:** the Admin-only style guide at `/style-guide` (sidebar → Administration → Style guide). It renders the real components and reads token values from the live CSS, for the theme on screen.
+- **Live reference:** the Admin-only style guide at `/style-guide` (top bar → Admin → Style guide, or Ctrl K “style”). It renders the real components and reads token values from the live CSS, for the theme on screen.
 - **Rule for new screens:** build them from the shared components. Do not hand-style buttons, inputs, tables or panels inside a page, and never name a colour (no hex values, no `text-white`, no Tailwind palette colours): use the tokens below. If something is missing, add it to `components/ui` and show it in the style guide.
 
 ## Themes (light and dark)
@@ -61,7 +61,7 @@ Headings balance their line breaks, and paragraphs avoid a lone last word (`text
 | `on-danger` | `#FFFFFF` | `#1B1305` | Text on a solid danger fill (the unread count) |
 | `info` / `-soft` | `#3663A4` / `#E8EEF8` | `#8AB2E8` / `#172131` | Information |
 | `paper` | `#FFFFFF` | `#FFFFFF` | Always white: only behind the two-step QR code, so phones can scan it |
-| `side*` | charcoal in both themes | | The sidebar until 5G part 2 replaces it with the top bar |
+| `scrim` | `#1C1A16` | `#000000` | Dims the page behind dialogs and the command palette (`bg-scrim/50`) |
 
 **Contrast (WCAG AA, checked for both themes):** text on the page 15.5 / 16.6:1; secondary text on a panel 6.5 / 6.7:1 and on a table header 5.7 / 6.2:1; amber links 5.9 / 8.9:1; the active item 5.2 / 7.7:1; primary button text 8.8 / 9.2:1; status badges ≥ 5.2:1; input borders 3.7:1; focus ring 5.5 / 9.5:1; chart bars 4.9 / 4.1:1 (light / dark).
 
@@ -70,9 +70,9 @@ Headings balance their line breaks, and paragraphs avoid a lone last word (`text
 ## Shape, spacing, elevation
 
 - Radius: `rounded-sm` 6px (chips) · `rounded-md` 8px (tiles) · `rounded-lg` 10px (buttons, inputs, panels, dialogs) · `rounded-full` for badges and initials only (Amendment 7.2-A).
-- Controls: `h-control` 38px; `h-touch` 44px on phones (`max-sm:`), applied automatically by buttons and inputs.
+- Controls: `h-control` 38px; `h-touch` 44px on phones (`max-sm:`), applied automatically by buttons and inputs. Both are set in **px**: the root text size is 14px, so the earlier rem values gave only 33px / 38.5px (fixed in 5G part 2).
 - **Motion:** every state change (hover, focus, press) uses one quick, calm curve — 150 ms, `--ease-standard` — set once as Tailwind's default transition. `prefers-reduced-motion` turns it off.
-- **No shadows.** Tailwind's shadow utilities are removed. Separate things with 1px borders and surface tints. Dialog backdrop: `bg-side/45`. Dialogs rise in slightly (180 ms) and the backdrop fades in; both are instant with reduced motion.
+- **No shadows.** Tailwind's shadow utilities are removed. Separate things with 1px borders and surface tints. Dialog backdrop: `bg-scrim/50`. Dialogs rise in slightly (180 ms) and the backdrop fades in; both are instant with reduced motion.
 
 ## Icons (lucide-react)
 
@@ -82,11 +82,21 @@ Headings balance their line breaks, and paragraphs avoid a lone last word (`text
 |---|---|---|
 | `ICON.inline` | 14 | Next to small text links ("← Employees", "Change") |
 | `ICON.control` | 16 (default) | Inside buttons, inputs, badges, alerts |
-| `ICON.nav` | 18 | Sidebar items, panel title tiles, list tiles |
+| `ICON.nav` | 18 | Top-bar icon buttons, panel title tiles, list tiles |
 | `ICON.feature` | 20 | Empty states, top-bar menu button |
 | `ICON.hero` | 28 | Full-page messages |
 
 Placement: icons sit **before** the label in buttons and links, always with `aria-hidden="true"`. Icon-only buttons need a `label` (screen readers + tooltip).
+
+## Navigation (Stage 5G part 2, Amendment 7.2-B option B)
+
+- **Floating pill top bar** (`layout/TopBar.jsx`, sticky, `bg-raised/90` with a thin border): logo (link to Home) · menu groups · search with **Ctrl K** (⌘ K on a Mac) · theme switch · bell · avatar menu.
+- **Groups** (`layout/navItems.js`): Home · Work (Tasks, Daily updates, Projects) · People (Employees, Reporting tree) · Reports · Admin (10 pages, two columns). Each item keeps its permission and `when` rule, so every role sees exactly the pages it may open; a group with no visible pages is left out and a group with one page is a plain link. The bell is the Notifications page; the avatar menu holds the "My account" pages and Sign out.
+- **Current page:** `activeItem()` picks the item whose address matches the longest part of the page address, so sub-pages highlight their item (`/tasks/42` → Work › Tasks, `/employees/tree` → People › Reporting tree). `also` adds pages that are not in the menu (the delivery log belongs to Email). The group pill and the item are amber (`bg-primary-soft text-primary`, `aria-current="page"`); the avatar gets an amber ring on account pages, the bell on the inbox.
+- **Dropdowns** (`layout/NavMenu.jsx`, a disclosure): Enter/Space opens and closes; ↓ / ↑ open on the first / last link and move between links (wrapping), Home / End jump; Escape closes and returns the focus to the button; Tab out or a click outside closes. No shadow: `bg-raised`, thin border, 16px corners.
+- **Command palette** (`layout/CommandPalette.jsx`): a native modal dialog with a combobox and a listbox of the same pages as the menu (plus "Switch theme"). ↑ ↓ move, Enter opens, Escape closes and gives the focus back. Ctrl K does nothing while another dialog is open.
+- **Phones and small windows (< 1024px):** logo, bell and a menu button. The menu (`layout/MobileMenu.jsx`) is a full-screen native modal dialog — focus stays inside, Escape closes and returns to the menu button — with search, the theme switch, the groups, "My account" and Sign out; every row is 44px. It appears at once (no fade, so the page never shows through).
+- **Skip to content** is the first link on every page; after a page change the focus moves to the page content (`AppShell`).
 
 ## Components
 
@@ -114,7 +124,7 @@ Placement: icons sit **before** the label in buttons and links, always with `ari
 | CountLink | `ui/Table.jsx` | A number that opens the records it counts (drill-down, D-80); 0 is plain text; red/amber tones; needs an `aria-label` |
 | TrendBars | `ui/TrendBars.jsx` | Small bar chart for trends (D-86): value written above each bar (readable without the bars), each bar links to its report, `max` for percentages; no chart library |
 | Alert, EmptyState, Spinner, Pagination, Dialog, PageHeader, BackLink | `ui/*` | Dialog titles get unique ids (dialogs can stack). Pagination shows "Page 2 of 7" and the arrows only when there is more than one page |
-| AppShell, Sidebar, Brand, navItems | `layout/*` | Deep-ink sidebar ≥ 1024px; drawer below |
+| AppShell, TopBar, NavMenu, AccountMenu, MobileMenu, CommandPalette, NotificationBell, ThemeToggle, Brand | `layout/*` | See **Navigation** above |
 
 ## Built-in accessibility of the shared components (5D-2)
 
@@ -126,7 +136,7 @@ Placement: icons sit **before** the label in buttons and links, always with `ari
 
 ## Accessibility checklist for new screens
 
-- Keyboard: every action reachable with Tab; visible focus ring (2px evergreen; teal on the sidebar).
+- Keyboard: every action reachable with Tab; visible focus ring (2px, amber `primary`).
 - Touch: 44px targets on phones (built into the shared components).
 - Motion: no essential animation; `prefers-reduced-motion` disables transitions and the pressed nudge.
 - Text contrast ≥ 4.5:1; control borders ≥ 3:1 — use the tokens above.

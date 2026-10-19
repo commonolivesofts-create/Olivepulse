@@ -46,7 +46,8 @@ test('Admin creates an employee who activates the invitation and signs in', asyn
 
   await signIn(employee, email);
   await welcome(employee);
-  // An employee's menu: their own work, no Administration.
+  // An employee's menu: their own work under Work, no Admin menu.
+  await employee.getByRole('button', { name: 'Work' }).click();
   await expect(employee.getByRole('link', { name: 'Tasks', exact: true })).toBeVisible();
-  await expect(employee.getByText('Administration')).toHaveCount(0);
+  await expect(employee.getByRole('button', { name: 'Admin' })).toHaveCount(0);
 });

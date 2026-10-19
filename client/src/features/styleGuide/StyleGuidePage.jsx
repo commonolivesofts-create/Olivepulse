@@ -75,7 +75,7 @@ const COLOR_GROUPS = [
   ['Amber (fill) and teal', ['fill', 'fill-hover', 'fill-press', 'on-fill', 'teal', 'teal-soft']],
   ['Text', ['ink', 'ink-muted']],
   ['Surfaces', ['app', 'surface', 'surface-alt', 'raised', 'line', 'line-strong', 'field']],
-  ['Sidebar', ['side', 'side-active', 'side-line', 'side-text', 'side-muted', 'side-accent']],
+  ['Texture and overlays', ['grid-line', 'scrim', 'paper']],
   ['Status', ['success', 'success-text', 'success-soft', 'warning', 'warning-text', 'warning-soft']],
   ['Status (cont.)', ['danger', 'danger-text', 'danger-soft', 'on-danger', 'info', 'info-soft']],
 ];
@@ -555,10 +555,13 @@ export function StyleGuidePage() {
           </p>
         </Panel>
 
-        <Panel title="Sidebar" description="The deep-ink sidebar on the left of this page is the real component.">
+        <Panel title="Navigation" description="The floating top bar above this page is the real component.">
           <p className="text-small text-ink-muted">
-            Active item: filled ink-teal block, white text, teal icon. Section labels in small caps. On phones it opens
-            as a drawer from the menu button, with 44px touch targets.
+            Groups Home · Work · People · Reports · Admin; a group whose pages you cannot see is left out, and a group
+            with one page is a plain link. The group and the item of the current page — also on its sub-pages — are
+            amber. Dropdowns: Enter opens, ↑ ↓ move, Escape closes and returns to the button. Search with Ctrl K (⌘ K)
+            lists only your pages. Below 1024px: logo, bell and a menu button that opens a full-screen menu with 44px
+            rows.
           </p>
         </Panel>
       </div>

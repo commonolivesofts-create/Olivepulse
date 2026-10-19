@@ -13,7 +13,7 @@ flowchart TB
   Public --> Forgot["/forgot-password"]
   Public --> Reset["/reset-password"]
 
-  App["App shell<br/>(signed in: sidebar + top bar)"] --> Home["Home /"]
+  App["App shell<br/>(signed in: floating top bar)"] --> Home["Home /"]
   App --> Emp["Employees"]
   App --> Prj["Projects"]
   App --> Tsk["Tasks"]
@@ -24,7 +24,7 @@ flowchart TB
   App --> Me["My account"]
 ```
 
-Sidebar order: Home · Tasks · Daily Updates · Projects · Employees · Analytics · Notifications · Administration. The top bar holds the notification bell (Stage 4) and the account menu (profile, sessions, sign out).
+Top bar menu (Stage 5G part 2): Home · Work (Tasks, Daily updates, Projects) · People (Employees, Reporting tree) · Reports · Admin, then search (Ctrl K), the theme switch, the notification bell and the avatar menu (My account pages, Sign out). Below 1024px a menu button opens the same groups full screen. Earlier stages used a sidebar.
 
 ## Page list
 

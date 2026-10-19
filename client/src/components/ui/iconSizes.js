@@ -7,7 +7,7 @@ export const ICON_DEFAULTS = { size: 16, strokeWidth: 1.75 };
 export const ICON = {
   inline: 14, // next to small text links, e.g. "← Employees", "Change"
   control: 16, // inside buttons, inputs, badges (default)
-  nav: 18, // sidebar items, panel title tiles, list row tiles
+  nav: 18, // top-bar icon buttons, panel title tiles, list row tiles
   feature: 20, // empty states, top-bar menu button, page-level status icons
   hero: 28, // full-page messages (no access, server unreachable)
 };

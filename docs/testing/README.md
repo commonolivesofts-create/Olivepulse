@@ -91,6 +91,7 @@ npm test           # about 2–3 minutes
 | `tests/06-two-step.spec.js` | An Admin turns on two-step sign-in and signs in with a code; a wrong code is refused (5D-1) |
 | `tests/07-accessibility.spec.js` | axe scan (WCAG 2.0–2.2 A/AA) of the main pages for Admin, Manager and Employee, in **both themes** (light and dark, Stage 5G): no serious or critical problems (D-91) |
 | `tests/08-theme.spec.js` | Light/dark theme (Stage 5G): follows the system setting until the person chooses, the sun/moon choice is remembered after a reload, and the theme is set before the app runs (no flash) |
+| `tests/09-navigation.spec.js` | Top bar (Stage 5G): Admin groups, keyboard dropdown (Enter, arrows, Escape back to the button), current page in amber on sub-pages, Ctrl K lists only allowed pages (an Employee cannot find Settings), the full-screen phone menu (44px rows, focus kept inside, Escape), Skip to content and Sign out; accessibility scan with the menus, palette and phone menu open, in both themes |
 
 ## Speed test
 

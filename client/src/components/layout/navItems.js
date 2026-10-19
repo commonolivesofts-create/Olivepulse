@@ -28,25 +28,32 @@ import {
 const seesOthers = (me) => me.role.dataScope !== 'SELF';
 
 /**
- * Sidebar navigation. Items with `permission` are shown only to users who have it; `when` adds extra conditions.
+ * The menu of the top bar (Stage 5G, Amendment 7.2-B option B). Items with `permission` are shown only to users who
+ * have it; `when` adds extra conditions — the same rules as the API, so each role sees exactly the pages it may
+ * open. `also` lists pages that are not in the menu but belong to an item (they highlight it).
  * Features are added here in the stage that builds them — no links to unbuilt pages (decision D-11).
  */
-export const NAV_SECTIONS = [
+export const NAV_GROUPS = [
+  { label: 'Home', items: [{ to: '/', label: 'Home', icon: House }] },
   {
-    label: null,
+    label: 'Work',
     items: [
-      { to: '/', label: 'Home', icon: House, end: true },
       { to: '/tasks', label: 'Tasks', icon: ListChecks, permission: 'tasks.view' },
       { to: '/daily-updates', label: 'Daily updates', icon: NotebookPen, permission: 'daily_reports.submit_own' },
-      { to: '/employees', label: 'Employees', icon: Users, permission: 'employees.view', when: seesOthers, end: true },
       { to: '/projects', label: 'Projects', icon: FolderKanban, permission: 'projects.view' },
-      { to: '/employees/tree', label: 'Reporting tree', icon: Network, permission: 'employees.view_tree' },
-      { to: '/reports', label: 'Reports', icon: BarChart3, permission: 'reports.view' },
-      { to: '/notifications', label: 'Notifications', icon: Bell, permission: 'notifications.view_own' },
     ],
   },
   {
-    label: 'Administration',
+    label: 'People',
+    items: [
+      { to: '/employees', label: 'Employees', icon: Users, permission: 'employees.view', when: seesOthers },
+      { to: '/employees/tree', label: 'Reporting tree', icon: Network, permission: 'employees.view_tree' },
+    ],
+  },
+  { label: 'Reports', items: [{ to: '/reports', label: 'Reports', icon: BarChart3, permission: 'reports.view' }] },
+  {
+    label: 'Admin',
+    wide: true,
     items: [
       { to: '/admin/settings', label: 'Settings', icon: SlidersHorizontal, permission: 'settings.view' },
       { to: '/admin/work-calendar', label: 'Work calendar', icon: CalendarCog, permission: 'work_calendar.configure' },
@@ -62,7 +69,13 @@ export const NAV_SECTIONS = [
         icon: BellRing,
         permission: 'notifications.configure_rules',
       },
-      { to: '/admin/email', label: 'Email', icon: Mail, permission: 'email_settings.configure' },
+      {
+        to: '/admin/email',
+        label: 'Email',
+        icon: Mail,
+        permission: 'email_settings.configure',
+        also: ['/admin/notifications/deliveries'],
+      },
       { to: '/admin/permissions', label: 'Permissions', icon: ShieldCheck, permission: 'access.view' },
       { to: '/admin/audit', label: 'Audit log', icon: ScrollText, permission: 'audit.view' },
       { to: '/admin/sessions', label: 'All sessions', icon: MonitorCog, permission: 'sessions.manage' },
@@ -70,25 +83,66 @@ export const NAV_SECTIONS = [
       { to: '/style-guide', label: 'Style guide', icon: Palette, permission: 'system.view_status' },
     ],
   },
-  {
-    label: 'My account',
-    items: [
-      { to: '/me/profile', label: 'Profile', icon: UserRound },
-      { to: '/me/password', label: 'Password', icon: KeyRound },
-      // Optional for Admins (D-90); the page itself explains it to anyone else who opens it.
-      { to: '/me/two-step', label: 'Two-step sign-in', icon: Smartphone, when: (me) => me.role.code === 'ADMIN' },
-      { to: '/me/notifications', label: 'Email choices', icon: MailCheck, permission: 'notifications.view_own' },
-      { to: '/me/sessions', label: 'Sessions', icon: MonitorSmartphone, permission: 'sessions.view_own' },
-    ],
-  },
 ];
 
-/** The sections and items this user may see; empty sections are dropped. */
-export function visibleSections(me, hasPermission) {
-  return NAV_SECTIONS.map((section) => ({
-    ...section,
-    items: section.items.filter(
-      (item) => (!item.permission || hasPermission(item.permission)) && (!item.when || item.when(me)),
+/** The bell in the top bar. */
+export const NOTIFICATIONS_ITEM = {
+  to: '/notifications',
+  label: 'Notifications',
+  icon: Bell,
+  permission: 'notifications.view_own',
+};
+
+/** The avatar menu ("My account"). */
+export const ACCOUNT_ITEMS = [
+  { to: '/me/profile', label: 'Profile', icon: UserRound },
+  { to: '/me/password', label: 'Password', icon: KeyRound },
+  // Optional for Admins (D-90); the page itself explains it to anyone else who opens it.
+  { to: '/me/two-step', label: 'Two-step sign-in', icon: Smartphone, when: (me) => me.role.code === 'ADMIN' },
+  { to: '/me/notifications', label: 'Email choices', icon: MailCheck, permission: 'notifications.view_own' },
+  { to: '/me/sessions', label: 'Sessions', icon: MonitorSmartphone, permission: 'sessions.view_own' },
+];
+
+const allowed = (me, hasPermission) => (item) =>
+  (!item.permission || hasPermission(item.permission)) && (!item.when || item.when(me));
+
+/**
+ * Everything this user may open: the menu groups (empty groups dropped), the bell and the account pages.
+ * @returns {{ groups: { label: string, wide?: boolean, items: object[] }[], notifications: object | null,
+ *             account: object[] }}
+ */
+export function visibleNav(me, hasPermission) {
+  const can = allowed(me, hasPermission);
+  return {
+    groups: NAV_GROUPS.map((group) => ({ ...group, items: group.items.filter(can) })).filter(
+      (group) => group.items.length > 0,
     ),
-  })).filter((section) => section.items.length > 0);
+    notifications: can(NOTIFICATIONS_ITEM) ? NOTIFICATIONS_ITEM : null,
+    account: ACCOUNT_ITEMS.filter(can),
+  };
+}
+
+/** Does `path` (an item's address) cover `pathname`? "/tasks" covers "/tasks/42"; "/" only covers "/". */
+const covers = (path, pathname) =>
+  path === '/' ? pathname === '/' : pathname === path || pathname.startsWith(`${path}/`);
+
+/**
+ * The menu item a page belongs to: the item whose address matches the longest part of the page address, so
+ * sub-pages are highlighted too ("/employees/tree" → Reporting tree, "/employees/7" → Employees).
+ * @param {string} pathname
+ * @param {object[]} items  the items the user can see
+ * @returns {object | null}
+ */
+export function activeItem(pathname, items) {
+  let best = null;
+  let bestLength = -1;
+  for (const item of items) {
+    for (const path of [item.to, ...(item.also ?? [])]) {
+      if (covers(path, pathname) && path.length > bestLength) {
+        best = item;
+        bestLength = path.length;
+      }
+    }
+  }
+  return best;
 }

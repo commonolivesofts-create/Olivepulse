@@ -2,16 +2,16 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { Bell } from 'lucide-react';
 import { NOTIFICATIONS_CHANGED, fetchUnreadCount } from '../../features/notifications/notificationsApi.js';
-import { buttonClasses } from '../ui/buttonStyles.js';
+import { iconButton } from './shellStyles.js';
 import { ICON } from '../ui/iconSizes.js';
 
 const REFRESH_MS = 60000;
 
 /**
- * Top-bar bell with the number of unread notifications (NOT-002). Refreshes every minute, on every page
+ * Top-bar bell (amber while the inbox is open) with the number of unread notifications (NOT-002). Refreshes every minute, on every page
  * change and as soon as notifications are read. The count is never more than a hint: the inbox is the source.
  */
-export function NotificationBell() {
+export function NotificationBell({ active = false }) {
   const location = useLocation();
   const [unread, setUnread] = useState(0);
   const [version, setVersion] = useState(0);
@@ -41,13 +41,14 @@ export function NotificationBell() {
       to="/notifications"
       aria-label={label}
       title={label}
-      className={buttonClasses({ variant: 'ghost', iconOnly: true, className: 'relative' })}
+      aria-current={active ? 'page' : undefined}
+      className={iconButton(active)}
     >
-      <Bell size={ICON.feature} aria-hidden="true" />
+      <Bell size={ICON.nav} aria-hidden="true" />
       {unread > 0 && (
         <span
           aria-hidden="true"
-          className="absolute -top-0.5 -right-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-danger px-1 text-overline leading-none font-semibold text-on-danger tabular-nums"
+          className="absolute top-0 right-0 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-danger px-1 text-overline leading-none font-semibold text-on-danger tabular-nums"
         >
           {unread > 99 ? '99+' : unread}
         </span>

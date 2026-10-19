@@ -65,13 +65,7 @@
   --color-grid-line: rgb(28 26 22 / 0.05); /* Graph-paper texture (bg-grid) */
   --color-paper: #ffffff; /* Always white in both themes: only behind the QR code, so phones can scan it */
 
-  /* Sidebar — charcoal in both themes until Stage 5G part 2 replaces it with the top bar */
-  --color-side: #161513;
-  --color-side-line: #2a2825;
-  --color-side-text: #d5d0c6;
-  --color-side-muted: #9a9488;
-  --color-side-active: #2a2722;
-  --color-side-accent: #f5a83a; /* Active icon and focus ring on the dark sidebar */
+  --color-scrim: #1c1a16; /* Dims the page behind dialogs and the command palette (used at 50%) */
 
   /* Shape: 6–10px radius; badges and initials are fully round (approved exception) */
   --radius-sm: 6px;
@@ -123,9 +117,10 @@
     }
   }
 
-  /* Compact controls: 38px (36–40px rule); 44px on small screens for touch */
-  --spacing-control: 2.375rem;
-  --spacing-touch: 2.75rem;
+  /* Compact controls: 38px (36–40px rule); 44px on small screens for touch. In px, not rem: the root text size is
+     14px, so the earlier 2.375rem / 2.75rem were only 33px / 38.5px (found in Stage 5G part 2). */
+  --spacing-control: 38px;
+  --spacing-touch: 44px;
 
   /* Shadowless system: remove Tailwind's shadow utilities entirely */
   --shadow-*: initial;
@@ -188,9 +183,7 @@
     --color-field: #77726a;
     --color-grid-line: rgb(255 255 255 / 0.035);
 
-    --color-side: #0f0e0d;
-    --color-side-line: #262420;
-    --color-side-active: #24221e;
+    --color-scrim: #000000;
   }
 
   /* The theme switch is instant: no colour transitions while data-theme changes (lib/theme.js). */

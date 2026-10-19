@@ -6,7 +6,7 @@ export function AuthLayout({ title, description, children }) {
     <div className="flex min-h-screen flex-col items-center justify-center px-4 py-10">
       {/* Every part of the page is in a landmark (header, main, footer) for screen-reader users (5D-2). */}
       <header className="mb-6">
-        <Brand />
+        <Brand subtitle />
       </header>
       <main className="w-full max-w-sm rounded-lg border border-line bg-surface p-6">
         <h1 className="text-headline font-semibold text-ink">{title}</h1>

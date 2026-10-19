@@ -1,23 +1,20 @@
 import { Activity } from 'lucide-react';
-import { ICON } from '../ui/iconSizes.js';
 
 /**
- * OlivePulse logo mark and name.
- * @param {{ subtitle?: boolean, onDark?: boolean }} props  onDark = on the deep-ink sidebar
+ * OlivePulse logo: an amber circle with the pulse and the name (Amendment 7.2-B).
+ * @param {{ subtitle?: boolean }} props  subtitle = "by OliveSoft" under the name (sign-in pages)
  */
-export function Brand({ subtitle = true, onDark = false }) {
+export function Brand({ subtitle = false }) {
   return (
-    <span className="flex items-center gap-2.5">
-      <span className="flex size-8 items-center justify-center rounded-lg bg-fill text-on-fill">
-        <Activity size={ICON.nav} strokeWidth={2} aria-hidden="true" />
+    <span className="flex items-center gap-2">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-fill text-on-fill">
+        <Activity size={17} strokeWidth={2.25} aria-hidden="true" />
       </span>
       <span className="leading-tight">
-        <span className={`block font-heading text-heading font-semibold ${onDark ? 'text-white' : 'text-ink'}`}>
-          OlivePulse
+        <span className="block font-heading text-heading font-semibold tracking-tight text-ink">
+          OlivePulse<span className="font-mono font-normal text-primary">_</span>
         </span>
-        {subtitle && (
-          <span className={`block text-overline ${onDark ? 'text-side-muted' : 'text-ink-muted'}`}>by OliveSoft</span>
-        )}
+        {subtitle && <span className="block font-mono text-overline text-ink-muted">by OliveSoft</span>}
       </span>
     </span>
   );

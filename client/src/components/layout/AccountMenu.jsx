@@ -1,0 +1,75 @@
+import { useState } from 'react';
+import { LoaderCircle, LogOut } from 'lucide-react';
+import { useAuth } from '../../features/auth/authContext.js';
+import { Avatar } from '../ui/Avatar.jsx';
+import { MenuLink, NavMenu } from './NavMenu.jsx';
+
+/** "Sign out" as a menu row (avatar menu and phone menu). Shows a spinner while signing out. */
+export function SignOutButton({ tall = false }) {
+  const { logout } = useAuth();
+  const [busy, setBusy] = useState(false);
+  return (
+    <button
+      type="button"
+      disabled={busy}
+      aria-busy={busy || undefined}
+      onClick={async () => {
+        setBusy(true);
+        await logout();
+      }}
+      className={`flex ${tall ? 'h-touch' : 'h-9'} w-full items-center gap-2.5 rounded-full px-3 text-ink transition-colors hover:bg-surface-alt focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary aria-busy:cursor-wait`}
+    >
+      {busy ? (
+        <LoaderCircle className="animate-spin text-ink-muted" aria-hidden="true" />
+      ) : (
+        <LogOut className="text-ink-muted" aria-hidden="true" />
+      )}
+      Sign out
+      {busy && <span className="sr-only">, signing out</span>}
+    </button>
+  );
+}
+
+/**
+ * The avatar button at the right of the top bar: the person's name and role, the "My account" pages and Sign out.
+ * Amber ring while one of the account pages is open.
+ * @param {{ items: object[], activePath: string | null }} props
+ */
+export function AccountMenu({ items, activePath }) {
+  const { me } = useAuth();
+  const onAccountPage = items.some((item) => item.to === activePath);
+  return (
+    <NavMenu
+      align="right"
+      panelClassName="w-64"
+      buttonLabel={`Account: ${me.employee.displayName}`}
+      buttonClassName={(open) =>
+        `flex size-control items-center justify-center rounded-full transition-colors hover:bg-surface-alt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+          onAccountPage || open ? 'outline-2 -outline-offset-1 outline-primary' : ''
+        }`
+      }
+      label={<Avatar name={me.employee.displayName} size="md" />}
+    >
+      {(close) => (
+        <>
+          <div className="border-b border-line px-3 pt-1.5 pb-3">
+            <p className="font-medium text-ink">{me.employee.displayName}</p>
+            <p className="font-mono text-caption text-ink-muted">
+              {me.role.name} · {me.employee.employeeCode}
+            </p>
+          </div>
+          <ul className="flex flex-col gap-0.5 pt-1.5">
+            {items.map((item) => (
+              <li key={item.to}>
+                <MenuLink item={item} active={item.to === activePath} onNavigate={close} />
+              </li>
+            ))}
+          </ul>
+          <div className="mt-1.5 border-t border-line pt-1.5">
+            <SignOutButton />
+          </div>
+        </>
+      )}
+    </NavMenu>
+  );
+}

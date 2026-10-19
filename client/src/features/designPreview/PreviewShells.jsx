@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Activity, Bell, ChevronDown, CornerDownLeft, LogOut, Menu, Moon, Search, Sun, X } from 'lucide-react';
-import { visibleSections } from '../../components/layout/navItems.js';
+import { visibleNav } from '../../components/layout/navItems.js';
 import { Avatar } from '../../components/ui/Avatar.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { useAuth } from '../auth/authContext.js';
@@ -39,7 +39,15 @@ const GROUPS = [
 function useMenu() {
   const { me, hasPermission } = useAuth();
   return useMemo(() => {
-    const sections = visibleSections(me, hasPermission);
+    // The menu in the shape the preview's sidebar used: main pages, Administration, My account.
+    const { groups, notifications, account } = visibleNav(me, hasPermission);
+    const main = groups.filter((g) => g.label !== 'Admin').flatMap((g) => g.items);
+    const admin = groups.find((g) => g.label === 'Admin')?.items ?? [];
+    const sections = [
+      { label: null, items: notifications ? [...main, notifications] : main },
+      { label: 'Administration', items: admin },
+      { label: 'My account', items: account },
+    ].filter((section) => section.items.length > 0);
     const items = sections.flatMap((section) =>
       section.items.map((item) => ({ ...item, section: section.label ?? 'Main' })),
     );

@@ -82,7 +82,7 @@ Update the Status column at the end of every stage.
 |---|---|---|---|---|
 | UI-01† | Navigation and screen inventory | 7.1 | 2–5 | ⬜ see [site map](sitemap.md) |
 | UI-02† | Design tokens as CSS variables (colors, radius, shadowless) | 7.2 | 1 | ✅ |
-| UI-03† | Responsive sidebar / collapsible mobile nav; 36–40px controls; 44px touch targets | 7.2 | 2 | ✅ (2A) |
+| UI-03† | Responsive sidebar / collapsible mobile nav; 36–40px controls; 44px touch targets | 7.2 | 2 | ✅ (2A); navigation replaced by the top bar and full-screen phone menu in 5G-2 (Amendment 7.2-B), control sizes corrected to 38 / 44px |
 | UI-04† | No placeholder names, fake stats, dead buttons | 7.2 | all | 🟡 ongoing |
 | UI-05† | Focus rings, labels, keyboard paths, screen-reader notices, reduced motion | 7.2 | 1–5 | 🟡 base styles done |
 
