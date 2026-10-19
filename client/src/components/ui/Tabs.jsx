@@ -17,7 +17,7 @@ export function Tabs({ label, items, className = '' }) {
               to={item.to}
               end={item.end ?? true}
               className={({ isActive }) =>
-                `flex h-9 items-center rounded-full border px-3.5 font-medium whitespace-nowrap transition-colors max-sm:h-touch focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary ${
+                `flex h-item items-center rounded-full border px-3.5 font-medium whitespace-nowrap transition-colors max-sm:h-touch focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary ${
                   isActive
                     ? 'border-transparent bg-primary-soft text-primary'
                     : 'border-line bg-surface text-ink-muted hover:border-line-strong hover:text-ink'

@@ -93,6 +93,7 @@ npm test           # about 2–3 minutes
 | `tests/08-theme.spec.js` | Light/dark theme (Stage 5G): follows the system setting until the person chooses, the sun/moon choice is remembered after a reload, and the theme is set before the app runs (no flash) |
 | `tests/09-navigation.spec.js` | Top bar (Stage 5G): Admin groups, keyboard dropdown (Enter, arrows, Escape back to the button), current page in amber on sub-pages, Ctrl K lists only allowed pages (an Employee cannot find Settings), the full-screen phone menu (44px rows, focus kept inside, Escape), Skip to content and Sign out; accessibility scan with the menus, palette and phone menu open, in both themes |
 | `tests/10-task-cards.spec.js` | Cards / Table switch on the task list (Stage 5G): the same task as a card with the same link, the choice remembered after a reload, accessibility scan of the cards view in both themes |
+| `tests/11-sizes.spec.js` | Exact sizes (Stage 5G size audit): measures buttons and inputs (38px), tabs and menu items (36px), the Segmented switch (32px), the checkbox (20px) and table rows (44px) on the style guide, and that every tap target on a phone is at least 44px |
 
 ## Speed test
 

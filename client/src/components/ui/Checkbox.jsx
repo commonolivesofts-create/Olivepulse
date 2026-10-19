@@ -21,7 +21,7 @@ export function Checkbox({
       title={locked ? lockedReason : undefined}
       className={`inline-flex items-center gap-2 max-sm:min-h-touch ${locked ? 'cursor-not-allowed' : 'cursor-pointer'}`}
     >
-      <span className="relative inline-flex size-5 shrink-0">
+      <span className="relative inline-flex size-check shrink-0">
         <input
           type="checkbox"
           checked={checked}

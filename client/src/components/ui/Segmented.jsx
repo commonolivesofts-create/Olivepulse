@@ -20,7 +20,7 @@ export function Segmented({ label, value, onChange, options }) {
             type="button"
             aria-pressed={active}
             onClick={() => onChange(optionValue)}
-            className={`flex h-8 items-center gap-1.5 rounded-full px-3 text-small font-medium whitespace-nowrap transition-colors max-sm:h-touch focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary ${
+            className={`flex h-segment items-center gap-1.5 rounded-full px-3 text-small font-medium whitespace-nowrap transition-colors max-sm:h-touch focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary ${
               active ? 'bg-primary-soft text-primary' : 'text-ink-muted hover:text-ink'
             }`}
           >

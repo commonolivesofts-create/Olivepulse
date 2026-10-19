@@ -9,7 +9,7 @@ export function MenuLink({ item, active, onNavigate, tall = false }) {
       to={item.to}
       aria-current={active ? 'page' : undefined}
       onClick={onNavigate}
-      className={`flex ${tall ? 'h-touch' : 'h-9'} items-center gap-2.5 rounded-full px-3 whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary ${
+      className={`flex ${tall ? 'h-touch' : 'h-item'} items-center gap-2.5 rounded-full px-3 whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary ${
         active ? 'bg-primary-soft font-medium text-primary' : 'text-ink hover:bg-surface-alt'
       }`}
     >

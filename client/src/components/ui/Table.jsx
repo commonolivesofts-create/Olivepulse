@@ -174,7 +174,7 @@ export function SortTh({ column, sort, order, onSort, firstOrder = 'asc', align 
       <button
         type="button"
         onClick={() => onSort(column, active ? flipped : firstOrder)}
-        className={`group inline-flex items-center gap-1 rounded-sm uppercase transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+        className={`group inline-flex items-center gap-1 rounded-sm uppercase transition-colors max-sm:min-h-touch hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
           active ? 'text-ink' : ''
         }`}
       >

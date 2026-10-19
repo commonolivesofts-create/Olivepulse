@@ -17,7 +17,7 @@ export function SignOutButton({ tall = false }) {
         setBusy(true);
         await logout();
       }}
-      className={`flex ${tall ? 'h-touch' : 'h-9'} w-full items-center gap-2.5 rounded-full px-3 text-ink transition-colors hover:bg-surface-alt focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary aria-busy:cursor-wait`}
+      className={`flex ${tall ? 'h-touch' : 'h-item'} w-full items-center gap-2.5 rounded-full px-3 text-ink transition-colors hover:bg-surface-alt focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary aria-busy:cursor-wait`}
     >
       {busy ? (
         <LoaderCircle className="animate-spin text-ink-muted" aria-hidden="true" />

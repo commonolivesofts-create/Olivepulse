@@ -70,7 +70,7 @@ Headings balance their line breaks, and paragraphs avoid a lone last word (`text
 ## Shape, spacing, elevation
 
 - Radius (Amendment 7.2-B, 5G part 3): **pills** (`rounded-full`) for buttons, tabs, the search box, badges, menu items and the top bar; icon-only buttons and initials are circles · inputs, selects and text areas keep `rounded-lg` 10px · choice cards (RadioCards) `rounded-xl` 12px · checkboxes `rounded-sm` 6px. Panels and dialogs move to 16px in part 5.
-- Controls: `h-control` 38px; `h-touch` 44px on phones (`max-sm:`), applied automatically by buttons and inputs. Both are set in **px**: the root text size is 14px, so the earlier rem values gave only 33px / 38.5px (fixed in 5G part 2).
+- **Exact sizes come from px tokens.** The root text size is 14px, so Tailwind's numbered sizes are 12.5% smaller than their usual px (`h-9` = 31.5px, `h-11` = 38.5px). Wherever a size is promised, use a token: `h-control` 38px (buttons, inputs) · `h-touch` / `size-touch` 44px (every tap target on phones, `max-sm:`; table rows) · `h-item` 36px (menu items, top-bar pills, tabs) · `h-segment` 32px (Segmented buttons) · `size-check` 20px (checkbox). The general spacing scale (`p-4` = 14px, gaps, widths) is the approved density and stays as it is. `e2e/tests/11-sizes.spec.js` measures these sizes on the style guide.
 - **Motion:** every state change (hover, focus, press) uses one quick, calm curve — 150 ms, `--ease-standard` — set once as Tailwind's default transition. `prefers-reduced-motion` turns it off.
 - **No shadows.** Tailwind's shadow utilities are removed. Separate things with 1px borders and surface tints. Dialog backdrop: `bg-scrim/50`. Dialogs rise in slightly (180 ms) and the backdrop fades in; both are instant with reduced motion.
 

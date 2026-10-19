@@ -69,7 +69,7 @@ export function TopBar({ onOpenPalette, onOpenMenu, menuOpen }) {
         <Link
           to="/"
           aria-label="OlivePulse home"
-          className="shrink-0 rounded-full p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="flex shrink-0 items-center rounded-full p-1 max-sm:min-h-touch focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <Brand />
         </Link>

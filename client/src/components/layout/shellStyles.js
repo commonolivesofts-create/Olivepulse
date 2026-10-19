@@ -13,7 +13,7 @@ export const pill = (active = false, open = false) => {
   if (active) state = 'bg-primary-soft text-primary';
   else if (open) state = 'bg-surface-alt text-ink';
   return (
-    'flex h-9 items-center gap-1.5 rounded-full px-3.5 font-medium whitespace-nowrap transition-colors ' +
+    'flex h-item items-center gap-1.5 rounded-full px-3.5 font-medium whitespace-nowrap transition-colors ' +
     `focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary ${state}`
   );
 };

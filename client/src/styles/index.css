@@ -121,6 +121,11 @@
      14px, so the earlier 2.375rem / 2.75rem were only 33px / 38.5px (found in Stage 5G part 2). */
   --spacing-control: 38px;
   --spacing-touch: 44px;
+  /* Other sizes that must be exact (Stage 5G size audit): Tailwind's numbered sizes follow the 14px root, so h-9 is
+     31.5px, not 36px. Use these wherever a size is promised in px. */
+  --spacing-item: 36px; /* Menu items, top-bar pills, tabs */
+  --spacing-segment: 32px; /* Buttons inside a Segmented switch (38px with its frame, like a control) */
+  --spacing-check: 20px; /* Checkbox box */
 
   /* Shadowless system: remove Tailwind's shadow utilities entirely */
   --shadow-*: initial;
