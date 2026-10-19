@@ -71,6 +71,8 @@ export function workerOnce(pretendNow) {
 export async function expectAccessible(page, name) {
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    // Off by default in axe 4.13 ("experimental"): a control's name must contain its visible text (WCAG 2.5.3, voice control).
+    .options({ rules: { 'label-content-name-mismatch': { enabled: true } } })
     .analyze();
   const serious = violations
     .filter((v) => ['serious', 'critical'].includes(v.impact))

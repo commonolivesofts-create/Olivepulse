@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { LoaderCircle, LogOut } from 'lucide-react';
 import { useAuth } from '../../features/auth/authContext.js';
 import { Avatar } from '../ui/Avatar.jsx';
+import { initialsOf } from '../../utils/initials.js';
 import { MenuLink, NavMenu } from './NavMenu.jsx';
 
 /** "Sign out" as a menu row (avatar menu and phone menu). Shows a spinner while signing out. */
@@ -42,7 +43,8 @@ export function AccountMenu({ items, activePath }) {
     <NavMenu
       align="right"
       panelClassName="w-64"
-      buttonLabel={`Account: ${me.employee.displayName}`}
+      // The name starts with the visible initials, so voice control ("click TP") works (WCAG 2.5.3).
+      buttonLabel={`${initialsOf(me.employee.displayName)}, account menu for ${me.employee.displayName}`}
       buttonClassName={(open) =>
         `flex size-control items-center justify-center rounded-full transition-colors hover:bg-surface-alt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
           onAccountPage || open ? 'outline-2 -outline-offset-1 outline-primary' : ''

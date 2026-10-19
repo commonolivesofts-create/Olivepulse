@@ -25,6 +25,8 @@ Reviewed 2026-10-17, aiming at **WCAG 2.2 AA** (spec 10.2, decision D-91): keybo
 | 7 | **Dialogs started on the Close button** (2.4.3): keyboard users had to Tab past × first. | Dialogs start in their first field (`Dialog`). |
 | 8 | **Focus was lost after closing a dialog** (2.4.3): it jumped to the top of the page, because the page removes the dialog. | The dialog gives focus back to the button that opened it — waiting a moment if that button is still "loading" (`Dialog`). |
 | 9 | **Grids could stretch on phones** (1.4.10 reflow): a wide item (long email, board) could widen a column beyond the screen. | All 23 responsive grids use `grid-cols-1` on phones, including the four detail pages from the 5D list. |
+| 10 | **The avatar button's name did not contain its visible text** (serious, WCAG 2.5.3 — found by the Stage 5G final check of every page in both themes): it shows the initials "TP" but was named "Account: Test Person 1", so "click TP" with voice control failed. | Named "TP, account menu for Test Person 1" (`AccountMenu`). The browser tests now switch on axe's `label-content-name-mismatch` rule, which axe 4.13 leaves off as "experimental", so this is checked on every page in CI. |
+| 11 | **The task board could not be scrolled with the keyboard** (serious, 2.1.1 — same check, phones): on narrow screens it scrolls sideways, but keyboard users could not reach it. | The board takes the focus (amber ring), so the arrow keys scroll it (`Board`). |
 
 ## Known limits — decided 2026-10-17
 

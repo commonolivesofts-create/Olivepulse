@@ -2,12 +2,17 @@ import { Badge } from './Badge.jsx';
 
 /**
  * Columns side by side (e.g. tasks by status). On narrow screens the board scrolls sideways inside itself,
- * never the page. Each column is a list that screen readers announce with its name and count.
+ * never the page. Each column is a list that screen readers announce with its name and count. The board can take
+ * the keyboard focus, so it can be scrolled with the arrow keys (WCAG 2.1.1).
  * @param {{ label: string, children: import('react').ReactNode }} props  `label` names the board.
  */
 export function Board({ label, children }) {
   return (
-    <section aria-label={label} className="overflow-x-auto pb-2">
+    <section
+      aria-label={label}
+      tabIndex={0}
+      className="overflow-x-auto rounded-2xl pb-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+    >
       <div className="flex min-w-max gap-3 lg:min-w-0">{children}</div>
     </section>
   );

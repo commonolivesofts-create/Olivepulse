@@ -1,4 +1,3 @@
-import { Suspense } from 'react';
 import { Navigate, createBrowserRouter } from 'react-router';
 import { lazyPage } from './lazyPage.js';
 import { AppShell } from '../components/layout/AppShell.jsx';
@@ -9,7 +8,6 @@ import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage.jsx';
 import { ResetPasswordPage } from '../features/auth/ResetPasswordPage.jsx';
 import { HomePage } from '../features/home/HomePage.jsx';
 import { NotFoundPage } from '../features/system/NotFoundPage.jsx';
-import { FullPageSpinner } from '../components/ui/Spinner.jsx';
 
 // Every other page is downloaded the first time it is opened (code splitting, D-87).
 const EmployeeListPage = lazyPage(() => import('../features/employees/EmployeeListPage.jsx'), 'EmployeeListPage');
@@ -72,11 +70,6 @@ const ActivityReportPage = lazyPage(() => import('../features/reports/WorkReport
 const ProjectProgressPage = lazyPage(() => import('../features/reports/WorkReportPages.jsx'), 'ProjectProgressPage');
 const TaskPerformancePage = lazyPage(() => import('../features/reports/WorkReportPages.jsx'), 'TaskPerformancePage');
 const TeamCapacityPage = lazyPage(() => import('../features/reports/WorkReportPages.jsx'), 'TeamCapacityPage');
-// TEMPORARY (Stage 5G step 1): preview of the new visual identity, removed at the end of 5G.
-const DesignPreviewPage = lazyPage(
-  () => import('../features/designPreview/DesignPreviewPage.jsx'),
-  'DesignPreviewPage',
-);
 const AuditLogPage = lazyPage(() => import('../features/audit/AuditLogPage.jsx'), 'AuditLogPage');
 const SessionsAdminPage = lazyPage(() => import('../features/admin/SessionsAdminPage.jsx'), 'SessionsAdminPage');
 
@@ -94,17 +87,6 @@ export const router = createBrowserRouter([
   {
     element: <RequireAuth />,
     children: [
-      // TEMPORARY (Stage 5G step 1): full-screen, outside the app layout, Admin only.
-      guarded('system.view_status', [
-        {
-          path: 'design-preview',
-          element: (
-            <Suspense fallback={<FullPageSpinner />}>
-              <DesignPreviewPage />
-            </Suspense>
-          ),
-        },
-      ]),
       {
         element: <AppShell />,
         children: [

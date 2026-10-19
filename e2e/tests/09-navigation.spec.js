@@ -86,6 +86,43 @@ test('Ctrl K lists only the pages the person may open', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Search' })).toBeFocused();
 });
 
+test('the command palette works with the arrow keys, and opens from the phone menu', async ({ page }) => {
+  await signIn(page, company().people.admin.email);
+  await welcome(page);
+  await page.keyboard.press('Control+k');
+  const search = page.getByRole('combobox', { name: 'Search pages' });
+  const highlighted = () => search.getAttribute('aria-activedescendant');
+  const options = page.getByRole('option');
+  const count = await options.count();
+  const first = await highlighted();
+  await expect(options.first()).toHaveAttribute('aria-selected', 'true');
+  // ↓ moves to the next option, ↑ back; ↑ on the first wraps to the last. The focus stays in the search box.
+  await page.keyboard.press('ArrowDown');
+  await expect(options.nth(1)).toHaveAttribute('aria-selected', 'true');
+  expect(await highlighted()).not.toBe(first);
+  await page.keyboard.press('ArrowUp');
+  expect(await highlighted()).toBe(first);
+  await page.keyboard.press('ArrowUp');
+  await expect(options.nth(count - 1)).toHaveAttribute('aria-selected', 'true');
+  await expect(search).toBeFocused();
+  // Enter opens the highlighted page.
+  await search.fill('profile');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/me\/profile$/);
+
+  // Phone: Menu → "Search pages" closes the menu and opens the palette with 44px options.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  await page.getByRole('dialog', { name: 'Menu' }).getByRole('button', { name: 'Search pages' }).click();
+  await expect(page.getByRole('dialog', { name: 'Menu' })).toHaveCount(0);
+  await expect(search).toBeFocused();
+  // The layout height (the on-screen box is briefly 98% while the palette rises in).
+  expect(await options.first().evaluate((option) => option.offsetHeight)).toBeGreaterThanOrEqual(44);
+  await search.fill('projects');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/projects$/);
+});
+
 test('on a phone the menu opens full screen, keeps the focus inside and closes with Escape', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await signIn(page, company().people.admin.email);
@@ -128,7 +165,7 @@ test('Skip to content, and Sign out from the avatar menu', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(page.locator('#main')).toBeFocused();
 
-  await page.getByRole('button', { name: /^Account:/ }).click();
+  await page.getByRole('button', { name: /account menu for/ }).click();
   await expect(page.getByRole('link', { name: 'Profile' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Two-step sign-in' })).toHaveCount(0); // Admins only
   await page.getByRole('button', { name: 'Sign out' }).click();

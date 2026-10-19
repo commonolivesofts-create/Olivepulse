@@ -1,12 +1,4 @@
-/** First letters of the first two words: "Ada Lovelace" → "AL". */
-function initialsOf(name) {
-  return String(name ?? '')
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? '')
-    .join('');
-}
+import { initialsOf } from '../../utils/initials.js';
 
 const SIZES = { sm: 'size-7 text-overline', md: 'size-8 text-caption' };
 
