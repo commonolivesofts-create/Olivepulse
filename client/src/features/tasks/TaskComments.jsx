@@ -66,7 +66,7 @@ export function TaskComments({ taskId, load, onChanged, className = '' }) {
       className={className}
     >
       {loading && !comments && <Spinner />}
-      {error && <p className="text-danger-text">{error.message}</p>}
+      {error && <Alert tone="error">{error.message}</Alert>}
       {actionError && (
         <Alert tone="error" className="mb-3">
           {actionError}

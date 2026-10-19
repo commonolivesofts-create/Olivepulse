@@ -1,4 +1,5 @@
 import { History } from 'lucide-react';
+import { Alert } from '../../components/ui/Alert.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Panel } from '../../components/ui/Panel.jsx';
 import { Spinner } from '../../components/ui/Spinner.jsx';
@@ -86,7 +87,7 @@ export function TaskActivity({ load, className = '' }) {
   return (
     <Panel title="Activity" icon={History} className={className}>
       {loading && !items && <Spinner />}
-      {error && <p className="text-danger-text">{error.message}</p>}
+      {error && <Alert tone="error">{error.message}</Alert>}
       {items?.length > 0 && (
         <ol className="divide-y divide-line">
           {items.map((item) => (

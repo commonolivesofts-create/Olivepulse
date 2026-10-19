@@ -10,6 +10,7 @@ import {
   Mail,
   UsersRound,
 } from 'lucide-react';
+import { Alert } from '../../components/ui/Alert.jsx';
 import { LinkButton } from '../../components/ui/LinkButton.jsx';
 import { ProgressBar } from '../../components/ui/ProgressBar.jsx';
 import { Panel } from '../../components/ui/Panel.jsx';
@@ -45,7 +46,7 @@ export function DashboardWidgets() {
   const { me } = useAuth();
   const { data, error, loading } = useApiData(loadDashboard);
   if (loading && !data) return <Spinner />;
-  if (error) return <p className="text-danger-text">Could not load the dashboard.</p>;
+  if (error) return <Alert tone="error">Could not load the dashboard.</Alert>;
   if (!data.setup) return null; // "Daily reporting is not set up" is shown by Today's update
   const seesOthers = me.role.dataScope !== 'SELF';
 

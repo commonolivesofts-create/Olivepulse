@@ -1,8 +1,8 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
-import { ShieldOff, ServerCrash } from 'lucide-react';
+import { RotateCw, ServerCrash, ShieldOff } from 'lucide-react';
 import { FullPageSpinner } from '../../components/ui/Spinner.jsx';
-import { ICON } from '../../components/ui/iconSizes.js';
 import { Button } from '../../components/ui/Button.jsx';
+import { StatusMessage } from '../../components/ui/StatusMessage.jsx';
 import { useAuth } from './authContext.js';
 
 /** Shows child routes only to signed-in users; others go to /login and come back afterwards. */
@@ -14,14 +14,19 @@ export function RequireAuth() {
 
   if (status === 'error') {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 px-4 text-center">
-        <ServerCrash size={ICON.hero} className="text-danger" aria-hidden="true" />
-        <h1 className="text-lg font-semibold text-ink">OlivePulse cannot reach its server</h1>
-        <p className="max-w-sm text-ink-muted">{error?.message} Check that the API is running, then try again.</p>
-        <Button variant="secondary" onClick={refresh}>
-          Try again
-        </Button>
-      </div>
+      <StatusMessage
+        as="main"
+        fullPage
+        icon={ServerCrash}
+        title="OlivePulse cannot reach its server"
+        action={
+          <Button variant="secondary" icon={RotateCw} onClick={refresh}>
+            Try again
+          </Button>
+        }
+      >
+        {error?.message} Check that the API is running, then try again.
+      </StatusMessage>
     );
   }
 
@@ -42,10 +47,8 @@ export function RequirePermission({ permission }) {
   if (hasPermission(permission)) return <Outlet />;
 
   return (
-    <div className="flex flex-col items-center gap-2 py-16 text-center">
-      <ShieldOff size={ICON.hero} className="text-ink-muted" aria-hidden="true" />
-      <h1 className="text-lg font-semibold text-ink">You don't have access to this page</h1>
-      <p className="text-ink-muted">Ask an administrator if you think you should.</p>
-    </div>
+    <StatusMessage icon={ShieldOff} title="You don't have access to this page">
+      Ask an administrator if you think you should.
+    </StatusMessage>
   );
 }

@@ -44,7 +44,7 @@ export function DailyUpdateWidget() {
   const { data, error, loading } = useApiData(loadDays);
 
   if (loading && !data) return <Spinner />;
-  if (error) return <p className="text-danger-text">Could not load your daily updates.</p>;
+  if (error) return <Alert tone="error">Could not load your daily updates.</Alert>;
 
   if (!data.setup) {
     return (

@@ -1,4 +1,5 @@
 import { FileClock } from 'lucide-react';
+import { Alert } from '../../components/ui/Alert.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { LinkButton } from '../../components/ui/LinkButton.jsx';
 import { Panel } from '../../components/ui/Panel.jsx';
@@ -33,7 +34,7 @@ export function RecordHistory({ load, fullHistoryTo, className = '' }) {
       }
     >
       {loading && !entries && <Spinner />}
-      {error && <p className="text-danger-text">{error.message}</p>}
+      {error && <Alert tone="error">{error.message}</Alert>}
       {entries?.length === 0 && <p className="text-ink-muted">No recorded changes yet.</p>}
       {entries?.length > 0 && (
         <ol className="divide-y divide-line">

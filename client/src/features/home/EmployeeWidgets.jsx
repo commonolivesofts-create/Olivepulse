@@ -1,4 +1,5 @@
 import { UserCheck, Users } from 'lucide-react';
+import { Alert } from '../../components/ui/Alert.jsx';
 import { Panel } from '../../components/ui/Panel.jsx';
 import { PersonList } from '../../components/ui/PersonList.jsx';
 import { StatGrid } from '../../components/ui/StatGrid.jsx';
@@ -17,7 +18,7 @@ export function EmployeeWidgets({ showCounts }) {
   const { data, error, loading } = useApiData(loadSummary);
 
   if (loading && !data) return <Spinner />;
-  if (error) return <p className="text-danger-text">Could not load employee information.</p>;
+  if (error) return <Alert tone="error">Could not load employee information.</Alert>;
 
   return (
     <>

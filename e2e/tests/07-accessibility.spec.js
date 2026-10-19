@@ -12,7 +12,7 @@ const THEMES = ['light', 'dark'];
 for (const theme of THEMES) {
   test(`signed-out pages (${theme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme });
-    for (const url of ['/login', '/forgot-password']) {
+    for (const url of ['/login', '/forgot-password', '/this-page-does-not-exist']) {
       await page.goto(url);
       await expectAccessible(page, `${url} (${theme})`);
     }
@@ -46,7 +46,8 @@ const PAGES = {
     '/me/two-step',
   ],
   manager: ['/', '/tasks/team', '/daily-updates/team/period', '/reports/daily-compliance'],
-  indirect: ['/', '/tasks/mine', '/daily-updates/history', '/me/profile', '/notifications'],
+  // The last one is the "no access" page: an Employee may not open the settings.
+  indirect: ['/', '/tasks/mine', '/daily-updates/history', '/me/profile', '/notifications', '/admin/settings'],
 };
 
 for (const theme of THEMES) {

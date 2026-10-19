@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { Link } from 'react-router';
 import { ListChecks, Newspaper } from 'lucide-react';
+import { Alert } from '../../components/ui/Alert.jsx';
 import { LinkButton } from '../../components/ui/LinkButton.jsx';
 import { Panel } from '../../components/ui/Panel.jsx';
 import { Spinner } from '../../components/ui/Spinner.jsx';
@@ -33,7 +34,7 @@ export function ProjectTaskSummary({ projectId, className = '' }) {
       }
     >
       {loading && !meta && <Spinner />}
-      {error && <p className="text-danger-text">{error.message}</p>}
+      {error && <Alert tone="error">{error.message}</Alert>}
       {s && (
         <StatGrid
           columns={3}
@@ -59,7 +60,7 @@ export function ProjectRecentUpdates({ projectId, className = '' }) {
   return (
     <Panel title="Recent updates" icon={Newspaper} className={className}>
       {loading && !updates && <Spinner />}
-      {error && <p className="text-danger-text">{error.message}</p>}
+      {error && <Alert tone="error">{error.message}</Alert>}
       {updates?.length === 0 && <p className="text-ink-muted">No status changes or comments yet.</p>}
       {updates?.length > 0 && (
         <ol className="divide-y divide-line">

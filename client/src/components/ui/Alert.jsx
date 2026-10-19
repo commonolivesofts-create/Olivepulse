@@ -19,7 +19,7 @@ const TONES = {
 export function Alert({ tone = 'info', title, children, className = '' }) {
   const { icon: Icon, box, title: titleClass, role } = TONES[tone];
   return (
-    <div role={role} className={`flex gap-2.5 rounded-lg border px-3 py-2.5 text-small ${box} ${className}`}>
+    <div role={role} className={`flex h-fit gap-2.5 rounded-xl border px-3.5 py-3 text-small ${box} ${className}`}>
       <Icon className={`mt-px shrink-0 ${titleClass}`} aria-hidden="true" />
       <div className="min-w-0">
         {title && <p className={`font-semibold ${titleClass}`}>{title}</p>}

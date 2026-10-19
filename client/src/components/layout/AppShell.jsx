@@ -68,7 +68,7 @@ export function AppShell() {
         className="mx-auto w-full max-w-6xl px-4 py-6 outline-none sm:px-6 sm:py-8"
       >
         {/* Pages are downloaded when first opened (D-87); the menu stays usable meanwhile. */}
-        <Suspense fallback={<Spinner />}>
+        <Suspense fallback={<Spinner className="justify-center py-16" />}>
           <Outlet />
         </Suspense>
       </main>

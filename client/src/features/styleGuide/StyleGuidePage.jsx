@@ -8,6 +8,7 @@ import {
   Component,
   Inbox,
   LayoutPanelTop,
+  LockKeyhole,
   Mail,
   Palette,
   Pencil,
@@ -26,6 +27,7 @@ import { Badge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Dialog } from '../../components/ui/Dialog.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
+import { Illustration } from '../../components/ui/Illustration.jsx';
 import { ICON } from '../../components/ui/iconSizes.js';
 import { LinkButton } from '../../components/ui/LinkButton.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
@@ -454,6 +456,14 @@ export function StyleGuidePage() {
             >
               Try a different search or filter.
             </EmptyState>
+            <div className="flex flex-col items-center gap-3 border-t border-line px-4 py-5 text-center">
+              <Illustration icon={LockKeyhole} className="w-48" />
+              <p className="max-w-sm text-small text-ink-muted">
+                <code>Illustration</code> — the line-and-node drawing of the empty states, the sign-in pages and the
+                page messages (<code>StatusMessage</code>: page not found, no access, server unreachable). Decorative:
+                the text next to it always says what it means.
+              </p>
+            </div>
           </Panel>
 
           <Panel title="People list, dialog and loading" icon={Component}>

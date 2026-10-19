@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { ListChecks, UsersRound } from 'lucide-react';
+import { Alert } from '../../components/ui/Alert.jsx';
 import { LinkButton } from '../../components/ui/LinkButton.jsx';
 import { Panel } from '../../components/ui/Panel.jsx';
 import { Spinner } from '../../components/ui/Spinner.jsx';
@@ -19,7 +20,7 @@ export function TaskWidgets() {
   const { data, error, loading } = useApiData(loadSummary);
 
   if (loading && !data) return <Spinner />;
-  if (error) return <p className="text-danger-text">Could not load task information.</p>;
+  if (error) return <Alert tone="error">Could not load task information.</Alert>;
   const { mine, team, nextDue } = data;
 
   return (
