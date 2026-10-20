@@ -1,0 +1,11 @@
+# Every night at 02:45 server time (Asia/Kolkata). Persistent: if the server was off at 02:45, the backup runs
+# soon after it starts again.
+[Unit]
+Description=OlivePulse daily database backup at 02:45
+
+[Timer]
+OnCalendar=*-*-* 02:45:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

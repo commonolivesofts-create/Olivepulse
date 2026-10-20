@@ -1,0 +1,15 @@
+# OlivePulse daily database backup (Stage 8). Started by olivepulse-backup.timer; install both into
+# /etc/systemd/system (see docs/deployment/runbook.md, "Backups"). Runs as root because backup.sh signs in to MySQL
+# through root's local socket; it only reads the olivepulse_prod database and only writes /opt/olivepulse/backups.
+[Unit]
+Description=OlivePulse daily database backup
+Documentation=file:///opt/olivepulse/current/docs/deployment/runbook.md
+After=mysql.service
+Requires=mysql.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/olivepulse/scripts/backup.sh daily
+# Gentle on the server while it runs.
+Nice=10
+IOSchedulingClass=idle
