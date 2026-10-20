@@ -147,7 +147,8 @@ systemctl daemon-reload && systemctl enable --now olivepulse-backup.timer
 | **Website** | `https://<domain>/api/v1/ready` (through Nginx and HTTPS) fails — 2 runs in a row | `nginx -t`, `systemctl status nginx` (shared with Helpdesk: only **reload**, never stop it) |
 | **Background worker** | No reminder round for 15 minutes, or a job failed in the last hour | `systemctl status olivepulse-worker`, `journalctl -u olivepulse-worker -n 50`; Admin → **System status** |
 | **Email** | The last 3 emails all failed, or real emails are off | Administration → **Email** → send a test email (often an expired app password) |
-| **Disk space** | The disk is 80% full or more | `df -h`, `du -sh /opt/olivepulse/* /var/log/* \| sort -h` |
+| **Room for backups** | Free space is less than **twice** the attached files plus the database, so the next nightly backups may not fit (D-111) | `du -sh /opt/olivepulse/shared/uploads /opt/olivepulse/backups`; remove old backups you have downloaded, or add disk space |
+| **Disk space** | The disk is 80% full or more, **or less than 10 GB is free** | `df -h`, `du -sh /opt/olivepulse/* /var/log/* \| sort -h` |
 | **HTTPS certificate** | Under 14 days left (renewal normally happens at 30) | `certbot renew --cert-name olivepulse --dry-run`, see why it fails |
 | **Database backup** | No backup newer than 26 hours | `journalctl -u olivepulse-backup -n 20`; [Backups](#backups) |
 

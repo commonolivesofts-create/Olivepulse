@@ -2,10 +2,17 @@ import { mkdtemp, rm, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { JobExecution, NotificationDelivery, Notification } from '../src/database/models/index.js';
+import {
+  JobExecution,
+  NotificationDelivery,
+  Notification,
+  Task,
+  TaskAttachment,
+} from '../src/database/models/index.js';
 import {
   MONITOR,
   checkBackup,
+  checkBackupRoom,
   checkCertificate,
   checkDisk,
   checkEmail,
@@ -128,14 +135,61 @@ describe('checks', () => {
     expect(await checkEmail()).toMatchObject({ ok: false, message: 'the last 3 emails could not be sent' });
   });
 
-  it('checkDisk: a problem from 80% full', async () => {
-    const disk = (usedPercent) => async () => ({
-      blocks: 1000,
-      bfree: 1000 - usedPercent * 10,
-      bavail: 1000 - usedPercent * 10,
+  it('checkDisk: a problem from 80% full, or under 10 GB free', async () => {
+    // A 96 GB disk in 4 KB blocks, like the VPS.
+    const total = (96 * 1024 ** 3) / 4096;
+    const disk = (usedPercent) => async () => {
+      const free = Math.round(total * (1 - usedPercent / 100));
+      return { blocks: total, bfree: free, bavail: free, bsize: 4096 };
+    };
+    expect(await checkDisk('/', { readStats: disk(42) })).toMatchObject({
+      ok: true,
+      message: '42% used, 55.7 GB free',
     });
-    expect(await checkDisk('/', { readStats: disk(42) })).toMatchObject({ ok: true, message: '42% used' });
-    expect(await checkDisk('/', { readStats: disk(85) })).toMatchObject({ ok: false, message: '85% full' });
+    expect(await checkDisk('/', { readStats: disk(85) })).toMatchObject({
+      ok: false,
+      message: '85% full, 14.4 GB free',
+    });
+    const small = async () => ({ blocks: 2621440, bfree: 1835008, bavail: 1835008, bsize: 4096 }); // 10 GB disk, 7 free
+    expect(await checkDisk('/', { readStats: small })).toMatchObject({
+      ok: false,
+      message: 'only 7.0 GB free (30% used)',
+    });
+  });
+
+  it('checkBackupRoom: free space must stay twice the attached files and the database', async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), 'olivepulse-room-'));
+    try {
+      await writeFile(path.join(dir, 'olivepulse_prod-20261020-024500-daily.sql.gz'), Buffer.alloc(1000));
+      const admin = await createPerson({ role: 'ADMIN' });
+      const task = await Task.create({
+        taskNo: 'TSK-ROOM',
+        title: 'A task',
+        creatorUserId: admin.user.id,
+        assigneeEmployeeId: admin.employee.id,
+      });
+      const file = (byteSize, deletedAt = null) =>
+        TaskAttachment.create({
+          taskId: task.id,
+          uploadedByUserId: admin.user.id,
+          storageKey: `${'a'.repeat(31)}${byteSize % 10}`,
+          originalName: 'x.pdf',
+          mimeType: 'application/pdf',
+          byteSize,
+          checksum: 'f'.repeat(64),
+          deletedAt,
+        });
+      await file(2 * 1024 ** 3); // 2 GB of files
+      await file(5, new Date(Date.now() - 40 * 24 * 3600000)); // removed long ago: no longer on disk
+      const free = (bytes) => async () => ({ blocks: 1, bfree: 1, bavail: bytes / 4096, bsize: 4096 });
+      expect((await checkBackupRoom(dir, { readStats: free(10 * 1024 ** 3) })).ok).toBe(true);
+      expect(await checkBackupRoom(dir, { readStats: free(3 * 1024 ** 3) })).toMatchObject({
+        ok: false,
+        message: '3.0 GB free, but each backup needs about 2.0 GB (files and database)',
+      });
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 
   it('checkCertificate: a problem under 14 days left or when it cannot be read', async () => {

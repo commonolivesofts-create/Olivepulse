@@ -3,7 +3,7 @@ import path from 'node:path';
 import tls from 'node:tls';
 import { Op } from 'sequelize';
 import { env } from '../config/env.js';
-import { Employee, JobExecution, Role, User } from '../database/models/index.js';
+import { DailyReportAttachment, Employee, JobExecution, Role, TaskAttachment, User } from '../database/models/index.js';
 import { emailLooksBroken } from '../jobs/emailSender.js';
 import { currentTransport, sendMail } from './mail/mail.service.js';
 import { serverAlertEmail } from './mail/templates.js';
@@ -20,6 +20,8 @@ import { serverAlertEmail } from './mail/templates.js';
  */
 export const MONITOR = Object.freeze({
   diskWarnPercent: 80,
+  diskMinFreeBytes: 10 * 1024 ** 3, // 10 GB, whatever the percentage
+  backupRoomFactor: 2, // free space must stay at least twice the files + database (D-111)
   certificateWarnDays: 14,
   backupMaxAgeHours: 26,
   workerSilentMinutes: 15,
@@ -69,13 +71,52 @@ export async function checkEmail() {
 }
 
 /** Disk use of the file system that holds `dir`, like `df`. */
+const GB = 1024 ** 3;
+const gb = (bytes) => `${(bytes / GB).toFixed(1)} GB`;
+
+/** Free bytes for normal users on the file system that holds `dir`. */
+const freeBytes = (stats) => stats.bavail * stats.bsize;
+
+/** Disk use of the file system that holds `dir`, like `df`: a problem from 80% full or under 10 GB free. */
 export async function checkDisk(dir = '/', { readStats = statfs } = {}) {
   const label = 'Disk space';
   const s = await readStats(dir);
   const used = s.blocks - s.bfree;
   const percent = Math.round((used / (used + s.bavail)) * 100);
-  if (percent >= MONITOR.diskWarnPercent) return problem('disk', label, `${percent}% full`);
-  return ok('disk', label, `${percent}% used`);
+  const free = freeBytes(s);
+  if (percent >= MONITOR.diskWarnPercent) return problem('disk', label, `${percent}% full, ${gb(free)} free`);
+  if (free < MONITOR.diskMinFreeBytes) return problem('disk', label, `only ${gb(free)} free (${percent}% used)`);
+  return ok('disk', label, `${percent}% used, ${gb(free)} free`);
+}
+
+/**
+ * Room for the next backups (D-111): each nightly backup copies the attached files and the database, so free space
+ * must stay at least twice their size. The files' size comes from the database (files removed less than 30 days ago
+ * are still on disk), the database's from its newest backup.
+ */
+export async function checkBackupRoom(backupDir, { readStats = statfs } = {}) {
+  const label = 'Room for backups';
+  const since = new Date(Date.now() - 30 * 24 * 3600000);
+  const onDisk = { [Op.or]: [{ deletedAt: null }, { deletedAt: { [Op.gte]: since } }] };
+  const [taskBytes, reportBytes, s] = await Promise.all([
+    TaskAttachment.sum('byteSize', { where: onDisk }),
+    DailyReportAttachment.sum('byteSize', { where: onDisk }),
+    readStats(backupDir),
+  ]);
+  const names = (await readdir(backupDir)).filter((n) => /^olivepulse_prod-.*\.sql\.gz$/.test(n));
+  const sizes = await Promise.all(names.map(async (n) => stat(path.join(backupDir, n))));
+  const newest = sizes.sort((a, b) => b.mtimeMs - a.mtimeMs)[0]?.size ?? 0;
+  const perBackup = Number(taskBytes ?? 0) + Number(reportBytes ?? 0) + newest;
+  const need = perBackup * MONITOR.backupRoomFactor;
+  const free = freeBytes(s);
+  if (free < need) {
+    return problem(
+      'backupRoom',
+      label,
+      `${gb(free)} free, but each backup needs about ${gb(perBackup)} (files and database)`,
+    );
+  }
+  return ok('backupRoom', label, `each backup about ${gb(perBackup)}, ${gb(free)} free`);
 }
 
 /** When the HTTPS certificate of `host` ends. */
@@ -127,6 +168,7 @@ export async function runChecks({ backupDir, now = new Date() } = {}) {
     ['disk', 'Disk space', () => checkDisk('/')],
     ...(site ? [['certificate', 'HTTPS certificate', () => checkCertificate(new URL(site).hostname, { now })]] : []),
     ...(backupDir ? [['backup', 'Database backup', () => checkBackup(backupDir, { now })]] : []),
+    ...(backupDir ? [['backupRoom', 'Room for backups', () => checkBackupRoom(backupDir)]] : []),
   ];
   return Promise.all(
     checks.map(async ([key, label, run]) => {
