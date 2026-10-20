@@ -83,8 +83,20 @@ if ! ready; then
 fi
 log "OK: $(curl -fsS http://127.0.0.1:4000/api/v1/ready)"
 
-# 7. The scripts of this version, and tidying up
+# 7. The scripts and timers of this version (only OlivePulse's own olivepulse-* units), and tidying up
 install -m 755 "$REL"/deploy/*.sh $H/scripts/
+UNITS_CHANGED=0
+for unit in "$REL"/deploy/systemd/olivepulse-*.service "$REL"/deploy/systemd/olivepulse-*.timer; do
+  [ -f "$unit" ] || continue
+  cmp -s "$unit" "/etc/systemd/system/$(basename "$unit")" && continue
+  install -m 644 "$unit" /etc/systemd/system/
+  UNITS_CHANGED=1
+  log "installed $(basename "$unit")"
+done
+[ "$UNITS_CHANGED" = 0 ] || systemctl daemon-reload
+for timer in "$REL"/deploy/systemd/olivepulse-*.timer; do
+  if [ -f "$timer" ]; then systemctl enable --quiet --now "$(basename "$timer")"; fi
+done
 ls -1dt $H/releases/*/ | tail -n +6 | while read -r old; do
   [ "$(readlink -f "$old")" = "$(readlink -f $H/current)" ] || { rm -rf "$old"; log "removed old version $(basename "$old")"; }
 done

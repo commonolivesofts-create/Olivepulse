@@ -3,7 +3,7 @@
 How to look after OlivePulse on the production server (`72.61.171.56`, Ubuntu 24.04). Everything here is run as
 `root` over SSH (`ssh root@72.61.171.56`) unless it says *PowerShell on your computer*.
 
-> **Status:** Stage 8 wrote **Backups**, Stage 9 **Monitoring** and **Server sign-in (SSH)**. Starting, stopping,
+> **Status:** Stage 8 wrote **Backups**, Stage 9 **Monitoring**, **Server sign-in (SSH)** and **Update from GitHub**. Starting, stopping,
 > updating, rolling back, changing the domain and emergency sign-in help are added in Stage 10.
 
 Only OlivePulse is touched by these commands: its folder `/opt/olivepulse`, its database `olivepulse_prod`, and its
@@ -192,3 +192,47 @@ Since 2026-10-20 the server accepts **keys only** — no SSH passwords (set in
 - **Undo keys-only** (allow passwords again): `rm /etc/ssh/sshd_config.d/10-olivepulse-hardening.conf && systemctl reload ssh`.
 - **After any change** to the SSH settings: `sshd -t` first (it must print nothing), then `systemctl reload ssh`, and
   test in a **new** window while the old one stays open.
+
+## Update from GitHub (the "Deploy to VPS" button)
+
+Push your changes to GitHub as usual, wait until **CI** is green for that push, then:
+
+1. GitHub → the **Olivepulse** repository → **Actions** → **Deploy to VPS** (left) → **Run workflow**.
+2. Leave **ref** as `main` (or type a tag or commit id), tick **with_tests** if you want the server tests run on the
+   server first, and click the green **Run workflow** button.
+3. Open the run and watch the log. It ends with `done: <version> is live.` — or with an error, in which case the old
+   version keeps running.
+
+What it does:
+
+- **Checks that CI passed** for that exact commit and stops if not (`skip_ci_check` is for emergencies only).
+- Signs in to the server with the `VPS_DEPLOY_KEY` secret and runs **`deploy.sh` for that commit**: a backup first,
+  migrations, the switch, a restart (about 2 seconds without OlivePulse), the health check, and an automatic switch
+  back if the new version does not answer. It also installs the OlivePulse timers in `deploy/systemd/`.
+- Only one deploy runs at a time. Helpdesk is not touched.
+
+**Why the key is safe:** in `/root/.ssh/authorized_keys` its line starts with
+`command="/opt/olivepulse/scripts/ci-deploy.sh",restrict`. Whatever a connection with that key asks for, the server
+only runs `ci-deploy.sh`, which accepts nothing but `deploy <full commit id> [--with-tests]` — no shell, no files, no
+forwarding. The workflow also checks the server's host key, so it never talks to a server pretending to be yours.
+
+> **Anyone who can push to `main` and run workflows can now change what runs on the server** (risk R-26). Keep
+> two-step sign-in on for every GitHub account with write access to the repository.
+
+### Set up once (or replace the key)
+
+1. On your computer (PowerShell) make a key **without a passphrase** (GitHub must use it unattended):
+   `ssh-keygen -t ed25519 -N '""' -C olivepulse-github-actions -f $HOME\.ssh\olivepulse_github_deploy`
+2. On the server, add its **public** half, locked to the deploy script, to the end of `/root/.ssh/authorized_keys`:
+   `command="/opt/olivepulse/scripts/ci-deploy.sh",restrict ` followed by the content of
+   `olivepulse_github_deploy.pub`.
+3. GitHub → repository → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**: name
+   `VPS_DEPLOY_KEY`, value = the whole **private** file (in PowerShell:
+   `Get-Content $HOME\.ssh\olivepulse_github_deploy -Raw | Set-Clipboard`, then paste). Then delete the private file
+   from your computer: `Remove-Item $HOME\.ssh\olivepulse_github_deploy` — only GitHub needs it.
+
+**Stop GitHub deploys at once:** delete that line from `/root/.ssh/authorized_keys` on the server (and the secret on
+GitHub). **If the server's address or host key changes:** update `VPS_HOST` and `VPS_HOST_KEY` at the top of
+`.github/workflows/deploy.yml` (`ssh-keyscan -t ed25519 <address>`).
+
+You can still update by hand on the server: `/opt/olivepulse/scripts/deploy.sh` (see the top of that script).

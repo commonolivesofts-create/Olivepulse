@@ -1,0 +1,93 @@
+# OlivePulse deploy (Stage 5E): only when started by hand (Actions → Deploy to VPS → Run workflow).
+# It puts a commit that is already on GitHub live on the VPS by running deploy.sh there (backup, migrations,
+# switch, restart, health check, automatic switch back if the new version does not answer).
+#  - By default it first checks that CI passed for that commit, and stops if not.
+#  - It signs in with the VPS_DEPLOY_KEY secret. On the server that key can only run
+#    /opt/olivepulse/scripts/ci-deploy.sh ("deploy <commit id>"), nothing else.
+#  - The server is identified by its host key below, so the key is never sent to a server pretending to be it.
+# Setup and use: docs/deployment/runbook.md, "Update from GitHub".
+name: Deploy to VPS
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Branch, tag or commit to deploy'
+        default: main
+        required: true
+      with_tests:
+        description: 'Also run the server tests on the server (olivepulse_test) before switching'
+        type: boolean
+        default: false
+      skip_ci_check:
+        description: 'Deploy even if CI has not passed for this commit (emergencies only)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+# One deploy at a time; a second one waits instead of cancelling a deploy halfway.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  VPS_HOST: 72.61.171.56
+  # The server's SSH host key (ssh-keyscan; fingerprint SHA256:qZz2IW4/pjRwmRofMNS3hfL/kxXgrB6+mTGobuX+vog).
+  VPS_HOST_KEY: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHGpb94jUssZPjYPUe1VpiLFPe9sntRgHPSC8/49uuGA
+
+jobs:
+  deploy:
+    name: Deploy to VPS
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+
+    steps:
+      - name: Find the commit
+        id: commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ inputs.ref }}
+        run: |
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/$REF" --jq .sha)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "Deploying $REF = $sha: $(gh api "repos/$GITHUB_REPOSITORY/commits/$sha" --jq '.commit.message | split("\n")[0]')"
+
+      - name: Check that CI passed for this commit
+        if: ${{ !inputs.skip_ci_check }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.commit.outputs.sha }}
+        run: |
+          results=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$SHA" \
+            --jq '[.workflow_runs[] | .conclusion // "running"] | join(" ")')
+          echo "CI results for this commit: ${results:-none}"
+          case " $results " in
+            *" success "*) echo "CI passed." ;;
+            *" running "*) echo "::error::CI is still running for this commit. Wait until it is green, then run this again."; exit 1 ;;
+            "  ") echo "::error::CI has not run for this commit."; exit 1 ;;
+            *) echo "::error::CI did not pass for this commit. Fix it first (or tick 'skip_ci_check' in an emergency)."; exit 1 ;;
+          esac
+
+      - name: Deploy on the server
+        env:
+          DEPLOY_KEY: ${{ secrets.VPS_DEPLOY_KEY }}
+          SHA: ${{ steps.commit.outputs.sha }}
+          WITH_TESTS: ${{ inputs.with_tests }}
+        run: |
+          if [ -z "$DEPLOY_KEY" ]; then echo "::error::The VPS_DEPLOY_KEY secret is missing (see the runbook)."; exit 1; fi
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          echo "$VPS_HOST $VPS_HOST_KEY" > ~/.ssh/known_hosts
+          options=""
+          [ "$WITH_TESTS" = true ] && options="--with-tests"
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes \
+            -o ServerAliveInterval=30 "root@$VPS_HOST" "deploy $SHA $options"
+
+      - name: Remove the key from the runner
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
