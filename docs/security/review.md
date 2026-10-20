@@ -66,9 +66,11 @@ Automated checks added in this review: `tests/security.routes.test.js` (route wa
 | Audit of sign-in and sensitive actions | ✅ | Sign-ins (success, failure with reason), password and role changes, permission matrix, two-step sign-in, settings, recalculations, report downloads — append-only `audit_logs`. |
 | Trusted proxy and client IP | ✅ / ⏭ | `TRUST_PROXY` setting (0 by default); set to 1 behind the production reverse proxy in 5E so rate limits see real addresses. |
 | Logging with request correlation | ✅ | Every request has a request id, returned in error answers and written in the audit log. |
-| Encryption in transit | ⏭ 5E | HTTPS on the server. |
+| Encryption in transit | ✅ done (5E) | HTTPS with Let's Encrypt (renewed automatically), HTTP redirected, HSTS; the API listens on 127.0.0.1 only behind Nginx. |
+| Server sign-in (SSH) | ✅ done (5E, 2026-10-20) | Keys only: password login is off (`/etc/ssh/sshd_config.d/10-olivepulse-hardening.conf`). Root may still sign in, with a key, because another operator needs it (owner's decision). fail2ban blocks an address for 1 hour after 3 failures; the firewall allows only 22, 80 and 443; automatic security updates on. The provider's web console (root password) is the fallback ([runbook → Server sign-in](../deployment/runbook.md#server-sign-in-ssh)). |
+| Monitoring and alerts | ✅ done (5E) | Every 5 minutes: API, website, worker, email, disk, certificate, backups; Admins are emailed when something is wrong ([runbook → Monitoring](../deployment/runbook.md#monitoring)). Limits: risk R-25. |
 | Retention policy | ✅ done (5D-3) | The worker's daily housekeeping removes ended sessions and used links after 30 days and read notifications after 12 months; the audit log is never deleted ([worker guide](../deployment/worker.md), `tests/retention.test.js`). |
-| Secure backups and restore drills | ⏭ 5E | Backup and a tested restore on the production server. |
+| Secure backups and restore drills | ✅ done (5E) | Nightly backup kept 14 days, readable by the app user only; a restore test passed on 2026-10-20 ([runbook → Backups](../deployment/runbook.md#backups)). Off-server copies are manual (risk R-24). |
 | Dependencies | 🔧 | `npm audit` now runs in both CI jobs and fails on high or critical problems in shipped packages. Today: **0 vulnerabilities** in server and client. |
 
 ## Abuse and resilience

@@ -1,0 +1,29 @@
+# OlivePulse server monitor (Stage 9). Started every 5 minutes by olivepulse-monitor.timer; install both into
+# /etc/systemd/system (see docs/deployment/runbook.md, "Monitoring"). Checks the API, the website, the worker,
+# email, disk space, the HTTPS certificate and the backups, and emails the Admins when something is wrong.
+[Unit]
+Description=OlivePulse server monitor
+Documentation=file:///opt/olivepulse/current/docs/deployment/runbook.md
+
+[Service]
+Type=oneshot
+User=olivepulse
+Group=olivepulse
+WorkingDirectory=/opt/olivepulse/current/server
+Environment=NODE_ENV=production
+ExecStart=/opt/olivepulse/node/bin/node src/scripts/monitor.js --backups /opt/olivepulse/backups
+# What was already reported: /var/lib/olivepulse-monitor/state.json
+StateDirectory=olivepulse-monitor
+TimeoutStartSec=120
+Nice=10
+# Protections: own files only, nothing else on the server (as the API and the worker).
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/opt/olivepulse/releases
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes

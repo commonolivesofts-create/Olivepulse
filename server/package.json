@@ -23,6 +23,7 @@
     "db:seed:undo": "sequelize-cli db:seed:undo:all",
     "admin:create": "node src/scripts/create-admin.js",
     "mfa:reset": "node src/scripts/mfa-reset.js",
+    "monitor": "node src/scripts/monitor.js",
     "worker": "node src/worker.js",
     "worker:dev": "node --watch src/worker.js",
     "worker:once": "node src/worker.js --once",

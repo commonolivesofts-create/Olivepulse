@@ -1,0 +1,10 @@
+# Every 5 minutes (at :02, :07, :12 …, between the worker's 5-minute rounds).
+[Unit]
+Description=OlivePulse server monitor every 5 minutes
+
+[Timer]
+OnCalendar=*:02/5
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

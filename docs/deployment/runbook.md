@@ -3,12 +3,12 @@
 How to look after OlivePulse on the production server (`72.61.171.56`, Ubuntu 24.04). Everything here is run as
 `root` over SSH (`ssh root@72.61.171.56`) unless it says *PowerShell on your computer*.
 
-> **Status:** Stage 8 wrote the **Backups** section. Starting, stopping, updating, rolling back, changing the domain,
-> emergency sign-in help and monitoring are added in Stage 10.
+> **Status:** Stage 8 wrote **Backups**, Stage 9 **Monitoring** and **Server sign-in (SSH)**. Starting, stopping,
+> updating, rolling back, changing the domain and emergency sign-in help are added in Stage 10.
 
 Only OlivePulse is touched by these commands: its folder `/opt/olivepulse`, its database `olivepulse_prod`, and its
-services `olivepulse-api`, `olivepulse-worker` and `olivepulse-backup`. The Helpdesk system on the same server is
-independent — never stop, restart or change it from here.
+services `olivepulse-api`, `olivepulse-worker`, `olivepulse-backup` and `olivepulse-monitor`. The Helpdesk system on
+the same server is independent — never stop, restart or change it from here.
 
 ## Backups
 
@@ -121,3 +121,74 @@ the timer files are copied once by hand:
 install -m 644 /opt/olivepulse/current/deploy/systemd/olivepulse-backup.{service,timer} /etc/systemd/system/
 systemctl daemon-reload && systemctl enable --now olivepulse-backup.timer
 ```
+
+## Monitoring
+
+### What is checked, and when you get an email
+
+`olivepulse-monitor.timer` runs `npm run monitor` every 5 minutes (at :02, :07, :12 …). Each run checks:
+
+| Check | A problem when | What to do |
+|---|---|---|
+| **API** | `http://127.0.0.1:4000/api/v1/ready` does not answer "ready" — **2 runs in a row** (10 minutes), so a restart during an update is not reported | `systemctl status olivepulse-api`, `journalctl -u olivepulse-api -n 50`; often the database (next line) |
+| **Website** | `https://<domain>/api/v1/ready` (through Nginx and HTTPS) fails — 2 runs in a row | `nginx -t`, `systemctl status nginx` (shared with Helpdesk: only **reload**, never stop it) |
+| **Background worker** | No reminder round for 15 minutes, or a job failed in the last hour | `systemctl status olivepulse-worker`, `journalctl -u olivepulse-worker -n 50`; Admin → **System status** |
+| **Email** | The last 3 emails all failed, or real emails are off | Administration → **Email** → send a test email (often an expired app password) |
+| **Disk space** | The disk is 80% full or more | `df -h`, `du -sh /opt/olivepulse/* /var/log/* \| sort -h` |
+| **HTTPS certificate** | Under 14 days left (renewal normally happens at 30) | `certbot renew --cert-name olivepulse --dry-run`, see why it fails |
+| **Database backup** | No backup newer than 26 hours | `journalctl -u olivepulse-backup -n 20`; [Backups](#backups) |
+
+The email goes to **every active Admin**, one email each, through the app's own email settings (Administration →
+Email). You get one when a problem starts, a reminder every 6 hours while it lasts, and one "working again" email when
+it is fixed. The subject is `OlivePulse server alert` or `OlivePulse server: working again`.
+
+> **What it cannot tell you** (risk R-25): if the whole server is down, nothing runs; if the database is down or email
+> is broken, the email cannot be sent — the problem is then only in the log below. That is why the go-live checklist
+> recommends a free outside uptime check.
+
+### Look at it yourself
+
+```bash
+systemctl list-timers olivepulse-monitor.timer               # when it runs next
+journalctl -u olivepulse-monitor -n 30 --no-pager            # the last results (OK / PROBLEM lines)
+cd /opt/olivepulse/current/server && sudo -u olivepulse /opt/olivepulse/node/bin/node src/scripts/monitor.js --backups /opt/olivepulse/backups --state /tmp/monitor-check.json
+```
+
+The last command runs every check now and prints the results (with its own state file, so the timer's memory of
+what was reported is not changed). Add `--test-email` to also send a test alert to every Admin.
+
+### Logs and log rotation
+
+Nothing to set up — and nothing that would change Helpdesk:
+
+- The API, worker, backup and monitor write to the system log (`journalctl -u olivepulse-…`). The server's log is
+  already capped at **1 GB and 7 days** (`/etc/systemd/journald.conf`, shared by everything on the server —
+  leave it as it is).
+- Nginx writes OlivePulse's visits to `/var/log/nginx/olivepulse.access.log` and errors to `olivepulse.error.log`. The
+  standard Nginx rotation (`/etc/logrotate.d/nginx`) already rotates every `*.log` there daily and keeps 14 days.
+
+### Install or reinstall the timer
+
+```bash
+install -m 644 /opt/olivepulse/current/deploy/systemd/olivepulse-monitor.{service,timer} /etc/systemd/system/
+systemctl daemon-reload && systemctl enable --now olivepulse-monitor.timer
+```
+
+To pause it (for example during long maintenance): `systemctl stop olivepulse-monitor.timer`; start it again with
+`systemctl start olivepulse-monitor.timer`.
+
+## Server sign-in (SSH)
+
+Since 2026-10-20 the server accepts **keys only** — no SSH passwords (set in
+`/etc/ssh/sshd_config.d/10-olivepulse-hardening.conf`). `root` may still sign in, with a key.
+
+- **If SSH does not let you in:** use the provider's **web console** in its control panel; it signs in with root's
+  password and does not use SSH.
+- **Add a key for another person** (for example the other operator): they create a key on their computer
+  (`ssh-keygen -t ed25519` in PowerShell) and send you the **`.pub`** file only — never the other file. Add its one
+  line to the end of `/root/.ssh/authorized_keys` (or `/home/<user>/.ssh/authorized_keys`), then they test with
+  `ssh root@72.61.171.56 "whoami"`.
+- **Remove a key:** delete its line from that file.
+- **Undo keys-only** (allow passwords again): `rm /etc/ssh/sshd_config.d/10-olivepulse-hardening.conf && systemctl reload ssh`.
+- **After any change** to the SSH settings: `sshd -t` first (it must print nothing), then `systemctl reload ssh`, and
+  test in a **new** window while the old one stays open.

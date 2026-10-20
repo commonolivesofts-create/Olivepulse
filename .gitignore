@@ -9,6 +9,9 @@ node_modules/
 # Development emails written by the API (contain activation/reset links)
 server/.mail/
 
+# Server monitor state when run outside systemd (npm run monitor)
+server/.monitor/
+
 # Test coverage reports
 coverage/
 

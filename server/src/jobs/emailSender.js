@@ -148,11 +148,8 @@ export async function sendPendingEmails({ now = new Date(), send = sendMail } = 
 const ALERT_EVERY_MINUTES = 6 * 60;
 const ALERT_AFTER_FAILURES = 3;
 
-/**
- * Tells every active Admin in the app — not by email, which is what is broken — when the last 3 email attempts
- * all failed (NOT-003). At most once every 6 hours per Admin.
- */
-export async function alertAdminsIfEmailFailing({ now = new Date() } = {}) {
+/** True when the last 3 email attempts all failed. Also used by the server monitor (npm run monitor). */
+export async function emailLooksBroken() {
   const latest = await NotificationDelivery.findAll({
     where: { status: { [Op.in]: ['SENT', 'FAILED', 'GAVE_UP'] } },
     order: [
@@ -163,7 +160,15 @@ export async function alertAdminsIfEmailFailing({ now = new Date() } = {}) {
     attributes: ['status'],
   });
   const failed = latest.filter((d) => d.status !== 'SENT').length;
-  if (latest.length < ALERT_AFTER_FAILURES || failed < ALERT_AFTER_FAILURES) return 0;
+  return latest.length >= ALERT_AFTER_FAILURES && failed >= ALERT_AFTER_FAILURES;
+}
+
+/**
+ * Tells every active Admin in the app — not by email, which is what is broken — when the last 3 email attempts
+ * all failed (NOT-003). At most once every 6 hours per Admin.
+ */
+export async function alertAdminsIfEmailFailing({ now = new Date() } = {}) {
+  if (!(await emailLooksBroken())) return 0;
 
   const admins = await User.findAll({
     where: { status: 'ACTIVE' },

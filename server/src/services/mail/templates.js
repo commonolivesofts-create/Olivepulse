@@ -81,6 +81,33 @@ const MFA_CHANGES = {
   },
 };
 
+/**
+ * Server monitor alert (Stage 5E, npm run monitor) to an Admin: what is wrong now and what is fixed again.
+ * @param {{ firstName: string, problems: string[], recovered: string[], url: string }} options
+ */
+export function serverAlertEmail({ firstName, problems, recovered, url }) {
+  const paragraphs = [`Hello ${firstName},`];
+  if (problems.length > 0) {
+    paragraphs.push('The OlivePulse server check found a problem:', ...problems.map((p) => `• ${p}`));
+  } else {
+    paragraphs.push('Everything the OlivePulse server check looks at is working again.');
+  }
+  if (recovered.length > 0) paragraphs.push('Working again:', ...recovered.map((p) => `• ${p}`));
+  paragraphs.push('The server runbook (docs/deployment/runbook.md, "Monitoring") says what to do for each problem.');
+  const footer = 'This email comes from the check that runs on the server every 5 minutes.';
+  return {
+    subject: problems.length > 0 ? 'OlivePulse server alert' : 'OlivePulse server: working again',
+    text: `${paragraphs.join('\n\n')}\n\n${url}\n\n${footer}\n`,
+    html: layout({
+      heading: problems.length > 0 ? 'Server alert' : 'Working again',
+      paragraphs,
+      buttonLabel: 'Open System status',
+      url,
+      footer,
+    }),
+  };
+}
+
 /** Security notice when two-step sign-in changes (5D-1). No codes or secrets are ever in the email. */
 export function mfaChangedEmail({ firstName, change, url }) {
   const { heading, text } = MFA_CHANGES[change];
