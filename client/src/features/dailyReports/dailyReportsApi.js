@@ -1,4 +1,4 @@
-import { apiRequest } from '../../services/apiClient.js';
+import { apiRequest, apiUrl } from '../../services/apiClient.js';
 import { reauthHeader } from '../auth/reauthStore.js';
 
 const toQuery = (params) => {
@@ -17,6 +17,16 @@ export const saveMyDay = (date, body) => apiRequest(`/daily-reports/days/${date}
 export const submitMyDay = (date, body) => apiRequest(`/daily-reports/days/${date}/submit`, { method: 'POST', body });
 export const fetchReport = (id, signal) => apiRequest(`/daily-reports/${id}`, { signal });
 export const fetchReportTaskOptions = (signal) => apiRequest('/daily-reports/task-options', { signal });
+
+// Attachments (D-103): added to your own report of a date, opened and removed by report id.
+export function uploadReportFile(date, file) {
+  const form = new FormData();
+  form.append('file', file);
+  return apiRequest(`/daily-reports/days/${date}/attachments`, { method: 'POST', body: form });
+}
+export const removeReportFile = (reportId, fileId, reason) =>
+  apiRequest(`/daily-reports/${reportId}/attachments/${fileId}`, { method: 'DELETE', body: reason ? { reason } : {} });
+export const reportFileUrl = (reportId, fileId) => apiUrl(`/daily-reports/${reportId}/attachments/${fileId}/download`);
 
 // Excused days
 export const listExceptions = (params, signal) => apiRequest(`/daily-reports/exceptions${toQuery(params)}`, { signal });

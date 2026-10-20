@@ -26,6 +26,8 @@ export const PASSWORD = 'Correct-Horse-Battery-42';
 
 // Tables holding test data. Reference data from the seeders (roles, permissions, settings) is kept.
 const DATA_TABLES = [
+  'task_attachments',
+  'daily_report_attachments',
   'notification_deliveries',
   'notification_preferences',
   'user_mfa',

@@ -27,6 +27,7 @@ import {
   NotificationPreference,
   initNotificationModels,
 } from './notifications.js';
+import { TaskAttachment, DailyReportAttachment, initAttachmentModels } from './attachments.js';
 
 initEmployee(sequelize);
 initUser(sequelize);
@@ -37,6 +38,7 @@ initProjectModels(sequelize);
 initTaskModels(sequelize);
 initDailyReportModels(sequelize);
 initNotificationModels(sequelize);
+initAttachmentModels(sequelize);
 
 // Reporting tree
 Employee.belongsTo(Employee, { as: 'manager', foreignKey: 'managerEmployeeId' });
@@ -104,6 +106,12 @@ DailyReportException.belongsTo(Employee, { as: 'employee', foreignKey: 'employee
 DailyReportException.belongsTo(User, { as: 'approvedBy', foreignKey: 'approvedByUserId' });
 DailyComplianceDay.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
 
+// Attachments (D-103)
+Task.hasMany(TaskAttachment, { as: 'attachments', foreignKey: 'taskId' });
+TaskAttachment.belongsTo(User, { as: 'uploadedBy', foreignKey: 'uploadedByUserId' });
+DailyReport.hasMany(DailyReportAttachment, { as: 'attachments', foreignKey: 'dailyReportId' });
+DailyReportAttachment.belongsTo(User, { as: 'uploadedBy', foreignKey: 'uploadedByUserId' });
+
 // Notifications (Stage 4C)
 Notification.belongsTo(User, { as: 'recipient', foreignKey: 'recipientUserId' });
 Notification.hasMany(NotificationDelivery, { as: 'deliveries', foreignKey: 'notificationId' });
@@ -117,6 +125,8 @@ export {
   TaskStatusHistory,
   TaskAssignmentHistory,
   TaskComment,
+  TaskAttachment,
+  DailyReportAttachment,
   WorkCalendar,
   WorkCalendarDay,
   CalendarHoliday,

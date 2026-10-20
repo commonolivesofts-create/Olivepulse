@@ -109,7 +109,7 @@ Scope rule (D-27, D-41): Admin all; everyone else sees projects **owned by or in
 | GET | `/projects/:id/sub-project-lead-options` | 🔒 | `projects.view` | every active employee, for those who may create a sub-project (D-99) | added (D-99) |
 | POST | `/projects/:id/sub-projects` | 🔒 | `projects.view` | the project's Leads, its owner, Admins; one level only (400 `SUB_PROJECT_DEPTH`); `leadEmployeeIds` (1–20, any active employee) become Leads and are notified; owner = the parent's owner (D-98, D-99, D-102) | added (D-98) |
 
-## Tasks — Stage 3 (✅ 3B and 3C built, except attachments → P1)
+## Tasks — Stage 3 (✅ 3B and 3C built; attachments ✅ D-103)
 
 Scope rule (D-30): Admin all; everyone else tasks assigned to or created by anyone in their scope, plus all tasks of projects they belong to. Out-of-scope IDs → 404. Every change sends `rowVersion`; a stale one → 409 `TASK_CHANGED`. Closed tasks → 409 `TASK_CLOSED`. A status move not in D-8 → 409 `INVALID_TRANSITION`; not your move → 403.
 
@@ -130,8 +130,10 @@ Scope rule (D-30): Admin all; everyone else tasks assigned to or created by anyo
 | POST | `/tasks/:id/comments` | 🔒 | `tasks.comment` | scoped (D-38) | spec |
 | PATCH | `/tasks/:id/comments/:commentId` | 🔒 | `tasks.comment` | author only | added (3C) |
 | DELETE | `/tasks/:id/comments/:commentId` | 🔒 | `tasks.view` | author, or any Admin (soft delete) | added (3C) |
-| POST | `/tasks/:id/attachments` (P1) | 🔒 | `tasks.attach` | scoped | added |
-| GET | `/tasks/:id/attachments/:attId` (P1) | 🔒 | `tasks.view` | scoped; signed download | added |
+| GET | `/tasks/:id/attachments` | 🔒 | `tasks.view` | scoped (D-30); files not removed; `meta.can.attach` | added (D-103) |
+| POST | `/tasks/:id/attachments` | 🔒 | `tasks.attach` | whoever may edit the task, the project's Lead included, while it is open (D-109); multipart, one file `file`, 10 MB, allowed types checked by content (D-104), at most 10 per task; 60 uploads per user per 15 min | added (D-103) |
+| GET | `/tasks/:id/attachments/:fileId/download` | 🔒 | `tasks.view` | scoped (D-107); pictures inline in a sandbox, everything else downloaded; `nosniff`, `no-store` (D-108) | added (D-103) |
+| DELETE | `/tasks/:id/attachments/:fileId` | 🔒 | `tasks.view` | the uploader while they may edit the task, or an Admin (`reason` required for someone else's file); hidden at once, file deleted from disk after 30 days (D-110) | added (D-103) |
 
 ## Daily reports — Stage 4 (✅ 4A: own reports and excused days; team, viewing others and corrections → 4B)
 
@@ -151,6 +153,9 @@ Reports are addressed by **work date** (one report per employee per date, DAY-00
 | GET | `/daily-reports/people/:employeeId/days` | 🔒 | `daily_reports.view_compliance` | same; one person's days, drafts hidden | added (4B) |
 | GET | `/daily-reports/:id/task-options` | 🔒 | `daily_reports.correct` | the author's tasks, for the correction form | added (4B) |
 | PATCH | `/daily-reports/:id/correct` | 🔒 | `daily_reports.correct` | ALL; submitted reports only; `changeReason` required; stale `updatedAt` → 409 (D-55) | spec (✅ 4B) |
+| POST | `/daily-reports/days/:date/attachments` | 🔒 | `daily_reports.submit_own` + `daily_reports.attach` | SELF; the saved report of that date (409 `REPORT_NOT_SAVED` before the first save), while it may be edited (409 `REPORT_LOCKED`); at most 5 files; after submitting it is a revision (D-109, D-110) | added (D-103) |
+| GET | `/daily-reports/:id/attachments/:fileId/download` | 🔒 | `daily_reports.submit_own` or `daily_reports.view` | like reading the report (D-54: drafts only by the author; never through project membership, D-107) | added (D-103) |
+| DELETE | `/daily-reports/:id/attachments/:fileId` | 🔒 | `daily_reports.attach` or `daily_reports.correct` | the author while it may be edited, or an Admin on a submitted report with a `reason` (a correction, D-55) | added (D-103) |
 | GET / POST | `/daily-reports/exceptions` | 🔒 | `daily_reports.manage_exceptions` | ALL; Managers if granted: own team, not themselves (D-51); POST takes a date range, working days only | added |
 | DELETE | `/daily-reports/exceptions/:id` | 🔒 | `daily_reports.manage_exceptions` | same | added |
 

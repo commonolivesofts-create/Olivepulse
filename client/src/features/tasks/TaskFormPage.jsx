@@ -2,6 +2,8 @@ import { useCallback, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { ListPlus, Save } from 'lucide-react';
 import { Alert } from '../../components/ui/Alert.jsx';
+import { FileList, FilePicker } from '../../components/ui/Attachments.jsx';
+import { checkLocalFile } from '../../components/ui/attachmentRules.js';
 import { BackLink } from '../../components/ui/BackLink.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
@@ -16,9 +18,17 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { useAuth } from '../auth/authContext.js';
 import { PRIORITIES } from '../projects/projectLabels.js';
 import { formatMinutes, fromDueAt, toDueAt } from './taskLabels.js';
-import { createTask, fetchAssigneeOptions, fetchTask, fetchTaskProjectOptions, updateTask } from './tasksApi.js';
+import {
+  createTask,
+  fetchAssigneeOptions,
+  fetchTask,
+  fetchTaskProjectOptions,
+  updateTask,
+  uploadTaskFile,
+} from './tasksApi.js';
 
 const MAX_MINUTES = 100000;
+const MAX_FILES = 10;
 const loadProjects = (signal) => fetchTaskProjectOptions(signal);
 
 /** /tasks/new — also opened from a project as /tasks/new?projectId=… (TSK-002). */
@@ -123,6 +133,10 @@ function TaskForm({ mode, initial, task }) {
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState(null);
   const [saving, setSaving] = useState(false);
+  // Files chosen before the task exists; they are uploaded right after it is created (D-103).
+  const [pending, setPending] = useState([]);
+  const [fileErrors, setFileErrors] = useState([]);
+  const canAttach = mode === 'create' && hasPermission('tasks.attach');
   const canAssign = mode === 'create' && hasPermission('tasks.assign');
 
   const { data: projects, error: projectsError } = useApiData(loadProjects);
@@ -163,6 +177,31 @@ function TaskForm({ mode, initial, task }) {
   else if (values.projectId) assigneeHint = 'Members of the project from your team.';
   if (addsToProject) assigneeHint = 'This person will be added to the project as a member.';
 
+  const pick = (files) => {
+    const problems = [];
+    const allowed = files.filter((file) => {
+      const problem = checkLocalFile(file);
+      if (problem) problems.push(problem);
+      return !problem;
+    });
+    const room = MAX_FILES - pending.length;
+    if (allowed.length > room) problems.push(`A task can have at most ${MAX_FILES} files.`);
+    setPending((prev) => [...prev, ...allowed.slice(0, Math.max(0, room))]);
+    setFileErrors(problems);
+  };
+
+  /** Uploads the chosen files to the new task, one by one; returns the names that failed. */
+  const uploadPending = async (taskId) => {
+    const failed = [];
+    for (const file of pending) {
+      try {
+        await uploadTaskFile(taskId, file);
+      } catch (error) {
+        failed.push(`${file.name} (${error.message})`);
+      }
+    }
+    return failed;
+  };
   const assigneeMissing =
     canChooseAssignee &&
     assignees &&
@@ -187,9 +226,17 @@ function TaskForm({ mode, initial, task }) {
           ...body,
           assigneeEmployeeId: canChooseAssignee ? Number(values.assigneeEmployeeId) : undefined,
         });
+        const failed = await uploadPending(data.id);
         const created =
           message?.replace(/^Task created\./, `Task ${data.taskNo} created.`) ?? `Task ${data.taskNo} created.`;
-        navigate(`/tasks/${data.id}`, { state: { flash: { tone: 'success', message: created } } });
+        navigate(`/tasks/${data.id}`, {
+          state: {
+            flash:
+              failed.length > 0
+                ? { tone: 'warning', message: `${created} These files could not be attached: ${failed.join(', ')}.` }
+                : { tone: 'success', message: created },
+          },
+        });
       } else {
         const before = toBody(initial);
         const changes = Object.fromEntries(
@@ -306,6 +353,40 @@ function TaskForm({ mode, initial, task }) {
           </div>
         </div>
       </Panel>
+
+      {canAttach && (
+        <Panel title="Files (optional)">
+          <div className="flex flex-col gap-3">
+            {fileErrors.length > 0 && (
+              <Alert tone="error" title="Some files were not added">
+                <ul className="list-disc pl-4">
+                  {fileErrors.map((text) => (
+                    <li key={text}>{text}</li>
+                  ))}
+                </ul>
+              </Alert>
+            )}
+            <FileList
+              files={pending.map((file, index) => ({
+                id: `${index}-${file.name}`,
+                name: file.name,
+                byteSize: file.size,
+                mimeType: file.type,
+                canRemove: true,
+                index,
+              }))}
+              onRemove={(file) => setPending((prev) => prev.filter((_, i) => i !== file.index))}
+              emptyText="No files chosen."
+            />
+            <div className="flex flex-wrap items-center gap-3">
+              <FilePicker onPick={pick} disabled={saving || pending.length >= MAX_FILES} />
+              <p className="text-small text-ink-muted">
+                Up to {MAX_FILES} files, 10 MB each. They are attached when you create the task.
+              </p>
+            </div>
+          </div>
+        </Panel>
+      )}
 
       <div className="flex gap-2">
         <Button type="submit" icon={mode === 'create' ? ListPlus : Save} loading={saving}>

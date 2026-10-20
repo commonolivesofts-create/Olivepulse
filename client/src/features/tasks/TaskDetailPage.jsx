@@ -1,7 +1,8 @@
 import { useCallback, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
-import { FileText, Info, ListTodo, Pencil, RefreshCw, UserRoundCog } from 'lucide-react';
+import { FileText, Info, ListTodo, Paperclip, Pencil, RefreshCw, UserRoundCog } from 'lucide-react';
 import { Alert } from '../../components/ui/Alert.jsx';
+import { AttachmentsEditor } from '../../components/ui/Attachments.jsx';
 import { Avatar } from '../../components/ui/Avatar.jsx';
 import { BackLink } from '../../components/ui/BackLink.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
@@ -12,6 +13,7 @@ import { DetailList, Panel } from '../../components/ui/Panel.jsx';
 import { Spinner } from '../../components/ui/Spinner.jsx';
 import { useApiData } from '../../hooks/useApiData.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
+import { useAuth } from '../auth/authContext.js';
 import { formatDate, formatDateTime } from '../../utils/format.js';
 import { PriorityBadge } from '../projects/ProjectBadges.jsx';
 import { TaskActivity } from './TaskActivity.jsx';
@@ -19,7 +21,16 @@ import { TaskComments } from './TaskComments.jsx';
 import { OverdueBadge, TaskStatusBadge } from './TaskBadges.jsx';
 import { ReassignDialog, TransitionDialog } from './TaskDialogs.jsx';
 import { formatDue, formatMinutes, moveLabel } from './taskLabels.js';
-import { fetchComments, fetchTask, fetchTaskActivity, transitionTask } from './tasksApi.js';
+import {
+  fetchComments,
+  fetchTask,
+  fetchTaskActivity,
+  fetchTaskFiles,
+  removeTaskFile,
+  taskFileUrl,
+  transitionTask,
+  uploadTaskFile,
+} from './tasksApi.js';
 
 // The usual next step is the filled button; the others are outlined.
 const MAIN_MOVES = new Set(['IN_PROGRESS', 'COMPLETED']);
@@ -207,6 +218,13 @@ function TaskDetail({ id }) {
           )}
         </Panel>
 
+        <TaskFiles
+          key={task.status}
+          taskId={task.id}
+          className="lg:col-span-2"
+          onChanged={() => setActivityVersion((v) => v + 1)}
+        />
+
         <TaskComments taskId={task.id} load={loadComments} className="lg:col-span-2" />
 
         <TaskActivity key={activityVersion} load={loadActivity} className="lg:col-span-2" />
@@ -215,5 +233,48 @@ function TaskDetail({ id }) {
       {dialog === 'reassign' && <ReassignDialog task={task} onClose={() => setDialog(null)} onSaved={done} />}
       {dialog?.to && <TransitionDialog task={task} move={dialog} onClose={() => setDialog(null)} onSaved={done} />}
     </>
+  );
+}
+
+/**
+ * The task's files (D-103): everyone who can see the task can open them; whoever may edit the task (the project's
+ * Lead included) adds them while it is open. The uploader or an Admin removes them — an Admin gives a reason for
+ * someone else's file (D-109).
+ */
+function TaskFiles({ taskId, className, onChanged }) {
+  const { me } = useAuth();
+  const load = useCallback((signal) => fetchTaskFiles(taskId, signal), [taskId]);
+  const { data: files, meta, error, loading, reload } = useApiData(load);
+  const isAdmin = me.role.code === 'ADMIN';
+  const list = (files ?? []).map((file) => ({
+    ...file,
+    href: taskFileUrl(taskId, file.id),
+    removeNeedsReason: isAdmin && !file.mine,
+  }));
+  const changed = () => {
+    reload();
+    onChanged();
+  };
+
+  return (
+    <Panel title="Files" icon={Paperclip} className={className}>
+      {loading && !files && <Spinner />}
+      {error && <Alert tone="error">{error.message}</Alert>}
+      {files && (
+        <AttachmentsEditor
+          files={list}
+          canAdd={Boolean(meta?.can?.attach)}
+          max={meta?.can?.max ?? 10}
+          onUpload={async (file) => {
+            await uploadTaskFile(taskId, file);
+            changed();
+          }}
+          onRemove={async (file, reason) => {
+            await removeTaskFile(taskId, file.id, reason);
+            changed();
+          }}
+        />
+      )}
+    </Panel>
   );
 }

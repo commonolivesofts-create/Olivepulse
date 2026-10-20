@@ -67,3 +67,13 @@ Local development uses XAMPP's MariaDB 10.4; production uses MySQL 8. Every migr
 
 - `db:migrate:undo` runs the migration's `down` function. A `down` that drops a table or column deletes that data.
 - In production, back up the database before migrating, and prefer a new forward migration over undoing one.
+
+## Stage 6 (2026-10-20): Leads, sub-projects, attachments
+
+| File | What it does |
+|---|---|
+| `20261020100000-add-project-parent.js` | `projects.parent_project_id` (NULL, FK `fk_projects_parent` RESTRICT, index `ix_projects_parent`) — sub-projects, D-98 |
+| `20261020110000-create-attachments.js` | `task_attachments` and `daily_report_attachments` (unique `storage_key`, indexes on the parent and `deleted_at`) — D-103 |
+| seeder `20261020100100-lead-attachments-catalog.js` | `tasks.attach` and `daily_reports.attach` (Managers and Employees), the `PROJECT_LEAD_ASSIGNED` notification rule with its email — idempotent |
+
+Both migrations have a working `down`. Nothing in them is MySQL-8-only (tested on MariaDB 10.4 locally and MySQL 8 in CI).

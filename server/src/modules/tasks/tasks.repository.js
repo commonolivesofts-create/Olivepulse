@@ -201,6 +201,13 @@ export async function isProjectMember(projectId, employeeId, { transaction } = {
   return Boolean(row);
 }
 
+const AUDIT_TYPES = {
+  TASK_CREATED: 'created',
+  TASK_UPDATED: 'updated',
+  TASK_ATTACHMENT_ADDED: 'file_added',
+  TASK_ATTACHMENT_REMOVED: 'file_removed',
+};
+
 /**
  * Everything that happened to one task, newest first: creation and edits (audit log),
  * status moves and assignments (history tables). 3C adds comments.
@@ -225,10 +232,11 @@ export async function findTaskActivity(taskId) {
       { replacements, type: QueryTypes.SELECT },
     ),
     sequelize.query(
-      `SELECT a.id, a.action, a.old_value_json, a.new_value_json, a.created_at, e.display_name AS actor_name
+      `SELECT a.id, a.action, a.old_value_json, a.new_value_json, a.reason, a.created_at, e.display_name AS actor_name
        FROM audit_logs a
        LEFT JOIN users u ON u.id = a.actor_user_id LEFT JOIN employees e ON e.id = u.employee_id
-       WHERE a.resource_type = 'task' AND a.resource_id = :taskKey AND a.action IN ('TASK_CREATED', 'TASK_UPDATED')`,
+       WHERE a.resource_type = 'task' AND a.resource_id = :taskKey
+         AND a.action IN ('TASK_CREATED', 'TASK_UPDATED', 'TASK_ATTACHMENT_ADDED', 'TASK_ATTACHMENT_REMOVED')`,
       { replacements, type: QueryTypes.SELECT },
     ),
   ]);
@@ -236,11 +244,12 @@ export async function findTaskActivity(taskId) {
   const items = [
     ...audits.map((row) => ({
       id: `audit-${row.id}`,
-      type: row.action === 'TASK_CREATED' ? 'created' : 'updated',
+      type: AUDIT_TYPES[row.action],
       at: new Date(row.created_at),
       actor: row.actor_name,
       oldValue: parse(row.old_value_json),
       newValue: parse(row.new_value_json),
+      ...(row.reason ? { reason: row.reason } : {}),
       order: row.action === 'TASK_CREATED' ? 0 : 2,
       seq: Number(row.id),
     })),

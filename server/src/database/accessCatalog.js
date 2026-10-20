@@ -374,6 +374,45 @@ export const STAGE_5D_MODULES = [
 ];
 
 /**
+ * Leads, sub-projects and attachments (docs/architecture/stage-6-plan.md, D-103): an extra "attach" action on the
+ * tasks and daily_reports resources, so an Admin can switch uploads off per role. Seeded by
+ * …-lead-attachments-catalog.js, whose "down" removes only these permissions.
+ */
+export const STAGE_6_MODULES = [
+  {
+    code: 'tasks',
+    title: 'Tasks',
+    sortOrder: 30,
+    resources: [
+      {
+        code: 'tasks',
+        type: 'PAGE',
+        label: 'Tasks',
+        actions: { attach: 'Add and remove files on tasks you can edit' },
+      },
+    ],
+  },
+  {
+    code: 'daily_reports',
+    title: 'Daily updates',
+    sortOrder: 40,
+    resources: [
+      {
+        code: 'daily_reports',
+        type: 'PAGE',
+        label: 'Daily updates',
+        actions: { attach: 'Add and remove files on own daily reports' },
+      },
+    ],
+  },
+];
+
+export const STAGE_6_ROLE_GRANTS = {
+  MANAGER: ['tasks.attach', 'daily_reports.attach'],
+  EMPLOYEE: ['tasks.attach', 'daily_reports.attach'],
+};
+
+/**
  * Which permissions the permission matrix may turn on for each non-Admin role
  * (docs/architecture/roles-and-access.md: the defaults plus the ones marked "G" = can be granted).
  * Everything else is Admin-only, so nobody can be given power over security settings by accident.
@@ -394,6 +433,7 @@ export const GRANTABLE = {
     ...STAGE_4B_ROLE_GRANTS.MANAGER,
     ...STAGE_4C_ROLE_GRANTS.MANAGER,
     ...STAGE_5A_ROLE_GRANTS.MANAGER,
+    ...STAGE_6_ROLE_GRANTS.MANAGER,
   ],
   EMPLOYEE: [
     ...STAGE_2_ROLE_GRANTS.EMPLOYEE,
@@ -404,6 +444,7 @@ export const GRANTABLE = {
     ...STAGE_4C_ROLE_GRANTS.EMPLOYEE,
     ...STAGE_5A_ROLE_GRANTS.EMPLOYEE,
     'reports.export', // G: off by default (D-75)
+    ...STAGE_6_ROLE_GRANTS.EMPLOYEE,
   ],
 };
 

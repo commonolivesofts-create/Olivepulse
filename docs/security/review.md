@@ -57,7 +57,7 @@ Automated checks added in this review: `tests/security.routes.test.js` (route wa
 
 | Control | Status |
 |---|---|
-| Type/size checks, safe names, private storage, signed downloads, malware scanning | — Not applicable: no file uploads in V1 (task attachments are P1, risk R-15 stays open for when they are built). |
+| Type/size checks, safe names, private storage, signed downloads, malware scanning | ✅ / ⚠️ Attachments (Stage 6, D-103 … D-112): type checked by content, 10 MB, 60 uploads per person per 15 min, random keys outside the web root, cleaned names, downloads only through the access check of the task or report (instead of signed URLs, which are meant for cloud storage), pictures in a CSP sandbox, the rest downloaded. ⚠️ No virus scanning yet (risk R-28). |
 
 ## Operations
 

@@ -1,3 +1,5 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 
 // Load server/.env into process.env when it exists. Real environment variables
@@ -65,6 +67,11 @@ const envSchema = z
         message: 'must be 32 random bytes in base64 (see server/.env.example)',
       }),
 
+    // Where uploaded files (attachments) are stored: a folder outside the web root that survives updates.
+    // Empty = server/.uploads (local development, git-ignored). Production must set a full path outside the release
+    // folders, e.g. /opt/olivepulse/shared/uploads (D-106).
+    UPLOAD_DIR: z.string().trim().default(''),
+
     // Background worker (npm run worker): how often it looks for work, in seconds.
     WORKER_INTERVAL_SECONDS: z.coerce.number().int().min(5).max(600).default(30),
   })
@@ -96,6 +103,14 @@ function loadEnv() {
     console.error('\nDB_PASSWORD must be set in production (use a least-privilege database user).\n');
     process.exit(1);
   }
+  // A release folder is replaced on every update, so production files must live elsewhere (D-106).
+  if (isProduction && !path.isAbsolute(env.UPLOAD_DIR)) {
+    console.error('\nUPLOAD_DIR must be a full path in production, e.g. /opt/olivepulse/shared/uploads.\n');
+    process.exit(1);
+  }
+  const uploadDir = env.UPLOAD_DIR
+    ? path.resolve(env.UPLOAD_DIR)
+    : fileURLToPath(new URL('../../.uploads/', import.meta.url));
 
   return Object.freeze({
     nodeEnv: env.NODE_ENV,
@@ -137,6 +152,7 @@ function loadEnv() {
     emailSecretKey: env.EMAIL_SECRET_KEY ? Buffer.from(env.EMAIL_SECRET_KEY, 'base64') : null,
     mfaSecretKey: env.MFA_SECRET_KEY ? Buffer.from(env.MFA_SECRET_KEY, 'base64') : null,
     worker: Object.freeze({ intervalSeconds: env.WORKER_INTERVAL_SECONDS }),
+    uploadDir,
   });
 }
 

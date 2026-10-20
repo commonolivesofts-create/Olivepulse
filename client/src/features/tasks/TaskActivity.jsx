@@ -70,15 +70,32 @@ function Describe({ item }) {
           {item.reason && <p className="text-small text-ink-muted">“{item.reason}”</p>}
         </div>
       );
+    case 'file_added':
+      return <p className="break-words text-ink">Added the file {item.newValue?.file}</p>;
+    case 'file_removed':
+      return (
+        <div className="flex flex-col gap-1">
+          <p className="break-words text-ink">Removed the file {item.oldValue?.file}</p>
+          {item.reason && <p className="text-small text-ink-muted">“{item.reason}”</p>}
+        </div>
+      );
     default:
       return <EditedFields item={item} />;
   }
 }
 
-const TYPE_LABELS = { created: 'Created', assignment: 'Assignment', status: 'Status', updated: 'Edited' };
+const TYPE_LABELS = {
+  created: 'Created',
+  assignment: 'Assignment',
+  status: 'Status',
+  updated: 'Edited',
+  file_added: 'File',
+  file_removed: 'File',
+};
 
 /**
- * Everything that happened to a task, newest first (TSK-003/004): creation, edits, assignments and status moves.
+ * Everything that happened to a task, newest first (TSK-003/004): creation, edits, assignments, status moves and
+ * files added or removed (D-110).
  * @param {{ load: (signal: AbortSignal) => Promise<object>, className?: string }} props  `load` must be stable.
  */
 export function TaskActivity({ load, className = '' }) {

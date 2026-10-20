@@ -31,16 +31,21 @@ export function formFrom(report) {
     nextPlan: report.nextPlan ?? '',
     noWork: report.noWork,
     noWorkReason: report.noWorkReason ?? '',
-    entries: report.entries.map((e) => ({
-      workType: e.workType,
-      taskId: e.task ? String(e.task.id) : '',
-      // Shown if the task is no longer in the short list of tasks to choose from.
-      taskLabel: e.task ? `${e.task.taskNo} · ${e.task.title}` : '',
-      projectId: e.project ? String(e.project.id) : '',
-      description: e.description ?? '',
-      minutesSpent: e.minutesSpent ?? '',
-      progressNote: e.progressNote ?? '',
-    })),
+    // A draft saved without entries (e.g. to attach a file first) starts with one empty entry, like a new form.
+    entries: (report.entries.length === 0 && !report.noWork ? [null] : report.entries).map((e) =>
+      e === null
+        ? emptyEntry()
+        : {
+            workType: e.workType,
+            taskId: e.task ? String(e.task.id) : '',
+            // Shown if the task is no longer in the short list of tasks to choose from.
+            taskLabel: e.task ? `${e.task.taskNo} · ${e.task.title}` : '',
+            projectId: e.project ? String(e.project.id) : '',
+            description: e.description ?? '',
+            minutesSpent: e.minutesSpent ?? '',
+            progressNote: e.progressNote ?? '',
+          },
+    ),
     changeReason: '',
   };
 }
@@ -64,4 +69,16 @@ export function contentFrom(form) {
           progressNote: e.progressNote,
         })),
   };
+}
+
+/** An entry nobody has filled in yet (the form starts with one). */
+const untouched = (e) =>
+  !e.taskId && !e.projectId && !e.description.trim() && String(e.minutesSpent).trim() === '' && !e.progressNote.trim();
+
+/**
+ * The content to save as a draft before a file is attached (D-109): like contentFrom, but without entries nobody
+ * has started, so the empty first entry does not stop the draft from being saved.
+ */
+export function draftContentFrom(form) {
+  return contentFrom({ ...form, entries: form.entries.filter((e) => !untouched(e)) });
 }

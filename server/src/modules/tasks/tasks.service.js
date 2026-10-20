@@ -101,6 +101,8 @@ function abilities(auth, task, scope, lead = false) {
   return {
     update: related && open && auth.permissions.has('tasks.update'),
     assign: related && open && auth.permissions.has('tasks.assign') && !(selfOnly && relation.assignee),
+    // D-109: files — whoever may edit the task (the Lead included), while it is open.
+    attach: related && open && auth.permissions.has('tasks.attach'),
     transitions: auth.permissions.has('tasks.transition')
       ? allowedMoves(task.status, relation).map((to) => ({ to, reasonRequired: reasonRequired(task.status, to) }))
       : [],
@@ -129,6 +131,12 @@ export async function loadVisible(auth, id) {
   const task = await loadTask(id);
   if (!task) throw notFound();
   return { task, scope, lead: await leadsProjectOf(auth, task) };
+}
+
+/** What the viewer may do with a task they can see (also used by the attachments service). */
+export async function taskAbilities(auth, id) {
+  const { task, scope, lead } = await loadVisible(auth, id);
+  return { task, can: abilities(auth, task, scope, lead) };
 }
 
 /** Locks the row and checks it is still the version the caller loaded (blueprint: row_version). */

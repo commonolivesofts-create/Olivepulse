@@ -9,7 +9,25 @@ import path from 'node:path';
 import { PASSWORD, SERVER_DIR } from '../support/env.js';
 import { createDemoCompany, grantToRole } from './demo-company.js';
 import { createDemoWork } from './demo-work.mjs';
-import { BASE, launchBrowser, mark, openPage, shot, signIn, startServers } from './lib.mjs';
+import { BASE, api, launchBrowser, mark, openPage, shot, signIn, startServers } from './lib.mjs';
+
+// Small made-up files for the attachment pictures (Stage 6).
+const FILES = {
+  mockup: {
+    name: 'pricing-mockup.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      'base64',
+    ),
+  },
+  notes: { name: 'design-review-notes.txt', mimeType: 'text/plain', buffer: Buffer.from('Agreed: three plans.\n') },
+};
+/** The section (Panel) with this heading, to photograph just that part of a page. */
+const panel = (page, heading) =>
+  page.locator('section', { has: page.getByRole('heading', { name: heading, exact: true }) });
+// Zara's report of today, with a file, for the Admin's "remove a file" picture.
+let zaraTodayReportId = null;
 
 const only = process.argv[2];
 
@@ -280,6 +298,44 @@ async function employeeGuide(browser, { people, missingDay }, { tasks, projects 
     await page.waitForLoadState('networkidle');
     await shot(page, G, name, { fullPage: true });
   }
+
+  // ---------- Files on a task and on the daily update (Stage 6) ----------
+  await page.goto(`${BASE}/tasks/${tasks.pricing.id}`);
+  await panel(page, 'Files').waitFor();
+  await page.locator('input[type=file]').setInputFiles(FILES.mockup);
+  await page.getByRole('link', { name: FILES.mockup.name }).waitFor();
+  await mark(page, [
+    page.getByRole('button', { name: 'Add files' }),
+    page.getByRole('link', { name: FILES.mockup.name }),
+  ]);
+  await shot(page, G, 'task-files', { clip: panel(page, 'Files') });
+  await page.goto(`${BASE}/daily-updates/today`);
+  await panel(page, 'Files (optional)').waitFor();
+  await page.locator('input[type=file]').setInputFiles(FILES.notes);
+  await page.getByRole('link', { name: FILES.notes.name }).waitFor();
+  await mark(page, [
+    page.getByRole('button', { name: 'Add files' }),
+    page.getByRole('link', { name: FILES.notes.name }),
+  ]);
+  await shot(page, G, 'daily-files', { clip: panel(page, 'Files (optional)') });
+  zaraTodayReportId = (await api(page, 'GET', '/daily-reports/days/today')).report.id;
+
+  // ---------- When you lead a project: an Admin makes Zara a Lead of "Mobile app onboarding" ----------
+  const admin = await openPage(browser);
+  await signIn(admin, people.amina.email);
+  await api(admin, 'PATCH', `/projects/${projects.mobile.id}/members/${people.zara.employeeId}`, {
+    memberRole: 'LEAD',
+  });
+  await admin.context().close();
+  await page.goto(`${BASE}/tasks/new?projectId=${projects.mobile.id}`);
+  await page.getByLabel('Title', { exact: true }).fill('Test the onboarding screens on a tablet');
+  await choose(page.getByRole('combobox', { name: 'Assignee' }), 'Daniel Brooks');
+  await mark(page, [
+    page.getByLabel('Assignee', { exact: true }),
+    page.getByText('This person will be added to the project'),
+  ]);
+  await shot(page, G, 'lead-new-task', { clip: panel(page, 'Task') });
+
   await phone.context().close();
   await page.context().close();
 }
@@ -423,7 +479,7 @@ async function managerGuide(browser, company, { tasks, projects }) {
       .first(),
     page.getByRole('button', { name: 'Archive' }),
     page.getByRole('button', { name: 'Add member' }),
-    page.getByLabel('Role of Zara Khan'),
+    page.getByRole('link', { name: 'New sub-project' }).first(),
   ]);
   await shot(page, G, 'project-owner', { fullPage: true });
   await open(`/projects/${projects.web.id}/edit`);
@@ -473,6 +529,36 @@ async function managerGuide(browser, company, { tasks, projects }) {
     await open(url);
     await shot(page, G, name, { fullPage: true });
   }
+
+  // ---------- Leading a project (Stage 6): give a task to anyone, and sub-projects ----------
+  await open(`/tasks/new?projectId=${projects.web.id}`);
+  await page.getByLabel('Title', { exact: true }).fill('Draw the pricing page icons');
+  await choose(page.getByRole('combobox', { name: 'Assignee' }), 'Mei Lin');
+  await mark(page, [
+    page.getByLabel('Assignee', { exact: true }),
+    page.getByText('This person will be added to the project'),
+  ]);
+  await shot(page, G, 'lead-new-task', { clip: panel(page, 'Task') });
+
+  await open(`/projects/${projects.web.id}/sub-projects/new`);
+  await page.getByLabel('Name', { exact: true }).fill('Pricing page');
+  await choose(page.getByLabel('Add a Lead', { exact: true }), 'Daniel Brooks');
+  await choose(page.getByLabel('Add a Lead', { exact: true }), 'Mei Lin');
+  await mark(page, [
+    page.getByLabel('Name', { exact: true }),
+    page.getByLabel('Add a Lead', { exact: true }),
+    page.getByRole('button', { name: 'Create sub-project' }),
+  ]);
+  await shot(page, G, 'sub-project-new', { fullPage: true });
+  await page.getByRole('button', { name: 'Create sub-project' }).click();
+  await page.getByText('Sub-project created.').waitFor();
+  await open(`/projects/${projects.web.id}`);
+  await mark(page, [
+    panel(page, 'Sub-projects').getByRole('link', { name: 'Pricing page', exact: true }),
+    panel(page, 'Sub-projects').getByRole('link', { name: 'New sub-project' }),
+  ]);
+  await shot(page, G, 'sub-projects', { clip: panel(page, 'Sub-projects') });
+
   await phone.context().close();
   await page.context().close();
 }
@@ -799,6 +885,19 @@ async function adminGuide(browser, company, { projects }) {
   await remove.getByLabel('Reason (optional)').fill('Lucas lost his phone and his recovery codes.');
   await shot(page, G, 'two-step-remove-dialog');
   await remove.getByRole('button', { name: 'Cancel' }).click();
+
+  // ---------- Project Leads and files (Stage 6) ----------
+  await open(`/projects/${projects.web.id}`);
+  await mark(page, [page.getByLabel('Role of Zara Khan'), page.getByRole('button', { name: 'Add member' })]);
+  await shot(page, G, 'project-leads', { clip: panel(page, 'Members') });
+  await open(`/daily-updates/${zaraTodayReportId}`);
+  await panel(page, 'Files').waitFor();
+  await mark(page, [
+    panel(page, 'Files')
+      .getByRole('button', { name: /^Remove / })
+      .first(),
+  ]);
+  await shot(page, G, 'report-remove-file', { clip: panel(page, 'Files') });
 
   // ---------- Two-step sign-in: Amina turns it on (last: from now on she needs a code) ----------
   await open('/me/two-step');

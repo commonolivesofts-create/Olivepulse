@@ -289,7 +289,9 @@ The excused days are listed on the tab. To undo one, click the bin button next t
 ![The New task form with Title, Assignee and Create task marked](images/manager/task-new-assign.png)
 *A new task: the title (1), the person (2), then **Create task** (3). The person gets a notification.*
 
-> If the task belongs to a project, only members of that project can be chosen.
+> If the task belongs to a project, only members of that project can be chosen — unless you **lead** that project (see section 7.1).
+
+You can also add files under **Files (optional)**: up to 10 files of up to 10 MB each (PDF, pictures, Word, Excel, PowerPoint, text, CSV). They are attached as soon as the task is created. On the task’s page, the **Files** part lets you add more or remove the ones you added.
 
 ### 6.3 Reassign a task
 
@@ -324,16 +326,16 @@ The **Board** tab shows tasks in columns: **To do**, **In progress**, **Blocked*
 ![The board with the Whose tasks filter marked](images/manager/task-board.png)
 *The board for the whole team. To move a task, open it and use its status buttons.*
 
-## 7. Projects you own
+## 7. Projects you own or lead
 
 Open **Work** → **Projects** and click a project. If you are the project’s **owner**, you can look after it.
 
-![The Website relaunch project with Edit, Archive, Add member and a member role marked](images/manager/project-owner.png)
-*A project you own: **Edit** (1), **Archive** (2), **Add member** (3) and a member’s role (4).*
+![The Website relaunch project with Edit, Archive, Add member and New sub-project marked](images/manager/project-owner.png)
+*A project you own: **Edit** (1), **Archive** (2), **Add member** (3) and **New sub-project** (4).*
 
 - **Edit** changes the name, description, status, priority and dates.
-- **Add member** adds someone from your team to the project. Only members can be given the project’s tasks.
-- Each member’s role is **Lead** or **Member**. The button next to a member removes them from the project.
+- **Add member** adds someone to the project — anyone in the company, because the owner is always a Lead (see section 7.1).
+- Each member’s role is **Lead** or **Member**; only an Admin can make someone a Lead. The button next to a member removes them from the project.
 - **Archive** closes a finished project. It and its tasks stay readable, but can no longer be changed.
 - **New task** adds a task to this project; **All project tasks** lists them.
 
@@ -341,6 +343,43 @@ Open **Work** → **Projects** and click a project. If you are the project’s *
 *Editing a project.*
 
 > New projects are created by Admins (unless your Admin allowed managers to do it). If you need one, ask an Admin; they can make you its owner.
+
+### 7.1 Lead a project
+
+The owner of a project is always its **Lead**, and an Admin can make other people Leads too. In a project you lead you can:
+
+- give its tasks to **anyone in the company** — not only your team, also other managers. In **New task** (and **Reassign**), the **Assignee** list shows the project’s **Team members** first and then **All employees**. Someone from “All employees” is **added to the project as a member** when you save;
+- add anyone as a member with **Add member** (only an Admin can make someone a **Lead**);
+- change, reassign, cancel and approve any task of the project.
+
+![A new task in a project you lead, with Assignee and the “will be added to the project” note marked](images/manager/lead-new-task.png)
+*Choose anyone (1); the note says they will join the project (2). They get the usual “new task” notification.*
+
+> People you add this way can see **all** tasks of the project. Their own manager still sees the task in **Team tasks**.
+
+### 7.2 Sub-projects
+
+A **sub-project** is a smaller part of a project — for example “Pricing page” inside “Website relaunch” — with its own **Leads**, members and tasks.
+
+1. Open the project and click **New sub-project**.
+2. Type the **Name**.
+3. In **Add a Lead**, choose one or more people — anyone in the company. You become a Lead too.
+4. If you like, set the status, priority and dates, then click **Create sub-project**.
+
+![The New sub-project form with Name, Add a Lead and Create sub-project marked](images/manager/sub-project-new.png)
+*Name it (1), choose who leads it (2) and create it (3). Each Lead gets a notification.*
+
+The project’s page lists its sub-projects. As a Lead of the main project you can see every sub-project and its tasks, and look after it like its owner.
+
+![The Sub-projects part of a project with the sub-project and New sub-project marked](images/manager/sub-projects.png)
+*The sub-projects of a project (1) and **New sub-project** (2).*
+
+- A sub-project has the same owner as its main project, and cannot have sub-projects of its own.
+- Archiving the main project also archives its sub-projects.
+
+### 7.3 Files in your team’s daily updates
+
+When someone in your team adds files to a daily update, you see them under **Files** once the report is submitted. Click a file’s name to open it. Files on a draft stay private.
 
 ## 8. People
 
@@ -489,6 +528,9 @@ OlivePulse signs you out after a while without activity, for your safety. Just s
 
 | Word | Meaning |
 |---|---|
+| **Lead** | A member who plans a project: they can give its tasks to anyone and add sub-projects. Only an Admin makes someone a Lead. |
+| **Sub-project** | A smaller part of a project, with its own Leads, members and tasks. |
+| **File** (attachment) | A document or picture added to a task or a daily update, up to 10 MB. |
 | **Team** | Everyone who reports to you, directly or through a manager below you. |
 | **Direct report** | Someone whose manager is you. |
 | **Daily update** (or report) | A short note about what someone did on a working day. |

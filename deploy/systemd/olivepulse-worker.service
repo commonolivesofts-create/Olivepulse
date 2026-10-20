@@ -1,0 +1,41 @@
+# Installed by deploy.sh from deploy/systemd/ (D-106: the API stores attachments in /opt/olivepulse/shared/uploads,
+# the worker deletes removed files there 30 days later). Edit here, not on the server.
+[Unit]
+Description=OlivePulse background worker (reminders, emails, finished days)
+Documentation=file:///opt/olivepulse/current/docs/deployment
+After=network-online.target mysql.service
+Wants=network-online.target mysql.service
+StartLimitIntervalSec=300
+StartLimitBurst=10
+
+[Service]
+Type=simple
+User=olivepulse
+Group=olivepulse
+WorkingDirectory=/opt/olivepulse/current/server
+Environment=NODE_ENV=production
+ExecStart=/opt/olivepulse/node/bin/node src/worker.js
+Restart=always
+RestartSec=5
+TimeoutStopSec=20
+# Protections: own files only, nothing else on the server.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/opt/olivepulse/releases /opt/olivepulse/shared/uploads
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryMax=1G
+SyslogIdentifier=olivepulse-worker
+
+[Install]
+WantedBy=multi-user.target

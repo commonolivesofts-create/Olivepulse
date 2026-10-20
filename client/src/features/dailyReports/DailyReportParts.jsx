@@ -1,3 +1,5 @@
+import { FileList } from '../../components/ui/Attachments.jsx';
+import { reportFileUrl } from './dailyReportsApi.js';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Tabs } from '../../components/ui/Tabs.jsx';
 import { useAuth } from '../auth/authContext.js';
@@ -30,8 +32,12 @@ export function DailyUpdatesTabs() {
   );
 }
 
-/** A report shown read-only: summary, entries, no-work reason, blockers and plan (also used for revisions). */
-export function ReportContent({ content }) {
+/**
+ * A report shown read-only: summary, entries, no-work reason, blockers, plan and files (also used for revisions,
+ * whose files are names only). With `reportId` the files link to their download; `showFiles={false}` leaves them
+ * out when the page shows them in a panel of its own.
+ */
+export function ReportContent({ content, reportId, showFiles = true }) {
   const text = (value) => value || <span className="text-ink-muted">—</span>;
   return (
     <div className="flex flex-col gap-4">
@@ -70,6 +76,17 @@ export function ReportContent({ content }) {
       )}
       <Section title="Blockers">{text(content.blockers)}</Section>
       <Section title="Plan for the next day">{text(content.nextPlan)}</Section>
+      {showFiles && content.attachments?.length > 0 && (
+        <Section title="Files">
+          <FileList
+            files={content.attachments.map((f) => ({
+              ...f,
+              byteSize: f.byteSize ?? 0,
+              href: reportId && f.byteSize !== undefined ? reportFileUrl(reportId, f.id) : undefined,
+            }))}
+          />
+        </Section>
+      )}
     </div>
   );
 }

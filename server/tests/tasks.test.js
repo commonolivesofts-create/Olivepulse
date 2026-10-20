@@ -144,7 +144,7 @@ describe('project tasks (TSK-002, D-33, AC-06)', () => {
     const res = await report.agent.get(`/api/v1/tasks/${task.id}`);
     expect(res.status).toBe(200);
     // …but only to look at: they are not related to the task.
-    expect(res.body.data.can).toEqual({ update: false, assign: false, transitions: [] });
+    expect(res.body.data.can).toEqual({ update: false, assign: false, attach: false, transitions: [] });
     expect((await send(report, 'patch', `/api/v1/tasks/${task.id}`).send({ title: 'x', rowVersion: 1 })).status).toBe(
       403,
     );

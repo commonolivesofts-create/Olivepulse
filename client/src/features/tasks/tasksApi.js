@@ -1,4 +1,4 @@
-import { apiRequest } from '../../services/apiClient.js';
+import { apiRequest, apiUrl } from '../../services/apiClient.js';
 
 const toQuery = (params) => {
   const search = new URLSearchParams();
@@ -36,3 +36,16 @@ export const editComment = (taskId, commentId, body) =>
   apiRequest(`/tasks/${taskId}/comments/${commentId}`, { method: 'PATCH', body: { body } });
 export const deleteComment = (taskId, commentId) =>
   apiRequest(`/tasks/${taskId}/comments/${commentId}`, { method: 'DELETE' });
+
+// Attachments (D-103)
+const oneFile = (file) => {
+  const form = new FormData();
+  form.append('file', file);
+  return form;
+};
+export const fetchTaskFiles = (taskId, signal) => apiRequest(`/tasks/${taskId}/attachments`, { signal });
+export const uploadTaskFile = (taskId, file) =>
+  apiRequest(`/tasks/${taskId}/attachments`, { method: 'POST', body: oneFile(file) });
+export const removeTaskFile = (taskId, fileId, reason) =>
+  apiRequest(`/tasks/${taskId}/attachments/${fileId}`, { method: 'DELETE', body: reason ? { reason } : {} });
+export const taskFileUrl = (taskId, fileId) => apiUrl(`/tasks/${taskId}/attachments/${fileId}/download`);

@@ -11,6 +11,7 @@ import {
   LockKeyhole,
   Mail,
   Palette,
+  Paperclip,
   Pencil,
   Plus,
   Save,
@@ -22,6 +23,7 @@ import {
   Users,
 } from 'lucide-react';
 import { Alert } from '../../components/ui/Alert.jsx';
+import { AttachmentsEditor } from '../../components/ui/Attachments.jsx';
 import { Avatar } from '../../components/ui/Avatar.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';
@@ -117,7 +119,7 @@ function tokenValue(name) {
   return getComputedStyle(document.documentElement).getPropertyValue(`--color-${name}`).trim();
 }
 
-/** Example people for the person picker (this page only). */
+/** Example people and files for the person picker and the file list (this page only). */
 const PICKER_GROUPS = [
   {
     label: 'Team members',
@@ -129,6 +131,24 @@ const PICKER_GROUPS = [
   {
     label: 'All employees',
     options: Array.from({ length: 8 }, (_, i) => ({ value: String(10 + i), label: `Test Person ${i + 2} · Designer` })),
+  },
+];
+const EXAMPLE_FILES = [
+  {
+    id: 1,
+    name: 'pricing-brief.pdf',
+    byteSize: 248000,
+    mimeType: 'application/pdf',
+    uploadedBy: 'Test Manager',
+    canRemove: true,
+  },
+  {
+    id: 2,
+    name: 'screen.png',
+    byteSize: 1900000,
+    mimeType: 'image/png',
+    uploadedBy: 'Test Person 1',
+    canRemove: false,
   },
 ];
 
@@ -285,7 +305,11 @@ export function StyleGuidePage() {
           </div>
         </Panel>
 
-        <Panel title="Person picker" description="PersonPicker: grouped and searchable (Stage 6)" icon={Users}>
+        <Panel
+          title="Person picker and files"
+          description="PersonPicker (grouped, searchable) and AttachmentsEditor / FileList (Stage 6)"
+          icon={Paperclip}
+        >
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <PersonPicker
               label="Assignee"
@@ -293,6 +317,13 @@ export function StyleGuidePage() {
               onChange={setPicked}
               groups={PICKER_GROUPS}
               hint="Choosing someone from “All employees” adds them to this project as a member."
+            />
+            <AttachmentsEditor
+              files={EXAMPLE_FILES}
+              canAdd
+              max={10}
+              onUpload={async () => {}}
+              onRemove={async () => {}}
             />
           </div>
         </Panel>

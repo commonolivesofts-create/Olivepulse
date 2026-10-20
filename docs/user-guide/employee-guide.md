@@ -194,7 +194,22 @@ After you submit, the page tells you until when you can still change your report
 
 After that time, the report is closed. If something important is wrong, ask an Admin to correct it. Every change is kept in the report’s history (**View report and changes**).
 
-### 4.4 A day you missed
+### 4.4 Add files to your daily update
+
+You can add up to **5 files** to a daily update, for example meeting notes or a screenshot.
+
+1. Under **Files (optional)**, click **Add files** and choose one or more files.
+2. Each file appears in the list. Click its name to open it, or the bin button to remove it.
+
+![The Files part of the daily update with Add files and an attached file marked](images/employee/daily-files.png)
+*Add files (1); the file is attached (2).*
+
+- Allowed files: PDF, pictures (PNG, JPG, WEBP, GIF), Word (.docx), Excel (.xlsx), PowerPoint (.pptx), text (.txt) and CSV. Each file can be up to **10 MB**.
+- If you have not saved your update yet, adding a file saves it as a draft first.
+- Your manager sees the files once you submit the report — never while it is a draft.
+- After submitting, adding or removing a file is shown in the report’s history, like any other change.
+
+### 4.5 A day you missed
 
 If you forgot a day, you can still write it.
 
@@ -206,7 +221,7 @@ If you forgot a day, you can still write it.
 ![A missed day with the note “Submitting now marks the report as late” marked](images/employee/daily-missed-day.png)
 *A missed day can still be written, but it counts as late.*
 
-### 4.5 My history
+### 4.6 My history
 
 **My history** shows your last 30 days: how many reports were expected, sent, late and missing, and what happened each day.
 
@@ -288,16 +303,31 @@ Use comments to ask questions or share news about a task. Everyone who can see t
 ![The comments section with the comment box and the Post comment button marked](images/employee/task-comment.png)
 *Write your comment (1) and post it (2). You can change or delete your own comments later.*
 
-The **Activity** section below shows everything that happened to the task: who created it, status changes and changes of the person working on it.
+The **Activity** section below shows everything that happened to the task: who created it, status changes, changes of the person working on it, and files added or removed.
 
-### 5.5 The board
+### 5.5 Files on a task
+
+A task can have up to **10 files**, for example a design or a document.
+
+1. Open the task. Under **Files**, click **Add files** and choose the files.
+2. Click a file’s name to open it: pictures open in a new tab, other files are downloaded.
+
+![The Files part of a task with Add files and an attached picture marked](images/employee/task-files.png)
+*Add files (1); everyone who can see the task can open them (2).*
+
+- You can add files to tasks you work on, while they are open (not completed or cancelled).
+- Allowed files: PDF, pictures (PNG, JPG, WEBP, GIF), Word (.docx), Excel (.xlsx), PowerPoint (.pptx), text (.txt) and CSV. Each file can be up to **10 MB**.
+- You can remove the files you added yourself. An Admin can remove any file.
+- When you create a new task, you can choose files in the form under **Files (optional)**; they are attached as soon as the task is created.
+
+### 5.6 The board
 
 The **Board** tab shows your tasks in columns: **To do**, **In progress**, **Blocked**, **In review** and **Completed**. It is a quick way to see where everything stands. Click a card to open the task.
 
 ![The task board with five columns](images/employee/task-board.png)
 *The board: one column for each step. To move a task, open it and use its status buttons.*
 
-### 5.6 Add a task for yourself
+### 5.7 Add a task for yourself
 
 You can add tasks for yourself, for example a reminder of something you need to do.
 
@@ -309,7 +339,7 @@ You can add tasks for yourself, for example a reminder of something you need to 
 ![The New task form with Title and Create task marked](images/employee/task-new.png)
 *A new task. As an Employee, tasks you create are always given to yourself.*
 
-### 5.7 On a phone
+### 5.8 On a phone
 
 On a phone, each task is shown as a small card, one under the other — also in the **Table** view — so nothing is cut off.
 
@@ -325,6 +355,19 @@ Open **Work** → **Projects** to see the projects you are a member of. Click a 
 
 ![The Website relaunch project with its details, tasks, recent updates and members](images/employee/project-detail.png)
 *A project’s page. Your manager or the project owner looks after the project; you work on its tasks.*
+
+### 6.1 When you lead a project
+
+An Admin can make you a **Lead** of a project. You then get a notification, and in that project you can:
+
+- give its tasks to **anyone in the company**, also to managers — in **New task**, the **Assignee** list shows the project’s **Team members** first and then **All employees**;
+- change, reassign or cancel any of its tasks, and approve work that is sent for review;
+- add **sub-projects**: smaller parts of the project, led by people you choose (on the project’s page, **New sub-project**).
+
+![A new task in a project Zara leads, with Assignee and the note that the person will be added to the project marked](images/employee/lead-new-task.png)
+*Choose anyone (1). Someone from “All employees” is added to the project as a member when you create the task (2).*
+
+> When the project is archived, these rights end.
 
 ## 7. Notifications
 
@@ -438,6 +481,9 @@ OlivePulse signs you out after a while without activity, for your safety. Just s
 
 | Word | Meaning |
 |---|---|
+| **Lead** | A member who plans a project: they can give its tasks to anyone and add sub-projects. Only an Admin makes someone a Lead. |
+| **Sub-project** | A smaller part of a project, with its own Leads, members and tasks. |
+| **File** (attachment) | A document or picture added to a task or a daily update, up to 10 MB. |
 | **Daily update** (or report) | A short note about what you did on a working day. |
 | **Entry** | One piece of work in a daily update: its type, what you did and the time. |
 | **Draft** | A daily update that you saved but did not send. Only you can see it. |

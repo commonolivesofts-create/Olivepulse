@@ -1,7 +1,8 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { useLocation, useParams } from 'react-router';
-import { FileClock, FileText, ShieldCheck } from 'lucide-react';
+import { FileClock, FileText, Paperclip, ShieldCheck } from 'lucide-react';
 import { Alert } from '../../components/ui/Alert.jsx';
+import { AttachmentsEditor } from '../../components/ui/Attachments.jsx';
 import { BackLink } from '../../components/ui/BackLink.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { LinkButton } from '../../components/ui/LinkButton.jsx';
@@ -13,7 +14,7 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { formatDate, formatDateTime } from '../../utils/format.js';
 import { formatMinutes } from '../tasks/taskLabels.js';
 import { ReportContent } from './DailyReportParts.jsx';
-import { fetchReport } from './dailyReportsApi.js';
+import { fetchReport, removeReportFile, reportFileUrl } from './dailyReportsApi.js';
 
 /** What changed between two versions of a report, in words (D-50 revisions). */
 function changedParts(before, after) {
@@ -26,6 +27,8 @@ function changedParts(before, after) {
   ]) {
     if ((before[key] ?? '') !== (after[key] ?? '')) parts.push(label);
   }
+  const names = (content) => (content.attachments ?? []).map((f) => f.name).join('\n');
+  if (names(before) !== names(after)) parts.push('files');
   if (JSON.stringify(before.entries) !== JSON.stringify(after.entries)) {
     const minutes = (content) => content.entries.reduce((sum, e) => sum + (e.minutesSpent ?? 0), 0);
     if (before.entries.length !== after.entries.length) {
@@ -45,9 +48,10 @@ function changedParts(before, after) {
 export function ReportDetailPage() {
   const { id } = useParams();
   const load = useCallback((signal) => fetchReport(id, signal), [id]);
-  const { data: report, error, loading } = useApiData(load);
+  const { data: report, error, loading, reload } = useApiData(load);
   const location = useLocation();
-  const flash = location.state?.flash;
+  const [removed, setRemoved] = useState(null);
+  const flash = removed ?? location.state?.flash;
   useDocumentTitle(report ? `Daily update ${report.workDate}` : 'Daily update');
 
   if (loading && !report) return <Spinner />;
@@ -107,8 +111,32 @@ export function ReportDetailPage() {
           </Alert>
         )}
         <Panel title="Current version" icon={FileText}>
-          <ReportContent content={report} />
+          <ReportContent content={report} reportId={report.id} showFiles={!report.can.removeAttachments} />
         </Panel>
+        {report.can.removeAttachments && (
+          <Panel
+            title="Files"
+            description="As an Admin you can remove a file, for example one with private data. Give a reason."
+            icon={Paperclip}
+          >
+            <AttachmentsEditor
+              files={report.attachments.map((f) => ({
+                ...f,
+                href: reportFileUrl(report.id, f.id),
+                canRemove: true,
+                removeNeedsReason: true,
+              }))}
+              canAdd={false}
+              max={5}
+              onUpload={async () => {}}
+              onRemove={async (file, reason) => {
+                await removeReportFile(report.id, file.id, reason);
+                setRemoved({ tone: 'success', message: `${file.name} removed. The reason is in the changes below.` });
+                reload();
+              }}
+            />
+          </Panel>
+        )}
         <Panel
           title="Changes after submission"
           description={report.revisions.length ? `${report.revisions.length} saved` : undefined}

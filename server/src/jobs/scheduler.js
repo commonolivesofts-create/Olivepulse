@@ -1,13 +1,16 @@
 import { Op, UniqueConstraintError } from 'sequelize';
+import { removeFile } from '../services/attachments/storage.js';
 import {
   sequelize,
   AuthSession,
+  DailyReportAttachment,
   EmailVerificationToken,
   JobExecution,
   Notification,
   NotificationDelivery,
   NotificationOutbox,
   PasswordResetToken,
+  TaskAttachment,
 } from '../database/models/index.js';
 
 /** Start of the time slot that contains `now` (e.g. 5-minute slots: 13:00, 13:05 …). */
@@ -47,6 +50,7 @@ const DAY = 86400000;
  *  - ended sessions (signed out, revoked or past their absolute end) and used or expired activation and
  *    password-reset links: 30 days after they ended;
  *  - notifications that were READ more than 12 months ago, with their email-log rows (unread ones are kept);
+ *  - removed attachments: the file is deleted from disk 30 days after it was removed (D-110); its row stays;
  *  - audit logs, daily reports, tasks and saved days are never removed.
  * The time used is never later than the real time, so pretending a future time (worker:once --now) cannot delete early.
  */
@@ -75,5 +79,22 @@ export async function housekeeping(now = new Date()) {
     await NotificationDelivery.destroy({ where: { notificationId: ids }, transaction });
     return Notification.destroy({ where: { id: ids }, transaction });
   });
-  return { jobs, events, sessions, links, notifications };
+  const files = await purgeRemovedFiles(before);
+  return { jobs, events, sessions, links, notifications, files };
+}
+
+/**
+ * Deletes from disk the files of attachments removed before `before` (D-110). Deleting a file that is already gone
+ * does nothing, so running this every day is safe. The rows stay, so the history still shows the file names.
+ */
+async function purgeRemovedFiles(before) {
+  let files = 0;
+  for (const Model of [TaskAttachment, DailyReportAttachment]) {
+    const rows = await Model.findAll({ where: { deletedAt: { [Op.lt]: before } }, attributes: ['storageKey'] });
+    for (const row of rows) {
+      await removeFile(row.storageKey);
+      files += 1;
+    }
+  }
+  return files;
 }

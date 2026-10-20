@@ -1,7 +1,8 @@
 import { useCallback, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { CalendarCog, RefreshCw, Save, Send } from 'lucide-react';
+import { CalendarCog, Paperclip, RefreshCw, Save, Send } from 'lucide-react';
 import { Alert } from '../../components/ui/Alert.jsx';
+import { AttachmentsEditor } from '../../components/ui/Attachments.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Checkbox } from '../../components/ui/Checkbox.jsx';
 import { LinkButton } from '../../components/ui/LinkButton.jsx';
@@ -18,9 +19,17 @@ import { useAuth } from '../auth/authContext.js';
 import { fetchTaskProjectOptions } from '../tasks/tasksApi.js';
 import { DailyUpdatesTabs, DayStateBadge, ReportContent } from './DailyReportParts.jsx';
 import { ReportFields } from './ReportForm.jsx';
-import { contentFrom, formFrom } from './reportFormState.js';
+import { contentFrom, draftContentFrom, formFrom } from './reportFormState.js';
 import { dayOffLabel, endOfDayLabel, excuseLabel } from './dailyReportLabels.js';
-import { fetchMyDay, fetchReportTaskOptions, saveMyDay, submitMyDay } from './dailyReportsApi.js';
+import {
+  fetchMyDay,
+  fetchReportTaskOptions,
+  removeReportFile,
+  reportFileUrl,
+  saveMyDay,
+  submitMyDay,
+  uploadReportFile,
+} from './dailyReportsApi.js';
 
 const loadTasks = (signal) => fetchReportTaskOptions(signal);
 const loadProjects = (signal) => fetchTaskProjectOptions(signal);
@@ -92,12 +101,13 @@ function DailyReport({ dateParam }) {
           setFlash(null);
           reload();
         }}
+        onFilesChanged={(data) => setData(data)}
       />
     </>
   );
 }
 
-function DayEditor({ day, flash, setFlash, onSaved, onReload }) {
+function DayEditor({ day, flash, setFlash, onSaved, onReload, onFilesChanged }) {
   const { report } = day;
   const submitted = report?.status === 'SUBMITTED';
   const [form, setForm] = useState(() => formFrom(report));
@@ -128,6 +138,24 @@ function DayEditor({ day, flash, setFlash, onSaved, onReload }) {
     }
   };
   const message = flash;
+
+  // Files (D-103, D-109): they belong to the saved report, so a day without one is saved as a draft first.
+  const refreshDay = async () => (await fetchMyDay(day.date)).data;
+  const uploadFile = async (file) => {
+    if (!report) {
+      // Keep what was typed: the draft is saved with the form's content, then the editor shows it again.
+      await saveMyDay(day.date, { ...draftContentFrom(form), updatedAt: null });
+      await uploadReportFile(day.date, file);
+      onSaved(await refreshDay(), 'Draft saved and file attached.');
+      return;
+    }
+    await uploadReportFile(day.date, file);
+    onFilesChanged(await refreshDay());
+  };
+  const removeFile = async (file) => {
+    await removeReportFile(report.id, file.id);
+    onFilesChanged(await refreshDay());
+  };
 
   const late = !submitted && new Date() > new Date(day.cutoffAt);
   const dayOff = dayOffLabel(day);
@@ -184,7 +212,7 @@ function DayEditor({ day, flash, setFlash, onSaved, onReload }) {
 
       {!day.can.edit ? (
         <Panel title="Report">
-          <ReportContent content={report} />
+          <ReportContent content={report} reportId={report?.id} />
         </Panel>
       ) : (
         <form
@@ -204,6 +232,35 @@ function DayEditor({ day, flash, setFlash, onSaved, onReload }) {
             projects={projects ?? []}
             requireMinutes={day.policy.requireMinutes}
           />
+
+          {day.can.attach && (
+            <Panel
+              title="Files (optional)"
+              icon={Paperclip}
+              description={
+                submitted
+                  ? 'Adding or removing a file is saved at once and shown in the report’s changes.'
+                  : 'Your manager sees them once you submit the report.'
+              }
+            >
+              <AttachmentsEditor
+                files={(report?.attachments ?? []).map((f) => ({
+                  ...f,
+                  href: reportFileUrl(report.id, f.id),
+                  canRemove: true,
+                }))}
+                canAdd
+                max={5}
+                onUpload={uploadFile}
+                onRemove={removeFile}
+                hint={
+                  report
+                    ? 'Up to 5 files, 10 MB each: PDF, pictures, Word, Excel, PowerPoint, text or CSV.'
+                    : 'Up to 5 files, 10 MB each. Adding a file saves your draft first.'
+                }
+              />
+            </Panel>
+          )}
 
           {submitted && (
             <TextField

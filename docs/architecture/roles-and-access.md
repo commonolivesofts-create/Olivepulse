@@ -97,7 +97,9 @@ Rules enforced by the server (built in 2C):
 | `projects.create` | Create project | ✅ | ❌ (G) — [D-4](open-decisions.md#d-4) | ❌ |
 | `projects.update` | Edit project details (code and owner: Admin only) | ✅ | ✅ if owner | ❌ |
 | `projects.archive` | Archive and restore project | ✅ | ✅ if owner | ❌ |
-| `projects.manage_members` | Add/remove members | ✅ | ✅ if owner (members limited to own subtree) | ❌ |
+| `projects.manage_members` | Add/remove members | ✅ | ✅ if owner — anyone, since the owner is a Lead (D-93); Leads chosen by Admins only (D-94) | ❌ |
+
+**Project Leads (D-93 … D-97):** in a project they lead (not archived), a Lead — whatever their role — may give its tasks to any active employee (people outside the project become Members), counts as the creator of all its tasks (edit, reassign, cancel, approve, reopen, files) and may add sub-projects (D-98). Only Admins make someone a Lead; for a sub-project also the Leads of its parent (D-99). A parent's Leads see its sub-projects and their tasks (D-100).
 
 ### Module: Tasks (Stage 3)
 
@@ -109,13 +111,14 @@ Rules enforced by the server (built in 2C):
 | `tasks.assign` | Choose / change assignee | ✅ anyone | ✅ self + descendants | S |
 | `tasks.transition` | Change status (moves per D-8, D-37) | ✅ | ✅ as assignee, creator or manager of the assignee | ✅ as assignee or creator |
 | `tasks.comment` | Comment on visible tasks; edit/delete own (Admin: delete any) — D-38 | ✅ | ✅ visible tasks | ✅ visible tasks |
-| `tasks.attach` | Upload attachments (P1) | ✅ | ✅ in scope | ✅ visible tasks |
+| `tasks.attach` | Add and remove files on tasks (D-109): whoever may edit the task, while it is open; Admins remove anyone's file with a reason | ✅ | ✅ | ✅ |
 
 ### Module: Daily reports (Stage 4)
 
 | Permission | Meaning | Admin | Manager | Employee |
 |---|---|---|---|---|
 | `daily_reports.submit_own` | Draft/submit/edit own report | ✅ | ✅ | ✅ |
+| `daily_reports.attach` | Add and remove files on own reports while they may be edited (D-109); others see them like the report (D-54, D-107) | ✅ | ✅ | ✅ |
 | `daily_reports.view` | Read others' submitted reports (drafts stay private, D-54) | ✅ all | ✅ descendants | ❌ |
 | `daily_reports.correct` | Correct a submitted report with a visible reason (D-55) | ✅ | ❌ (not grantable) | ❌ |
 | `daily_reports.recalculate` | Recalculate saved past days with today's rules (D-73; password confirmation, 15 minutes) | ✅ | ❌ (not grantable) | ❌ |

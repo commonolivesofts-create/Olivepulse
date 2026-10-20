@@ -16,12 +16,13 @@ the same server is independent — never stop, restart or change it from here.
 
 | When | What | Where |
 |---|---|---|
-| Every night at **02:45** (server time, IST) | A full database backup, label `daily` (`olivepulse-backup.timer`) | `/opt/olivepulse/backups/` |
-| Before every update (`deploy.sh`) | A backup, label `before-<version>` | same folder |
+| Every night at **02:45** (server time, IST) | A full database backup **and the attached files**, label `daily` (`olivepulse-backup.timer`) | `/opt/olivepulse/backups/` |
+| Before every update (`deploy.sh`) | The same, label `before-<version>` | same folder |
 | Always | Backups older than **14 days** are deleted; the newest is never deleted | — |
 
-Each file is `olivepulse_prod-<date>-<time>-<label>.sql.gz`, readable by the `olivepulse` user only. A backup is kept
-only if it is complete; an incomplete one is deleted and the run fails.
+Each backup is `olivepulse_prod-<date>-<time>-<label>.sql.gz` (the database) and, once files have been attached,
+`olivepulse_uploads-<same date and time>-<label>.tar.gz` (the files, D-111), readable by the `olivepulse` user only.
+A backup is kept only if it is complete; an incomplete one is deleted and the run fails.
 
 > **All these backups are on the same server.** If the server itself is lost, they are lost with it. Your protection
 > against that is the weekly download below plus the provider's VPS backups or snapshots (see the
@@ -46,14 +47,15 @@ journalctl -u olivepulse-backup -n 20 --no-pager  # what the last runs said
 *PowerShell on your computer* (it uses your SSH key, like `ssh root@72.61.171.56`):
 
 ```powershell
-$dir = "C:\Users\Olive_School_006\Documents\olivepulse-backups"; New-Item -ItemType Directory -Force $dir | Out-Null; $f = ssh root@72.61.171.56 "ls -1t /opt/olivepulse/backups/olivepulse_prod-*.sql.gz | head -1"; scp "root@72.61.171.56:$f" $dir
+$dir = "C:\Users\Olive_School_006\Documents\olivepulse-backups"; New-Item -ItemType Directory -Force $dir | Out-Null; $f = ssh root@72.61.171.56 "ls -1t /opt/olivepulse/backups/olivepulse_prod-*.sql.gz | head -1; ls -1t /opt/olivepulse/backups/olivepulse_uploads-*.tar.gz 2>/dev/null | head -1"; foreach ($x in $f) { scp "root@72.61.171.56:$x" $dir }
 ```
 
-It creates the folder if needed and copies the newest backup into it. Run it once a week (for example every Monday
+It creates the folder if needed and copies the newest database backup — and the newest files archive, once there
+is one — into it. Run it once a week (for example every Monday
 morning), and delete copies in that folder that are older than a few months.
 
-> **Keep this folder private.** A backup contains all company data, including people's names, email addresses and
-> password hashes. Don't put it in Git, a shared drive or a shared cloud folder.
+> **Keep this folder private.** A backup contains all company data, including people's names, email addresses,
+> password hashes and every attached file. Don't put it in Git, a shared drive or a shared cloud folder.
 
 Also keep a copy of the server settings file — without it, two-step sign-in codes and the email password stored in
 the app cannot be read, even from a good backup. Download it again whenever it changes (the file contains secrets;
@@ -70,9 +72,11 @@ scp root@72.61.171.56:/opt/olivepulse/shared/server.env "C:\Users\Olive_School_0
 ```
 
 It makes a fresh backup, restores it into a separate scratch database (`olivepulse_restore_check`), counts the rows of
-every table there and in the live database, prints both side by side and deletes the scratch database again. The
-live database is only read and OlivePulse keeps running. The last line must say
-`RESTORE TEST PASSED: every table restored with the same number of rows.`
+every table there and in the live database, prints both side by side, checks that every attached file the database
+lists is in the files archive with the same checksum (`FILES: … needed, 0 missing, 0 with a different checksum`), and
+deletes the scratch database and the unpacked files again. The live database is only read and OlivePulse keeps
+running. The last line must say
+`RESTORE TEST PASSED: every table restored with the same number of rows, and every file is in the backup.`
 (If someone used the app during the few seconds of the test, a table such as `audit_logs` may differ — run it again.)
 
 To test an older backup: `/opt/olivepulse/scripts/restore-test.sh /opt/olivepulse/backups/<file>` — tables the app has
@@ -95,6 +99,15 @@ lost. Only do it when the data is really damaged, and tell the users first.
    ```bash
    mysql -e "DROP DATABASE olivepulse_prod; CREATE DATABASE olivepulse_prod CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
    gzip -dc /opt/olivepulse/backups/<file> | mysql olivepulse_prod
+   ```
+
+   And the files of the same backup (the `olivepulse_uploads-…` archive with the same date and time), keeping today's
+   folder aside:
+
+   ```bash
+   mv /opt/olivepulse/shared/uploads /opt/olivepulse/shared/uploads.before-restore
+   tar -xzf /opt/olivepulse/backups/<files archive> -C /opt/olivepulse/shared
+   chown -R olivepulse:olivepulse /opt/olivepulse/shared/uploads && chmod 700 /opt/olivepulse/shared/uploads
    ```
 
 5. Start OlivePulse again:
@@ -236,3 +249,51 @@ GitHub). **If the server's address or host key changes:** update `VPS_HOST` and 
 `.github/workflows/deploy.yml` (`ssh-keyscan -t ed25519 <address>`).
 
 You can still update by hand on the server: `/opt/olivepulse/scripts/deploy.sh` (see the top of that script).
+
+## Attachments (uploads)
+
+Files attached to tasks and daily updates (D-103 … D-112, [stage-6-plan.md](../architecture/stage-6-plan.md)):
+
+- **Where:** `/opt/olivepulse/shared/uploads/` — outside the website folder and the version folders, so updates and
+  rollbacks keep them. Owner `olivepulse`, mode 700. Each file has a random 32-character name in a two-character
+  sub-folder; the real name is only in the database. `UPLOAD_DIR` in `server.env` points there (added by
+  `deploy.sh` when missing — the API refuses to start in production without it).
+- **Limits:** 10 MB per file; 10 files per task, 5 per daily update; 60 uploads per person per 15 minutes.
+- **Removed files** disappear from the screens at once; the worker deletes them from disk 30 days later.
+- **Backups:** in the nightly backup (`olivepulse_uploads-….tar.gz`, see [Backups](#backups)); the restore test checks
+  them; the weekly download includes them.
+- **Disk:** the monitor warns at 80% full. `du -sh /opt/olivepulse/shared/uploads /opt/olivepulse/backups` shows the space
+  the files and their backups take.
+
+### Once, on the day attachments are first deployed: the Nginx upload limit
+
+The website allows 1 MB per request. Uploads need 11 MB on the two upload addresses only. Add these two blocks to
+`/etc/nginx/sites-available/olivepulse` (OlivePulse's own file — never another site's), just **above**
+`location /api/ {`:
+
+```nginx
+    # Attachments (D-105): 10 MB files, on the two upload addresses only.
+    location ~ ^/api/v1/tasks/[0-9]+/attachments$ {
+        client_max_body_size 11m;
+        proxy_pass http://127.0.0.1:4000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 120s;
+    }
+    location ~ ^/api/v1/daily-reports/days/[^/]+/attachments$ {
+        client_max_body_size 11m;
+        proxy_pass http://127.0.0.1:4000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 120s;
+    }
+```
+
+Then `nginx -t` (it must say *syntax is ok* and *test is successful*) and `systemctl reload nginx` — a reload keeps
+Helpdesk running; never `restart` or `stop` Nginx. Undo: delete the two blocks, `nginx -t`, reload.

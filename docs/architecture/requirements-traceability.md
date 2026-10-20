@@ -30,7 +30,7 @@ Update the Status column at the end of every stage.
 | TSK-001 | Create task: title, details, assignee, optional project/priority/dates/estimate | 4.4 | P0 | 3 | ✅ (3B; tags not phase-approved) |
 | TSK-002 | Create from project (prefilled) or directly (project or No Project); one validation service | 4.4 | P0 | 3 | ✅ (3B) |
 | TSK-003 | Status workflow with transition checks, timestamps, blocker reason, completion/reopen history | 4.4 | P0 | 3 | ✅ (3B, D-8) |
-| TSK-004 | View, edit, comment, activity, reassignment, progress note, attachment permissions | 4.4 | P0/P1 | 3 | 🟡 view, edit, activity, reassignment, status notes (3B); comments (3C, D-38); attachments P1 |
+| TSK-004 | View, edit, comment, activity, reassignment, progress note, attachment permissions | 4.4 | P0/P1 | 3, 6 | ✅ view, edit, activity, reassignment, status notes (3B); comments (3C, D-38); attachments brought forward from P1 by the product owner (Stage 6, D-103 … D-112) |
 | TSK-005 | Task list filters, search, sorting, pagination, scoping | 4.4 | P0 | 3 | ✅ (3B) |
 | TSK-006 | Task completion ≠ daily report; completed task can be a report entry | 4.4 | P0 | 3–4 | ⬜ |
 | DAY-001 | Admin policy: default requirement, time zone, workdays, holidays, reminder time, grace, escalation; versioned | 5.1 | P0 | 4 | ✅ (4A policy, calendar, holidays; 4C escalation rule — all audited) |
@@ -139,3 +139,11 @@ Update the Status column at the end of every stage.
 ## Out of scope for V1 (Section 2.2)
 
 Departments, designations master, attendance, GPS, activity monitoring, salary, payroll, leave, expenses, recruitment, appraisals, invoicing, multi-company, AI scoring — **not built** without a separate approved change request.
+
+## Stage 6 — requested after go-live (2026-10-20)
+
+| Request | Decisions | Status |
+|---|---|---|
+| A project's Lead assigns its tasks to anyone; people outside the project join it | D-93 … D-97 | ✅ built — `tests/projects.leads.test.js`, `tests/tasks.test.js` |
+| Sub-projects created by Leads and assigned to anyone, with a notification | D-98 … D-102 | ✅ built — `tests/projects.leads.test.js` |
+| Attachments on tasks and daily reports, seen like the task or report | D-103 … D-112 (spec 2.3 P1, TSK-004, 9.x files rules) | ✅ built — `tests/attachments.test.js` |

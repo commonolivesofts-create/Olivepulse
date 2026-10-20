@@ -3,6 +3,7 @@ import {
   sequelize,
   DailyComplianceDay,
   DailyReport,
+  DailyReportAttachment,
   DailyReportEntry,
   DailyReportException,
   DailyReportRevision,
@@ -93,6 +94,8 @@ function loadReport(where, { transaction, lock } = {}) {
           { model: Project, as: 'project', attributes: PROJECT_ATTRS },
         ],
       },
+      // Files that were not removed (D-103); removed ones stay in the table for the history only.
+      { model: DailyReportAttachment, as: 'attachments', where: { deletedAt: null }, required: false },
     ],
     order: [[{ model: DailyReportEntry, as: 'entries' }, 'sortOrder', 'ASC']],
     transaction,
@@ -122,8 +125,22 @@ function snapshot(report) {
         minutesSpent: entry.minutesSpent,
         progressNote: entry.progressNote,
       })),
+    // File names only: adding or removing a file after submitting is a revision like any edit (D-110).
+    attachments: sortedFiles(report).map((file) => ({ id: Number(file.id), name: file.originalName })),
   };
 }
+
+const sortedFiles = (report) => (report.attachments ?? []).slice().sort((a, b) => Number(a.id) - Number(b.id));
+
+/** The files of a report for the screen (the download link is built from the report and file ids). */
+export const presentFiles = (report) =>
+  sortedFiles(report).map((file) => ({
+    id: Number(file.id),
+    name: file.originalName,
+    mimeType: file.mimeType,
+    byteSize: file.byteSize,
+    createdAt: file.createdAt,
+  }));
 
 function presentReport(report) {
   const content = snapshot(report);
@@ -132,6 +149,7 @@ function presentReport(report) {
     workDate: report.workDate,
     status: report.status,
     ...content,
+    attachments: presentFiles(report),
     noWork: report.noWorkReason !== null,
     totalMinutes: content.entries.reduce((sum, e) => sum + (e.minutesSpent ?? 0), 0),
     submittedAt: report.submittedAt,
@@ -161,7 +179,7 @@ async function buildDay(auth, ctx, date) {
     cutoffAt: cutoffFor(ctx.policy, ctx.calendar, date),
     editUntil,
     policy: { requireMinutes: ctx.policy.requireMinutes },
-    can: { edit: open, submit: open && !submitted },
+    can: { edit: open, submit: open && !submitted, attach: open && auth.permissions.has('daily_reports.attach') },
   };
 }
 
@@ -216,6 +234,8 @@ export async function getReport(auth, id) {
     mine,
     can: {
       correct: report.status === 'SUBMITTED' && auth.permissions.has('daily_reports.correct'),
+      // An Admin may remove a file from someone's report, with a reason (D-109, as a correction D-55).
+      removeAttachments: !mine && report.status === 'SUBMITTED' && auth.permissions.has('daily_reports.correct'),
     },
     revisions: revisions.map((rev) => ({
       revisionNo: rev.revisionNo,
@@ -228,6 +248,56 @@ export async function getReport(auth, id) {
     })),
   };
 }
+
+// ---------- Files (attachments, D-103 … D-110) ----------
+
+/**
+ * The caller's own report for a date, for adding or removing files, and whether they may still change it: a
+ * draft, or a submitted report inside the edit window (D-50, D-109). The draft must exist (saved once) first.
+ */
+export async function ownReportForFiles(auth, date, { transaction } = {}) {
+  const ctx = await loadContext(auth);
+  if (!ctx.setup) throw notSetUp();
+  const day = date === 'today' ? ctx.today : date;
+  assertDateAllowed(ctx, day);
+  const report = await loadReport(
+    { employeeId: auth.employee.id, workDate: day },
+    { transaction, lock: transaction?.LOCK.UPDATE },
+  );
+  if (!report) throw new AppError(409, 'REPORT_NOT_SAVED', 'Save the draft first, then add files.');
+  const editable = report.status !== 'SUBMITTED' || new Date() < editWindowEnd(ctx.policy, ctx.calendar, day);
+  return { report, editable };
+}
+
+/** A report the caller may read (their own, or as D-54 allows); otherwise 404. */
+export async function readableReport(auth, id, { transaction } = {}) {
+  const report = await loadReport({ id }, { transaction, lock: transaction?.LOCK.UPDATE });
+  if (!report || !(await canRead(auth, report))) throw notFound();
+  return report;
+}
+
+/**
+ * After a file was added to or removed from a SUBMITTED report: a revision with the before and after versions,
+ * as for any edit (D-50) or Admin correction (D-55). Drafts have no revisions.
+ */
+export async function recordFileRevision({ auth, report, before, reason }, transaction) {
+  if (report.status !== 'SUBMITTED') return;
+  const after = snapshot(await loadReport({ id: report.id }, { transaction }));
+  const last = await DailyReportRevision.max('revisionNo', { where: { dailyReportId: report.id }, transaction });
+  await DailyReportRevision.create(
+    {
+      dailyReportId: report.id,
+      actorUserId: auth.user.id,
+      revisionNo: (last ?? 0) + 1,
+      changeReason: reason,
+      beforeJson: before,
+      afterJson: after,
+    },
+    { transaction },
+  );
+}
+
+export { snapshot as reportSnapshot };
 
 /** The report author as the rules see them (role scope), so corrections check *their* tasks and projects. */
 async function authorAuth(employeeId) {

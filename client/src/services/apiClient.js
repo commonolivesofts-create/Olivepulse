@@ -2,6 +2,9 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 const CSRF_COOKIE = 'op_csrf';
 const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
+/** The full address of an API path, e.g. for a download link: "/api/v1/tasks/4/attachments/9/download". */
+export const apiUrl = (path) => `${API_BASE_URL}${path}`;
+
 /** Fired on window when the API says the session is gone (401), so the app can show the sign-in page. */
 export const UNAUTHORIZED_EVENT = 'olivepulse:unauthorized';
 
@@ -56,10 +59,13 @@ async function getCsrfToken({ refresh = false } = {}) {
  * unreachable servers and non-JSON responses.
  * @param {string} path e.g. "/auth/me"
  * @param {{ method?: string, body?: unknown, signal?: AbortSignal, headers?: Record<string, string> }} [options]
+ *   body: a value sent as JSON, or a FormData (file uploads).
  */
 export async function apiRequest(path, { method = 'GET', body, signal, headers: extraHeaders } = {}, isRetry = false) {
   const headers = { Accept: 'application/json', ...extraHeaders };
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  // A file upload (FormData) sets its own Content-Type with the boundary; everything else is JSON.
+  const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
+  if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json';
   if (UNSAFE_METHODS.has(method)) headers['X-CSRF-Token'] = await getCsrfToken({ refresh: isRetry });
 
   let response;
@@ -67,7 +73,7 @@ export async function apiRequest(path, { method = 'GET', body, signal, headers: 
     response = await fetch(`${API_BASE_URL}${path}`, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined || isForm ? body : JSON.stringify(body),
       credentials: 'include',
       signal,
     });

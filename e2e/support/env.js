@@ -29,6 +29,8 @@ export const TEST_ENV = {
   EMAIL_SECRET_KEY: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=',
   MFA_SECRET_KEY: 'AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=',
   LOG_LEVEL: 'warn',
+  // Uploaded files of the browser tests and guide pictures: their own git-ignored folder.
+  UPLOAD_DIR: `${SERVER_DIR}.uploads-e2e`,
 };
 
 /** The password of every person the set-up creates (made up; the test database only). */

@@ -40,17 +40,17 @@ Source: requirements Section 9 (33 tables), master prompt "Normalized MySQL desi
 | 12 | `audit_logs` | `actor_user_id` NULL, `action`, `resource_type`, `resource_id`, `old_value_json`, `new_value_json`, `reason`, `request_id`, `created_at` | user 1–N (append-only) |
 | 13 | `system_settings` | `setting_key` PK, `value_json`, `changed_by_user_id` NULL, `updated_at` | Created in Stage 2 so the effective daily-report requirement can be shown; filled out in Stage 4 |
 
-### Projects and tasks — Stage 3 (projects and project_members built in 3A — migration `20261016110000-create-projects.js`; tasks, task_status_history and task_assignment_history built in 3B exactly as listed — migration `20261016150000-create-tasks.js`; task_comments built in 3C exactly as listed — migration `20261016170000-create-task-comments.js`; task_attachments is P1)
+### Projects and tasks — Stage 3 (projects and project_members built in 3A — migration `20261016110000-create-projects.js`; tasks, task_status_history and task_assignment_history built in 3B exactly as listed — migration `20261016150000-create-tasks.js`; task_comments built in 3C exactly as listed — migration `20261016170000-create-task-comments.js`; task_attachments and `projects.parent_project_id` built 2026-10-20 — [stage-6-plan.md](../architecture/stage-6-plan.md))
 
 | # | Table | Key columns | Relationships |
 |---|---|---|---|
-| 14 | `projects` | `project_code` UQ, `name`, `description`, `owner_employee_id`, `status`, `priority`, `planned_start_on`, `due_on`, `archived_at` NULL | employee 1–N owned projects |
+| 14 | `projects` | `project_code` UQ, `name`, `description`, `owner_employee_id`, `status`, `priority`, `planned_start_on`, `due_on`, `archived_at` NULL, **`parent_project_id`** NULL ➕ (sub-projects, one level, D-98; FK RESTRICT; migration `20261020100000-add-project-parent.js`) | employee 1–N owned projects; self-FK parent 1–N sub-projects |
 | 15 | `project_members` | PK(`project_id`,`employee_id`), `member_role` (LEAD/MEMBER), `joined_at` | projects N–M employees |
 | 16 | `tasks` | `task_no` UQ, `project_id` NULL, `title`, `description`, `creator_user_id`, `assignee_employee_id`, `status`, `priority`, `start_on` NULL, `due_at` NULL, `estimated_minutes` NULL, `completed_at` NULL, `row_version` | project 1–N (optional); employee 1–N assigned; user 1–N created |
 | 17 | `task_status_history` | `task_id`, `from_status`, `to_status`, `changed_by_user_id`, `reason`, `changed_at` | task 1–N (immutable) |
 | 18 | `task_assignment_history` | `task_id`, `from_employee_id` NULL, `to_employee_id`, `actor_user_id`, `changed_at` | task 1–N |
 | 19 | `task_comments` | `task_id`, `author_user_id`, `body`, `created_at`, `edited_at` NULL, `deleted_at` NULL | task 1–N |
-| 20 | `task_attachments` (P1) | `task_id`, `uploaded_by_user_id`, `storage_key`, `original_name`, `mime_type`, `byte_size`, `checksum` | task 1–N |
+| 20 | `task_attachments` | `task_id`, `uploaded_by_user_id`, `storage_key` UQ (random 32 hex, the file name on disk), `original_name`, `mime_type`, `byte_size`, `checksum` (SHA-256 hex), `created_at`, **`deleted_at`** NULL ➕, **`deleted_by_user_id`** NULL ➕ (removed = hidden; file deleted from disk after 30 days, D-110) | task 1–N (built 2026-10-20, D-103 — migration `20261020110000-create-attachments.js`) |
 
 ### Daily reporting and calendar — Stage 4 (all seven built in 4A exactly as listed — migration `20261016190000-create-daily-reporting.js`; policy values are rows in `system_settings`)
 
@@ -61,6 +61,7 @@ Source: requirements Section 9 (33 tables), master prompt "Normalized MySQL desi
 | 23 | `calendar_holidays` | `calendar_id`, `holiday_date`, `name`, `is_working_override`, UQ(`calendar_id`,`holiday_date`) | calendar 1–N |
 | 24 | `daily_reports` | `employee_id`, `work_date`, `status` (DRAFT/SUBMITTED), `summary`, `blockers`, `next_plan`, `no_work_reason`, `submitted_at`, `first_submitted_at`, **`is_late`** ➕, **`cutoff_at`** ➕, UQ(`employee_id`,`work_date`) | employee 1–N |
 | 25 | `daily_report_entries` | `daily_report_id`, `task_id` NULL, `project_id` NULL, `work_type`, `description`, `minutes_spent` NULL, `progress_note`, `sort_order` | report 1–N; task/project optional |
+| 37 ➕ | `daily_report_attachments` | `daily_report_id`, `uploaded_by_user_id`, `storage_key` UQ, `original_name`, `mime_type`, `byte_size`, `checksum`, `created_at`, `deleted_at` NULL, `deleted_by_user_id` NULL — like table 20 | report 1–N (D-103 — migration `20261020110000-create-attachments.js`) |
 | 26 | `daily_report_revisions` | `daily_report_id`, `actor_user_id`, `revision_no`, `changed_at`, `change_reason`, `before_json`, `after_json` | report 1–N |
 | 27 | `daily_report_exceptions` | `employee_id`, `work_date`, `reason_code`, `note`, `approved_by_user_id`, UQ(`employee_id`,`work_date`) | employee 1–N excused days |
 | 35 ➕ | `daily_compliance_days` | `employee_id`, `work_date`, `day_kind` (WORKING/WEEKEND/HOLIDAY), `was_required`, `was_active`, `had_started`, `cutoff_at`, `state` (SUBMITTED/SUBMITTED_LATE/MISSING/EXCUSED/NON_WORKING/NOT_REQUIRED/BEFORE_START), `expected`, `daily_report_id` NULL, `source` (AUTO/BACKFILL/LATE_REPORT/EXCUSE/RECALCULATED), `frozen_at`, `created_at`, `updated_at`, UQ(`employee_id`,`work_date`) | employee 1–N saved finished days; report 0–1 |
@@ -260,7 +261,8 @@ erDiagram
   task_attachments {
     bigint id PK
     bigint task_id FK
-    varchar storage_key
+    varchar storage_key UK
+    datetime deleted_at "NULL = shown"
   }
 ```
 

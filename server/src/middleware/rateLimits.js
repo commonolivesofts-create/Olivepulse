@@ -11,6 +11,7 @@ export const DEFAULT_RATE_LIMITS = Object.freeze({
   reauth: 10, // failed password confirmations per IP per 15 minutes
   exports: 30, // report downloads per user per 15 minutes (D-79)
   mfa: 10, // wrong two-step sign-in codes per IP per 15 minutes (5D-1)
+  uploads: 60, // attached files per user per 15 minutes (D-105)
 });
 
 /**
@@ -45,6 +46,11 @@ export function createRateLimiters(overrides = {}) {
       keyGenerator: (req) => `user:${req.auth.user.id}`,
       handler: (req, res, next) =>
         next(new AppError(429, 'RATE_LIMITED', 'Too many downloads. Please wait 15 minutes and try again.')),
+    }),
+    uploads: make(limits.uploads, {
+      keyGenerator: (req) => `user:${req.auth.user.id}`,
+      handler: (req, res, next) =>
+        next(new AppError(429, 'RATE_LIMITED', 'Too many files at once. Please wait 15 minutes and try again.')),
     }),
   };
 }

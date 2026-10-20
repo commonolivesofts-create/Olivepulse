@@ -1299,6 +1299,71 @@ paths:
       responses:
         '200': { description: Deleted; returns all comments of the task }
         '403': { description: Not your comment }
+  /tasks/{id}/attachments:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    get:
+      tags: [Attachments]
+      summary: The task's files (D-103)
+      description: 'Permission: tasks.view; anyone who can see the task (D-107). meta.can: { attach, max }.'
+      operationId: listTaskFiles
+      responses:
+        '200':
+          description: Files, oldest first
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/TaskAttachment' } }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Attachments]
+      summary: Attach one file (D-104, D-105, D-109)
+      description: 'Permission: tasks.attach; whoever may edit the task (the project''s Lead included), while it is open. Type checked by content; at most 10 MB, 10 files per task, 60 uploads per person per 15 minutes.'
+      operationId: addTaskFile
+      parameters: [{ $ref: '#/components/parameters/CsrfHeader' }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { type: object, required: [file], properties: { file: { type: string, format: binary } } }
+      responses:
+        '201': { description: 'Attached; the file', content: { application/json: { schema: { $ref: '#/components/schemas/TaskAttachment' } } } }
+        '400': { description: 'FILE_NOT_ALLOWED, NO_FILE or UPLOAD_INVALID' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { description: TASK_CLOSED or TOO_MANY_FILES }
+        '413': { description: FILE_TOO_LARGE }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /tasks/{id}/attachments/{fileId}/download:
+    get:
+      tags: [Attachments]
+      summary: Download or show a file (D-108)
+      description: 'Permission: tasks.view; the same check as opening the task. Pictures inline in a CSP sandbox, everything else as a download; nosniff, private no-store.'
+      operationId: downloadTaskFile
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { name: fileId, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: The file's bytes with its own content type }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '410': { description: FILE_MISSING (on disk) }
+  /tasks/{id}/attachments/{fileId}:
+    delete:
+      tags: [Attachments]
+      summary: Remove a file (D-109, D-110)
+      description: 'The uploader while they may edit the task, or an Admin — with a reason for someone else''s file. Hidden at once; deleted from disk 30 days later.'
+      operationId: removeTaskFile
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { name: fileId, in: path, required: true, schema: { type: integer } }
+        - { $ref: '#/components/parameters/CsrfHeader' }
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, properties: { reason: { type: string, maxLength: 500 } } }
+      responses:
+        '200': { description: Removed }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { description: TASK_CLOSED }
   /projects/{id}/tasks:
     get:
       tags: [Projects]
@@ -1388,6 +1453,56 @@ paths:
       responses:
         '200': { description: 'Report with revisions: [{ revisionNo, changedAt, actor, changeReason, before, after }]' }
         '404': { $ref: '#/components/responses/NotFound' }
+  /daily-reports/days/{date}/attachments:
+    post:
+      tags: [Attachments]
+      summary: Attach one file to your report of a date (D-103, D-109)
+      description: 'Permission: daily_reports.submit_own and daily_reports.attach. The report must be saved (409 REPORT_NOT_SAVED) and still editable (409 REPORT_LOCKED); at most 5 files. After submitting it is saved as a revision. Returns the report''s files.'
+      operationId: addReportFile
+      parameters:
+        - { name: date, in: path, required: true, schema: { type: string }, description: YYYY-MM-DD or today }
+        - { $ref: '#/components/parameters/CsrfHeader' }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { type: object, required: [file], properties: { file: { type: string, format: binary } } }
+      responses:
+        '201': { description: 'Attached', content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/ReportAttachment' } } } } }
+        '400': { description: FILE_NOT_ALLOWED, NO_FILE or VALIDATION_ERROR }
+        '409': { description: REPORT_NOT_SAVED, REPORT_LOCKED or TOO_MANY_FILES }
+        '413': { description: FILE_TOO_LARGE }
+  /daily-reports/{id}/attachments/{fileId}/download:
+    get:
+      tags: [Attachments]
+      summary: Download or show a report's file
+      description: 'Like reading the report (D-54): your own, or a submitted report of someone you oversee; never through project membership (D-107).'
+      operationId: downloadReportFile
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { name: fileId, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: The file's bytes }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /daily-reports/{id}/attachments/{fileId}:
+    delete:
+      tags: [Attachments]
+      summary: Remove a file from a report
+      description: 'The author while the report may be edited, or (daily_reports.correct) an Admin on a submitted report with a reason — shown as a correction (D-55, D-109).'
+      operationId: removeReportFile
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { name: fileId, in: path, required: true, schema: { type: integer } }
+        - { $ref: '#/components/parameters/CsrfHeader' }
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, properties: { reason: { type: string, maxLength: 500 } } }
+      responses:
+        '200': { description: Removed }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { description: REPORT_LOCKED }
   /daily-reports/exceptions:
     get:
       tags: [Daily reports]
@@ -1948,6 +2063,27 @@ components:
             error: { code: DATABASE_UNAVAILABLE, message: The database is not reachable }
             requestId: 3f6c1d2e-8a4b-4c1e-9f7a-1b2c3d4e5f60
   schemas:
+    TaskAttachment:
+      type: object
+      description: A file on a task (D-103). Download at /tasks/{id}/attachments/{fileId}/download.
+      properties:
+        id: { type: integer }
+        name: { type: string, maxLength: 200 }
+        mimeType: { type: string }
+        byteSize: { type: integer, maximum: 10485760 }
+        createdAt: { type: string, format: date-time }
+        uploadedBy: { type: [string, 'null'] }
+        mine: { type: boolean }
+        canRemove: { type: boolean }
+    ReportAttachment:
+      type: object
+      description: A file on a daily report (D-103), also in the report's "attachments". Download at /daily-reports/{id}/attachments/{fileId}/download.
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        mimeType: { type: string }
+        byteSize: { type: integer }
+        createdAt: { type: string, format: date-time }
     DailyReportInput:
       type: object
       description: 'A daily report as saved from the form (D-48). updatedAt = the version you loaded (null for a new report).'

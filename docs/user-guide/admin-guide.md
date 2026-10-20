@@ -375,6 +375,35 @@ Only Admins create projects (unless you allowed managers in **Permissions**).
 ![The New project form with Name, Project code, Owner and Create project marked](images/admin/project-new.png)
 *A new project: name (1), code (2), owner (3), then **Create project** (4). The owner then adds members and tasks.*
 
+### 5.8 Project Leads
+
+The owner of a project is always its **Lead**. Only an **Admin** can make other members Leads — on the project’s page, change the member’s role to **Lead** (or choose **Lead** in **Add member**).
+
+![The Members part of a project with a member’s role and Add member marked](images/admin/project-leads.png)
+*A member’s role (1) and **Add member** (2). The new Lead gets a notification.*
+
+A Lead — whatever their role, also an Employee — can, inside that project only:
+
+- give its tasks to **anyone in the company**; someone outside the project becomes a member automatically (it is in the project’s history);
+- change, reassign, cancel and approve all its tasks;
+- add **sub-projects** and choose who leads them. A sub-project has the main project’s owner, and the main project’s Leads look after it.
+
+> Choose Leads with care: a Lead can give work to managers and to people outside their own team. When a project is archived (with its sub-projects), the Leads’ rights there end.
+
+### 5.9 Files
+
+People can attach files to tasks (up to 10) and to daily updates (up to 5): PDF, pictures, Word, Excel, PowerPoint, text and CSV, up to 10 MB each. The server checks every file’s real type, so a renamed program is refused.
+
+- **Who sees them:** task files — everyone who can see the task; daily update files — like the report itself (the author, their managers once it is submitted, and Admins). Being in a project never shows someone’s daily updates.
+- **Removing a file:** on a task’s **Files** part, use the bin button. On someone’s submitted daily update, open the report and use the bin button under **Files**. For someone else’s file you must give a **reason**; it is shown in the task’s activity or as a correction in the report’s history.
+
+![The Files part of a submitted daily update, seen by an Admin, with the remove button marked](images/admin/report-remove-file.png)
+*Remove a file, for example one with private data (1). You give the reason in the next window.*
+
+- A removed file disappears at once and is deleted from the server 30 days later.
+- In **Permissions** you can switch these off for a role: **Add and remove files on tasks you can edit** and **Add and remove files on own daily reports**.
+- Files are included in the nightly backup.
+
 ## 6. Reports
 
 Open **Reports**. As an Admin you see everyone. There are six reports:
@@ -557,6 +586,9 @@ Check **System status**: the background worker must be **Running**. Also check t
 
 | Word | Meaning |
 |---|---|
+| **Lead** | A member who plans a project: they can give its tasks to anyone and add sub-projects. Only an Admin makes someone a Lead. |
+| **Sub-project** | A smaller part of a project, with its own Leads, members and tasks. |
+| **File** (attachment) | A document or picture added to a task or a daily update, up to 10 MB. |
 | **Role** | Admin, Manager or Employee. Decides what someone may do and whose records they see. |
 | **Permission** | One thing a role may do, set on the **Permissions** page. |
 | **Scope** | Whose records a role sees: everyone, own team, or only themselves. |

@@ -4,9 +4,10 @@
 #   /opt/olivepulse/scripts/deploy.sh <commit|tag>    a specific version
 #   /opt/olivepulse/scripts/deploy.sh --with-tests    also run the server tests on olivepulse_test first
 #
-# Steps: fetch → a new version folder → install and build → server tests (optional) → DATABASE BACKUP →
-# migrations (with the migration user) → switch "current" → restart → health check. If the new version does not
-# answer, it switches back to the previous one by itself. Old version folders: the last 5 are kept.
+# Steps: fetch → a new version folder → install and build → server tests (optional) → BACKUP (database and files) →
+# migrations (with the migration user) → uploads folder, services and timers → switch "current" → restart → health
+# check. If the new version does not answer, it switches back to the previous one by itself. Old version folders:
+# the last 5 are kept.
 # Only OlivePulse is touched (its folders, its database, its two services).
 set -euo pipefail
 H=/opt/olivepulse
@@ -69,7 +70,24 @@ log "migrations…"
 # shellcheck disable=SC2086
 (cd "$REL/server" && run env NODE_ENV=production $MIG npx sequelize-cli db:seed:all >/dev/null 2>&1)
 
-# 6. Switch and restart (the web app changes with the switch: Nginx serves current/client/dist)
+# 6. The folder for attachments (D-106) and the services and timers of this version (only OlivePulse's own
+#    olivepulse-* units) — before the restart, so the services start with what this version needs.
+install -d -o olivepulse -g olivepulse -m 700 $H/shared/uploads
+if ! grep -q '^UPLOAD_DIR=' $H/shared/server.env; then
+  printf '\n# Attachments (D-106), added by deploy.sh\nUPLOAD_DIR=%s\n' "$H/shared/uploads" >> $H/shared/server.env
+  log "added UPLOAD_DIR to server.env"
+fi
+UNITS_CHANGED=0
+for unit in "$REL"/deploy/systemd/olivepulse-*.service "$REL"/deploy/systemd/olivepulse-*.timer; do
+  [ -f "$unit" ] || continue
+  cmp -s "$unit" "/etc/systemd/system/$(basename "$unit")" && continue
+  install -m 644 "$unit" /etc/systemd/system/
+  UNITS_CHANGED=1
+  log "installed $(basename "$unit")"
+done
+[ "$UNITS_CHANGED" = 0 ] || systemctl daemon-reload
+
+# 7. Switch and restart (the web app changes with the switch: Nginx serves current/client/dist)
 ln -sfn "$REL" $H/current.new && mv -T $H/current.new $H/current
 systemctl restart olivepulse-api olivepulse-worker
 log "restarted, waiting for the health check…"
@@ -83,17 +101,8 @@ if ! ready; then
 fi
 log "OK: $(curl -fsS http://127.0.0.1:4000/api/v1/ready)"
 
-# 7. The scripts and timers of this version (only OlivePulse's own olivepulse-* units), and tidying up
+# 8. The scripts of this version, its timers switched on, and tidying up
 install -m 755 "$REL"/deploy/*.sh $H/scripts/
-UNITS_CHANGED=0
-for unit in "$REL"/deploy/systemd/olivepulse-*.service "$REL"/deploy/systemd/olivepulse-*.timer; do
-  [ -f "$unit" ] || continue
-  cmp -s "$unit" "/etc/systemd/system/$(basename "$unit")" && continue
-  install -m 644 "$unit" /etc/systemd/system/
-  UNITS_CHANGED=1
-  log "installed $(basename "$unit")"
-done
-[ "$UNITS_CHANGED" = 0 ] || systemctl daemon-reload
 for timer in "$REL"/deploy/systemd/olivepulse-*.timer; do
   if [ -f "$timer" ]; then systemctl enable --quiet --now "$(basename "$timer")"; fi
 done

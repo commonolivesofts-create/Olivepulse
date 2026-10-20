@@ -78,7 +78,7 @@ describe('a project Lead assigns tasks to anyone (D-93, D-95)', () => {
     const lead = await signIn(app, { user: c.report.user });
 
     const detail = (await lead.agent.get(api(`/tasks/${task.id}`))).body.data;
-    expect(detail.can).toMatchObject({ update: true, assign: true });
+    expect(detail.can).toMatchObject({ update: true, assign: true, attach: true });
     expect(detail.can.transitions.map((t) => t.to)).toContain('CANCELLED');
 
     const moved = await send(lead, 'post', api(`/tasks/${task.id}/assign`)).send({
