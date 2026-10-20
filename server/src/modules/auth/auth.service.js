@@ -3,6 +3,7 @@ import { sequelize, User, Employee, EmailVerificationToken } from '../../databas
 import { AppError } from '../../utils/AppError.js';
 import { recordAudit, auditContext } from '../../services/audit.service.js';
 import { hashToken } from '../../services/token.service.js';
+import { loginThrottle } from '../../services/loginThrottle.service.js';
 import { issueReauthToken } from '../../services/reauth.service.js';
 import {
   checkPasswordPolicy,
@@ -35,6 +36,8 @@ function assertPasswordPolicy(password, email, field = 'password') {
  */
 export async function login({ email, password }, req) {
   const audit = auditContext(req);
+  // Per-account slowdown (A-1): while this address must wait, the password is not even checked.
+  loginThrottle.check(email);
   const user = await User.findOne({
     where: { email: email.trim().toLowerCase() },
     include: [{ model: Employee, as: 'employee' }],
@@ -42,6 +45,7 @@ export async function login({ email, password }, req) {
 
   if (!user) {
     await verifyAgainstDummy(password);
+    loginThrottle.recordFailure(email);
     await recordAudit({
       ...audit,
       action: 'LOGIN_FAILED',
@@ -53,6 +57,7 @@ export async function login({ email, password }, req) {
 
   const passwordOk = await verifyPassword(user.passwordHash, password);
   if (!passwordOk) {
+    loginThrottle.recordFailure(email);
     await recordAudit({
       ...audit,
       action: 'LOGIN_FAILED',
@@ -62,6 +67,7 @@ export async function login({ email, password }, req) {
     });
     throw INVALID_CREDENTIALS();
   }
+  loginThrottle.recordSuccess(email);
 
   // Only someone who knows the correct password learns that the account is disabled.
   const context = await loadAuthContext(user.id);

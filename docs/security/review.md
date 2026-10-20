@@ -20,7 +20,7 @@ Automated checks added in this review: `tests/security.routes.test.js` (route wa
 | Session invalidation | ✅ | Logout, sign out everywhere, password change, deactivation, idle 2 h and absolute 12 h limits (`auth.session` tests). |
 | Rate limiting | ✅ | Failed sign-ins, activation, forgot/reset password, password confirmation, wrong two-step codes (per IP), report downloads (per user). |
 | Optional MFA for privileged accounts | ✅ | Two-step sign-in for Admins (5D-1, `auth.mfa` tests). |
-| Account lock-out after many failed sign-ins | ⚠️ | See **A-1** below. |
+| Account lock-out after many failed sign-ins | ✅ done (5E) | A per-account slowdown, never a lock-out — see **A-1** below. |
 
 ## Authorization
 
@@ -90,6 +90,7 @@ Accessibility findings B-1 and B-2 are in [accessibility.md](../testing/accessib
 *Why accept:* locking accounts lets anyone lock out a colleague (or every Admin) just by typing wrong passwords for their email. The protection we have instead: passwords of 12+ characters that are not common, slow Argon2id hashing, the same answer for every email, and two-step sign-in for Admins. An attacker using many computers can still try slowly; against a 12-character password that is not on the common list this is not practical.
 *Recommendation:* accept for V1.
 **Decision (product owner, 2026-10-17): ✅ accepted for now — revisit in 5E.** If OlivePulse will be reachable from the internet, 5E proposes a per-account slowdown (longer waits after repeated wrong passwords for one email, from any computer — never a lock-out). Risk R-23.
+**Done in 5E (2026-10-20), before go-live on the internet:** `services/loginThrottle.service.js`. The first 5 wrong passwords for an email within 15 minutes change nothing; then that account waits 15 s, 30 s, 1 min … doubling, at most 15 minutes, from **any** computer. While it waits the password is not checked at all. Never a lock-out: after the wait the right password works, and a success clears the count. Addresses without an account behave the same. The count is forgotten 15 quiet minutes after the last wait. Kept in memory (one API process, A-3), with a cap of 50,000 addresses. Tests: `tests/auth.throttle.test.js`.
 
 **A-2 · Test and CI passwords are visible in the code.**
 *What it means:* the automated tests use made-up passwords such as `Correct-Horse-Battery-42`, and the CI workflow uses `ci-root-password` for a database that exists only for a few minutes inside GitHub's test machine.

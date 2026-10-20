@@ -1,3 +1,4 @@
+import { loginThrottle } from '../src/services/loginThrottle.service.js';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
 import { sequelize, Employee, User, Role, UserRole } from '../src/database/models/index.js';
@@ -57,6 +58,7 @@ const DATA_TABLES = [
 /** Removes all test data (and captured emails) so every test starts from an empty company. */
 export async function resetData() {
   sentMail.length = 0;
+  loginThrottle.reset();
   await sequelize.transaction(async (transaction) => {
     await sequelize.query('SET FOREIGN_KEY_CHECKS = 0', { transaction });
     for (const table of DATA_TABLES) {

@@ -12,6 +12,9 @@ const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     PORT: z.coerce.number().int().min(1).max(65535).default(4000),
+    // The network address the API listens on. Production: 127.0.0.1, so only Nginx on the same server can reach it
+    // (a second protection besides the firewall). Empty = every address, as before (local development).
+    HOST: z.string().trim().default(''),
     CLIENT_ORIGIN: z.url().default('http://localhost:5173'),
     APP_URL: z.url().default('http://localhost:5173'),
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
@@ -98,6 +101,7 @@ function loadEnv() {
     nodeEnv: env.NODE_ENV,
     isProduction,
     port: env.PORT,
+    host: env.HOST || undefined,
     clientOrigin: env.CLIENT_ORIGIN,
     appUrl: env.APP_URL.replace(/\/+$/, ''),
     logLevel: env.LOG_LEVEL,

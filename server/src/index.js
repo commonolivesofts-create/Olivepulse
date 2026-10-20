@@ -10,8 +10,8 @@ const app = createApp({
   checkDatabase: checkDatabaseConnection,
 });
 
-const server = app.listen(env.port, async () => {
-  logger.info(`OlivePulse API listening on http://localhost:${env.port}/api/v1 (${env.nodeEnv})`);
+const server = app.listen(env.port, env.host, async () => {
+  logger.info(`OlivePulse API listening on http://${env.host ?? 'localhost'}:${env.port}/api/v1 (${env.nodeEnv})`);
 
   // Report the database state at startup, but keep running if it is down:
   // /api/v1/ready will show the problem until the database is back.
