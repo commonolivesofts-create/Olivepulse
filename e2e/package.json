@@ -9,10 +9,13 @@
   },
   "scripts": {
     "test": "playwright test",
-    "report": "playwright show-report"
+    "report": "playwright show-report",
+    "docs:screenshots": "node guides/screenshots.mjs",
+    "docs:pdf": "node guides/pdf.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.13.0",
-    "@playwright/test": "1.63.0"
+    "@playwright/test": "1.63.0",
+    "marked": "18.0.14"
   }
 }
