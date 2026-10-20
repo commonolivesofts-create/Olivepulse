@@ -22,6 +22,34 @@ export const sequelize = new Sequelize(env.db.name, env.db.user, env.db.password
   logging: env.db.logging ? (sql) => logger.debug({ sql }, 'SQL') : false,
 });
 
+/** A Date as the database stores instants: UTC with milliseconds, '2026-10-20 10:05:03.900'. */
+export const sqlInstant = (date) => date.toISOString().slice(0, 23).replace('T', ' ');
+
+/** Replacement values with every valid Date (also inside IN lists) written as sqlInstant. */
+function instantsAsUtc(value) {
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? value : sqlInstant(value);
+  if (Array.isArray(value)) return value.map(instantsAsUtc);
+  if (value && Object.getPrototypeOf(value) === Object.prototype) {
+    return Object.fromEntries(Object.entries(value).map(([key, v]) => [key, instantsAsUtc(v)]));
+  }
+  return value;
+}
+
+/**
+ * Instants in hand-written SQL (sequelize.query with replacements such as ":asOf") are written as UTC with
+ * milliseconds, like the DATETIME(3) columns they are compared with. Sequelize 6.37 writes such a Date in the
+ * computer's own time zone and without milliseconds: on a server or laptop set to India time, "now" became
+ * 5½ hours late (a task counted as overdue 5½ hours early), and 10:05:03.900 became 10:05:03 (a task created
+ * at 10:05:03.200 was left out of "now" — a flaky CI test). CI runs in UTC, so only the second showed there.
+ * Queries built by the models were always right; this only changes the hand-written ones.
+ */
+const queryWithLocalDates = sequelize.query.bind(sequelize);
+sequelize.query = (sql, options) =>
+  queryWithLocalDates(
+    sql,
+    options?.replacements ? { ...options, replacements: instantsAsUtc(options.replacements) } : options,
+  );
+
 /**
  * MySQL 8's default SQL mode on every connection, also on the local MariaDB (XAMPP is not strict by default).
  * Strict mode refuses values that do not fit their column instead of silently cutting them, so such bugs show
