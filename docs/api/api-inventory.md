@@ -193,7 +193,7 @@ Notifications are created only by the **worker** (`npm run worker`), from outbox
 | GET | `/admin/email-settings` | 🔒 | `email_settings.configure` | — (password never returned: only `hasPassword`; also where emails go now) | spec (✅ 4D) |
 | PUT | `/admin/email-settings` | 🔒 | `email_settings.configure` + password confirmation (`X-Reauth-Token`) | — (`password` only when changed; empty keeps it; audited without the password) | spec (✅ 4D) |
 | POST | `/admin/email-settings/test` | 🔒 | `email_settings.configure` | — (to the Admin's own address only) | added (✅ 4D) |
-| GET | `/admin/email-status` | 🔒 | `system.view_status` | — (email health for System status) | added (4D) |
+| GET | `/admin/email-status` | 🔒 | `system.view_status` | — (email health for System status and the Admin home: newest result of notification emails **and** test emails sent through SMTP — up / down / unknown) | added (4D); test emails counted since 2026-10-20 |
 | GET / PUT | `/admin/work-calendar` | 🔒 | `settings.view` / `work_calendar.configure` | — (D-44, D-45; the first PUT creates the calendar) | spec (✅ 4A) |
 | POST | `/admin/work-calendar/holidays` | 🔒 | `work_calendar.configure` | — | added (4A) |
 | DELETE | `/admin/work-calendar/holidays/:id` | 🔒 | `work_calendar.configure` | — | added (4A) |

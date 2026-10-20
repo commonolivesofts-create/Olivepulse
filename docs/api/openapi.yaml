@@ -1768,7 +1768,7 @@ paths:
       summary: Email health for System status
       operationId: emailStatus
       responses:
-        '200': { description: '{ status: up | down | unknown, transport, lastSentAt, lastFailure, sent24h, failed24h, gaveUp24h }' }
+        '200': { description: '{ status: up | down | unknown (newest result of notification emails and of SMTP test emails), transport, lastSentAt, lastFailure, sent24h, failed24h, gaveUp24h (sent/failed/gaveUp24h count notification emails only) }' }
   /notifications/deliveries:
     get:
       tags: [Email]

@@ -115,6 +115,33 @@ describe('test email and health (NOT-003)', () => {
       lastFailure: { errorCode: 'ECONNECTION' },
     });
   });
+
+  it('counts test emails too: a real one shows "up" before any notification email, a later failure "down"', async () => {
+    const status = async () => (await admin.agent.get('/api/v1/admin/email-status')).body.data;
+    const testEmail = (action, newValueJson, secondsAgo) =>
+      AuditLog.create({
+        actorUserId: c.admin.user.id,
+        action,
+        resourceType: 'email_settings',
+        newValueJson,
+        createdAt: new Date(Date.now() - secondsAgo * 1000),
+      });
+
+    // Saved as a file in development: nothing really left, so still "unknown".
+    await testEmail('EMAIL_TEST_SENT', { transport: 'file' }, 30);
+    expect((await status()).status).toBe('unknown');
+
+    await testEmail('EMAIL_TEST_SENT', { transport: 'smtp-admin' }, 20);
+    expect(await status()).toMatchObject({ status: 'up', lastFailure: null, sent24h: 0 });
+
+    await testEmail('EMAIL_TEST_FAILED', { errorCode: 'EAUTH' }, 10);
+    expect(await status()).toMatchObject({ status: 'down', lastFailure: { errorCode: 'EAUTH' } });
+
+    // A notification email sent after the failure brings it back up.
+    await assignTo(c.report);
+    await sendPendingEmails();
+    expect((await status()).status).toBe('up');
+  });
 });
 
 const failing = async () => {

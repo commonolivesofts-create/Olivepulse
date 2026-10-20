@@ -3,6 +3,7 @@ import { Op } from 'sequelize';
 import { z } from 'zod';
 import {
   sequelize,
+  AuditLog,
   EmailSettings,
   Employee,
   Notification,
@@ -82,27 +83,67 @@ async function presentSettings() {
   };
 }
 
-/** Email health for System status (NOT-003): last success, last failure, failures today. */
+/** Test emails that really went through a mail server count as sent; "file" (development) and "memory" (tests) do not. */
+const REALLY_SENT = (transportKind) => typeof transportKind === 'string' && transportKind.startsWith('smtp');
+
+/**
+ * The latest test email from Administration → Email (from the audit log, so no extra table): a real success,
+ * a failure, or nothing.
+ */
+async function latestTestEmail() {
+  const rows = await AuditLog.findAll({
+    where: { action: ['EMAIL_TEST_SENT', 'EMAIL_TEST_FAILED'] },
+    order: [
+      ['createdAt', 'DESC'],
+      ['id', 'DESC'],
+    ],
+    limit: 20,
+  });
+  const lastOk = rows.find((row) => row.action === 'EMAIL_TEST_SENT' && REALLY_SENT(row.newValueJson?.transport));
+  const lastFailed = rows.find((row) => row.action === 'EMAIL_TEST_FAILED');
+  return {
+    sentAt: lastOk ? lastOk.createdAt : null,
+    failure: lastFailed ? { at: lastFailed.createdAt, errorCode: lastFailed.newValueJson?.errorCode ?? 'ERROR' } : null,
+  };
+}
+
+/** The later of two dates (either may be missing). */
+function later(a, b) {
+  if (!a) return b;
+  if (!b) return a;
+  return new Date(a) > new Date(b) ? a : b;
+}
+
+/**
+ * Email health for System status and the Admin home (NOT-003): the last success and the last failure — of the
+ * notification emails (delivery log) and of the test emails from Administration → Email — and the delivery
+ * counts of the last 24 hours. "up" when the newest result is a success, "down" when it is a failure, "unknown"
+ * when no email has been sent or tried yet.
+ */
 async function emailHealth() {
   const since = new Date(Date.now() - 86400000);
-  const [transport, lastSent, lastFailure, failed24h, gaveUp24h, sent24h] = await Promise.all([
+  const [transport, lastSent, lastFailure, failed24h, gaveUp24h, sent24h, test] = await Promise.all([
     currentTransport(),
     NotificationDelivery.findOne({ where: { status: 'SENT' }, order: [['attemptedAt', 'DESC']] }),
     NotificationDelivery.findOne({ where: { status: ['FAILED', 'GAVE_UP'] }, order: [['attemptedAt', 'DESC']] }),
     NotificationDelivery.count({ where: { status: 'FAILED', attemptedAt: { [Op.gte]: since } } }),
     NotificationDelivery.count({ where: { status: 'GAVE_UP', attemptedAt: { [Op.gte]: since } } }),
     NotificationDelivery.count({ where: { status: 'SENT', attemptedAt: { [Op.gte]: since } } }),
+    latestTestEmail(),
   ]);
+  const successAt = later(lastSent?.sentAt ?? lastSent?.attemptedAt ?? null, test.sentAt);
+  const deliveryFailure = lastFailure ? { at: lastFailure.attemptedAt, errorCode: lastFailure.errorCode } : null;
+  let failure = deliveryFailure;
+  if (test.failure && (!failure || new Date(test.failure.at) > new Date(failure.at))) failure = test.failure;
+
   let status = 'unknown';
-  if (lastSent || lastFailure) {
-    status =
-      !lastFailure || (lastSent && new Date(lastSent.attemptedAt) > new Date(lastFailure.attemptedAt)) ? 'up' : 'down';
-  }
+  if (successAt || failure)
+    status = !failure || (successAt && new Date(successAt) > new Date(failure.at)) ? 'up' : 'down';
   return {
     status,
     transport: { kind: transport.kind, label: transport.label },
-    lastSentAt: lastSent?.sentAt ?? null,
-    lastFailure: lastFailure ? { at: lastFailure.attemptedAt, errorCode: lastFailure.errorCode } : null,
+    lastSentAt: successAt,
+    lastFailure: failure,
     sent24h,
     failed24h,
     gaveUp24h,
