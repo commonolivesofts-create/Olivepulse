@@ -876,6 +876,7 @@ paths:
         - { name: status, in: query, schema: { type: string, enum: [PLANNED, ACTIVE, ON_HOLD, COMPLETED, CANCELLED] } }
         - { name: archived, in: query, schema: { type: string, enum: [active, archived, all], default: active } }
         - { name: ownerId, in: query, schema: { type: integer } }
+        - { name: parentId, in: query, schema: { type: integer }, description: Only the sub-projects of this project (D-98) }
         - { name: mine, in: query, schema: { type: boolean }, description: Only projects I own or belong to }
         - { name: sort, in: query, schema: { type: string, enum: [name, code, dueOn, createdAt], default: name } }
         - { name: order, in: query, schema: { type: string, enum: [asc, desc], default: asc } }
@@ -901,6 +902,8 @@ paths:
                     owner: { id: 2, displayName: Maya Rahman, employeeCode: EMP-0002, status: ACTIVE }
                     memberCount: 2
                     myRole: LEAD
+                    parent: null
+                    subProjectCount: 1
                 meta: { page: 1, limit: 20, total: 1 }
     post:
       tags: [Projects]
@@ -961,7 +964,9 @@ paths:
                   owner: { id: 2, displayName: Maya Rahman, employeeCode: EMP-0002, status: ACTIVE }
                   members:
                     - { employeeId: 2, displayName: Maya Rahman, employeeCode: EMP-0002, jobTitle: Team Lead, status: ACTIVE, memberRole: LEAD, isOwner: true, joinedAt: '2026-10-16T07:04:00.000Z' }
-                  can: { update: true, archive: true, manageMembers: true, makeLead: false, changeOwner: false, changeCode: false, assignAnyone: true }
+                  parent: null
+                  subProjects: []
+                  can: { update: true, archive: true, manageMembers: true, makeLead: false, changeOwner: false, changeCode: false, createSubProject: true, assignAnyone: true }
         '404': { $ref: '#/components/responses/NotFound' }
     patch:
       tags: [Projects]
@@ -973,10 +978,51 @@ paths:
         '200': { description: Saved; returns the project detail }
         '403': { $ref: '#/components/responses/Forbidden' }
         '409': { description: PROJECT_ARCHIVED or CONFLICT }
+  /projects/{id}/sub-projects:
+    post:
+      tags: [Projects]
+      summary: Create a sub-project (D-98, D-99)
+      description: 'Permission: projects.view; you must be a Lead or the owner of the project, or an Admin. One level only (400 SUB_PROJECT_DEPTH); not under an archived project (409 PROJECT_ARCHIVED). Its owner is the parent''s owner; the chosen people and the creator become Leads and are notified (D-102).'
+      operationId: createSubProject
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer }, description: The parent project }
+        - { $ref: '#/components/parameters/CsrfHeader' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [name, leadEmployeeIds]
+              properties:
+                name: { type: string, maxLength: 150 }
+                description: { type: [string, 'null'], maxLength: 5000 }
+                projectCode: { type: string, description: Admin only; next PRJ-#### when missing }
+                status: { type: string, enum: [PLANNED, ACTIVE, ON_HOLD, COMPLETED, CANCELLED], default: PLANNED }
+                priority: { type: string, enum: [LOW, MEDIUM, HIGH, CRITICAL], default: MEDIUM }
+                plannedStartOn: { type: [string, 'null'], format: date }
+                dueOn: { type: [string, 'null'], format: date }
+                leadEmployeeIds: { type: array, items: { type: integer }, minItems: 1, maxItems: 20, description: Any active employees }
+      responses:
+        '201': { description: Created; returns the sub-project detail (with parent) }
+        '400': { description: VALIDATION_ERROR or SUB_PROJECT_DEPTH }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { description: PROJECT_ARCHIVED or PARENT_OWNER_INACTIVE }
+  /projects/{id}/sub-project-lead-options:
+    get:
+      tags: [Projects]
+      summary: Who may lead a new sub-project — every active employee (D-99)
+      operationId: subProjectLeadOptions
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: '[{ id, displayName, employeeCode, jobTitle }]' }
+        '403': { description: You may not create sub-projects here }
   /projects/{id}/archive:
     post:
       tags: [Projects]
-      summary: Archive (read-only, hidden from the default list)
+      summary: Archive (read-only, hidden from the default list) — its sub-projects too (D-101)
       operationId: archiveProject
       parameters:
         - { name: id, in: path, required: true, schema: { type: integer } }
@@ -986,7 +1032,7 @@ paths:
   /projects/{id}/restore:
     post:
       tags: [Projects]
-      summary: Restore an archived project
+      summary: Restore an archived project (a sub-project only once its parent is restored → 409 PARENT_ARCHIVED, D-101)
       operationId: restoreProject
       parameters:
         - { name: id, in: path, required: true, schema: { type: integer } }
@@ -997,7 +1043,7 @@ paths:
     post:
       tags: [Projects]
       summary: Add a member
-      description: 'Permission: projects.manage_members; the owner or an Admin. Leads (the owner is always one) may add anyone (D-93). memberRole LEAD only by Admins (D-94); the new Lead is notified (D-102).'
+      description: 'Permission: projects.manage_members; the owner, an Admin, or a Lead of the parent project. Leads (the owner is always one) may add anyone (D-93). memberRole LEAD only by Admins or the parent project''s Leads (D-94); the new Lead is notified (D-102).'
       operationId: addProjectMember
       parameters:
         - { name: id, in: path, required: true, schema: { type: integer } }
@@ -1029,7 +1075,7 @@ paths:
     patch:
       tags: [Projects]
       summary: Change a member's role (Lead / Member)
-      description: 'Admins only (D-94). Becoming Lead sends a notification (D-102).'
+      description: 'Admins, and for a sub-project the Leads of its parent (D-94). Becoming Lead sends a notification (D-102).'
       operationId: changeProjectMemberRole
       parameters: [{ $ref: '#/components/parameters/CsrfHeader' }]
       requestBody:

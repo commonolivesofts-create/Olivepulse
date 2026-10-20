@@ -46,7 +46,7 @@ export const RULE_TEXT = {
   PROJECT_LEAD_ASSIGNED: {
     title: 'You are now a project Lead',
     who: 'To the new Lead',
-    when: 'When an Admin makes someone a Lead, or when they become a project’s owner (not when you do it yourself).',
+    when: 'When an Admin makes someone a Lead, when a sub-project is created with them as a Lead, or when they become a project’s owner (not when you do it yourself).',
   },
 };
 

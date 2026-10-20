@@ -27,6 +27,7 @@ const PermissionMatrixPage = lazyPage(
 );
 const ProjectListPage = lazyPage(() => import('../features/projects/ProjectListPage.jsx'), 'ProjectListPage');
 const ProjectDetailPage = lazyPage(() => import('../features/projects/ProjectDetailPage.jsx'), 'ProjectDetailPage');
+const NewSubProjectPage = lazyPage(() => import('../features/projects/SubProjectFormPage.jsx'), 'NewSubProjectPage');
 const EditProjectPage = lazyPage(() => import('../features/projects/ProjectFormPage.jsx'), 'EditProjectPage');
 const NewProjectPage = lazyPage(() => import('../features/projects/ProjectFormPage.jsx'), 'NewProjectPage');
 const TaskListPage = lazyPage(() => import('../features/tasks/TaskListPage.jsx'), 'TaskListPage');
@@ -132,6 +133,8 @@ export const router = createBrowserRouter([
           guarded('projects.view', [
             { path: 'projects', element: <ProjectListPage /> },
             { path: 'projects/:id', element: <ProjectDetailPage /> },
+            // Leads add sub-projects without projects.create (D-98); the page says when they cannot.
+            { path: 'projects/:id/sub-projects/new', element: <NewSubProjectPage /> },
             guarded('tasks.view', [{ path: 'projects/:id/tasks', element: <ProjectTasksPage /> }]),
           ]),
           guarded('projects.create', [{ path: 'projects/new', element: <NewProjectPage /> }]),

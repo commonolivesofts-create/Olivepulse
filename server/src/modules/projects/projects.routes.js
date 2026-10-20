@@ -44,6 +44,7 @@ const listSchema = {
     status: z.enum(PROJECT_STATUSES).optional(),
     archived: z.enum(['active', 'archived', 'all']).default('active'),
     ownerId: id.optional(),
+    parentId: id.optional(),
     mine: z.stringbool().optional(),
     sort: z.enum(['name', 'code', 'dueOn', 'createdAt']).default('name'),
     order: z.enum(['asc', 'desc']).default('asc'),
@@ -56,6 +57,22 @@ const createSchema = {
     .strict(),
 };
 const updateSchema = { params: z.object({ id }), body: z.object(fields).partial().strict() };
+// D-98, D-99: a sub-project; its owner is the parent's owner, the chosen people become its Leads.
+const { ownerEmployeeId: _owner, ...subProjectFields } = fields;
+const subProjectSchema = {
+  params: z.object({ id }),
+  body: z
+    .object({
+      ...subProjectFields,
+      projectCode: code.optional(),
+      leadEmployeeIds: z
+        .array(id, { message: 'Choose who leads the sub-project.' })
+        .min(1, 'Choose at least one person to lead the sub-project.')
+        .max(20, 'Choose at most 20 people.'),
+    })
+    .partial({ status: true, priority: true })
+    .strict(),
+};
 const idParams = { params: z.object({ id }) };
 const memberRole = z.enum(MEMBER_ROLES, { message: 'Choose Lead or Member.' });
 const addMemberSchema = {
@@ -87,6 +104,26 @@ export function createProjectsRouter() {
     const data = await service.createProject(req.auth, v(req).body, req);
     sendSuccess(res, { status: 201, data, message: 'Project created.' });
   });
+
+  router.get(
+    '/projects/:id/sub-project-lead-options',
+    requirePermission('projects.view'),
+    validate(idParams),
+    async (req, res) => {
+      sendSuccess(res, { data: await service.getSubProjectLeadOptions(req.auth, v(req).params.id) });
+    },
+  );
+
+  // Leads may add sub-projects without projects.create (D-98); the service checks who.
+  router.post(
+    '/projects/:id/sub-projects',
+    requirePermission('projects.view'),
+    validate(subProjectSchema),
+    async (req, res) => {
+      const data = await service.createSubProject(req.auth, v(req).params.id, v(req).body, req);
+      sendSuccess(res, { status: 201, data, message: 'Sub-project created.' });
+    },
+  );
 
   router.patch('/projects/:id', requirePermission('projects.update'), validate(updateSchema), async (req, res) => {
     const data = await service.updateProject(req.auth, v(req).params.id, v(req).body, req);

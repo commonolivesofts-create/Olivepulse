@@ -21,6 +21,8 @@ export function initProjectModels(sequelize) {
       plannedStartOn: { type: DataTypes.DATEONLY, allowNull: true },
       dueOn: { type: DataTypes.DATEONLY, allowNull: true },
       archivedAt: { type: DataTypes.DATE(3), allowNull: true },
+      // Sub-projects (D-98): the parent's id, one level only.
+      parentProjectId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: true },
     },
     { sequelize, tableName: 'projects', modelName: 'Project' },
   );

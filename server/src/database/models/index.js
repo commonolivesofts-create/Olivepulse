@@ -78,6 +78,9 @@ Project.belongsTo(Employee, { as: 'owner', foreignKey: 'ownerEmployeeId' });
 Project.hasMany(ProjectMember, { as: 'members', foreignKey: 'projectId' });
 ProjectMember.belongsTo(Project, { as: 'project', foreignKey: 'projectId' });
 ProjectMember.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
+// Sub-projects (D-98)
+Project.belongsTo(Project, { as: 'parent', foreignKey: 'parentProjectId' });
+Project.hasMany(Project, { as: 'subProjects', foreignKey: 'parentProjectId' });
 
 // Tasks (Stage 3B)
 Task.belongsTo(Project, { as: 'project', foreignKey: 'projectId' });

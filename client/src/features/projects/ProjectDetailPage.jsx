@@ -1,6 +1,18 @@
 import { useCallback, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
-import { Archive, ArchiveRestore, FileText, Info, ListPlus, Pencil, UserMinus, UserPlus, Users } from 'lucide-react';
+import {
+  Archive,
+  ArchiveRestore,
+  FileText,
+  FolderPlus,
+  FolderTree,
+  Info,
+  ListPlus,
+  Pencil,
+  UserMinus,
+  UserPlus,
+  Users,
+} from 'lucide-react';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Avatar } from '../../components/ui/Avatar.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
@@ -12,6 +24,7 @@ import { PageHeader } from '../../components/ui/PageHeader.jsx';
 import { DetailList, Panel } from '../../components/ui/Panel.jsx';
 import { FilterSelect } from '../../components/ui/SelectField.jsx';
 import { Spinner } from '../../components/ui/Spinner.jsx';
+import { Tag } from '../../components/ui/Tag.jsx';
 import { useApiData } from '../../hooks/useApiData.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { countLabel, formatDate, formatDateTime } from '../../utils/format.js';
@@ -89,15 +102,22 @@ function ProjectDetail({ id }) {
 
   return (
     <>
-      <BackLink to="/projects">Projects</BackLink>
+      <BackLink to={project.parent ? `/projects/${project.parent.id}` : '/projects'}>
+        {project.parent ? project.parent.name : 'Projects'}
+      </BackLink>
       <PageHeader
         title={project.name}
-        description={`${project.projectCode} · Owner: ${project.owner?.displayName ?? '—'}`}
+        description={`${project.projectCode}${project.parent ? ` · Sub-project of ${project.parent.projectCode}` : ''} · Owner: ${project.owner?.displayName ?? '—'}`}
         actions={
           <>
             {hasPermission('tasks.create') && !project.archived && (
               <LinkButton to={`/tasks/new?projectId=${project.id}`} variant="primary" icon={ListPlus}>
                 New task
+              </LinkButton>
+            )}
+            {can.createSubProject && (
+              <LinkButton to={`/projects/${project.id}/sub-projects/new`} icon={FolderPlus}>
+                New sub-project
               </LinkButton>
             )}
             {can.update && (
@@ -129,6 +149,7 @@ function ProjectDetail({ id }) {
       {project.archived && (
         <Alert tone="info" className="mb-4" title="Archived project">
           Archived on {formatDateTime(project.archivedAt)}. It is read-only until it is restored.
+          {project.parent?.archived && ' Restore its parent project first.'}
         </Alert>
       )}
 
@@ -155,6 +176,18 @@ function ProjectDetail({ id }) {
                   '—'
                 ),
               },
+              ...(project.parent
+                ? [
+                    {
+                      label: 'Parent project',
+                      value: (
+                        <Link to={`/projects/${project.parent.id}`} className="text-primary hover:underline">
+                          {project.parent.projectCode} · {project.parent.name}
+                        </Link>
+                      ),
+                    },
+                  ]
+                : []),
               { label: 'Planned start', value: formatDate(project.plannedStartOn) },
               { label: 'Due', value: formatDate(project.dueOn) },
               { label: 'Created', value: formatDateTime(project.createdAt) },
@@ -204,7 +237,7 @@ function ProjectDetail({ id }) {
                 </div>
                 {can.manageMembers && !member.isOwner && (member.memberRole !== 'LEAD' || can.makeLead) ? (
                   <>
-                    {/* Only Admins make or unmake Leads (D-94). */}
+                    {/* Only Admins (and a parent project's Leads) make or unmake Leads (D-94). */}
                     {can.makeLead ? (
                       <FilterSelect
                         label={`Role of ${member.displayName}`}
@@ -239,6 +272,10 @@ function ProjectDetail({ id }) {
             ))}
           </ul>
         </Panel>
+
+        {!project.parent && (project.subProjects.length > 0 || can.createSubProject) && (
+          <SubProjects project={project} className="lg:col-span-2" />
+        )}
 
         {hasPermission('audit.view') && (
           <RecordHistory
@@ -276,5 +313,48 @@ function ProjectDetail({ id }) {
         </Dialog>
       )}
     </>
+  );
+}
+
+/** The sub-projects the viewer may see (D-98 … D-100). */
+function SubProjects({ project, className }) {
+  const { subProjects, can } = project;
+  return (
+    <Panel
+      title="Sub-projects"
+      description={countLabel(subProjects.length, 'sub-project', 'sub-projects')}
+      icon={FolderTree}
+      className={className}
+      actions={
+        can.createSubProject && (
+          <LinkButton to={`/projects/${project.id}/sub-projects/new`} icon={FolderPlus}>
+            New sub-project
+          </LinkButton>
+        )
+      }
+    >
+      {subProjects.length === 0 ? (
+        <p className="text-ink-muted">
+          No sub-projects yet. A sub-project is a smaller part of this project with its own Leads and tasks.
+        </p>
+      ) : (
+        <ul className="divide-y divide-line">
+          {subProjects.map((sub) => (
+            <li key={sub.id} className="flex flex-wrap items-center gap-3 py-2.5 first:pt-0 last:pb-0">
+              <Tag>{sub.projectCode}</Tag>
+              <Link to={`/projects/${sub.id}`} className="min-w-0 flex-1 font-medium text-primary hover:underline">
+                {sub.name}
+              </Link>
+              <ProjectStatusBadge status={sub.status} />
+              {sub.archived && <Badge>Archived</Badge>}
+              <span className="text-small text-ink-muted">
+                {sub.dueOn ? `Due ${formatDate(sub.dueOn)} · ` : ''}
+                {countLabel(sub.memberCount, 'member', 'members')}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
   );
 }

@@ -15,7 +15,7 @@ import { Spinner } from '../../components/ui/Spinner.jsx';
 import { CodeChip, Table, TableBody, TableHead, Td, Th, Tr } from '../../components/ui/Table.jsx';
 import { useApiData } from '../../hooks/useApiData.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
-import { formatDate } from '../../utils/format.js';
+import { countLabel, formatDate } from '../../utils/format.js';
 import { useAuth } from '../auth/authContext.js';
 import { PriorityBadge, ProjectStatusBadge } from './ProjectBadges.jsx';
 import { PROJECT_STATUSES, memberRoleLabel } from './projectLabels.js';
@@ -136,6 +136,10 @@ export function ProjectListPage() {
                       <span className="mt-0.5 flex items-center gap-2 text-caption text-ink-muted">
                         <CodeChip>{project.projectCode}</CodeChip>
                         {project.myRole && <span>You: {memberRoleLabel(project.myRole)}</span>}
+                        {project.parent && <span>Part of {project.parent.projectCode}</span>}
+                        {project.subProjectCount > 0 && (
+                          <span>{countLabel(project.subProjectCount, 'sub-project', 'sub-projects')}</span>
+                        )}
                       </span>
                     </Td>
                     <Td>

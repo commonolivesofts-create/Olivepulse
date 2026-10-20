@@ -95,13 +95,14 @@ HANDLERS.PROJECT_LEAD_ASSIGNED = async (payload, eventKey) => {
   const user = await activeUserOfEmployee(payload.employeeId);
   // Making yourself a Lead needs no notification.
   if (!project || !user || Number(user.id) === Number(payload.actorUserId)) return 0;
+  const kind = project.parentProjectId ? 'sub-project' : 'project';
   const created = await notifyOnce({
     recipientUserId: user.id,
     eventCode: 'PROJECT_LEAD_ASSIGNED',
     entityType: 'project',
     entityId: project.id,
     title: `Project Lead: ${project.projectCode} ${project.name}`,
-    body: `${await actorName(payload.actorUserId)} made you a Lead of this project.`,
+    body: `${await actorName(payload.actorUserId)} made you a Lead of this ${kind}.`,
     key: `${eventKey}:${user.id}`,
   });
   return Number(created);

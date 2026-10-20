@@ -6,10 +6,10 @@ const SORT_COLUMNS = { name: 'p.name', code: 'p.project_code', dueOn: 'p.due_on'
 const likePattern = (text) => `%${String(text).replace(/[\\%_]/g, (ch) => `\\${ch}`)}%`;
 
 /**
- * Which projects someone may see (decisions D-27, D-41): Admin all; everyone else the projects
+ * Which projects someone may see (decisions D-27, D-41, D-100): Admin all; everyone else the projects
  * owned by or including anyone in their employee scope (self for Employees, own team for Managers),
- * or containing a task assigned to anyone in that scope.
- * Used by the list, the detail and every check, so they always agree (ACC-03).
+ * or containing a task assigned to anyone in that scope — and the sub-projects of a project led by anyone in
+ * that scope. Used by the list, the detail and every check, so they always agree (ACC-03).
  */
 export function visibleProjectsCondition(scope, alias = 'p') {
   if (scope.all) return { sql: '1 = 1', replacements: {} };
@@ -17,7 +17,10 @@ export function visibleProjectsCondition(scope, alias = 'p') {
   return {
     sql: `(${alias}.owner_employee_id IN (:scopeIds)
            OR EXISTS (SELECT 1 FROM project_members spm WHERE spm.project_id = ${alias}.id AND spm.employee_id IN (:scopeIds))
-           OR EXISTS (SELECT 1 FROM tasks spt WHERE spt.project_id = ${alias}.id AND spt.assignee_employee_id IN (:scopeIds)))`,
+           OR EXISTS (SELECT 1 FROM tasks spt WHERE spt.project_id = ${alias}.id AND spt.assignee_employee_id IN (:scopeIds))
+           OR (${alias}.parent_project_id IS NOT NULL AND EXISTS (
+                SELECT 1 FROM project_members ppm WHERE ppm.project_id = ${alias}.parent_project_id
+                  AND ppm.member_role = 'LEAD' AND ppm.employee_id IN (:scopeIds))))`,
     replacements: { scopeIds: scope.employeeIds },
   };
 }
@@ -33,7 +36,7 @@ export async function isProjectVisible(scope, projectId) {
 
 /** One page of project IDs plus the total, with a stable order. */
 export async function findProjectPage(
-  { scope, q, status, archived, ownerId, memberId },
+  { scope, q, status, archived, ownerId, memberId, parentId },
   { sort, order, limit, offset },
 ) {
   const visible = visibleProjectsCondition(scope);
@@ -61,6 +64,11 @@ export async function findProjectPage(
     replacements.memberId = memberId;
   }
 
+  if (parentId) {
+    conditions.push('p.parent_project_id = :parentId');
+    replacements.parentId = parentId;
+  }
+
   const where = `WHERE ${conditions.join(' AND ')}`;
   const direction = order === 'desc' ? 'DESC' : 'ASC';
   const [{ total }] = await sequelize.query(`SELECT COUNT(*) AS total FROM projects p ${where}`, {
@@ -77,16 +85,17 @@ export async function findProjectPage(
 }
 
 const OWNER = { model: Employee, as: 'owner', attributes: ['id', 'displayName', 'employeeCode', 'status'] };
+const PARENT = { model: Project, as: 'parent', attributes: ['id', 'projectCode', 'name', 'archivedAt'] };
 
 export async function loadProjects(ids) {
   if (ids.length === 0) return [];
-  const rows = await Project.findAll({ where: { id: ids }, include: [OWNER] });
+  const rows = await Project.findAll({ where: { id: ids }, include: [OWNER, PARENT] });
   const byId = new Map(rows.map((row) => [Number(row.id), row]));
   return ids.map((id) => byId.get(id)).filter(Boolean);
 }
 
 export function loadProject(id, { transaction, lock } = {}) {
-  return Project.findByPk(id, { include: [OWNER], transaction, lock });
+  return Project.findByPk(id, { include: [OWNER, PARENT], transaction, lock });
 }
 
 /** Members with their employee details: Leads first, then by name. */
@@ -138,6 +147,26 @@ export function findMemberCandidates(projectId, scope) {
   );
 }
 
+/** Every active employee, by name (who may lead a new sub-project, D-99). */
+export function findActiveEmployees() {
+  return sequelize.query(
+    `SELECT e.id, e.display_name AS displayName, e.employee_code AS employeeCode, e.job_title AS jobTitle
+     FROM employees e WHERE e.status = 'ACTIVE' ORDER BY e.display_name ASC, e.id ASC LIMIT 1000`,
+    { type: QueryTypes.SELECT },
+  );
+}
+
+/** Number of sub-projects per project (all of them, also archived). */
+export async function subProjectCounts(projectIds) {
+  if (projectIds.length === 0) return new Map();
+  const rows = await sequelize.query(
+    `SELECT parent_project_id AS id, COUNT(*) AS n FROM projects WHERE parent_project_id IN (:ids)
+     GROUP BY parent_project_id`,
+    { replacements: { ids: projectIds }, type: QueryTypes.SELECT },
+  );
+  return new Map(rows.map((row) => [Number(row.id), Number(row.n)]));
+}
+
 /** Member count per project and the viewer's own role in each. */
 export async function membershipInfo(projectIds, viewerEmployeeId) {
   if (projectIds.length === 0) return new Map();
@@ -168,7 +197,17 @@ const presentOwner = (owner) =>
     ? { id: Number(owner.id), displayName: owner.displayName, employeeCode: owner.employeeCode, status: owner.status }
     : null;
 
-export function presentProjectRow(project, info) {
+const presentParent = (parent) =>
+  parent
+    ? {
+        id: Number(parent.id),
+        projectCode: parent.projectCode,
+        name: parent.name,
+        archived: parent.archivedAt !== null,
+      }
+    : null;
+
+export function presentProjectRow(project, info, subProjectCount = 0) {
   return {
     id: Number(project.id),
     projectCode: project.projectCode,
@@ -182,12 +221,14 @@ export function presentProjectRow(project, info) {
     owner: presentOwner(project.owner),
     memberCount: info?.members ?? 0,
     myRole: info?.myRole ?? null,
+    parent: presentParent(project.parent),
+    subProjectCount,
   };
 }
 
-export function presentProjectDetail(project, { members, info, can }) {
+export function presentProjectDetail(project, { members, info, can, subProjects = [] }) {
   return {
-    ...presentProjectRow(project, info),
+    ...presentProjectRow(project, info, subProjects.length),
     description: project.description,
     createdAt: project.createdAt,
     updatedAt: project.updatedAt,
@@ -201,6 +242,7 @@ export function presentProjectDetail(project, { members, info, can }) {
       joinedAt: member.joinedAt,
       isOwner: Number(member.employeeId) === Number(project.ownerEmployeeId),
     })),
+    subProjects,
     can,
   };
 }

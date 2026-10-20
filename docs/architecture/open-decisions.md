@@ -28,7 +28,7 @@ Status: **all 21 decisions approved on 15 October 2026** (recommended defaults a
 <a id="d-4"></a>
 ### D-4 · Who can create projects
 **Recommended:** Admin only by default. The Admin can grant `projects.create` to Managers in the permission matrix; a Manager-created project can only include people from their own team tree.
-**Decision:** ✅ Approved 15 Oct 2026 — recommended default.
+**Decision:** ✅ Approved 15 Oct 2026 — recommended default. **Changed 2026-10-20:** a project's Leads (the owner is always one) may add anyone, and create sub-projects without `projects.create` — [D-93](stage-6-plan.md#d-93), [D-98](stage-6-plan.md#d-98).
 
 <a id="d-5"></a>
 ### D-5 · Escalating missing reports to the manager

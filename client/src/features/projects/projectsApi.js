@@ -15,6 +15,10 @@ export const fetchNextProjectCode = (signal) => apiRequest('/projects/next-code'
 
 export const createProject = (body) => apiRequest('/projects', { method: 'POST', body });
 export const updateProject = (id, body) => apiRequest(`/projects/${id}`, { method: 'PATCH', body });
+export const fetchSubProjectLeadOptions = (parentId, signal) =>
+  apiRequest(`/projects/${parentId}/sub-project-lead-options`, { signal });
+export const createSubProject = (parentId, body) =>
+  apiRequest(`/projects/${parentId}/sub-projects`, { method: 'POST', body });
 export const archiveProject = (id) => apiRequest(`/projects/${id}/archive`, { method: 'POST' });
 export const restoreProject = (id) => apiRequest(`/projects/${id}/restore`, { method: 'POST' });
 

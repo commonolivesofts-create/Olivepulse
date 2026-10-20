@@ -11,7 +11,8 @@ export const taskNumberFor = (id) => `${PREFIX}${String(id).padStart(4, '0')}`;
 
 /**
  * Which tasks someone may see (decision D-30): Admin all; everyone else the tasks assigned to or
- * created by anyone in their employee scope, plus every task of a project they are a member of (D-10).
+ * created by anyone in their employee scope, plus every task of a project they are a member of (D-10), and of
+ * the sub-projects of a project they lead (D-100).
  * Used by the list, the detail and every check, so they always agree (ACC-03).
  */
 export function visibleTasksCondition(scope, viewerEmployeeId, alias = 't') {
@@ -20,7 +21,11 @@ export function visibleTasksCondition(scope, viewerEmployeeId, alias = 't') {
     sql: `(${alias}.assignee_employee_id IN (:scopeIds)
            OR EXISTS (SELECT 1 FROM users su WHERE su.id = ${alias}.creator_user_id AND su.employee_id IN (:scopeIds))
            OR (${alias}.project_id IS NOT NULL AND EXISTS (
-                SELECT 1 FROM project_members spm WHERE spm.project_id = ${alias}.project_id AND spm.employee_id = :viewerId)))`,
+                SELECT 1 FROM project_members spm WHERE spm.project_id = ${alias}.project_id AND spm.employee_id = :viewerId))
+           OR (${alias}.project_id IS NOT NULL AND EXISTS (
+                SELECT 1 FROM projects ssp
+                JOIN project_members sppm ON sppm.project_id = ssp.parent_project_id
+                WHERE ssp.id = ${alias}.project_id AND sppm.employee_id = :viewerId AND sppm.member_role = 'LEAD')))`,
     replacements: { scopeIds: scope.employeeIds.length ? scope.employeeIds : [0], viewerId: viewerEmployeeId },
   };
 }

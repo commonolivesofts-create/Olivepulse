@@ -11,7 +11,7 @@ import { addProjectMember, fetchMemberOptions } from './projectsApi.js';
 
 /**
  * Add a member to a project (PRJ-002). The server lists who may be added: anyone for Admins and the project's Leads
- * (D-93), the own team for others. Only Admins can add someone as Lead (D-94).
+ * (D-93), the own team for others. Only Admins (and a parent project's Leads) can add someone as Lead (D-94).
  */
 export function AddMemberDialog({ project, onClose, onSaved }) {
   const load = useCallback((signal) => fetchMemberOptions(project.id, signal), [project.id]);
@@ -81,7 +81,7 @@ export function AddMemberDialog({ project, onClose, onSaved }) {
             value={memberRole}
             onChange={(e) => setMemberRole(e.target.value)}
             options={MEMBER_ROLES}
-            hint="A Lead can give this project's tasks to anyone."
+            hint="A Lead can give this project's tasks to anyone and add sub-projects."
           />
         )}
       </div>
