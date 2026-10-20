@@ -166,8 +166,9 @@ export function createTasksRouter() {
   });
 
   router.post('/tasks', requirePermission('tasks.create'), validate(createSchema), async (req, res) => {
-    const data = await service.createTask(req.auth, v(req).body, req);
-    sendSuccess(res, { status: 201, data, message: 'Task created.' });
+    const { addedToProject, ...data } = await service.createTask(req.auth, v(req).body, req);
+    const added = addedToProject ? ` ${data.assignee.displayName} was added to the project.` : '';
+    sendSuccess(res, { status: 201, data, message: `Task created.${added}` });
   });
 
   router.patch('/tasks/:id', requirePermission('tasks.update'), validate(updateSchema), async (req, res) => {
@@ -176,8 +177,9 @@ export function createTasksRouter() {
   });
 
   router.post('/tasks/:id/assign', requirePermission('tasks.assign'), validate(assignSchema), async (req, res) => {
-    const data = await service.assignTask(req.auth, v(req).params.id, v(req).body, req);
-    sendSuccess(res, { data, message: `Task assigned to ${data.assignee.displayName}.` });
+    const { addedToProject, ...data } = await service.assignTask(req.auth, v(req).params.id, v(req).body, req);
+    const added = addedToProject ? ' They were added to the project.' : '';
+    sendSuccess(res, { data, message: `Task assigned to ${data.assignee.displayName}.${added}` });
   });
 
   router.post(

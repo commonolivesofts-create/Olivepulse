@@ -18,6 +18,7 @@ export const updateProject = (id, body) => apiRequest(`/projects/${id}`, { metho
 export const archiveProject = (id) => apiRequest(`/projects/${id}/archive`, { method: 'POST' });
 export const restoreProject = (id) => apiRequest(`/projects/${id}/restore`, { method: 'POST' });
 
+export const fetchMemberOptions = (id, signal) => apiRequest(`/projects/${id}/member-options`, { signal });
 export const addProjectMember = (id, employeeId, memberRole) =>
   apiRequest(`/projects/${id}/members`, { method: 'POST', body: { employeeId, memberRole } });
 export const changeProjectMemberRole = (id, employeeId, memberRole) =>

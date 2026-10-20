@@ -202,18 +202,23 @@ function ProjectDetail({ id }) {
                   </p>
                   <p className="text-small text-ink-muted">{member.jobTitle || member.employeeCode}</p>
                 </div>
-                {can.manageMembers && !member.isOwner ? (
+                {can.manageMembers && !member.isOwner && (member.memberRole !== 'LEAD' || can.makeLead) ? (
                   <>
-                    <FilterSelect
-                      label={`Role of ${member.displayName}`}
-                      value={member.memberRole}
-                      options={MEMBER_ROLES}
-                      onChange={(memberRole) =>
-                        act(`role-${member.employeeId}`, () =>
-                          changeProjectMemberRole(project.id, member.employeeId, memberRole),
-                        )
-                      }
-                    />
+                    {/* Only Admins make or unmake Leads (D-94). */}
+                    {can.makeLead ? (
+                      <FilterSelect
+                        label={`Role of ${member.displayName}`}
+                        value={member.memberRole}
+                        options={MEMBER_ROLES}
+                        onChange={(memberRole) =>
+                          act(`role-${member.employeeId}`, () =>
+                            changeProjectMemberRole(project.id, member.employeeId, memberRole),
+                          )
+                        }
+                      />
+                    ) : (
+                      <Badge>{memberRoleLabel(member.memberRole)}</Badge>
+                    )}
                     <Button
                       variant="ghost"
                       icon={UserMinus}

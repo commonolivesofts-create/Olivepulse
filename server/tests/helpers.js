@@ -15,6 +15,7 @@ import * as emailCatalogSeeder from '../src/database/seeders/20261016235100-emai
 import * as freezeCatalogSeeder from '../src/database/seeders/20261017090100-compliance-freeze-catalog.js';
 import * as reportsCatalogSeeder from '../src/database/seeders/20261017100100-reports-catalog.js';
 import * as mfaCatalogSeeder from '../src/database/seeders/20261017120100-mfa-catalog.js';
+import * as leadAttachmentsCatalogSeeder from '../src/database/seeders/20261020100100-lead-attachments-catalog.js';
 import * as policySettingsSeeder from '../src/database/seeders/20261016190200-reporting-policy-settings.js';
 import * as systemSettingsSeeder from '../src/database/seeders/20261015140100-system-settings.js';
 
@@ -77,10 +78,12 @@ export async function resetData() {
   await freezeCatalogSeeder.up(sequelize.getQueryInterface());
   await reportsCatalogSeeder.up(sequelize.getQueryInterface());
   await mfaCatalogSeeder.up(sequelize.getQueryInterface());
+  await leadAttachmentsCatalogSeeder.up(sequelize.getQueryInterface());
   // Tests may change reminder rules: put the defaults back.
   await sequelize.query('DELETE FROM notification_rules');
   await notificationsCatalogSeeder.up(sequelize.getQueryInterface());
   await emailCatalogSeeder.up(sequelize.getQueryInterface());
+  await leadAttachmentsCatalogSeeder.up(sequelize.getQueryInterface());
   // Tests may change the reporting policy: put the defaults back.
   await sequelize.query('DELETE FROM system_settings');
   await systemSettingsSeeder.up(sequelize.getQueryInterface());

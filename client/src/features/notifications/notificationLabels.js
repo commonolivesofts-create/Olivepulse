@@ -43,6 +43,11 @@ export const RULE_TEXT = {
     when: 'Once per missing day, this long after the deadline, if the update is still missing.',
     escalation: true,
   },
+  PROJECT_LEAD_ASSIGNED: {
+    title: 'You are now a project Lead',
+    who: 'To the new Lead',
+    when: 'When an Admin makes someone a Lead, or when they become a project’s owner (not when you do it yourself).',
+  },
 };
 
 /** Email attempt results in the email log (NOT-003). */

@@ -29,7 +29,7 @@ The spec leaves these points open. They follow the patterns already approved for
 **D-25 · Owner** — must be an active **Manager or Admin**. The owner is always a member (as Lead). A Manager who creates a project (only if granted `projects.create`, D-4) becomes its owner; only an Admin can hand a project to another owner.
 
 <a id="d-26"></a>
-**D-26 · Member roles** — `LEAD` and `MEMBER`. In V1 the role is informational (shown on the project); editing rights come from being the owner or an Admin, not from being Lead.
+**D-26 · Member roles** — `LEAD` and `MEMBER`. In V1 the role is informational (shown on the project); editing rights come from being the owner or an Admin, not from being Lead. **Changed 2026-10-20:** a Lead may give the project's tasks to anyone and add sub-projects, so only Admins choose Leads — see [D-93 … D-99](stage-6-plan.md#d-93).
 
 <a id="d-27"></a>
 **D-27 · Who sees a project** — Admin: all. Everyone else: projects **owned by or including anyone in their scope** — so an Employee sees projects they are a member of, and a Manager sees projects that they or anyone in their team owns or belongs to. Membership never opens anyone's profile or daily reports (D-10, ACC-06).
@@ -54,7 +54,7 @@ The spec and D-8 leave these points open. All tables and columns used are in the
 **D-32 · Closed tasks are read-only** — Completed and Cancelled tasks cannot be edited or reassigned (`409 TASK_CLOSED`); they can only be reopened or restored (D-8).
 
 <a id="d-33"></a>
-**D-33 · Project link** — a task can be linked to a project you can see that is **not archived**, and its assignee must be a **member of that project** ("add them to the project first"). Moving or detaching a task is an edit, saved in its history with project names. Archiving a project does **not** freeze its tasks; it only stops new tasks being added to it.
+**D-33 · Project link** — a task can be linked to a project you can see that is **not archived**, and its assignee must be a **member of that project** ("add them to the project first"; since 2026-10-20 a Lead's or an Admin's choice is added automatically, [D-95](stage-6-plan.md#d-95)). Moving or detaching a task is an edit, saved in its history with project names. Archiving a project does **not** freeze its tasks; it only stops new tasks being added to it.
 
 <a id="d-34"></a>
 **D-34 · Due date and time** — the form asks for a due date and an optional time in the user's own time zone; no time means **end of that day (23:59)**. Overdue = the due time has passed and the task is not completed or cancelled. (A company time zone comes with the Stage 4 work calendar.)

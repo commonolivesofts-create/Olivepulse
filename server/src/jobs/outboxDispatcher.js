@@ -1,5 +1,5 @@
 import { Op } from 'sequelize';
-import { Employee, NotificationOutbox, Task, TaskComment, User } from '../database/models/index.js';
+import { Employee, NotificationOutbox, Project, Task, TaskComment, User } from '../database/models/index.js';
 import { getRules, notifyOnce } from '../services/notifications.service.js';
 import { logger } from '../utils/logger.js';
 
@@ -87,6 +87,24 @@ const HANDLERS = {
     }
     return created;
   },
+};
+
+// D-102: someone made you a Lead of a project or of a new sub-project.
+HANDLERS.PROJECT_LEAD_ASSIGNED = async (payload, eventKey) => {
+  const project = await Project.findByPk(payload.projectId);
+  const user = await activeUserOfEmployee(payload.employeeId);
+  // Making yourself a Lead needs no notification.
+  if (!project || !user || Number(user.id) === Number(payload.actorUserId)) return 0;
+  const created = await notifyOnce({
+    recipientUserId: user.id,
+    eventCode: 'PROJECT_LEAD_ASSIGNED',
+    entityType: 'project',
+    entityId: project.id,
+    title: `Project Lead: ${project.projectCode} ${project.name}`,
+    body: `${await actorName(payload.actorUserId)} made you a Lead of this project.`,
+    key: `${eventKey}:${user.id}`,
+  });
+  return Number(created);
 };
 
 async function statusChange(payload, eventKey, eventCode, verb, sentence) {

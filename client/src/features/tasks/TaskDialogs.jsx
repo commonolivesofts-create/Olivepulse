@@ -3,14 +3,17 @@ import { UserRoundCog } from 'lucide-react';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Dialog } from '../../components/ui/Dialog.jsx';
-import { SelectField } from '../../components/ui/SelectField.jsx';
+import { PersonPicker } from '../../components/ui/PersonPicker.jsx';
 import { TextAreaField } from '../../components/ui/TextAreaField.jsx';
 import { useApiData } from '../../hooks/useApiData.js';
 import { useAuth } from '../auth/authContext.js';
 import { moveLabel, taskStatus } from './taskLabels.js';
 import { assignTask, fetchAssigneeOptions, transitionTask } from './tasksApi.js';
 
-/** Hand the task to someone else, within the assignment matrix (3.3) and the project's members. */
+/**
+ * Hand the task to someone else, within the assignment matrix (3.3) and the project's members — or, for the project's
+ * Lead, to anyone: people outside the project are added to it (D-93, D-95).
+ */
 export function ReassignDialog({ task, onClose, onSaved }) {
   const { me } = useAuth();
   const load = useCallback((signal) => fetchAssigneeOptions(task.project?.id, signal), [task.project?.id]);
@@ -24,8 +27,22 @@ export function ReassignDialog({ task, onClose, onSaved }) {
     .filter((person) => person.id !== task.assignee.id)
     .map((person) => ({
       value: String(person.id),
-      label: `${person.displayName}${person.id === me.employee.id ? ' (you)' : ''} · ${person.employeeCode}`,
+      label: `${person.displayName}${person.id === me.employee.id ? ' (you)' : ''} · ${person.jobTitle ?? person.employeeCode}`,
+      group: person.group,
+      addsToProject: person.addsToProject,
     }));
+  const grouped = options.some((o) => o.group === 'OTHER');
+  const groups = grouped
+    ? [
+        { label: 'Team members', options: options.filter((o) => o.group === 'MEMBER') },
+        { label: 'All employees', options: options.filter((o) => o.group === 'OTHER') },
+      ]
+    : [{ options }];
+  let hint = task.project ? 'Only members of the project are listed.' : undefined;
+  if (grouped) hint = 'Choosing someone from “All employees” adds them to this project as a member.';
+  if (options.find((o) => o.value === employeeId)?.addsToProject) {
+    hint = 'This person will be added to the project as a member.';
+  }
 
   const save = async () => {
     if (!employeeId) {
@@ -64,15 +81,15 @@ export function ReassignDialog({ task, onClose, onSaved }) {
     >
       <div className="flex flex-col gap-4">
         {(formError || loadError) && <Alert tone="error">{formError ?? 'Could not load people.'}</Alert>}
-        <SelectField
+        <PersonPicker
           label="New assignee"
           value={employeeId}
-          onChange={(e) => setEmployeeId(e.target.value)}
-          options={options}
+          onChange={setEmployeeId}
+          groups={groups}
           placeholder={people ? (options.length ? 'Choose a person…' : 'Nobody else can take this task') : 'Loading…'}
           disabled={!people || options.length === 0}
           error={error}
-          hint={task.project ? 'Only members of the project are listed.' : undefined}
+          hint={hint}
         />
       </div>
     </Dialog>

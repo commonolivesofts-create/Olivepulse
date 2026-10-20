@@ -96,9 +96,15 @@ describe('project tasks (TSK-002, D-33, AC-06)', () => {
     expect(linked.status).toBe(201);
     expect(linked.body.data.project).toMatchObject({ id: project.id, projectCode: project.projectCode });
 
-    const notMember = await create(manager, { projectId: project.id, assigneeEmployeeId: eid(c.indirect) });
+    // In a project they do not lead, the assignee must already be a member (D-33).
+    const notLead = await projectWith(c.peerManager, [c.manager, c.report]);
+    const notMember = await create(manager, { projectId: notLead.id, assigneeEmployeeId: eid(c.indirect) });
     expect(notMember.status).toBe(400);
     expect(notMember.body.error.details[0].message).toMatch(/not a member/);
+    // As owner (always a Lead) of the first project, the person is added as a member automatically (D-95).
+    const added = await create(manager, { projectId: project.id, assigneeEmployeeId: eid(c.indirect) });
+    expect(added.status).toBe(201);
+    expect(added.body.message).toMatch(/was added to the project/);
 
     // A project the caller cannot see is refused as if it did not exist.
     const hidden = await projectWith(c.peerManager);
@@ -350,13 +356,28 @@ describe('editing and reassigning', () => {
     const manager = await signIn(app, { user: c.manager.user });
     const all = (await manager.agent.get('/api/v1/tasks/assignee-options')).body.data.map((p) => p.id);
     expect(all.sort()).toEqual([c.manager, c.report, c.subManager, c.indirect].map(eid).sort());
+    // The manager owns (and so leads) the project: its members first, then everyone else (D-93, D-95).
     const inProject = (await manager.agent.get(`/api/v1/tasks/assignee-options?projectId=${project.id}`)).body.data;
-    expect(inProject.map((p) => p.id).sort()).toEqual([eid(c.manager), eid(c.report)].sort());
+    const group = (name) => inProject.filter((p) => p.group === name);
+    expect(
+      group('MEMBER')
+        .map((p) => p.id)
+        .sort(),
+    ).toEqual([c.manager, c.report, c.peerReport].map(eid).sort());
+    expect(group('OTHER').map((p) => p.id)).toContain(eid(c.peerManager));
+    expect(group('OTHER').every((p) => p.addsToProject)).toBe(true);
+    expect(group('OTHER').map((p) => p.id)).not.toContain(eid(c.report));
+    // In a project they only belong to: the members of their own team, as before.
+    const notLed = await projectWith(c.peerManager, [c.manager, c.report, c.peerReport]);
+    const member = (await manager.agent.get(`/api/v1/tasks/assignee-options?projectId=${notLed.id}`)).body.data;
+    expect(member.map((p) => p.id).sort()).toEqual([eid(c.manager), eid(c.report)].sort());
+    expect(member.every((p) => p.group === 'MEMBER')).toBe(true);
 
     const report = await signIn(app, { user: c.report.user });
     expect((await report.agent.get('/api/v1/tasks/assignee-options')).body.data.map((p) => p.id)).toEqual([
       eid(c.report),
     ]);
-    expect((await report.agent.get('/api/v1/tasks/project-options')).body.data.map((p) => p.id)).toEqual([project.id]);
+    const reportProjects = (await report.agent.get('/api/v1/tasks/project-options')).body.data.map((p) => p.id);
+    expect(reportProjects.sort()).toEqual([project.id, notLed.id].sort());
   });
 });

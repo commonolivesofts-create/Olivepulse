@@ -47,6 +47,8 @@ export function notificationLink(entityType, entityId) {
   switch (entityType) {
     case 'task':
       return `/tasks/${entityId}`;
+    case 'project':
+      return `/projects/${entityId}`;
     case 'daily_report_day':
       return `/daily-updates/day/${entityId}`;
     case 'employee_days':

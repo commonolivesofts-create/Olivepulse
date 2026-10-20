@@ -15,6 +15,8 @@ export const NOTIFICATION_EVENTS = [
   { eventCode: 'DAILY_REPORT_MISSING', enabled: true },
   // D-5: escalation to the manager is off until the Admin turns it on.
   { eventCode: 'DAILY_REPORT_ESCALATION', enabled: false, escalationMinutes: 1440 },
+  // D-102: someone made you a Lead of a project or a new sub-project.
+  { eventCode: 'PROJECT_LEAD_ASSIGNED', enabled: true },
 ];
 export const EVENT_CODES = NOTIFICATION_EVENTS.map((e) => e.eventCode);
 export const JOB_STATUSES = ['RUNNING', 'SUCCEEDED', 'FAILED'];

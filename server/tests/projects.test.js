@@ -157,21 +157,20 @@ describe('editing, owner and archive (PRJ-001, PRJ-004)', () => {
 });
 
 describe('members (PRJ-002)', () => {
-  it('owner Manager adds people from their own team only; duplicates and the owner are protected', async () => {
+  it('the owner (always a Lead) adds anyone as Member; only Admins make Leads; duplicates and the owner are protected', async () => {
     const project = (await create(admin, { ownerEmployeeId: Number(c.manager.employee.id) })).body.data;
     const manager = await signIn(app, { user: c.manager.user });
 
-    const ok = await addMember(manager, project.id, c.indirect, 'LEAD');
+    // D-94: making someone a Lead gives power over the project's tasks, so only Admins may do it.
+    const lead = await addMember(manager, project.id, c.indirect, 'LEAD');
+    expect(lead.status).toBe(403);
+    const ok = await addMember(manager, project.id, c.indirect);
     expect(ok.status).toBe(200);
     expect(ok.body.data.memberCount).toBe(2);
     expect((await addMember(manager, project.id, c.indirect)).status).toBe(409);
 
-    const outsider = await addMember(manager, project.id, c.peerReport);
-    expect(outsider.status).toBe(400);
-    expect(outsider.body.error.details[0].message).toMatch(/your own team/);
-
-    // Admin can add anyone.
-    expect((await addMember(admin, project.id, c.peerReport)).status).toBe(200);
+    // D-93: the owner is a Lead, and Leads may bring in anyone — not only their own team (D-4 no longer limits them).
+    expect((await addMember(manager, project.id, c.peerReport)).status).toBe(200);
 
     const removeOwner = await send(
       manager,
@@ -179,22 +178,15 @@ describe('members (PRJ-002)', () => {
       `/api/v1/projects/${project.id}/members/${c.manager.employee.id}`,
     );
     expect(removeOwner.body.error.code).toBe('CANNOT_REMOVE_OWNER');
-    const demoteOwner = await send(
-      manager,
-      'patch',
-      `/api/v1/projects/${project.id}/members/${c.manager.employee.id}`,
-    ).send({
-      memberRole: 'MEMBER',
-    });
-    expect(demoteOwner.status).toBe(400);
-
-    const role = await send(manager, 'patch', `/api/v1/projects/${project.id}/members/${c.indirect.employee.id}`).send({
-      memberRole: 'MEMBER',
-    });
-    expect(role.status).toBe(200);
-    const removed = await send(manager, 'delete', `/api/v1/projects/${project.id}/members/${c.indirect.employee.id}`);
-    expect(removed.status).toBe(200);
-    expect(await ProjectMember.count({ where: { projectId: project.id } })).toBe(2);
+    const roleUrl = (person) => `/api/v1/projects/${project.id}/members/${person.employee.id}`;
+    expect((await send(manager, 'patch', roleUrl(c.indirect)).send({ memberRole: 'LEAD' })).status).toBe(403);
+    expect((await send(admin, 'patch', roleUrl(c.manager)).send({ memberRole: 'MEMBER' })).status).toBe(400);
+    expect((await send(admin, 'patch', roleUrl(c.indirect)).send({ memberRole: 'LEAD' })).status).toBe(200);
+    // A Lead can only be removed by an Admin; a Member by the owner.
+    expect((await send(manager, 'delete', roleUrl(c.indirect))).status).toBe(403);
+    expect((await send(manager, 'delete', roleUrl(c.peerReport))).status).toBe(200);
+    expect((await send(admin, 'delete', roleUrl(c.indirect))).status).toBe(200);
+    expect(await ProjectMember.count({ where: { projectId: project.id } })).toBe(1);
 
     const actions = (await AuditLog.findAll({ where: { resourceType: 'project' } })).map((a) => a.action);
     expect(actions).toEqual(

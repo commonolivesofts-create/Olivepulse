@@ -6,6 +6,7 @@ import { BackLink } from '../../components/ui/BackLink.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
 import { Panel } from '../../components/ui/Panel.jsx';
+import { PersonPicker } from '../../components/ui/PersonPicker.jsx';
 import { SelectField } from '../../components/ui/SelectField.jsx';
 import { Spinner } from '../../components/ui/Spinner.jsx';
 import { TextAreaField } from '../../components/ui/TextAreaField.jsx';
@@ -122,15 +123,17 @@ function TaskForm({ mode, initial, task }) {
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState(null);
   const [saving, setSaving] = useState(false);
-  const canChooseAssignee = mode === 'create' && hasPermission('tasks.assign') && me.role.dataScope !== 'SELF';
+  const canAssign = mode === 'create' && hasPermission('tasks.assign');
 
   const { data: projects, error: projectsError } = useApiData(loadProjects);
   const loadAssignees = useCallback(
     (signal) =>
-      canChooseAssignee ? fetchAssigneeOptions(values.projectId || undefined, signal) : Promise.resolve({ data: [] }),
-    [canChooseAssignee, values.projectId],
+      canAssign ? fetchAssigneeOptions(values.projectId || undefined, signal) : Promise.resolve({ data: [] }),
+    [canAssign, values.projectId],
   );
   const { data: assignees, loading: assigneesLoading } = useApiData(loadAssignees);
+  // Employees choose only themselves (matrix 3.3) — unless they lead the chosen project (D-93).
+  const canChooseAssignee = canAssign && (me.role.dataScope !== 'SELF' || (assignees?.length ?? 0) > 1);
 
   const set = (field) => (event) => setValues((prev) => ({ ...prev, [field]: event.target.value }));
 
@@ -144,8 +147,22 @@ function TaskForm({ mode, initial, task }) {
   }
   const assigneeOptions = (assignees ?? []).map((p) => ({
     value: String(p.id),
-    label: `${p.displayName}${p.id === me.employee.id ? ' (you)' : ''} · ${p.employeeCode}`,
+    label: `${p.displayName}${p.id === me.employee.id ? ' (you)' : ''} · ${p.jobTitle ?? p.employeeCode}`,
+    group: p.group,
   }));
+  const grouped = assigneeOptions.some((o) => o.group === 'OTHER');
+  const assigneeGroups = grouped
+    ? [
+        { label: 'Team members', options: assigneeOptions.filter((o) => o.group === 'MEMBER') },
+        { label: 'All employees', options: assigneeOptions.filter((o) => o.group === 'OTHER') },
+      ]
+    : [{ options: assigneeOptions }];
+  const addsToProject = assignees?.find((p) => String(p.id) === values.assigneeEmployeeId)?.addsToProject;
+  let assigneeHint = 'You, or someone who reports to you (directly or indirectly).';
+  if (grouped) assigneeHint = 'Choosing someone from “All employees” adds them to this project as a member.';
+  else if (values.projectId) assigneeHint = 'Members of the project from your team.';
+  if (addsToProject) assigneeHint = 'This person will be added to the project as a member.';
+
   const assigneeMissing =
     canChooseAssignee &&
     assignees &&
@@ -166,13 +183,13 @@ function TaskForm({ mode, initial, task }) {
     setSaving(true);
     try {
       if (mode === 'create') {
-        const { data } = await createTask({
+        const { data, message } = await createTask({
           ...body,
           assigneeEmployeeId: canChooseAssignee ? Number(values.assigneeEmployeeId) : undefined,
         });
-        navigate(`/tasks/${data.id}`, {
-          state: { flash: { tone: 'success', message: `Task ${data.taskNo} created.` } },
-        });
+        const created =
+          message?.replace(/^Task created\./, `Task ${data.taskNo} created.`) ?? `Task ${data.taskNo} created.`;
+        navigate(`/tasks/${data.id}`, { state: { flash: { tone: 'success', message: created } } });
       } else {
         const before = toBody(initial);
         const changes = Object.fromEntries(
@@ -221,18 +238,14 @@ function TaskForm({ mode, initial, task }) {
             hint="Optional. Only open projects you can see are listed."
           />
           {canChooseAssignee ? (
-            <SelectField
+            <PersonPicker
               label="Assignee"
               value={assigneeMissing ? '' : values.assigneeEmployeeId}
-              onChange={set('assigneeEmployeeId')}
-              options={assigneeOptions}
+              onChange={(value) => setValues((prev) => ({ ...prev, assigneeEmployeeId: value }))}
+              groups={assigneeGroups}
               placeholder={assigneesLoading && !assignees ? 'Loading…' : 'Choose a person…'}
               error={fieldErrors.assigneeEmployeeId}
-              hint={
-                values.projectId
-                  ? 'Members of the project from your team.'
-                  : 'You, or someone who reports to you (directly or indirectly).'
-              }
+              hint={assigneeHint}
             />
           ) : (
             <TextField

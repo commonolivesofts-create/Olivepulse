@@ -55,6 +55,11 @@ export const DEFAULT_EMAILS = {
     subject: '{{appName}}: a daily update in your team is missing',
     body: `${greeting}A daily update for {{workDate}} from someone in your team is still missing.\n\nSee who: {{link}}`,
   },
+  PROJECT_LEAD_ASSIGNED: {
+    email: true,
+    subject: '{{appName}}: you are now a project Lead',
+    body: `${greeting}You have been made a Lead of a project. You can now plan its tasks and give them to anyone.\n\nOpen the project here: {{link}}`,
+  },
 };
 
 const PLACEHOLDER = /\{\{\s*([a-zA-Z]+)\s*\}\}/g;

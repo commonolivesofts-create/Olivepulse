@@ -102,9 +102,10 @@ Scope rule (D-27, D-41): Admin all; everyone else sees projects **owned by or in
 | PATCH | `/projects/:id` | 🔒 | `projects.update` | ALL / owner; code and owner Admin-only | spec |
 | POST | `/projects/:id/archive` | 🔒 | `projects.archive` | ALL / owner | added |
 | POST | `/projects/:id/restore` | 🔒 | `projects.archive` | ALL / owner | added (3A) |
-| POST | `/projects/:id/members` | 🔒 | `projects.manage_members` | ALL / owner (members from own TREE) | spec |
-| PATCH | `/projects/:id/members/:employeeId` | 🔒 | `projects.manage_members` | ALL / owner (Lead / Member; owner stays Lead) | added (3A) |
-| DELETE | `/projects/:id/members/:employeeId` | 🔒 | `projects.manage_members` | ALL / owner (not the owner; not while they have open tasks there → 409 `MEMBER_HAS_OPEN_TASKS`, D-42) | added |
+| GET | `/projects/:id/member-options` | 🔒 | `projects.manage_members` | who may be added: anyone for Admins and the project's Leads (D-93), the own TREE for others | added (D-93) |
+| POST | `/projects/:id/members` | 🔒 | `projects.manage_members` | ALL / owner / Leads (anyone, D-93); `memberRole: LEAD` only by Admins (D-94) | spec |
+| PATCH | `/projects/:id/members/:employeeId` | 🔒 | `projects.manage_members` | Admins only (Lead / Member; owner stays Lead; D-94); becoming Lead sends a notification (D-102) | added (3A) |
+| DELETE | `/projects/:id/members/:employeeId` | 🔒 | `projects.manage_members` | ALL / owner (not the owner; a Lead only by Admins, D-94; not while they have open tasks there → 409 `MEMBER_HAS_OPEN_TASKS`, D-42) | added |
 
 ## Tasks — Stage 3 (✅ 3B and 3C built, except attachments → P1)
 

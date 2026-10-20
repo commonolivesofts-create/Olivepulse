@@ -1,16 +1,20 @@
+import { randomUUID } from 'node:crypto';
 import { Op } from 'sequelize';
 import { sequelize, Employee, Project, ProjectMember, Task } from '../../database/models/index.js';
 import { CLOSED_STATUSES } from '../../database/models/tasks.js';
 import { AppError } from '../../utils/AppError.js';
 import { recordAudit } from '../../services/audit.service.js';
+import { enqueueEvent } from '../../services/outbox.service.js';
 import { getEmployeeScope, isInScope } from '../../services/scope.service.js';
 import { MANAGER_ROLES, getRoleCode } from '../employees/hierarchy.service.js';
 import {
+  findMemberCandidates,
   findProjectPage,
   isProjectVisible,
   loadMembers,
   loadProject,
   loadProjects,
+  memberRoleOf,
   membershipInfo,
   nextProjectCode,
   presentProjectDetail,
@@ -30,16 +34,46 @@ const isOwner = (auth, project) => Number(project.ownerEmployeeId) === Number(au
 const audit = (req, entry, transaction) =>
   recordAudit({ actorUserId: req.auth.user.id, requestId: req.id, resourceType: 'project', ...entry }, transaction);
 
+/** "You are now a Lead of this project" for the person (D-102). Sent by the worker after the change is saved. */
+export function enqueueLeadAssigned(projectId, employeeId, auth, transaction) {
+  return enqueueEvent(
+    {
+      eventType: 'PROJECT_LEAD_ASSIGNED',
+      aggregateType: 'project',
+      aggregateId: projectId,
+      eventKey: `PROJECT_LEAD_ASSIGNED:${projectId}:${employeeId}:${randomUUID()}`,
+      payload: { projectId: Number(projectId), employeeId: Number(employeeId), actorUserId: Number(auth.user.id) },
+    },
+    transaction,
+  );
+}
+
+/** How the viewer relates to the project: their own role in it ('LEAD', 'MEMBER' or null). */
+async function relationTo(auth, project) {
+  const myRole = await memberRoleOf(project.id, auth.employee.id);
+  return { myRole, lead: myRole === 'LEAD' };
+}
+
+/**
+ * Who may change the project: Admins and the owner. Making someone a Lead gives them power over the project's tasks
+ * (D-93), so only Admins may do it (D-94).
+ */
+const canManage = (auth, project) => isAdmin(auth) || isOwner(auth, project);
+const canMakeLead = (auth) => isAdmin(auth);
+
 /** What the viewer may do with this project (drives the buttons; the server checks again on every change). */
-function abilities(auth, project) {
-  const mine = isAdmin(auth) || isOwner(auth, project);
+function abilities(auth, project, relation) {
+  const mine = canManage(auth, project, relation);
   const archived = project.archivedAt !== null;
   return {
     update: mine && !archived && auth.permissions.has('projects.update'),
     archive: mine && auth.permissions.has('projects.archive'),
     manageMembers: mine && !archived && auth.permissions.has('projects.manage_members'),
+    makeLead: canMakeLead(auth, relation) && !archived && auth.permissions.has('projects.manage_members'),
     changeOwner: isAdmin(auth) && !archived,
     changeCode: isAdmin(auth) && !archived,
+    // D-93: a Lead may give this project's tasks to anyone.
+    assignAnyone: !archived && (isAdmin(auth) || relation.lead),
   };
 }
 
@@ -49,12 +83,12 @@ async function loadVisible(auth, id, options) {
   if (!(await isProjectVisible(scope, id))) throw notFound();
   const project = await loadProject(id, options);
   if (!project) throw notFound();
-  return { project, scope };
+  return { project, scope, relation: await relationTo(auth, project) };
 }
 
 /** Owner / Admin check for changes, plus "archived projects are read-only". */
-function assertCanChange(auth, project, { allowArchived = false } = {}) {
-  if (!isAdmin(auth) && !isOwner(auth, project)) {
+function assertCanChange(auth, project, relation, { allowArchived = false } = {}) {
+  if (!canManage(auth, project, relation)) {
     throw new AppError(403, 'FORBIDDEN', 'Only the project owner or an Admin can change this project.');
   }
   if (!allowArchived && project.archivedAt !== null) {
@@ -63,12 +97,12 @@ function assertCanChange(auth, project, { allowArchived = false } = {}) {
 }
 
 /** The owner must be an active Manager or Admin (decision D-25). */
-async function assertValidOwner(employeeId, { transaction } = {}) {
+async function assertValidOwner(employeeId, { transaction, field = 'ownerEmployeeId' } = {}) {
   const employee = await Employee.findByPk(employeeId, { transaction });
-  if (!employee) throw fieldError('ownerEmployeeId', 'Choose an existing employee.');
-  if (employee.status !== 'ACTIVE') throw fieldError('ownerEmployeeId', 'This person is inactive.');
+  if (!employee) throw fieldError(field, 'Choose an existing employee.');
+  if (employee.status !== 'ACTIVE') throw fieldError(field, 'This person is inactive.');
   if (!MANAGER_ROLES.includes(await getRoleCode(employee.id, { transaction }))) {
-    throw fieldError('ownerEmployeeId', 'The owner must have the Manager or Admin role.');
+    throw fieldError(field, 'The owner must have the Manager or Admin role.');
   }
   return employee;
 }
@@ -81,8 +115,16 @@ function assertDates(plannedStartOn, dueOn) {
 
 async function buildDetail(auth, id) {
   const project = await loadProject(id);
-  const [members, info] = await Promise.all([loadMembers(id), membershipInfo([Number(id)], auth.employee.id)]);
-  return presentProjectDetail(project, { members, info: info.get(Number(id)), can: abilities(auth, project) });
+  const [members, info, relation] = await Promise.all([
+    loadMembers(id),
+    membershipInfo([Number(id)], auth.employee.id),
+    relationTo(auth, project),
+  ]);
+  return presentProjectDetail(project, {
+    members,
+    info: info.get(Number(id)),
+    can: abilities(auth, project, relation),
+  });
 }
 
 // ---------- Reading ----------
@@ -112,6 +154,45 @@ export async function getNextCode() {
 
 // ---------- Creating and editing ----------
 
+/** Creates the project row, the owner as Lead member (told by a notification, D-102) and the audit record. */
+async function insertProject({ auth, req, input, ownerId, owner }, transaction) {
+  const projectCode = input.projectCode ?? (await nextProjectCode({ transaction }));
+  if (await Project.findOne({ where: { projectCode }, transaction })) {
+    throw fieldError('projectCode', 'This project code is already used.', 409);
+  }
+  const project = await Project.create(
+    {
+      projectCode,
+      name: input.name,
+      description: input.description ?? null,
+      ownerEmployeeId: ownerId,
+      status: input.status ?? 'PLANNED',
+      priority: input.priority ?? 'MEDIUM',
+      plannedStartOn: input.plannedStartOn ?? null,
+      dueOn: input.dueOn ?? null,
+    },
+    { transaction },
+  );
+  // The owner is always a member, as Lead (D-25).
+  await ProjectMember.create({ projectId: project.id, employeeId: ownerId, memberRole: 'LEAD' }, { transaction });
+  await enqueueLeadAssigned(project.id, ownerId, auth, transaction);
+  await audit(
+    req,
+    {
+      action: 'PROJECT_CREATED',
+      resourceId: project.id,
+      newValue: {
+        projectCode,
+        name: project.name,
+        owner: owner.displayName,
+        status: project.status,
+      },
+    },
+    transaction,
+  );
+  return project.id;
+}
+
 export async function createProject(auth, input, req) {
   // Managers (if granted projects.create, D-4) always own what they create (D-25).
   const ownerId = isAdmin(auth) ? (input.ownerEmployeeId ?? auth.employee.id) : auth.employee.id;
@@ -122,35 +203,7 @@ export async function createProject(auth, input, req) {
 
   const id = await sequelize.transaction(async (transaction) => {
     const owner = await assertValidOwner(ownerId, { transaction });
-    const projectCode = input.projectCode ?? (await nextProjectCode({ transaction }));
-    if (await Project.findOne({ where: { projectCode }, transaction })) {
-      throw fieldError('projectCode', 'This project code is already used.', 409);
-    }
-    const project = await Project.create(
-      {
-        projectCode,
-        name: input.name,
-        description: input.description ?? null,
-        ownerEmployeeId: ownerId,
-        status: input.status ?? 'PLANNED',
-        priority: input.priority ?? 'MEDIUM',
-        plannedStartOn: input.plannedStartOn ?? null,
-        dueOn: input.dueOn ?? null,
-      },
-      { transaction },
-    );
-    // The owner is always a member, as Lead (D-25).
-    await ProjectMember.create({ projectId: project.id, employeeId: ownerId, memberRole: 'LEAD' }, { transaction });
-    await audit(
-      req,
-      {
-        action: 'PROJECT_CREATED',
-        resourceId: project.id,
-        newValue: { projectCode, name: project.name, owner: owner.displayName, status: project.status },
-      },
-      transaction,
-    );
-    return project.id;
+    return insertProject({ auth, req, input, ownerId, owner }, transaction);
   });
   return buildDetail(auth, id);
 }
@@ -158,8 +211,8 @@ export async function createProject(auth, input, req) {
 const DETAIL_FIELDS = ['name', 'description', 'status', 'priority', 'plannedStartOn', 'dueOn'];
 
 export async function updateProject(auth, id, input, req) {
-  const { project } = await loadVisible(auth, id);
-  assertCanChange(auth, project);
+  const { project, relation } = await loadVisible(auth, id);
+  assertCanChange(auth, project, relation);
   if ((input.projectCode !== undefined || input.ownerEmployeeId !== undefined) && !isAdmin(auth)) {
     throw new AppError(403, 'FORBIDDEN', 'Only an Admin can change the project code or owner.');
   }
@@ -196,12 +249,17 @@ export async function updateProject(auth, id, input, req) {
         where: { projectId: project.id, employeeId: newOwnerId },
         transaction,
       });
-      if (existing) await existing.update({ memberRole: 'LEAD' }, { transaction });
-      else
-        await ProjectMember.create(
-          { projectId: project.id, employeeId: newOwnerId, memberRole: 'LEAD' },
-          { transaction },
-        );
+      if (existing?.memberRole === 'LEAD') {
+        // Already a Lead: nothing to tell them.
+      } else {
+        if (existing) await existing.update({ memberRole: 'LEAD' }, { transaction });
+        else
+          await ProjectMember.create(
+            { projectId: project.id, employeeId: newOwnerId, memberRole: 'LEAD' },
+            { transaction },
+          );
+        await enqueueLeadAssigned(project.id, newOwnerId, auth, transaction);
+      }
       await audit(
         req,
         {
@@ -219,8 +277,8 @@ export async function updateProject(auth, id, input, req) {
 
 /** Archive or restore (decision D-23). Archived projects are read-only; nothing is ever deleted (D-28). */
 export async function setArchived(auth, id, archived, req) {
-  const { project } = await loadVisible(auth, id);
-  assertCanChange(auth, project, { allowArchived: true });
+  const { project, relation } = await loadVisible(auth, id);
+  assertCanChange(auth, project, relation, { allowArchived: true });
   if ((project.archivedAt !== null) === archived) return buildDetail(auth, id);
 
   await sequelize.transaction(async (transaction) => {
@@ -236,13 +294,30 @@ export async function setArchived(auth, id, archived, req) {
 
 // ---------- Members (PRJ-002) ----------
 
+/** People the caller may add as members — the same rule as addMember: Leads and Admins anyone, others their team. */
+export async function getMemberOptions(auth, id) {
+  const { project, scope, relation } = await loadVisible(auth, id);
+  assertCanChange(auth, project, relation);
+  const anyone = isAdmin(auth) || relation.lead;
+  const rows = await findMemberCandidates(project.id, anyone ? { all: true } : scope);
+  return rows.map((row) => ({ ...row, id: Number(row.id) }));
+}
+
+/**
+ * Adds a member. Only those who may make Leads can add someone as Lead (D-94). Owners who are not Leads of the
+ * project (and are not Admins) add people from their own team only (D-4); Leads may add anyone (D-93).
+ */
 export async function addMember(auth, id, { employeeId, memberRole }, req) {
-  const { project, scope } = await loadVisible(auth, id);
-  assertCanChange(auth, project);
+  const { project, scope, relation } = await loadVisible(auth, id);
+  assertCanChange(auth, project, relation);
+  if (memberRole === 'LEAD' && !canMakeLead(auth, relation)) {
+    throw new AppError(403, 'FORBIDDEN', 'Only an Admin can make someone a Lead.');
+  }
 
   const employee = await Employee.findByPk(employeeId);
   if (!employee || employee.status !== 'ACTIVE') throw fieldError('employeeId', 'Choose an active employee.');
-  if (!isAdmin(auth) && !isInScope(scope, employeeId)) {
+  const anyone = isAdmin(auth) || relation.lead;
+  if (!anyone && !isInScope(scope, employeeId)) {
     throw fieldError('employeeId', 'You can only add people from your own team.');
   }
   if (await ProjectMember.findOne({ where: { projectId: project.id, employeeId } })) {
@@ -251,6 +326,7 @@ export async function addMember(auth, id, { employeeId, memberRole }, req) {
 
   await sequelize.transaction(async (transaction) => {
     await ProjectMember.create({ projectId: project.id, employeeId, memberRole }, { transaction });
+    if (memberRole === 'LEAD') await enqueueLeadAssigned(project.id, employeeId, auth, transaction);
     await audit(
       req,
       {
@@ -264,6 +340,24 @@ export async function addMember(auth, id, { employeeId, memberRole }, req) {
   return buildDetail(auth, id);
 }
 
+/**
+ * Adds the assignee of a new or reassigned task as a Member of its project (D-95), inside the task's transaction.
+ * The caller (tasks.service) has checked that the actor is a Lead of the project or an Admin.
+ */
+export async function addMemberForTask({ req, project, employee }, transaction) {
+  await ProjectMember.create({ projectId: project.id, employeeId: employee.id, memberRole: 'MEMBER' }, { transaction });
+  await audit(
+    req,
+    {
+      action: 'PROJECT_MEMBER_ADDED',
+      resourceId: project.id,
+      newValue: { member: employee.displayName, employeeId: Number(employee.id), memberRole: 'MEMBER' },
+      reason: 'Added automatically: a task of this project was given to them.',
+    },
+    transaction,
+  );
+}
+
 async function loadMembership(project, employeeId) {
   const member = await ProjectMember.findOne({
     where: { projectId: project.id, employeeId },
@@ -274,8 +368,11 @@ async function loadMembership(project, employeeId) {
 }
 
 export async function changeMemberRole(auth, id, employeeId, memberRole, req) {
-  const { project } = await loadVisible(auth, id);
-  assertCanChange(auth, project);
+  const { project, relation } = await loadVisible(auth, id);
+  assertCanChange(auth, project, relation);
+  if (!canMakeLead(auth, relation)) {
+    throw new AppError(403, 'FORBIDDEN', 'Only an Admin can make someone a Lead or change a Lead back to Member.');
+  }
   const member = await loadMembership(project, employeeId);
   if (Number(employeeId) === Number(project.ownerEmployeeId) && memberRole !== 'LEAD') {
     throw fieldError('memberRole', 'The owner is always a Lead.');
@@ -284,6 +381,7 @@ export async function changeMemberRole(auth, id, employeeId, memberRole, req) {
 
   await sequelize.transaction(async (transaction) => {
     await ProjectMember.update({ memberRole }, { where: { projectId: project.id, employeeId }, transaction });
+    if (memberRole === 'LEAD') await enqueueLeadAssigned(project.id, employeeId, auth, transaction);
     await audit(
       req,
       {
@@ -299,12 +397,15 @@ export async function changeMemberRole(auth, id, employeeId, memberRole, req) {
 }
 
 export async function removeMember(auth, id, employeeId, req) {
-  const { project } = await loadVisible(auth, id);
-  assertCanChange(auth, project);
+  const { project, relation } = await loadVisible(auth, id);
+  assertCanChange(auth, project, relation);
   if (Number(employeeId) === Number(project.ownerEmployeeId)) {
     throw new AppError(400, 'CANNOT_REMOVE_OWNER', 'The owner cannot be removed. Choose a new owner first.');
   }
   const member = await loadMembership(project, employeeId);
+  if (member.memberRole === 'LEAD' && !canMakeLead(auth, relation)) {
+    throw new AppError(403, 'FORBIDDEN', 'Only an Admin can remove a Lead.');
+  }
   // D-42: an assignee must stay a member while they have open tasks in the project (D-33).
   const openTasks = await Task.count({
     where: { projectId: project.id, assigneeEmployeeId: employeeId, status: { [Op.notIn]: CLOSED_STATUSES } },

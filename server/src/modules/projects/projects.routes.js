@@ -103,6 +103,15 @@ export function createProjectsRouter() {
     sendSuccess(res, { data, message: 'Project restored.' });
   });
 
+  router.get(
+    '/projects/:id/member-options',
+    requirePermission('projects.manage_members'),
+    validate(idParams),
+    async (req, res) => {
+      sendSuccess(res, { data: await service.getMemberOptions(req.auth, v(req).params.id) });
+    },
+  );
+
   router.post(
     '/projects/:id/members',
     requirePermission('projects.manage_members'),

@@ -12,7 +12,8 @@ import { AppError } from '../../utils/AppError.js';
 import { recordAudit } from '../../services/audit.service.js';
 import { enqueueEvent } from '../../services/outbox.service.js';
 import { getEmployeeScope, getSelfAndDescendantIds } from '../../services/scope.service.js';
-import { isProjectVisible, visibleProjectsCondition } from '../projects/projects.repository.js';
+import { isProjectLead, isProjectVisible, visibleProjectsCondition } from '../projects/projects.repository.js';
+import { addMemberForTask } from '../projects/projects.service.js';
 import {
   findAssigneeOptions,
   findTaskActivity,
@@ -73,13 +74,15 @@ function enqueueAssignment(taskId, assignment, auth, transaction) {
 /**
  * How the viewer relates to the task (decision D-8 / D-37). "manager" means the assignee is one of
  * their direct or indirect reports — never themselves, so nobody approves their own work as "manager".
+ * A Lead of the task's project counts as its creator (D-97): they may edit, reassign, cancel, approve and reopen.
  */
-function relationTo(auth, task, scope) {
+function relationTo(auth, task, scope, lead = false) {
   const assignee = Number(task.assigneeEmployeeId) === Number(auth.employee.id);
   return {
     admin: isAdmin(auth),
     assignee,
-    creator: Number(task.creatorUserId) === Number(auth.user.id),
+    lead,
+    creator: lead || Number(task.creatorUserId) === Number(auth.user.id),
     manager:
       auth.role.dataScope === 'SELF_AND_DESCENDANTS' &&
       !assignee &&
@@ -88,12 +91,13 @@ function relationTo(auth, task, scope) {
 }
 
 /** What the viewer may do with this task (drives the buttons; the server checks again on every change). */
-function abilities(auth, task, scope) {
-  const relation = relationTo(auth, task, scope);
+function abilities(auth, task, scope, lead = false) {
+  const relation = relationTo(auth, task, scope, lead);
   const related = relation.admin || relation.assignee || relation.creator || relation.manager;
   const open = !isClosed(task.status);
-  // Employees may assign to themselves only (matrix 3.3), so "reassign" means nothing if it is already theirs.
-  const selfOnly = !relation.admin && auth.role.dataScope === 'SELF';
+  // Employees may assign to themselves only (matrix 3.3), so "reassign" means nothing if it is already theirs —
+  // unless they lead the task's project, then they may give it to anyone (D-93).
+  const selfOnly = !relation.admin && !relation.lead && auth.role.dataScope === 'SELF';
   return {
     update: related && open && auth.permissions.has('tasks.update'),
     assign: related && open && auth.permissions.has('tasks.assign') && !(selfOnly && relation.assignee),
@@ -112,13 +116,19 @@ const changedError = () =>
     'Someone else changed this task while you were working on it. Reload to see the latest version.',
   );
 
+/** True when the viewer leads the task's project and that project is not archived (D-93). */
+async function leadsProjectOf(auth, task) {
+  if (!task.projectId || !task.project || task.project.archivedAt !== null) return false;
+  return isProjectLead(task.projectId, auth.employee.id);
+}
+
 /** Loads a task the caller may see; otherwise 404 (no hint that it exists). */
 export async function loadVisible(auth, id) {
   const scope = await getEmployeeScope(auth);
   if (!(await isTaskVisible(scope, auth.employee.id, id))) throw notFound();
   const task = await loadTask(id);
   if (!task) throw notFound();
-  return { task, scope };
+  return { task, scope, lead: await leadsProjectOf(auth, task) };
 }
 
 /** Locks the row and checks it is still the version the caller loaded (blueprint: row_version). */
@@ -140,12 +150,16 @@ async function saveVersioned(task, changes, transaction) {
 
 /**
  * Assignment matrix (Section 3.3, AC-03, AC-04): Admin → anyone; Manager → self and their reports;
- * Employee → self only. The assignee must be active and, for a project task, a member of that project (D-33).
+ * Employee → self only — except that a Lead of the task's project may give it to any active employee (D-93).
+ * The assignee must be active and, for a project task, a member of that project (D-33). When a Lead or an Admin
+ * gives it to someone outside the project, that person is added as a Member in the same transaction (D-95).
+ * @param {{ transaction: object, lead?: boolean, project?: object|null, req: object }} options
+ * @returns {Promise<{ employee: object, addedToProject: boolean }>}
  */
-async function assertAssignable(auth, scope, employeeId, projectId, { transaction } = {}) {
+async function assertAssignable(auth, scope, employeeId, { transaction, lead = false, project = null, req }) {
   const employee = await Employee.findByPk(employeeId, { transaction });
   if (!employee) throw fieldError('assigneeEmployeeId', 'Choose an existing employee.');
-  if (!isAdmin(auth) && !scope.employeeIds.includes(Number(employeeId))) {
+  if (!isAdmin(auth) && !lead && !scope.employeeIds.includes(Number(employeeId))) {
     throw forbidden(
       auth.role.dataScope === 'SELF'
         ? 'You can only assign tasks to yourself.'
@@ -153,13 +167,17 @@ async function assertAssignable(auth, scope, employeeId, projectId, { transactio
     );
   }
   if (employee.status !== 'ACTIVE') throw fieldError('assigneeEmployeeId', `${employee.displayName} is inactive.`);
-  if (projectId && !(await isProjectMember(projectId, employeeId, { transaction }))) {
+  if (!project || (await isProjectMember(project.id, employeeId, { transaction }))) {
+    return { employee, addedToProject: false };
+  }
+  if (!isAdmin(auth) && !lead) {
     throw fieldError(
       'assigneeEmployeeId',
       `${employee.displayName} is not a member of this project. Add them to the project first.`,
     );
   }
-  return employee;
+  await addMemberForTask({ req, project, employee }, transaction);
+  return { employee, addedToProject: true };
 }
 
 /** A project can take tasks if the actor can see it and it is not archived (D-33). */
@@ -181,8 +199,11 @@ function assertDates(startOn, dueAt) {
 
 async function buildDetail(auth, id) {
   const [task, scope] = await Promise.all([loadTask(id), getEmployeeScope(auth)]);
-  const blockedReason = task.status === 'BLOCKED' ? await latestBlockReason(id) : null;
-  return presentTaskDetail(task, { blockedReason, can: abilities(auth, task, scope) });
+  const [blockedReason, lead] = await Promise.all([
+    task.status === 'BLOCKED' ? latestBlockReason(id) : null,
+    leadsProjectOf(auth, task),
+  ]);
+  return presentTaskDetail(task, { blockedReason, can: abilities(auth, task, scope, lead) });
 }
 
 // ---------- Reading ----------
@@ -223,16 +244,31 @@ export async function getActivity(auth, id) {
   return findTaskActivity(id);
 }
 
-/** People the caller may choose as assignee, optionally limited to the members of one project. */
+/**
+ * People the caller may choose as assignee. For a project task, the project's members come first
+ * (group "MEMBER"); a Lead of the project (D-93) or an Admin also gets every other active employee (group "OTHER",
+ * `addsToProject`: choosing them adds them to the project, D-95). Without a project: the matrix (3.3), no groups.
+ */
 export async function getAssigneeOptions(auth, { projectId }) {
   const scope = await getEmployeeScope(auth);
-  if (projectId && !(await isProjectVisible(scope, projectId)))
-    throw new AppError(404, 'NOT_FOUND', 'Project not found.');
   const assignable = auth.permissions.has('tasks.assign')
     ? scope
     : { all: false, employeeIds: [Number(auth.employee.id)] };
-  const rows = await findAssigneeOptions({ scope: assignable, projectId });
-  return rows.map((row) => ({ ...row, id: Number(row.id) }));
+  const present = (rows, group) =>
+    rows.map((row) => ({ ...row, id: Number(row.id), group, addsToProject: group === 'OTHER' }));
+  if (!projectId) return present(await findAssigneeOptions({ scope: assignable }), null);
+
+  if (!(await isProjectVisible(scope, projectId))) throw new AppError(404, 'NOT_FOUND', 'Project not found.');
+  const project = await Project.findByPk(projectId, { attributes: ['id', 'archivedAt'] });
+  const anyone =
+    auth.permissions.has('tasks.assign') &&
+    project.archivedAt === null &&
+    (isAdmin(auth) || (await isProjectLead(projectId, auth.employee.id)));
+  const all = { all: true, employeeIds: [] };
+  const members = await findAssigneeOptions({ scope: anyone ? all : assignable, projectId });
+  if (!anyone) return present(members, 'MEMBER');
+  const others = await findAssigneeOptions({ scope: all, notMemberOf: projectId });
+  return [...present(members, 'MEMBER'), ...present(others, 'OTHER')];
 }
 
 /** Projects a task can be linked to: visible to the caller and not archived. */
@@ -258,9 +294,13 @@ export async function createTask(auth, input, req) {
   assertDates(input.startOn, input.dueAt);
   const scope = await getEmployeeScope(auth);
 
+  let addedToProject = false;
   const id = await sequelize.transaction(async (transaction) => {
     const project = input.projectId ? await assertLinkableProject(scope, input.projectId, { transaction }) : null;
-    const assignee = await assertAssignable(auth, scope, assigneeId, project?.id, { transaction });
+    const lead = project ? await isProjectLead(project.id, auth.employee.id, { transaction }) : false;
+    const checked = await assertAssignable(auth, scope, assigneeId, { transaction, lead, project, req });
+    const assignee = checked.employee;
+    addedToProject = checked.addedToProject;
     const task = await Task.create(
       {
         // Temporary unique number, replaced by TSK-<id> in the same transaction (D-29).
@@ -303,14 +343,14 @@ export async function createTask(auth, input, req) {
     );
     return task.id;
   });
-  return buildDetail(auth, id);
+  return { ...(await buildDetail(auth, id)), addedToProject };
 }
 
 const EDIT_FIELDS = ['title', 'description', 'priority', 'startOn', 'estimatedMinutes'];
 
 export async function updateTask(auth, id, { rowVersion, ...input }, req) {
-  const { task, scope } = await loadVisible(auth, id);
-  const can = abilities(auth, task, scope);
+  const { task, scope, lead } = await loadVisible(auth, id);
+  const can = abilities(auth, task, scope, lead);
   if (!can.update) throw isClosed(task.status) ? closedError() : forbidden('You cannot edit this task.');
 
   await sequelize.transaction(async (transaction) => {
@@ -359,16 +399,20 @@ export async function updateTask(auth, id, { rowVersion, ...input }, req) {
 
 /** Reassignment (matrix 3.3): writes task_assignment_history. The notification is sent from Stage 4 (D-35). */
 export async function assignTask(auth, id, { assigneeEmployeeId, rowVersion }, req) {
-  const { task, scope } = await loadVisible(auth, id);
-  const can = abilities(auth, task, scope);
+  const { task, scope, lead } = await loadVisible(auth, id);
+  const can = abilities(auth, task, scope, lead);
   if (!can.assign) throw isClosed(task.status) ? closedError() : forbidden('You cannot reassign this task.');
   if (Number(assigneeEmployeeId) === Number(task.assigneeEmployeeId)) {
     throw fieldError('assigneeEmployeeId', `The task is already assigned to ${task.assignee.displayName}.`);
   }
 
+  let addedToProject = false;
   await sequelize.transaction(async (transaction) => {
     const current = await lockCurrent(id, rowVersion, transaction);
-    const assignee = await assertAssignable(auth, scope, assigneeEmployeeId, current.projectId, { transaction });
+    const project = current.projectId ? await Project.findByPk(current.projectId, { transaction }) : null;
+    const checked = await assertAssignable(auth, scope, assigneeEmployeeId, { transaction, lead, project, req });
+    const assignee = checked.employee;
+    addedToProject = checked.addedToProject;
     await saveVersioned(current, { assigneeEmployeeId }, transaction);
     const assignment = await TaskAssignmentHistory.create(
       {
@@ -391,12 +435,12 @@ export async function assignTask(auth, id, { assigneeEmployeeId, rowVersion }, r
       transaction,
     );
   });
-  return buildDetail(auth, id);
+  return { ...(await buildDetail(auth, id)), addedToProject };
 }
 
 /** Status change following D-8. Every move is written to task_status_history with who, when and why. */
 export async function transitionTask(auth, id, { toStatus, reason, rowVersion }, req) {
-  const { task, scope } = await loadVisible(auth, id);
+  const { task, scope, lead } = await loadVisible(auth, id);
   if (!isKnownMove(task.status, toStatus)) {
     throw new AppError(
       409,
@@ -404,7 +448,7 @@ export async function transitionTask(auth, id, { toStatus, reason, rowVersion },
       `A task that is "${STATUS_NAMES[task.status]}" cannot be moved to "${STATUS_NAMES[toStatus]}".`,
     );
   }
-  if (!abilities(auth, task, scope).transitions.some((move) => move.to === toStatus)) {
+  if (!abilities(auth, task, scope, lead).transitions.some((move) => move.to === toStatus)) {
     throw forbidden('You cannot make this status change.');
   }
   if (reasonRequired(task.status, toStatus) && !reason) {

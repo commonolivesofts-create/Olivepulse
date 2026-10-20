@@ -157,8 +157,11 @@ export async function latestBlockReason(taskId) {
   return row?.reason ?? null;
 }
 
-/** Active employees the actor may assign to (matrix 3.3), optionally only members of one project. */
-export function findAssigneeOptions({ scope, projectId, limit = 500 }) {
+/**
+ * Active employees the actor may assign to (matrix 3.3), optionally only the members of one project
+ * (`projectId`) or only the people who are not (`notMemberOf`, for a Lead's "All employees" group, D-93).
+ */
+export function findAssigneeOptions({ scope, projectId, notMemberOf, limit = 500 }) {
   const conditions = ["e.status = 'ACTIVE'"];
   const replacements = { limit };
   if (!scope.all) {
@@ -170,6 +173,12 @@ export function findAssigneeOptions({ scope, projectId, limit = 500 }) {
       'EXISTS (SELECT 1 FROM project_members pm WHERE pm.project_id = :projectId AND pm.employee_id = e.id)',
     );
     replacements.projectId = projectId;
+  }
+  if (notMemberOf) {
+    conditions.push(
+      'NOT EXISTS (SELECT 1 FROM project_members om WHERE om.project_id = :notMemberOf AND om.employee_id = e.id)',
+    );
+    replacements.notMemberOf = notMemberOf;
   }
   return sequelize.query(
     `SELECT e.id, e.display_name AS displayName, e.employee_code AS employeeCode, e.job_title AS jobTitle

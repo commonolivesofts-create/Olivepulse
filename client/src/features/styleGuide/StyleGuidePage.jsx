@@ -35,6 +35,7 @@ import { Pagination } from '../../components/ui/Pagination.jsx';
 import { DetailList, Panel } from '../../components/ui/Panel.jsx';
 import { PasswordField } from '../../components/ui/PasswordField.jsx';
 import { PersonList } from '../../components/ui/PersonList.jsx';
+import { PersonPicker } from '../../components/ui/PersonPicker.jsx';
 import { SearchInput } from '../../components/ui/SearchInput.jsx';
 import { FilterBar } from '../../components/ui/FilterBar.jsx';
 import { FilterSelect, SelectField } from '../../components/ui/SelectField.jsx';
@@ -116,6 +117,21 @@ function tokenValue(name) {
   return getComputedStyle(document.documentElement).getPropertyValue(`--color-${name}`).trim();
 }
 
+/** Example people for the person picker (this page only). */
+const PICKER_GROUPS = [
+  {
+    label: 'Team members',
+    options: [
+      { value: '1', label: 'Test Manager (you) · Engineering Manager' },
+      { value: '2', label: 'Test Person 1 · Frontend Developer' },
+    ],
+  },
+  {
+    label: 'All employees',
+    options: Array.from({ length: 8 }, (_, i) => ({ value: String(10 + i), label: `Test Person ${i + 2} · Designer` })),
+  },
+];
+
 export function StyleGuidePage() {
   useDocumentTitle('Style guide');
   // Re-draws the colour values when the theme changes.
@@ -124,6 +140,7 @@ export function StyleGuidePage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [policy, setPolicy] = useState('INHERIT');
   const [checked, setChecked] = useState(true);
+  const [picked, setPicked] = useState('');
   const [layout, setLayout] = useState('cards');
   const [reauthOpen, setReauthOpen] = useState(false);
   const [nameOrder, setNameOrder] = useState('asc');
@@ -265,6 +282,18 @@ export function StyleGuidePage() {
               colours; a loading button keeps its colours and shows a waiting cursor. Icon-only buttons always have a
               label for screen readers and a tooltip.
             </p>
+          </div>
+        </Panel>
+
+        <Panel title="Person picker" description="PersonPicker: grouped and searchable (Stage 6)" icon={Users}>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <PersonPicker
+              label="Assignee"
+              value={picked}
+              onChange={setPicked}
+              groups={PICKER_GROUPS}
+              hint="Choosing someone from “All employees” adds them to this project as a member."
+            />
           </div>
         </Panel>
 

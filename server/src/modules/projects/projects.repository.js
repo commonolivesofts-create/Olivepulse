@@ -104,6 +104,40 @@ export function loadMembers(projectId, { transaction } = {}) {
   });
 }
 
+/** The person's role in the project ('LEAD', 'MEMBER') or null when they are not a member. */
+export async function memberRoleOf(projectId, employeeId, { transaction } = {}) {
+  if (!projectId) return null;
+  const member = await ProjectMember.findOne({
+    where: { projectId, employeeId },
+    attributes: ['memberRole'],
+    transaction,
+  });
+  return member?.memberRole ?? null;
+}
+
+/** True when the person is a Lead of the project (decision D-93). */
+export async function isProjectLead(projectId, employeeId, options) {
+  return (await memberRoleOf(projectId, employeeId, options)) === 'LEAD';
+}
+
+/** Active employees who are not yet members: everyone (`scope.all`) or only the given ones. */
+export function findMemberCandidates(projectId, scope) {
+  const conditions = [
+    "e.status = 'ACTIVE'",
+    'NOT EXISTS (SELECT 1 FROM project_members m WHERE m.project_id = :projectId AND m.employee_id = e.id)',
+  ];
+  const replacements = { projectId };
+  if (!scope.all) {
+    conditions.push('e.id IN (:ids)');
+    replacements.ids = scope.employeeIds.length ? scope.employeeIds : [0];
+  }
+  return sequelize.query(
+    `SELECT e.id, e.display_name AS displayName, e.employee_code AS employeeCode, e.job_title AS jobTitle
+     FROM employees e WHERE ${conditions.join(' AND ')} ORDER BY e.display_name ASC, e.id ASC LIMIT 1000`,
+    { replacements, type: QueryTypes.SELECT },
+  );
+}
+
 /** Member count per project and the viewer's own role in each. */
 export async function membershipInfo(projectIds, viewerEmployeeId) {
   if (projectIds.length === 0) return new Map();
