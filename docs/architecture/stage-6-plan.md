@@ -136,9 +136,14 @@ deletes the file itself from disk **30 days later**. Adding or removing a file o
 ("File added: …"); an Admin's removal is shown as a correction. Uploads and removals are audited, downloads are not.
 
 <a id="d-111"></a>
-**D-111 · Backups** — `backup.sh` also writes `olivepulse_uploads-<date>-<label>.tar.gz` after the database dump
-(nightly and before every update, kept 14 days); `restore-test.sh` checks that every file the restored database still
-needs is in that archive with the same checksum; the weekly download includes it.
+**D-111 · Backups** — `backup.sh` also makes a **file snapshot** `olivepulse_uploads-<date>-<label>/` after the
+database dump (nightly and before every update, kept 14 days). **Changed 2026-10-21 (option A, product owner):** instead
+of a full archive each night, a snapshot hard-links the files that were already in the previous snapshot
+(`rsync --link-dest`) and copies only new ones — attached files never change — so each file is stored about twice in
+total (the live copy and the backups) instead of about 17 times, while every snapshot is still a complete folder to
+restore from. `restore-test.sh` checks that every file the restored database still needs is in the snapshot of the
+same backup with the same SHA-256 checksum; the weekly download includes the newest snapshot. Proved by
+`deploy/tests/backup-sim.sh` (CI).
 
 <a id="d-112"></a>
 **D-112 · No virus scanning for now** — the type check, forced downloads and never running files are the protection.

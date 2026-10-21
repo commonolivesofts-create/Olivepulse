@@ -20,9 +20,13 @@ the same server is independent — never stop, restart or change it from here.
 | Before every update (`deploy.sh`) | The same, label `before-<version>` | same folder |
 | Always | Backups older than **14 days** are deleted; the newest is never deleted | — |
 
-Each backup is `olivepulse_prod-<date>-<time>-<label>.sql.gz` (the database) and, once files have been attached,
-`olivepulse_uploads-<same date and time>-<label>.tar.gz` (the files, D-111), readable by the `olivepulse` user only.
-A backup is kept only if it is complete; an incomplete one is deleted and the run fails.
+Each backup is `olivepulse_prod-<date>-<time>-<label>.sql.gz` (the database) and, once files have been attached, the
+folder `olivepulse_uploads-<same date and time>-<label>/` (a **snapshot** of the files, D-111), readable by the
+`olivepulse` user only. A backup is kept only if it is complete; an incomplete one is deleted and the run fails.
+
+Files never change once attached, so a snapshot shares the files that were already in the previous snapshot (hard
+links) and stores only new ones: every snapshot is a complete folder, but each file takes disk space about twice in
+total (the live copy and the backups), not once per night. `du -sh /opt/olivepulse/backups` shows the real space.
 
 > **All these backups are on the same server.** If the server itself is lost, they are lost with it. Your protection
 > against that is the weekly download below plus the provider's VPS backups or snapshots (see the
@@ -47,11 +51,11 @@ journalctl -u olivepulse-backup -n 20 --no-pager  # what the last runs said
 *PowerShell on your computer* (it uses your SSH key, like `ssh root@72.61.171.56`):
 
 ```powershell
-$dir = "C:\Users\Olive_School_006\Documents\olivepulse-backups"; New-Item -ItemType Directory -Force $dir | Out-Null; $f = ssh root@72.61.171.56 "ls -1t /opt/olivepulse/backups/olivepulse_prod-*.sql.gz | head -1; ls -1t /opt/olivepulse/backups/olivepulse_uploads-*.tar.gz 2>/dev/null | head -1"; foreach ($x in $f) { scp "root@72.61.171.56:$x" $dir }
+$dir = "C:\Users\Olive_School_006\Documents\olivepulse-backups"; New-Item -ItemType Directory -Force $dir | Out-Null; $f = ssh root@72.61.171.56 "ls -1t /opt/olivepulse/backups/olivepulse_prod-*.sql.gz | head -1; find /opt/olivepulse/backups -maxdepth 1 -type d -name 'olivepulse_uploads-*' -printf '%T@ %p\n' | sort -nr | head -1 | cut -d' ' -f2"; foreach ($x in $f) { scp -r "root@72.61.171.56:$x" $dir }
 ```
 
-It creates the folder if needed and copies the newest database backup — and the newest files archive, once there
-is one — into it. Run it once a week (for example every Monday
+It creates the folder if needed and copies the newest database backup — and the newest file snapshot (a folder with
+all attached files), once there is one — into it. Run it once a week (for example every Monday
 morning), and delete copies in that folder that are older than a few months.
 
 > **Keep this folder private.** A backup contains all company data, including people's names, email addresses,
@@ -73,7 +77,7 @@ scp root@72.61.171.56:/opt/olivepulse/shared/server.env "C:\Users\Olive_School_0
 
 It makes a fresh backup, restores it into a separate scratch database (`olivepulse_restore_check`), counts the rows of
 every table there and in the live database, prints both side by side, checks that every attached file the database
-lists is in the files archive with the same checksum (`FILES: … needed, 0 missing, 0 with a different checksum`), and
+lists is in the file snapshot of the same backup with the same SHA-256 checksum (`FILES: … needed, 0 missing, 0 with a different checksum`), and
 deletes the scratch database and the unpacked files again. The live database is only read and OlivePulse keeps
 running. The last line must say
 `RESTORE TEST PASSED: every table restored with the same number of rows, and every file is in the backup.`
@@ -101,12 +105,12 @@ lost. Only do it when the data is really damaged, and tell the users first.
    gzip -dc /opt/olivepulse/backups/<file> | mysql olivepulse_prod
    ```
 
-   And the files of the same backup (the `olivepulse_uploads-…` archive with the same date and time), keeping today's
-   folder aside:
+   And the files of the same backup (the `olivepulse_uploads-…` snapshot folder with the same date and time), keeping
+   today's folder aside:
 
    ```bash
    mv /opt/olivepulse/shared/uploads /opt/olivepulse/shared/uploads.before-restore
-   tar -xzf /opt/olivepulse/backups/<files archive> -C /opt/olivepulse/shared
+   cp -a /opt/olivepulse/backups/<snapshot folder> /opt/olivepulse/shared/uploads
    chown -R olivepulse:olivepulse /opt/olivepulse/shared/uploads && chmod 700 /opt/olivepulse/shared/uploads
    ```
 
@@ -265,8 +269,8 @@ Files attached to tasks and daily updates (D-103 … D-112, [stage-6-plan.md](..
   `deploy.sh` when missing — the API refuses to start in production without it).
 - **Limits:** 10 MB per file; 10 files per task, 5 per daily update; 60 uploads per person per 15 minutes.
 - **Removed files** disappear from the screens at once; the worker deletes them from disk 30 days later.
-- **Backups:** in the nightly backup (`olivepulse_uploads-….tar.gz`, see [Backups](#backups)); the restore test checks
-  them; the weekly download includes them.
+- **Backups:** in the nightly backup (snapshot folder `olivepulse_uploads-…/`, see [Backups](#backups)); the restore
+  test checks them by checksum; the weekly download includes the newest snapshot.
 - **Disk:** the monitor warns at 80% full. `du -sh /opt/olivepulse/shared/uploads /opt/olivepulse/backups` shows the space
   the files and their backups take.
 

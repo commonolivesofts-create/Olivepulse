@@ -2,17 +2,24 @@
 # OlivePulse backup: the database and the attached files (Stage 5E, D-111). Run as root on the server:
 #   /opt/olivepulse/scripts/backup.sh [label]        e.g. backup.sh before-update
 # It also runs every night at 02:45 (server time, IST) from olivepulse-backup.timer (deploy/systemd/), label "daily".
-# Writes /opt/olivepulse/backups/olivepulse_prod-<date>-<label>.sql.gz and, when there are attachments,
-# olivepulse_uploads-<same date>-<label>.tar.gz (both readable by olivepulse only), and removes backups older than
-# KEEP_DAYS (14). The files are packed after the database, so every file the database lists is in the archive (removed
-# files stay on disk for 30 days). Only OlivePulse's database and folders are touched; other databases are never read.
+# Writes /opt/olivepulse/backups/olivepulse_prod-<date>-<label>.sql.gz and, once files have been attached, a snapshot
+# folder olivepulse_uploads-<same date>-<label>/ (both readable by olivepulse only), and removes backups older than
+# KEEP_DAYS (14).
+#
+# File snapshots (D-111, option A of 2026-10-21): attached files never change once saved, so each snapshot hard-links the
+# files that were already in the previous snapshot (rsync --link-dest) and copies only new ones. Every snapshot is a
+# complete folder you can restore from, but each file is stored about twice in total (the live copy and the backups),
+# not once per night. The files are copied after the database, so every file the database lists is in the snapshot
+# (removed files stay on disk for 30 days). Only OlivePulse's database and folders are touched.
+#
+# For deploy/tests/backup-sim.sh only: OLIVEPULSE_HOME and OLIVEPULSE_TEST. Never set them on the server.
 set -euo pipefail
-H=/opt/olivepulse
+H=${OLIVEPULSE_HOME:-/opt/olivepulse}
 DB=olivepulse_prod
 KEEP_DAYS=${KEEP_DAYS:-14}
 # printf, not echo: echo adds a newline, which tr would turn into a trailing "-"
 LABEL=$(printf '%s' "${1:-manual}" | tr -c 'A-Za-z0-9_-' '-' | cut -c1-40)
-[ "$(id -u)" = 0 ] || { echo "Run as root (sudo)."; exit 1; }
+[ -n "${OLIVEPULSE_TEST:-}" ] || [ "$(id -u)" = 0 ] || { echo "Run as root (sudo)."; exit 1; }
 
 STAMP=$(date +%Y%m%d-%H%M%S)
 FILE=$H/backups/$DB-$STAMP-$LABEL.sql.gz
@@ -32,19 +39,28 @@ chown olivepulse:olivepulse "$FILE"
 chmod 600 "$FILE"
 echo "backup: $FILE ($(du -h "$FILE" | cut -f1))"
 
-# The attached files (D-111): one archive of the uploads folder, written to a temporary name first.
+# The attached files (D-111): a snapshot folder; files already in the newest snapshot are hard links to it.
 UPLOADS=$H/shared/uploads
 if [ -d "$UPLOADS" ] && [ -n "$(ls -A "$UPLOADS" 2>/dev/null)" ]; then
-  ARCHIVE=$H/backups/olivepulse_uploads-$STAMP-$LABEL.tar.gz
-  tar -czf "$ARCHIVE.partial" -C "$H/shared" uploads
-  gzip -t "$ARCHIVE.partial"
-  mv "$ARCHIVE.partial" "$ARCHIVE"
-  chown olivepulse:olivepulse "$ARCHIVE"
-  chmod 600 "$ARCHIVE"
-  echo "files:  $ARCHIVE ($(du -h "$ARCHIVE" | cut -f1), $(tar -tzf "$ARCHIVE" | grep -vc '/$') files)"
+  SNAP=$H/backups/olivepulse_uploads-$STAMP-$LABEL
+  PREVIOUS=$(ls -1dt "$H"/backups/olivepulse_uploads-*/ 2>/dev/null | head -1 | sed 's:/$::' || true)
+  LINK=()
+  if [ -n "$PREVIOUS" ]; then LINK=(--link-dest="$PREVIOUS"); fi
+  rm -rf "$SNAP.partial"
+  rsync -a "${LINK[@]}" "$UPLOADS/" "$SNAP.partial/"
+  mv "$SNAP.partial" "$SNAP"
+  touch "$SNAP" # its age is the backup's age (rsync copied the uploads folder's own date)
+  chown -R olivepulse:olivepulse "$SNAP"
+  chmod 700 "$SNAP"
+  TOTAL=$(find "$SNAP" -type f | wc -l)
+  NEW=$(find "$SNAP" -type f -links 1 | wc -l)
+  echo "files:  $SNAP ($TOTAL files; $NEW stored new, the others shared with earlier snapshots)"
 fi
 
-# Old backups (by age), never the newest one.
+# Old backups (by age), never the newest one. (olivepulse_uploads-*.tar.gz: archives from before the snapshots.)
 find "$H/backups" -maxdepth 1 \( -name "$DB-*.sql.gz" -o -name "olivepulse_uploads-*.tar.gz" \) \
   -mtime "+$KEEP_DAYS" ! -newer "$FILE" -print -delete |
   sed 's/^/removed old backup: /'
+find "$H/backups" -mindepth 1 -maxdepth 1 -type d -name "olivepulse_uploads-*" -mtime "+$KEEP_DAYS" ! -newer "$FILE" \
+  -print -exec rm -rf {} + |
+  sed 's/^/removed old file snapshot: /'

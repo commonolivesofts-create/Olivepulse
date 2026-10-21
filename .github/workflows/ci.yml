@@ -86,8 +86,9 @@ jobs:
       - name: Tests
         run: npm test
 
-  # A dry run of deploy/deploy.sh in a temporary folder (incident 2026-10-20): a missing setting stops the update
-  # before anything stops, the switch-back clears systemd's restart block, a newer deploy.sh takes over.
+  # Dry runs of the server scripts in a temporary folder: deploy.sh (incident 2026-10-20: a missing setting stops the
+  # update before anything stops, the switch-back clears systemd's restart block, a newer deploy.sh takes over) and the
+  # file snapshots of backup.sh / restore-test.sh (D-111).
   deploy-scripts:
     name: Deploy scripts (dry run)
     runs-on: ubuntu-latest
@@ -104,6 +105,11 @@ jobs:
 
       - name: deploy.sh dry run
         run: bash deploy/tests/deploy-sim.sh
+
+      - name: backup.sh / restore-test.sh dry run (file snapshots)
+        run: |
+          command -v rsync || sudo apt-get install -y rsync
+          bash deploy/tests/backup-sim.sh
 
   client:
     name: Client
