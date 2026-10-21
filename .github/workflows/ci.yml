@@ -86,6 +86,25 @@ jobs:
       - name: Tests
         run: npm test
 
+  # A dry run of deploy/deploy.sh in a temporary folder (incident 2026-10-20): a missing setting stops the update
+  # before anything stops, the switch-back clears systemd's restart block, a newer deploy.sh takes over.
+  deploy-scripts:
+    name: Deploy scripts (dry run)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Syntax of the deploy scripts
+        run: for f in deploy/*.sh deploy/tests/*.sh; do bash -n "$f"; done
+
+      - name: deploy.sh dry run
+        run: bash deploy/tests/deploy-sim.sh
+
   client:
     name: Client
     runs-on: ubuntu-latest

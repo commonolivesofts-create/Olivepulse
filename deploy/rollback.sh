@@ -26,6 +26,8 @@ fi
 
 echo "switching from $(basename "$CUR") to $(basename "$TARGET")"
 ln -sfn "$TARGET" $H/current.new && mv -T $H/current.new $H/current
+# Clear systemd's restart block first, so the restart is never refused after recent failures (incident 2026-10-20).
+systemctl reset-failed olivepulse-api olivepulse-worker >/dev/null 2>&1 || true
 systemctl restart olivepulse-api olivepulse-worker
 for _ in $(seq 1 30); do curl -fsS --max-time 5 http://127.0.0.1:4000/api/v1/ready >/dev/null 2>&1 && break; sleep 1; done
 curl -fsS http://127.0.0.1:4000/api/v1/ready && echo && echo "rolled back to $(basename "$TARGET")"

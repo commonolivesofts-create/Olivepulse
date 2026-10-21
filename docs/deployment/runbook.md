@@ -224,6 +224,10 @@ What it does:
   migrations, the switch, a restart (about 2 seconds without OlivePulse), the health check, and an automatic switch
   back if the new version does not answer. It also installs the OlivePulse timers in `deploy/systemd/`.
 - Only one deploy runs at a time. Helpdesk is not touched.
+- Safeguards since the [incident of 2026-10-20](incident-2026-10-20.md): a version that brings a newer `deploy.sh` lets
+  that script do its update; the new version's **settings are checked before anything stops** (a missing setting stops
+  the update with a message, the running version keeps running); every restart, including the switch-back, first
+  clears systemd's restart block. Proved by `deploy/tests/deploy-sim.sh` in CI.
 
 **Why the key is safe:** in `/root/.ssh/authorized_keys` its line starts with
 `command="/opt/olivepulse/scripts/ci-deploy.sh",restrict`. Whatever a connection with that key asks for, the server
