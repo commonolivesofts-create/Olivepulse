@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
-import { FileText, Info, ListTodo, Paperclip, Pencil, RefreshCw, UserRoundCog } from 'lucide-react';
+import { FileText, Info, ListTodo, Paperclip, Pencil, RefreshCw, UserRoundCog, Users } from 'lucide-react';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { AttachmentsEditor } from '../../components/ui/Attachments.jsx';
 import { Avatar } from '../../components/ui/Avatar.jsx';
@@ -218,6 +218,8 @@ function TaskDetail({ id }) {
           )}
         </Panel>
 
+        {task.copies && <AlsoAssigned copies={task.copies} />}
+
         <TaskFiles
           key={task.status}
           taskId={task.id}
@@ -233,6 +235,46 @@ function TaskDetail({ id }) {
       {dialog === 'reassign' && <ReassignDialog task={task} onClose={() => setDialog(null)} onSaved={done} />}
       {dialog?.to && <TransitionDialog task={task} move={dialog} onClose={() => setDialog(null)} onSaved={done} />}
     </>
+  );
+}
+
+/**
+ * "Also assigned to…" (D-117): the other copies of a task given to several people, each a task of its own. Only the
+ * copies the viewer may open are listed; the others are just counted.
+ */
+export function AlsoAssigned({ copies }) {
+  const total = copies.items.length + copies.hidden;
+  const more = copies.hidden === 1 ? '1 more person' : `${copies.hidden} more people`;
+  return (
+    <Panel
+      title="Also assigned to"
+      description={`This task was also given to ${total === 1 ? '1 other person' : `${total} other people`}. Each copy is a separate task.`}
+      icon={Users}
+      className="lg:col-span-2"
+    >
+      {copies.items.length > 0 && (
+        <ul className="flex flex-col divide-y divide-line">
+          {copies.items.map((copy) => (
+            <li key={copy.id} className="flex flex-wrap items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
+              <Person name={copy.assignee.displayName} inactive={copy.assignee.status === 'INACTIVE'} />
+              <span className="flex items-center gap-3">
+                <Link to={`/tasks/${copy.id}`} className="font-mono text-small text-primary hover:underline">
+                  {copy.taskNo}
+                </Link>
+                <TaskStatusBadge status={copy.status} />
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {copies.hidden > 0 && (
+        <p className={`text-small text-ink-muted ${copies.items.length > 0 ? 'mt-3' : ''}`}>
+          {copies.items.length > 0
+            ? `And ${more}, whose ${copies.hidden === 1 ? 'task' : 'tasks'} you cannot open.`
+            : `You cannot open ${total === 1 ? 'their task' : 'their tasks'}.`}
+        </p>
+      )}
+    </Panel>
   );
 }
 

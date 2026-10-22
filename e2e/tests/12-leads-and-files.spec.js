@@ -61,15 +61,16 @@ test('a project Lead gives a task with a file to a Manager outside the project',
     await page.emulateMedia({ colorScheme: theme });
     await expectAccessible(page, `new task with a Lead's choice (${theme})`);
   }
-  // The search inside the list (D-113), by keyboard only, scanned while the list is open.
+  // The search inside the list (D-113), by keyboard only, scanned while the list is open (the person chosen above
+  // shows as a pill; Escape closes the list without changing anything).
   const assignee = page.getByRole('combobox', { name: /^Assignee/ });
   await assignee.focus();
   await page.keyboard.press('ArrowDown');
-  const search = page.getByRole('searchbox', { name: 'Search Assignee' });
+  const search = page.getByRole('searchbox', { name: 'Search Assignees' });
   await expect(search).toBeFocused();
   await expect(assignee).toHaveAttribute('aria-expanded', 'true');
   await search.fill(people.peerManager.name);
-  const listbox = page.getByRole('listbox', { name: 'Assignee' });
+  const listbox = page.getByRole('listbox', { name: 'Assignees' });
   await expect(listbox.getByRole('option').filter({ hasText: people.peerManager.name })).toBeVisible();
   for (const theme of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme: theme });
@@ -78,7 +79,9 @@ test('a project Lead gives a task with a file to a Manager outside the project',
   await page.keyboard.press('Escape');
   await expect(listbox).toBeHidden();
   await expect(assignee).toBeFocused();
-  await expect(assignee).toContainText(people.peerManager.name);
+  await expect(
+    page.getByRole('list', { name: 'Assignees: chosen' }).getByText(people.peerManager.name, { exact: true }),
+  ).toBeVisible();
 
   await page.getByRole('button', { name: 'Create task' }).click();
   await expect(page.getByText(/was added to the project/)).toBeVisible();

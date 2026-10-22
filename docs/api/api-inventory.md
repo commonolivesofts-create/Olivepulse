@@ -119,7 +119,7 @@ Scope rule (D-30): Admin all; everyone else tasks assigned to or created by anyo
 | GET | `/tasks/assignee-options` | 🔒 | `tasks.view` | matrix 3.3 ∩ project members (`projectId`) | added (3B) |
 | GET | `/tasks/project-options` | 🔒 | `tasks.view` | visible and not archived (D-33) | added (3B) |
 | GET | `/tasks/:id` | 🔒 | `tasks.view` | same; includes `can` (update, assign, allowed status moves) | spec |
-| POST | `/tasks` | 🔒 | `tasks.create` (+ `tasks.assign` for others) | assignment matrix | spec |
+| POST | `/tasks` | 🔒 | `tasks.create` (+ `tasks.assign` for others) | assignment matrix; `assigneeEmployeeIds` = one task per person, all or nothing (D-115) | spec |
 | PATCH | `/tasks/:id` | 🔒 | `tasks.update` | scoped; `row_version` required | spec |
 | POST | `/tasks/:id/assign` | 🔒 | `tasks.assign` | assignment matrix | added |
 | POST | `/tasks/:id/transition` | 🔒 | `tasks.transition` | scoped; transition rules (D-8) | spec |
@@ -131,7 +131,7 @@ Scope rule (D-30): Admin all; everyone else tasks assigned to or created by anyo
 | PATCH | `/tasks/:id/comments/:commentId` | 🔒 | `tasks.comment` | author only | added (3C) |
 | DELETE | `/tasks/:id/comments/:commentId` | 🔒 | `tasks.view` | author, or any Admin (soft delete) | added (3C) |
 | GET | `/tasks/:id/attachments` | 🔒 | `tasks.view` | scoped (D-30); files not removed; `meta.can.attach` | added (D-103) |
-| POST | `/tasks/:id/attachments` | 🔒 | `tasks.attach` | whoever may edit the task, the project's Lead included, while it is open (D-109); multipart, one file `file`, 10 MB, allowed types checked by content (D-104), at most 10 per task; 60 uploads per user per 15 min | added (D-103) |
+| POST | `/tasks/:id/attachments` | 🔒 | `tasks.attach` | whoever may edit the task, the project's Lead included, while it is open (D-109); multipart, one file `file`, 10 MB, allowed types checked by content (D-104), at most 10 per task; 60 uploads per user per 15 min; `?copies=all` also adds it to the task's other copies the caller may add files to (D-118) | added (D-103) |
 | GET | `/tasks/:id/attachments/:fileId/download` | 🔒 | `tasks.view` | scoped (D-107); pictures inline in a sandbox, everything else downloaded; `nosniff`, `no-store` (D-108) | added (D-103) |
 | DELETE | `/tasks/:id/attachments/:fileId` | 🔒 | `tasks.view` | the uploader while they may edit the task, or an Admin (`reason` required for someone else's file); hidden at once, file deleted from disk after 30 days (D-110) | added (D-103) |
 

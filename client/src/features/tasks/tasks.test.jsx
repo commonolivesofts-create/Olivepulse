@@ -5,6 +5,7 @@ import { Tabs } from '../../components/ui/Tabs.jsx';
 import { StatGrid } from '../../components/ui/StatGrid.jsx';
 import { Board, BoardCard, BoardColumn } from '../../components/ui/Board.jsx';
 import { formatMinutes, fromDueAt, moveLabel, taskStatus, toDueAt } from './taskLabels.js';
+import { AlsoAssigned } from './TaskDetailPage.jsx';
 
 describe('task labels (TSK-003, D-8)', () => {
   it('names statuses and status moves', () => {
@@ -93,5 +94,36 @@ describe('StatGrid and Board (3C)', () => {
     expect(screen.getByRole('region', { name: 'Tasks by status' })).toBeInTheDocument();
     expect(screen.getByRole('list', { name: 'To do, 1' })).toHaveTextContent('Write copy');
     expect(screen.getByText('No tasks.')).toBeInTheDocument();
+  });
+});
+
+describe('Also assigned to (D-117)', () => {
+  const copy = (id, name, status = 'TODO') => ({
+    id,
+    taskNo: `TSK-00${id}`,
+    status,
+    assignee: { id: id * 10, displayName: name, status: 'ACTIVE' },
+  });
+  const show = (copies) =>
+    render(
+      <MemoryRouter>
+        <AlsoAssigned copies={copies} />
+      </MemoryRouter>,
+    );
+
+  it('lists the copies the viewer may open, with a link and the status, and counts the rest', () => {
+    show({ items: [copy(12, 'Omar Farooq', 'COMPLETED'), copy(13, 'Zara Khan')], hidden: 1 });
+    expect(screen.getByText('This task was also given to 3 other people. Each copy is a separate task.')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'TSK-0012' })).toHaveAttribute('href', '/tasks/12');
+    expect(screen.getByText('Omar Farooq')).toBeVisible();
+    expect(screen.getByText('Completed')).toBeVisible();
+    expect(screen.getByText('And 1 more person, whose task you cannot open.')).toBeVisible();
+  });
+
+  it('names nobody when the viewer may open none of the other copies', () => {
+    show({ items: [], hidden: 2 });
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.getByText('This task was also given to 2 other people. Each copy is a separate task.')).toBeVisible();
+    expect(screen.getByText('You cannot open their tasks.')).toBeVisible();
   });
 });

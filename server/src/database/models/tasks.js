@@ -4,6 +4,8 @@ export const TASK_STATUSES = ['TODO', 'IN_PROGRESS', 'BLOCKED', 'IN_REVIEW', 'CO
 /** Completed and cancelled tasks are closed: read-only except for reopening or restoring (decision D-32). */
 export const CLOSED_STATUSES = ['COMPLETED', 'CANCELLED'];
 export const MAX_ESTIMATED_MINUTES = 100000;
+/** At most this many people in one "New task" (D-115): one copy each. */
+export const MAX_ASSIGNEES = 25;
 
 export class Task extends Model {}
 export class TaskStatusHistory extends Model {}
@@ -32,6 +34,8 @@ export function initTaskModels(sequelize) {
       estimatedMinutes: { type: DataTypes.INTEGER.UNSIGNED, allowNull: true },
       completedAt: { type: DataTypes.DATE(3), allowNull: true },
       rowVersion: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, defaultValue: 1 },
+      // D-115: the first copy's id on every copy of a task given to several people; empty for one person.
+      groupTaskId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: true },
     },
     { sequelize, tableName: 'tasks', modelName: 'Task' },
   );

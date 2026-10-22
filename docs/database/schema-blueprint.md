@@ -46,7 +46,7 @@ Source: requirements Section 9 (33 tables), master prompt "Normalized MySQL desi
 |---|---|---|---|
 | 14 | `projects` | `project_code` UQ, `name`, `description`, `owner_employee_id`, `status`, `priority`, `planned_start_on`, `due_on`, `archived_at` NULL, **`parent_project_id`** NULL ➕ (sub-projects, one level, D-98; FK RESTRICT; migration `20261020100000-add-project-parent.js`) | employee 1–N owned projects; self-FK parent 1–N sub-projects |
 | 15 | `project_members` | PK(`project_id`,`employee_id`), `member_role` (LEAD/MEMBER), `joined_at` | projects N–M employees |
-| 16 | `tasks` | `task_no` UQ, `project_id` NULL, `title`, `description`, `creator_user_id`, `assignee_employee_id`, `status`, `priority`, `start_on` NULL, `due_at` NULL, `estimated_minutes` NULL, `completed_at` NULL, `row_version` | project 1–N (optional); employee 1–N assigned; user 1–N created |
+| 16 | `tasks` | `task_no` UQ, `project_id` NULL, `title`, `description`, `creator_user_id`, `assignee_employee_id`, `status`, `priority`, `start_on` NULL, `due_at` NULL, `estimated_minutes` NULL, `completed_at` NULL, `row_version`, `group_task_id` NULL (added 2026-10-22, D-115) | project 1–N (optional); employee 1–N assigned; user 1–N created; the copies of a task given to several people share `group_task_id` = the first copy's id (self-reference) |
 | 17 | `task_status_history` | `task_id`, `from_status`, `to_status`, `changed_by_user_id`, `reason`, `changed_at` | task 1–N (immutable) |
 | 18 | `task_assignment_history` | `task_id`, `from_employee_id` NULL, `to_employee_id`, `actor_user_id`, `changed_at` | task 1–N |
 | 19 | `task_comments` | `task_id`, `author_user_id`, `body`, `created_at`, `edited_at` NULL, `deleted_at` NULL | task 1–N |
@@ -216,6 +216,7 @@ erDiagram
   tasks ||--o{ task_assignment_history : ""
   tasks ||--o{ task_comments : ""
   tasks ||--o{ task_attachments : ""
+  tasks |o--o{ tasks : "copies (group_task_id)"
 
   projects {
     bigint id PK
@@ -235,6 +236,7 @@ erDiagram
     bigint project_id FK "NULL = standalone"
     bigint creator_user_id FK
     bigint assignee_employee_id FK
+    bigint group_task_id FK "NULL = one person"
     varchar status
     datetime due_at
     int row_version

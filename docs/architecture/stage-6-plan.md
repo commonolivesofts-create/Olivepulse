@@ -209,7 +209,9 @@ value on every copy, the first included). Works on MariaDB 10.4 and MySQL 8.
 <a id="d-115"></a>
 **D-115 · Who may pick several people** — anyone allowed to pick one: a Manager (their own team), a Lead (anyone, in
 their project), an Admin (anyone). Every person is checked on its own; if one is not allowed, **nothing** is created and
-the form names who. Employees still pick only themselves. At most **25 people** per task.
+the form names who. Employees still pick only themselves. At most **25 people** per task. The **Assignees** field
+starts empty for anyone who may choose others (so choosing someone never also creates a copy for yourself by
+mistake); an Employee who may only choose themselves still sees themselves, as before.
 
 <a id="d-116"></a>
 **D-116 · Every copy is independent after creating** — its own number, status, history, comments and files. Editing,
@@ -223,7 +225,11 @@ the copies the viewer may see** (D-30), plus "and N more" for the rest. The crea
 **D-118 · Files, notifications, members** — files chosen in the form are attached to **each** copy (stored once per
 task, so removing one from a copy leaves the others). Every person gets their own "new task" notification. In a project
 the creator leads, people outside it become members one by one. In lists and reports each copy counts for its own
-person; the creator can filter "copies of this task".
+person. The form uploads each file once (`POST /tasks/:id/attachments?copies=all`); the server stores it on every copy
+the uploader may add files to. Who has finished their copy is shown in "Also assigned to" (each copy with its status);
+a separate "copies of this task" list filter was not built: the existing "Created by" filter already lists one row per
+person with its status (also people outside the creator's team when they lead the project), which the product owner
+confirmed is enough (2026-10-22).
 
 ### Change 3 — approval for tasks created by Employees
 

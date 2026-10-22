@@ -18,6 +18,8 @@ const reason = z
   .optional()
   .transform((value) => value || undefined);
 const taskParams = { params: z.object({ id }) };
+// ?copies=all: the same file also on every other copy of the task the caller may add files to (D-118).
+const taskUploadSchema = { params: z.object({ id }), query: z.object({ copies: z.enum(['all']).optional() }) };
 const taskFileParams = { params: z.object({ id, fileId: id }) };
 const removeTaskSchema = { params: z.object({ id, fileId: id }), body: z.object({ reason }).strict().default({}) };
 const reportDayParams = { params: z.object({ date }) };
@@ -93,10 +95,13 @@ export function createAttachmentsRouter({ uploadLimiter }) {
     requirePermission('tasks.attach'),
     uploadLimiter,
     receiveFile,
-    validate(taskParams),
+    validate(taskUploadSchema),
     async (req, res) => {
-      const data = await service.addTaskFile(req.auth, v(req).params.id, req.file, req);
-      sendSuccess(res, { status: 201, data, message: `${data.name} attached.` });
+      const { params, query } = v(req);
+      const data = await service.addTaskFile(req.auth, params.id, req.file, req, { toCopies: query.copies === 'all' });
+      const copies =
+        data.copiedTo > 0 ? ` (also to ${data.copiedTo} other ${data.copiedTo === 1 ? 'copy' : 'copies'})` : '';
+      sendSuccess(res, { status: 201, data, message: `${data.name} attached${copies}.` });
     },
   );
 

@@ -193,6 +193,39 @@ export function findAssigneeOptions({ scope, projectId, notMemberOf, limit = 500
   );
 }
 
+/**
+ * "Also assigned to…" (D-117): the other copies of a task given to several people, only those the viewer may see
+ * (D-30), plus how many others there are — never who they are.
+ */
+export async function findTaskCopies(scope, viewerEmployeeId, task) {
+  if (!task.groupTaskId) return null;
+  const visible = visibleTasksCondition(scope, viewerEmployeeId);
+  const replacements = { ...visible.replacements, groupId: task.groupTaskId, taskId: task.id };
+  const [rows, [{ total }]] = await Promise.all([
+    sequelize.query(
+      `SELECT t.id, t.task_no AS taskNo, t.status, e.id AS employeeId, e.display_name AS displayName,
+              e.status AS employeeStatus
+       FROM tasks t JOIN employees e ON e.id = t.assignee_employee_id
+       WHERE t.group_task_id = :groupId AND t.id <> :taskId AND ${visible.sql}
+       ORDER BY e.display_name ASC, t.id ASC`,
+      { replacements, type: QueryTypes.SELECT },
+    ),
+    sequelize.query('SELECT COUNT(*) AS total FROM tasks WHERE group_task_id = :groupId AND id <> :taskId', {
+      replacements,
+      type: QueryTypes.SELECT,
+    }),
+  ]);
+  return {
+    items: rows.map((row) => ({
+      id: Number(row.id),
+      taskNo: row.taskNo,
+      status: row.status,
+      assignee: { id: Number(row.employeeId), displayName: row.displayName, status: row.employeeStatus },
+    })),
+    hidden: Number(total) - rows.length,
+  };
+}
+
 export async function isProjectMember(projectId, employeeId, { transaction } = {}) {
   const [row] = await sequelize.query(
     'SELECT 1 AS yes FROM project_members WHERE project_id = :projectId AND employee_id = :employeeId',
@@ -325,6 +358,6 @@ export function presentTaskRow(task, now = new Date()) {
   };
 }
 
-export function presentTaskDetail(task, { blockedReason, can }) {
-  return { ...presentTaskRow(task), description: task.description, blockedReason, can };
+export function presentTaskDetail(task, { blockedReason, can, copies = null }) {
+  return { ...presentTaskRow(task), description: task.description, blockedReason, copies, can };
 }

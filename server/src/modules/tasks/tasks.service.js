@@ -16,6 +16,7 @@ import { isProjectLead, isProjectVisible, visibleProjectsCondition } from '../pr
 import { addMemberForTask } from '../projects/projects.service.js';
 import {
   findAssigneeOptions,
+  findTaskCopies,
   findTaskActivity,
   findTaskPage,
   isClosed,
@@ -164,25 +165,28 @@ async function saveVersioned(task, changes, transaction) {
  * @param {{ transaction: object, lead?: boolean, project?: object|null, req: object }} options
  * @returns {Promise<{ employee: object, addedToProject: boolean }>}
  */
-async function assertAssignable(auth, scope, employeeId, { transaction, lead = false, project = null, req }) {
+async function assertAssignable(
+  auth,
+  scope,
+  employeeId,
+  { transaction, lead = false, project = null, req, field = 'assigneeEmployeeId' },
+) {
   const employee = await Employee.findByPk(employeeId, { transaction });
-  if (!employee) throw fieldError('assigneeEmployeeId', 'Choose an existing employee.');
+  if (!employee) throw fieldError(field, 'Choose an existing employee.');
   if (!isAdmin(auth) && !lead && !scope.employeeIds.includes(Number(employeeId))) {
-    throw forbidden(
+    const rule =
       auth.role.dataScope === 'SELF'
         ? 'You can only assign tasks to yourself.'
-        : 'You can only assign tasks to yourself or people in your team.',
-    );
+        : 'You can only assign tasks to yourself or people in your team.';
+    // With several people the message says who (D-115); one person is the one just chosen.
+    throw forbidden(field === 'assigneeEmployeeIds' ? `${employee.displayName}: ${rule}` : rule);
   }
-  if (employee.status !== 'ACTIVE') throw fieldError('assigneeEmployeeId', `${employee.displayName} is inactive.`);
+  if (employee.status !== 'ACTIVE') throw fieldError(field, `${employee.displayName} is inactive.`);
   if (!project || (await isProjectMember(project.id, employeeId, { transaction }))) {
     return { employee, addedToProject: false };
   }
   if (!isAdmin(auth) && !lead) {
-    throw fieldError(
-      'assigneeEmployeeId',
-      `${employee.displayName} is not a member of this project. Add them to the project first.`,
-    );
+    throw fieldError(field, `${employee.displayName} is not a member of this project. Add them to the project first.`);
   }
   await addMemberForTask({ req, project, employee }, transaction);
   return { employee, addedToProject: true };
@@ -207,11 +211,12 @@ function assertDates(startOn, dueAt) {
 
 async function buildDetail(auth, id) {
   const [task, scope] = await Promise.all([loadTask(id), getEmployeeScope(auth)]);
-  const [blockedReason, lead] = await Promise.all([
+  const [blockedReason, lead, copies] = await Promise.all([
     task.status === 'BLOCKED' ? latestBlockReason(id) : null,
     leadsProjectOf(auth, task),
+    findTaskCopies(scope, auth.employee.id, task),
   ]);
-  return presentTaskDetail(task, { blockedReason, can: abilities(auth, task, scope, lead) });
+  return presentTaskDetail(task, { blockedReason, copies, can: abilities(auth, task, scope, lead) });
 }
 
 // ---------- Reading ----------
@@ -293,65 +298,91 @@ export async function getProjectOptions(auth) {
 
 // ---------- Creating and editing ----------
 
-/** One validation path for both "New task" and "New task from a project" (TSK-002). */
+/**
+ * One validation path for both "New task" and "New task from a project" (TSK-002). Several people
+ * (`assigneeEmployeeIds`, D-115): one task each, created together or not at all — every person passes the same checks
+ * as a single assignee — and linked by `group_task_id` (the first copy's id). Each copy then lives on its own (D-116).
+ * @returns {Promise<object>} the first task, with `copies` (every task created) and `addedToProject` (names)
+ */
 export async function createTask(auth, input, req) {
-  const assigneeId = Number(input.assigneeEmployeeId ?? auth.employee.id);
-  if (assigneeId !== Number(auth.employee.id) && !auth.permissions.has('tasks.assign')) {
+  const several = Array.isArray(input.assigneeEmployeeIds);
+  const assigneeIds = several
+    ? [...new Set(input.assigneeEmployeeIds.map(Number))]
+    : [Number(input.assigneeEmployeeId ?? auth.employee.id)];
+  if (assigneeIds.some((id) => id !== Number(auth.employee.id)) && !auth.permissions.has('tasks.assign')) {
     throw forbidden('You can only assign tasks to yourself.');
   }
   assertDates(input.startOn, input.dueAt);
   const scope = await getEmployeeScope(auth);
+  const field = several ? 'assigneeEmployeeIds' : 'assigneeEmployeeId';
 
-  let addedToProject = false;
-  const id = await sequelize.transaction(async (transaction) => {
+  const addedToProject = [];
+  const created = await sequelize.transaction(async (transaction) => {
     const project = input.projectId ? await assertLinkableProject(scope, input.projectId, { transaction }) : null;
     const lead = project ? await isProjectLead(project.id, auth.employee.id, { transaction }) : false;
-    const checked = await assertAssignable(auth, scope, assigneeId, { transaction, lead, project, req });
-    const assignee = checked.employee;
-    addedToProject = checked.addedToProject;
-    const task = await Task.create(
-      {
-        // Temporary unique number, replaced by TSK-<id> in the same transaction (D-29).
-        taskNo: `tmp-${randomBytes(12).toString('hex')}`,
-        projectId: project?.id ?? null,
-        title: input.title,
-        description: input.description ?? null,
-        creatorUserId: auth.user.id,
-        assigneeEmployeeId: assigneeId,
-        status: 'TODO',
-        priority: input.priority ?? 'MEDIUM',
-        startOn: input.startOn ?? null,
-        dueAt: input.dueAt ? new Date(input.dueAt) : null,
-        estimatedMinutes: input.estimatedMinutes ?? null,
-      },
-      { transaction },
-    );
-    const taskNo = taskNumberFor(task.id);
-    await Task.update({ taskNo }, { where: { id: task.id }, transaction });
-    const assignment = await TaskAssignmentHistory.create(
-      { taskId: task.id, fromEmployeeId: null, toEmployeeId: assigneeId, actorUserId: auth.user.id },
-      { transaction },
-    );
-    await enqueueAssignment(task.id, assignment, auth, transaction);
-    await audit(
-      req,
-      {
-        action: 'TASK_CREATED',
-        resourceId: task.id,
-        newValue: {
-          taskNo,
-          title: task.title,
-          assignee: assignee.displayName,
-          project: projectLabel(project),
-          priority: task.priority,
-          dueAt: task.dueAt,
+    // Everyone is checked before anything is created (members are added inside this transaction).
+    const assignees = [];
+    for (const assigneeId of assigneeIds) {
+      const checked = await assertAssignable(auth, scope, assigneeId, { transaction, lead, project, req, field });
+      assignees.push(checked.employee);
+      if (checked.addedToProject) addedToProject.push(checked.employee.displayName);
+    }
+
+    const tasks = [];
+    for (const assignee of assignees) {
+      const task = await Task.create(
+        {
+          // Temporary unique number, replaced by TSK-<id> in the same transaction (D-29).
+          taskNo: `tmp-${randomBytes(12).toString('hex')}`,
+          projectId: project?.id ?? null,
+          title: input.title,
+          description: input.description ?? null,
+          creatorUserId: auth.user.id,
+          assigneeEmployeeId: assignee.id,
+          status: 'TODO',
+          priority: input.priority ?? 'MEDIUM',
+          startOn: input.startOn ?? null,
+          dueAt: input.dueAt ? new Date(input.dueAt) : null,
+          estimatedMinutes: input.estimatedMinutes ?? null,
         },
-      },
-      transaction,
-    );
-    return task.id;
+        { transaction },
+      );
+      const groupTaskId = assignees.length > 1 ? (tasks[0]?.id ?? task.id) : null;
+      const taskNo = taskNumberFor(task.id);
+      await Task.update({ taskNo, groupTaskId }, { where: { id: task.id }, transaction });
+      const assignment = await TaskAssignmentHistory.create(
+        { taskId: task.id, fromEmployeeId: null, toEmployeeId: assignee.id, actorUserId: auth.user.id },
+        { transaction },
+      );
+      // Every person gets their own "new task" notification (D-118).
+      await enqueueAssignment(task.id, assignment, auth, transaction);
+      await audit(
+        req,
+        {
+          action: 'TASK_CREATED',
+          resourceId: task.id,
+          newValue: {
+            taskNo,
+            title: task.title,
+            assignee: assignee.displayName,
+            project: projectLabel(project),
+            priority: task.priority,
+            dueAt: task.dueAt,
+            ...(groupTaskId ? { copies: assignees.length, firstCopy: taskNumberFor(groupTaskId) } : {}),
+          },
+        },
+        transaction,
+      );
+      tasks.push({ id: task.id, taskNo, assignee });
+    }
+    return tasks;
   });
-  return { ...(await buildDetail(auth, id)), addedToProject };
+  const copies = created.map(({ id, taskNo, assignee }) => ({
+    id: Number(id),
+    taskNo,
+    assignee: { id: Number(assignee.id), displayName: assignee.displayName },
+  }));
+  return { ...(await buildDetail(auth, created[0].id)), copies, addedToProject };
 }
 
 const EDIT_FIELDS = ['title', 'description', 'priority', 'startOn', 'estimatedMinutes'];

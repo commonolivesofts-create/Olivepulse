@@ -1,4 +1,4 @@
-import { sequelize, DailyReportAttachment, Employee, TaskAttachment, User } from '../../database/models/index.js';
+import { sequelize, DailyReportAttachment, Employee, Task, TaskAttachment, User } from '../../database/models/index.js';
 import { AppError } from '../../utils/AppError.js';
 import { recordAudit } from '../../services/audit.service.js';
 import { checkFile } from '../../services/attachments/fileTypes.js';
@@ -81,7 +81,12 @@ export async function listTaskFiles(auth, taskId) {
   };
 }
 
-export async function addTaskFile(auth, taskId, upload, req) {
+/**
+ * Adds a file to a task. `toCopies` (D-118, the New task form with several people): the same file is also added to
+ * every other copy of the task that the caller may add files to — stored once per task, so removing it from one copy
+ * leaves the others. A copy that is full or closed is skipped.
+ */
+export async function addTaskFile(auth, taskId, upload, req, { toCopies = false } = {}) {
   const { task, can } = await taskAbilities(auth, taskId);
   if (!can.attach) {
     if (isClosed(task.status)) {
@@ -93,7 +98,35 @@ export async function addTaskFile(auth, taskId, upload, req) {
   if ((await TaskAttachment.count({ where: { taskId, deletedAt: null } })) >= MAX_TASK_FILES) {
     throw new AppError(409, 'TOO_MANY_FILES', `A task can have at most ${MAX_TASK_FILES} files.`);
   }
-  const file = await storeThen(upload.buffer, ({ storageKey, checksum }) =>
+  const file = await storeTaskFile(auth, taskId, { buffer: upload.buffer, name, mimeType }, req);
+  let copiedTo = 0;
+  if (toCopies && task.groupTaskId) {
+    const copies = await Task.findAll({
+      where: { groupTaskId: task.groupTaskId },
+      attributes: ['id'],
+      order: [['id', 'ASC']],
+    });
+    for (const copy of copies.filter((row) => Number(row.id) !== Number(taskId))) {
+      // A copy the caller cannot see (404) is skipped; any other error stops as usual.
+      const { can: copyCan } = await taskAbilities(auth, copy.id).catch((error) => {
+        if (error.statusCode === 404) return { can: {} };
+        throw error;
+      });
+      if (!copyCan.attach) continue;
+      if ((await TaskAttachment.count({ where: { taskId: copy.id, deletedAt: null } })) >= MAX_TASK_FILES) continue;
+      await storeTaskFile(auth, copy.id, { buffer: upload.buffer, name, mimeType }, req);
+      copiedTo += 1;
+    }
+  }
+  return {
+    ...presentTaskFile(auth, await TaskAttachment.findByPk(file.id, { include: [UPLOADER] }), can.attach),
+    copiedTo,
+  };
+}
+
+/** Stores one file on one task, with its audit entry. */
+function storeTaskFile(auth, taskId, { buffer, name, mimeType }, req) {
+  return storeThen(buffer, ({ storageKey, checksum }) =>
     sequelize.transaction(async (transaction) => {
       const row = await TaskAttachment.create(
         {
@@ -102,7 +135,7 @@ export async function addTaskFile(auth, taskId, upload, req) {
           storageKey,
           originalName: name,
           mimeType,
-          byteSize: upload.buffer.length,
+          byteSize: buffer.length,
           checksum,
         },
         { transaction },
@@ -113,14 +146,13 @@ export async function addTaskFile(auth, taskId, upload, req) {
           action: 'TASK_ATTACHMENT_ADDED',
           resourceType: 'task',
           resourceId: taskId,
-          newValue: { file: name, byteSize: upload.buffer.length },
+          newValue: { file: name, byteSize: buffer.length },
         },
         transaction,
       );
       return row;
     }),
   );
-  return presentTaskFile(auth, await TaskAttachment.findByPk(file.id, { include: [UPLOADER] }), can.attach);
 }
 
 /** The file row, if the caller may see the task and the file belongs to it (and was not removed). */

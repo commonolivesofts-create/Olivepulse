@@ -44,8 +44,9 @@ const oneFile = (file) => {
   return form;
 };
 export const fetchTaskFiles = (taskId, signal) => apiRequest(`/tasks/${taskId}/attachments`, { signal });
-export const uploadTaskFile = (taskId, file) =>
-  apiRequest(`/tasks/${taskId}/attachments`, { method: 'POST', body: oneFile(file) });
+/** `toCopies`: the same file also on the other copies of a task given to several people (D-118). */
+export const uploadTaskFile = (taskId, file, { toCopies = false } = {}) =>
+  apiRequest(`/tasks/${taskId}/attachments${toCopies ? '?copies=all' : ''}`, { method: 'POST', body: oneFile(file) });
 export const removeTaskFile = (taskId, fileId, reason) =>
   apiRequest(`/tasks/${taskId}/attachments/${fileId}`, { method: 'DELETE', body: reason ? { reason } : {} });
 export const taskFileUrl = (taskId, fileId) => apiUrl(`/tasks/${taskId}/attachments/${fileId}/download`);

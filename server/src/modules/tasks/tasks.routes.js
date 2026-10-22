@@ -4,7 +4,12 @@ import { requirePermission } from '../../middleware/authenticate.js';
 import { validate } from '../../middleware/validate.js';
 import { sendSuccess } from '../../utils/response.js';
 import { PRIORITIES } from '../../database/models/projects.js';
-import { MAX_COMMENT_LENGTH, MAX_ESTIMATED_MINUTES, TASK_STATUSES } from '../../database/models/tasks.js';
+import {
+  MAX_ASSIGNEES,
+  MAX_COMMENT_LENGTH,
+  MAX_ESTIMATED_MINUTES,
+  TASK_STATUSES,
+} from '../../database/models/tasks.js';
 import * as service from './tasks.service.js';
 import * as comments from './tasks.comments.service.js';
 import * as views from './tasks.views.service.js';
@@ -84,11 +89,25 @@ const commentBody = z
 const commentSchema = { params: z.object({ id }), body: z.object({ body: commentBody }).strict() };
 const commentParams = z.object({ id, commentId: id });
 const editCommentSchema = { params: commentParams, body: z.object({ body: commentBody }).strict() };
+// One person (`assigneeEmployeeId`) or several (`assigneeEmployeeIds`, D-115: one task each), not both.
 const createSchema = {
   body: z
-    .object({ ...fields, assigneeEmployeeId: id.optional() })
+    .object({
+      ...fields,
+      assigneeEmployeeId: id.optional(),
+      assigneeEmployeeIds: z
+        .array(id, { message: 'Choose who will do this task.' })
+        .min(1, 'Choose who will do this task.')
+        .max(MAX_ASSIGNEES, `Choose at most ${MAX_ASSIGNEES} people.`)
+        .refine((ids) => new Set(ids).size === ids.length, 'Choose each person only once.')
+        .optional(),
+    })
     .partial({ priority: true })
-    .strict(),
+    .strict()
+    .refine((body) => body.assigneeEmployeeId === undefined || body.assigneeEmployeeIds === undefined, {
+      path: ['assigneeEmployeeIds'],
+      message: 'Send either one assignee or a list, not both.',
+    }),
 };
 const { assigneeEmployeeId: _assignee, ...editable } = fields;
 const updateSchema = {
@@ -112,6 +131,8 @@ const transitionSchema = {
     .strict(),
 };
 const idParams = { params: z.object({ id }) };
+/** "Zara, Omar and Mei". */
+const listNames = (names) => `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 const assigneeOptionsSchema = { query: z.object({ projectId: id.optional() }) };
 
 /**
@@ -167,8 +188,12 @@ export function createTasksRouter() {
 
   router.post('/tasks', requirePermission('tasks.create'), validate(createSchema), async (req, res) => {
     const { addedToProject, ...data } = await service.createTask(req.auth, v(req).body, req);
-    const added = addedToProject ? ` ${data.assignee.displayName} was added to the project.` : '';
-    sendSuccess(res, { status: 201, data, message: `Task created.${added}` });
+    let added = '';
+    if (addedToProject.length === 1) added = ` ${addedToProject[0]} was added to the project.`;
+    if (addedToProject.length > 1) added = ` ${listNames(addedToProject)} were added to the project.`;
+    const created =
+      data.copies.length > 1 ? `${data.copies.length} tasks created, one for each person.` : 'Task created.';
+    sendSuccess(res, { status: 201, data, message: `${created}${added}` });
   });
 
   router.patch('/tasks/:id', requirePermission('tasks.update'), validate(updateSchema), async (req, res) => {

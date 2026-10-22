@@ -29,12 +29,13 @@ import {
 
 const MAX_MINUTES = 100000;
 const MAX_FILES = 10;
+/** One task per person, at most this many (D-115). */
+const MAX_ASSIGNEES = 25;
 const loadProjects = (signal) => fetchTaskProjectOptions(signal);
 
 /** /tasks/new — also opened from a project as /tasks/new?projectId=… (TSK-002). */
 export function NewTaskPage() {
   useDocumentTitle('New task');
-  const { me } = useAuth();
   const [searchParams] = useSearchParams();
   const projectId = searchParams.get('projectId') ?? '';
 
@@ -48,7 +49,8 @@ export function NewTaskPage() {
           title: '',
           description: '',
           projectId,
-          assigneeEmployeeId: String(me.employee.id),
+          // Empty: choosing someone else must never also create a copy for yourself (D-115).
+          assigneeIds: [],
           priority: 'MEDIUM',
           startOn: '',
           dueDate: '',
@@ -125,7 +127,10 @@ const toBody = (values) => ({
   estimatedMinutes: String(values.estimatedMinutes).trim() === '' ? null : Number(values.estimatedMinutes),
 });
 
-/** Shared create/edit form. The assignee is chosen here when creating; later it changes with "Reassign". */
+/**
+ * Shared create/edit form. The assignees are chosen here when creating — several people get one task each (D-115);
+ * later each task's assignee changes with "Reassign".
+ */
 function TaskForm({ mode, initial, task }) {
   const navigate = useNavigate();
   const { me, hasPermission } = useAuth();
@@ -172,11 +177,21 @@ function TaskForm({ mode, initial, task }) {
         { label: 'All employees', options: assigneeOptions.filter((o) => o.group === 'OTHER') },
       ]
     : [{ options: assigneeOptions }];
-  const addsToProject = assignees?.find((p) => String(p.id) === values.assigneeEmployeeId)?.addsToProject;
-  let assigneeHint = 'You, or someone who reports to you (directly or indirectly).';
+  // The people chosen who are still on offer (changing the project can take someone off the list).
+  const chosenIds = assignees
+    ? values.assigneeIds.filter((value) => assigneeOptions.some((o) => o.value === value))
+    : values.assigneeIds;
+  const joining = (assignees ?? []).filter((p) => p.addsToProject && chosenIds.includes(String(p.id)));
+  let assigneeHint = 'You, or people who report to you (directly or indirectly).';
   if (grouped) assigneeHint = 'Choosing someone from “All employees” adds them to this project as a member.';
   else if (values.projectId) assigneeHint = 'Members of the project from your team.';
-  if (addsToProject) assigneeHint = 'This person will be added to the project as a member.';
+  if (joining.length === 1) {
+    assigneeHint = `${chosenIds.length > 1 ? `${joining[0].displayName} will` : 'This person will'} be added to the project as a member.`;
+  }
+  if (joining.length > 1) assigneeHint = `${joining.length} people will be added to the project as members.`;
+  // D-115: one task each.
+  if (chosenIds.length > 1)
+    assigneeHint = `Each person gets their own copy of the task (${chosenIds.length} tasks). ${assigneeHint}`;
 
   const pick = (files) => {
     const problems = [];
@@ -191,31 +206,24 @@ function TaskForm({ mode, initial, task }) {
     setFileErrors(problems);
   };
 
-  /** Uploads the chosen files to the new task, one by one; returns the names that failed. */
-  const uploadPending = async (taskId) => {
+  /** Uploads the chosen files to the new task (and its copies, D-118), one by one; returns the names that failed. */
+  const uploadPending = async (taskId, toCopies) => {
     const failed = [];
     for (const file of pending) {
       try {
-        await uploadTaskFile(taskId, file);
+        await uploadTaskFile(taskId, file, { toCopies });
       } catch (error) {
         failed.push(`${file.name} (${error.message})`);
       }
     }
     return failed;
   };
-  const assigneeMissing =
-    canChooseAssignee &&
-    assignees &&
-    values.assigneeEmployeeId &&
-    !assigneeOptions.some((o) => o.value === values.assigneeEmployeeId);
-
   const handleSubmit = async (event) => {
     event.preventDefault();
     setFormError(null);
     const errors = validate(values);
-    if (assigneeMissing || (canChooseAssignee && !values.assigneeEmployeeId)) {
-      errors.assigneeEmployeeId = 'Choose who will do this task.';
-    }
+    if (canChooseAssignee && chosenIds.length === 0) errors.assigneeEmployeeIds = 'Choose who will do this task.';
+    if (chosenIds.length > MAX_ASSIGNEES) errors.assigneeEmployeeIds = `Choose at most ${MAX_ASSIGNEES} people.`;
     setFieldErrors(errors);
     if (Object.keys(errors).length > 0) return;
 
@@ -225,9 +233,9 @@ function TaskForm({ mode, initial, task }) {
       if (mode === 'create') {
         const { data, message } = await createTask({
           ...body,
-          assigneeEmployeeId: canChooseAssignee ? Number(values.assigneeEmployeeId) : undefined,
+          assigneeEmployeeIds: canChooseAssignee ? chosenIds.map(Number) : undefined,
         });
-        const failed = await uploadPending(data.id);
+        const failed = await uploadPending(data.id, data.copies.length > 1);
         const created =
           message?.replace(/^Task created\./, `Task ${data.taskNo} created.`) ?? `Task ${data.taskNo} created.`;
         navigate(`/tasks/${data.id}`, {
@@ -287,12 +295,17 @@ function TaskForm({ mode, initial, task }) {
           />
           {canChooseAssignee ? (
             <SearchSelect
-              label="Assignee"
-              value={assigneeMissing ? '' : values.assigneeEmployeeId}
-              onChange={(value) => setValues((prev) => ({ ...prev, assigneeEmployeeId: value }))}
+              label="Assignees"
+              multiple
+              value={chosenIds}
+              onChange={(next) => {
+                setValues((prev) => ({ ...prev, assigneeIds: next }));
+                // A new choice answers "Choose who will do this task."
+                setFieldErrors(({ assigneeEmployeeIds: _done, ...rest }) => rest);
+              }}
               groups={assigneeGroups}
-              placeholder={assigneesLoading && !assignees ? 'Loading…' : 'Choose a person…'}
-              error={fieldErrors.assigneeEmployeeId}
+              placeholder={assigneesLoading && !assignees ? 'Loading…' : 'Choose people…'}
+              error={fieldErrors.assigneeEmployeeIds ?? fieldErrors.assigneeEmployeeId}
               hint={assigneeHint}
             />
           ) : (

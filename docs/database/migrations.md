@@ -77,3 +77,11 @@ Local development uses XAMPP's MariaDB 10.4; production uses MySQL 8. Every migr
 | seeder `20261020100100-lead-attachments-catalog.js` | `tasks.attach` and `daily_reports.attach` (Managers and Employees), the `PROJECT_LEAD_ASSIGNED` notification rule with its email — idempotent |
 
 Both migrations have a working `down`. Nothing in them is MySQL-8-only (tested on MariaDB 10.4 locally and MySQL 8 in CI).
+
+## Task changes (2026-10-22): several assignees
+
+| File | What it does |
+|---|---|
+| `20261022100000-add-task-group.js` | `tasks.group_task_id` (NULL, FK `fk_tasks_group` to `tasks.id` RESTRICT, index `ix_tasks_group`) — one task per person, linked, D-115 … D-118 |
+
+It has a working `down` and nothing MySQL-8-only (a self-referencing foreign key works the same on MariaDB 10.4).

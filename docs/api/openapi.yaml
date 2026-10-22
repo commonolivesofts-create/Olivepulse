@@ -1122,7 +1122,7 @@ paths:
     post:
       tags: [Tasks]
       summary: Create a task (standalone or in a project)
-      description: 'The assignee defaults to the caller. Assigning to someone else needs tasks.assign and follows the assignment matrix (3.3); for a project task the assignee must be a member (D-33).'
+      description: 'The assignee defaults to the caller. Assigning to someone else needs tasks.assign and follows the assignment matrix (3.3); for a project task the assignee must be a member (D-33). Several people (assigneeEmployeeIds, D-115): one task each, created together or not at all (every person passes the same checks; the error names who), linked by group_task_id. Send assigneeEmployeeId or assigneeEmployeeIds, not both.'
       operationId: createTask
       parameters: [{ $ref: '#/components/parameters/CsrfHeader' }]
       requestBody:
@@ -1137,14 +1137,15 @@ paths:
                 description: { type: string, nullable: true }
                 projectId: { type: integer, nullable: true }
                 assigneeEmployeeId: { type: integer }
+                assigneeEmployeeIds: { type: array, items: { type: integer }, minItems: 1, maxItems: 25, uniqueItems: true, description: 'One task per person (D-115)' }
                 priority: { type: string, enum: [LOW, MEDIUM, HIGH, CRITICAL], default: MEDIUM }
                 startOn: { type: string, format: date, nullable: true }
                 dueAt: { type: string, format: date-time, nullable: true }
                 estimatedMinutes: { type: integer, minimum: 0, maximum: 100000, nullable: true }
       responses:
-        '201': { description: Created; returns the task detail }
+        '201': { description: 'Created; the (first) task detail plus copies: [{ id, taskNo, assignee: { id, displayName } }], one per person, and addedToProject: names added to the project' }
         '400': { $ref: '#/components/responses/ValidationError' }
-        '403': { description: Assignee outside the assignment matrix }
+        '403': { description: Assignee outside the assignment matrix (with several, the message names the person) }
   /tasks/assignee-options:
     get:
       tags: [Tasks]
@@ -1170,7 +1171,7 @@ paths:
       summary: Task detail with what the caller may do (can)
       operationId: getTask
       responses:
-        '200': { description: 'Task detail; can = { update, assign, transitions: [{ to, reasonRequired }] }' }
+        '200': { description: 'Task detail; can = { update, assign, transitions: [{ to, reasonRequired }] }; copies = null for a task given to one person, else { items: [{ id, taskNo, status, assignee }], hidden } — the other copies the caller may see, and how many others there are (D-117)' }
         '404': { $ref: '#/components/responses/NotFound' }
     patch:
       tags: [Tasks]
@@ -1319,7 +1320,9 @@ paths:
       summary: Attach one file (D-104, D-105, D-109)
       description: 'Permission: tasks.attach; whoever may edit the task (the project''s Lead included), while it is open. Type checked by content; at most 10 MB, 10 files per task, 60 uploads per person per 15 minutes.'
       operationId: addTaskFile
-      parameters: [{ $ref: '#/components/parameters/CsrfHeader' }]
+      parameters:
+        - { $ref: '#/components/parameters/CsrfHeader' }
+        - { name: copies, in: query, schema: { type: string, enum: [all] }, description: 'Also add the file to every other copy of the task that the caller may add files to (D-118); the response has copiedTo' }
       requestBody:
         required: true
         content:
