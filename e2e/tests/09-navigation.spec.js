@@ -8,6 +8,13 @@ import { company, expectAccessible, signIn, welcome } from '../support/helpers.j
  */
 const THEMES = ['light', 'dark'];
 const mainNav = (page) => page.getByRole('navigation', { name: 'Main' });
+/**
+ * The dropdown panel a top-bar menu button opens. Links are looked up only in there: pages have links with the same
+ * names (the Reporting tree page has an "Employees" back link), and whether those were on screen yet depended on timing.
+ */
+const menuPanel = async (page, button) => page.locator(`[id="${await button.getAttribute('aria-controls')}"]`);
+/** Waits until the page's own heading is shown, so every check starts from the loaded page. */
+const pageShown = (page, title) => page.locator('main').getByRole('heading', { name: title, level: 1 }).waitFor();
 
 test('the Admin menu works with the keyboard and marks the current page', async ({ page }) => {
   await signIn(page, company().people.admin.email);
@@ -19,39 +26,45 @@ test('the Admin menu works with the keyboard and marks the current page', async 
 
   // Enter opens, ↓ moves into the list, Escape closes and returns to the button.
   const work = nav.getByRole('button', { name: 'Work' });
+  const workMenu = await menuPanel(page, work);
   await work.focus();
   await page.keyboard.press('Enter');
   await expect(work).toHaveAttribute('aria-expanded', 'true');
   await page.keyboard.press('ArrowDown');
-  await expect(page.getByRole('link', { name: 'Tasks', exact: true })).toBeFocused();
+  await expect(workMenu.getByRole('link', { name: 'Tasks', exact: true })).toBeFocused();
   await page.keyboard.press('ArrowDown');
-  await expect(page.getByRole('link', { name: 'Daily updates' })).toBeFocused();
+  await expect(workMenu.getByRole('link', { name: 'Daily updates' })).toBeFocused();
   await page.keyboard.press('ArrowUp');
   await page.keyboard.press('ArrowUp');
-  await expect(page.getByRole('link', { name: 'Projects', exact: true })).toBeFocused(); // wraps round
+  await expect(workMenu.getByRole('link', { name: 'Projects', exact: true })).toBeFocused(); // wraps round
   await page.keyboard.press('Escape');
   await expect(work).toHaveAttribute('aria-expanded', 'false');
   await expect(work).toBeFocused();
 
   // ↓ on the closed button opens it on the first link; Enter follows the link.
   await page.keyboard.press('ArrowDown');
-  await expect(page.getByRole('link', { name: 'Tasks', exact: true })).toBeFocused();
+  await expect(workMenu.getByRole('link', { name: 'Tasks', exact: true })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/tasks$/);
   await expect(work).toHaveAttribute('aria-expanded', 'false');
 
   // Sub-pages highlight their item.
   await page.goto('/employees/tree');
-  await nav.getByRole('button', { name: 'People' }).click();
-  await expect(page.getByRole('link', { name: 'Reporting tree' })).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByRole('link', { name: 'Employees', exact: true })).not.toHaveAttribute('aria-current');
+  await pageShown(page, 'Reporting tree');
+  const people = nav.getByRole('button', { name: 'People' });
+  await people.click();
+  const peopleMenu = await menuPanel(page, people);
+  await expect(peopleMenu.getByRole('link', { name: 'Reporting tree' })).toHaveAttribute('aria-current', 'page');
+  await expect(peopleMenu.getByRole('link', { name: 'Employees', exact: true })).not.toHaveAttribute('aria-current');
   await page.goto('/reports/team-capacity');
+  await expect(page).toHaveTitle(/Team capacity/);
   await expect(nav.getByRole('link', { name: 'Reports', exact: true })).toHaveAttribute('aria-current', 'page');
 
   for (const theme of THEMES) {
     await page.emulateMedia({ colorScheme: theme });
-    await nav.getByRole('button', { name: 'Admin' }).click();
-    await expect(page.getByRole('link', { name: 'Audit log' })).toBeVisible();
+    const admin = nav.getByRole('button', { name: 'Admin' });
+    await admin.click();
+    await expect((await menuPanel(page, admin)).getByRole('link', { name: 'Audit log' })).toBeVisible();
     await expectAccessible(page, `Admin menu open (${theme})`);
     await page.keyboard.press('Escape');
   }
