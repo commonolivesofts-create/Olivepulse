@@ -43,6 +43,16 @@ async function open(page, url) {
 
 /** Picks the option whose text contains `text` in a select (waits for the list to load). */
 async function choose(select, text) {
+  if ((await select.evaluate((el) => el.tagName)) !== 'SELECT') {
+    // A SearchSelect (D-113): open it, type into the search box inside the list, click the option.
+    if ((await select.getAttribute('aria-expanded')) !== 'true') await select.click();
+    const list = select.page().locator(`[id="${await select.getAttribute('aria-controls')}"]`);
+    await select.page().locator('input[type=search]:focus').fill(text);
+    const several = (await list.getAttribute('aria-multiselectable')) === 'true';
+    await list.getByRole('option').filter({ hasText: text }).first().click();
+    if (several) await select.page().keyboard.press('Escape'); // a single choice closes the list itself
+    return;
+  }
   await select.locator('option', { hasText: text }).first().waitFor({ state: 'attached' });
   const value = await select.locator('option', { hasText: text }).first().getAttribute('value');
   await select.selectOption(value);
@@ -76,7 +86,7 @@ try {
     await signIn(page, people.bilal.email);
     await open(page, `/tasks/new?projectId=${projects.web.id}`);
     await page.getByLabel('Title', { exact: true }).fill('Draw the pricing page icons');
-    const assignee = page.getByRole('combobox', { name: 'Assignee' });
+    const assignee = page.getByRole('combobox', { name: /^Assignee/ });
     await choose(assignee, 'Mei Lin');
     if (!(await page.getByText('This person will be added to the project as a member.').isVisible())) {
       fail('the "will be added" hint');
@@ -92,7 +102,7 @@ try {
     // ---- Feature 2: Bilal creates a sub-project led by Daniel and Mei.
     await open(page, `/projects/${projects.web.id}/sub-projects/new`);
     await page.getByLabel('Name', { exact: true }).fill('Pricing page');
-    const addLead = page.getByRole('combobox', { name: 'Add a Lead' });
+    const addLead = page.getByRole('combobox', { name: /^Leads/ });
     await choose(addLead, 'Daniel Brooks');
     await choose(addLead, 'Mei Lin');
     await picture(page, '6-new-sub-project');
@@ -133,7 +143,7 @@ try {
     await signIn(page, people.bilal.email);
     await open(page, `/tasks/${tasks.contact.id}`);
     await page.getByRole('button', { name: 'Reassign' }).click();
-    await choose(page.getByRole('combobox', { name: 'New assignee' }), 'Sofia Rossi');
+    await choose(page.getByRole('combobox', { name: /^New assignee/ }), 'Sofia Rossi');
     await picture(page, '8-reassign-grouped');
     await page.keyboard.press('Escape');
 

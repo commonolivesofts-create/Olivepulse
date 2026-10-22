@@ -37,7 +37,7 @@ import { Pagination } from '../../components/ui/Pagination.jsx';
 import { DetailList, Panel } from '../../components/ui/Panel.jsx';
 import { PasswordField } from '../../components/ui/PasswordField.jsx';
 import { PersonList } from '../../components/ui/PersonList.jsx';
-import { PersonPicker } from '../../components/ui/PersonPicker.jsx';
+import { SearchSelect } from '../../components/ui/SearchSelect.jsx';
 import { SearchInput } from '../../components/ui/SearchInput.jsx';
 import { FilterBar } from '../../components/ui/FilterBar.jsx';
 import { FilterSelect, SelectField } from '../../components/ui/SelectField.jsx';
@@ -124,13 +124,17 @@ const PICKER_GROUPS = [
   {
     label: 'Team members',
     options: [
-      { value: '1', label: 'Test Manager (you) · Engineering Manager' },
-      { value: '2', label: 'Test Person 1 · Frontend Developer' },
+      { value: '1', label: 'Test Manager (you)', description: 'Engineering Manager' },
+      { value: '2', label: 'Test Person 1', description: 'Frontend Developer' },
     ],
   },
   {
     label: 'All employees',
-    options: Array.from({ length: 8 }, (_, i) => ({ value: String(10 + i), label: `Test Person ${i + 2} · Designer` })),
+    options: Array.from({ length: 8 }, (_, i) => ({
+      value: String(10 + i),
+      label: `Test Person ${i + 2}`,
+      description: 'Designer',
+    })),
   },
 ];
 const EXAMPLE_FILES = [
@@ -161,6 +165,7 @@ export function StyleGuidePage() {
   const [policy, setPolicy] = useState('INHERIT');
   const [checked, setChecked] = useState(true);
   const [picked, setPicked] = useState('');
+  const [pickedMany, setPickedMany] = useState(['2']);
   const [layout, setLayout] = useState('cards');
   const [reauthOpen, setReauthOpen] = useState(false);
   const [nameOrder, setNameOrder] = useState('asc');
@@ -307,17 +312,29 @@ export function StyleGuidePage() {
 
         <Panel
           title="Person picker and files"
-          description="PersonPicker (grouped, searchable) and AttachmentsEditor / FileList (Stage 6)"
+          description="SearchSelect (the search is inside the list; one or several) and AttachmentsEditor / FileList"
           icon={Paperclip}
         >
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <PersonPicker
-              label="Assignee"
-              value={picked}
-              onChange={setPicked}
-              groups={PICKER_GROUPS}
-              hint="Choosing someone from “All employees” adds them to this project as a member."
-            />
+            <div className="flex flex-col gap-4">
+              <SearchSelect
+                label="Assignee"
+                value={picked}
+                onChange={setPicked}
+                groups={PICKER_GROUPS}
+                placeholder="Choose a person…"
+                hint="Open it and type: the list narrows and keeps its groups. Arrows, Enter and Escape work."
+              />
+              <SearchSelect
+                label="Several people"
+                multiple
+                value={pickedMany}
+                onChange={setPickedMany}
+                groups={PICKER_GROUPS}
+                placeholder="Choose people…"
+                hint="Several values: the list stays open; the chosen ones are pills you can remove."
+              />
+            </div>
             <AttachmentsEditor
               files={EXAMPLE_FILES}
               canAdd

@@ -155,3 +155,134 @@ ClamAV can be added later (about 1 GB of memory). Recorded as risk R-28.
 missing, installs the API and worker service files from `deploy/systemd/` (write access to the uploads folder) before
 the restart. By hand, once, with a check first: the Nginx upload limit for the two upload addresses
 ([runbook](../deployment/runbook.md#attachments-uploads)).
+
+## Task changes — searchable people fields, several assignees, approval (D-113 to D-131)
+
+Approved by the product owner on 2026-10-22 ("all recommended, including D-120 A", plus the approver reminder D-131).
+Built in three separate changes, each tested and committed on its own: **Change 1** (D-113, D-114), **Change 2**
+(D-115 to D-118), **Change 3** (D-119 to D-131). The requirements document and the user-guide texts are not changed;
+the guide-picture script is kept working, the guide pictures are not retaken. The schema blueprint gets the new
+columns when Changes 2 and 3 add them.
+
+### Earlier decisions this changes
+
+| Earlier | Changed by |
+|---|---|
+| D-8 / D-36 task workflow | Change 3 adds the statuses **Waiting for approval** (`PENDING_APPROVAL`) and **Rejected** (`REJECTED`) with their own moves |
+| D-32 closed tasks are read-only | **Rejected** also counts as closed, until it is sent again (D-124) |
+| D-30 who sees a task | The chosen approver also sees a task waiting for them (D-128) |
+| D-31 and spec 3.3 who assigns | Change 2: several assignees, each checked by the same rules; Change 3: an Employee's task waits for approval |
+| D-29 one task number per task | Unchanged: every copy gets its own TSK number |
+| D-35, D-58, D-65 notifications | Approval requested, approved, rejected, and the approver reminder (D-126, D-131) |
+| D-59 due-date reminders | None while a task waits for approval |
+| D-39 board columns | Waiting and rejected tasks are not on the board |
+| D-52 tasks in the daily update | Waiting and rejected tasks are not listed |
+| D-78 / D-79 reports and CSV | Waiting and rejected tasks don't count; an "Assigned by" column is added (D-125) |
+| D-93 what a Lead may do | A Lead's tasks in their own project need no approval (D-119) |
+| Stage 6 `PersonPicker` | Replaced by `SearchSelect` (D-113) |
+
+### Change 1 — searchable people fields
+
+<a id="d-113"></a>
+**D-113 · `SearchSelect`** (`client/src/components/ui/SearchSelect.jsx`) — a shared dropdown with the **search inside
+the list**, following the WAI-ARIA "select-only combobox" pattern. The field is a button with `role="combobox"`;
+clicking it, or Enter, Space, Arrow down (or typing a letter, which starts the search with it) opens a panel with a
+search box at the top and the options below in their groups ("Team members" / "All employees"). Typing filters at once
+(every word must appear in the name or the description; accents are ignored) and empty groups disappear. Arrow up/down
+and Home/End move while the typing stays in the search box (`aria-activedescendant`); Enter chooses, Escape closes and
+gives the focus back to the field (without closing a surrounding dialog), Tab leaves. Screen readers hear the field
+name, the group, "N of M results" and the chosen option. On phones the panel sits across the bottom of the screen with
+44px rows; **inside a dialog** it opens in place and the dialog grows (dialogs scroll their own content, so a floating
+list would be cut off). Only colour tokens, both themes. `multiple`: an array value, the list stays open, the chosen
+ones are listed as pills with a remove button (used by sub-project Leads, and by Change 2).
+
+<a id="d-114"></a>
+**D-114 · Where it is used** — every place a person is **picked**: New task (Assignee; later "Assigned by"), Reassign,
+Add member, sub-project Leads. The people **filters** above lists and reports stay ordinary selects (they filter, and
+they are short). No new tables or columns.
+
+### Change 2 — several assignees, one task each
+
+New column (approved): `tasks.group_task_id` — optional, indexed, a foreign key to the first task of the group (the same
+value on every copy, the first included). Works on MariaDB 10.4 and MySQL 8.
+
+<a id="d-115"></a>
+**D-115 · Who may pick several people** — anyone allowed to pick one: a Manager (their own team), a Lead (anyone, in
+their project), an Admin (anyone). Every person is checked on its own; if one is not allowed, **nothing** is created and
+the form names who. Employees still pick only themselves. At most **25 people** per task.
+
+<a id="d-116"></a>
+**D-116 · Every copy is independent after creating** — its own number, status, history, comments and files. Editing,
+reassigning or cancelling one does not change the others.
+
+<a id="d-117"></a>
+**D-117 · "Also assigned to…"** — the task page lists the other copies with each person's name and status, but **only
+the copies the viewer may see** (D-30), plus "and N more" for the rest. The creator and their managers see every copy.
+
+<a id="d-118"></a>
+**D-118 · Files, notifications, members** — files chosen in the form are attached to **each** copy (stored once per
+task, so removing one from a copy leaves the others). Every person gets their own "new task" notification. In a project
+the creator leads, people outside it become members one by one. In lists and reports each copy counts for its own
+person; the creator can filter "copies of this task".
+
+### Change 3 — approval for tasks created by Employees
+
+New columns (approved): `tasks.approver_employee_id` (the person chosen in "Assigned by", optional, foreign key to
+`employees`), `tasks.approved_at`, `tasks.approved_by_user_id` (who actually approved: the approver or an Admin). New
+status values `PENDING_APPROVAL` and `REJECTED` in the existing status column; the rejection reason goes into the status
+history. Data only: the notification rules and one company setting (D-129).
+
+<a id="d-119"></a>
+**D-119 · Which tasks need approval** — tasks an **Employee** creates, except in a project they lead (they act as the
+Lead there). Managers and Admins never need approval. Existing tasks are unchanged.
+
+<a id="d-120"></a>
+**D-120 · Who appears in "Assigned by" (option A)** — the employee's own managers (direct and higher up) plus the Leads
+of the project chosen in the form. Admins appear only if the employee has neither.
+
+<a id="d-121"></a>
+**D-121 · Who may approve or reject** — the chosen approver, or any Admin (standing in). Nobody else.
+
+<a id="d-122"></a>
+**D-122 · Before approval** — the employee cannot start the work (no status buttons, not in the daily-update task list)
+but can edit the task (title, details, dates, the approver) and withdraw it (Cancelled). Their list shows "Waiting for
+approval".
+
+<a id="d-123"></a>
+**D-123 · Approving** — the task moves to **To do**; the task page, lists, reports and CSV show "Assigned by: <approver>".
+The employee is notified in the app and by email.
+
+<a id="d-124"></a>
+**D-124 · Rejecting** — the task moves to **Rejected** with a required reason and is read-only; the employee is notified
+with the reason. They can **edit and send it again** (same or another approver) and it waits again; the history keeps
+every round.
+
+<a id="d-125"></a>
+**D-125 · Reports** — waiting and rejected tasks don't count; an approved task counts as assigned from the moment it is
+approved. Task reports and their CSV get an "Assigned by" column: the approver for approved tasks, the creator for all
+others.
+
+<a id="d-126"></a>
+**D-126 · Notifications** — "Task waiting for your approval" to the approver; "Task approved" and "Task rejected" to the
+employee; each in the app and by email (on by default), switchable by Admins like the other rules.
+
+<a id="d-127"></a>
+**D-127 · Where approvers find waiting tasks** — a home-page panel "Waiting for your approval" with a count, a **Waiting
+for approval** filter in the task list, and Approve / Reject buttons on the task page.
+
+<a id="d-128"></a>
+**D-128 · Visibility** — the approver sees a task waiting for them even when the employee is not in their team. After
+the decision normal visibility applies, plus the approver of an approved task.
+
+<a id="d-129"></a>
+**D-129 · Company setting** — "Tasks created by Employees need approval", on by default, so an Admin can switch the
+feature off without a new version.
+
+<a id="d-130"></a>
+**D-130 · Several assignees and approval** — they don't overlap: Employees cannot pick several people (D-115), so a task
+waiting for approval always has one person.
+
+<a id="d-131"></a>
+**D-131 · Approver reminder** — if a task is still waiting after **2 working days** (the company's working days and
+holidays), the approver is reminded **once**, in the app and by email; a rule Admins can switch on or off like the
+others.

@@ -14,6 +14,16 @@ const PNG = Buffer.from(
 
 /** Picks the option whose text contains `text` (the list loads a moment after the page). */
 async function choose(select, text) {
+  if ((await select.evaluate((el) => el.tagName)) !== 'SELECT') {
+    // A SearchSelect (D-113): open it, type into the search box inside the list, click the option.
+    if ((await select.getAttribute('aria-expanded')) !== 'true') await select.click();
+    const list = select.page().locator(`[id="${await select.getAttribute('aria-controls')}"]`);
+    await select.page().locator('input[type=search]:focus').fill(text);
+    const several = (await list.getAttribute('aria-multiselectable')) === 'true';
+    await list.getByRole('option').filter({ hasText: text }).first().click();
+    if (several) await select.page().keyboard.press('Escape'); // a single choice closes the list itself
+    return;
+  }
   const option = select.locator('option', { hasText: text }).first();
   await option.waitFor({ state: 'attached' });
   await select.selectOption(await option.getAttribute('value'));
@@ -51,6 +61,24 @@ test('a project Lead gives a task with a file to a Manager outside the project',
     await page.emulateMedia({ colorScheme: theme });
     await expectAccessible(page, `new task with a Lead's choice (${theme})`);
   }
+  // The search inside the list (D-113), by keyboard only, scanned while the list is open.
+  const assignee = page.getByRole('combobox', { name: /^Assignee/ });
+  await assignee.focus();
+  await page.keyboard.press('ArrowDown');
+  const search = page.getByRole('searchbox', { name: 'Search Assignee' });
+  await expect(search).toBeFocused();
+  await expect(assignee).toHaveAttribute('aria-expanded', 'true');
+  await search.fill(people.peerManager.name);
+  const listbox = page.getByRole('listbox', { name: 'Assignee' });
+  await expect(listbox.getByRole('option').filter({ hasText: people.peerManager.name })).toBeVisible();
+  for (const theme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme: theme });
+    await expectAccessible(page, `assignee list open (${theme})`);
+  }
+  await page.keyboard.press('Escape');
+  await expect(listbox).toBeHidden();
+  await expect(assignee).toBeFocused();
+  await expect(assignee).toContainText(people.peerManager.name);
 
   await page.getByRole('button', { name: 'Create task' }).click();
   await expect(page.getByText(/was added to the project/)).toBeVisible();
@@ -79,8 +107,10 @@ test('a sub-project led by someone from another team, and a file on the daily up
   await welcome(page);
   await page.goto(`/projects/${project.id}/sub-projects/new`);
   await page.getByLabel('Name', { exact: true }).fill('Pricing page');
-  await choose(page.getByRole('combobox', { name: 'Add a Lead' }), people.peerReport.name);
-  await expect(page.getByText(people.peerReport.name, { exact: true })).toBeVisible();
+  await choose(page.getByRole('combobox', { name: /^Leads/ }), people.peerReport.name);
+  await expect(
+    page.getByRole('list', { name: 'Leads: chosen' }).getByText(people.peerReport.name, { exact: true }),
+  ).toBeVisible();
   for (const theme of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme: theme });
     await expectAccessible(page, `new sub-project (${theme})`);

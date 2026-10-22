@@ -33,6 +33,16 @@ const only = process.argv[2];
 
 /** Picks the option of a <select> whose text contains `text` (waits up to 5 s: some lists load a moment later). */
 async function choose(select, text) {
+  if ((await select.evaluate((el) => el.tagName)) !== 'SELECT') {
+    // A SearchSelect (D-113): open it, type into the search box inside the list, click the option.
+    if ((await select.getAttribute('aria-expanded')) !== 'true') await select.click();
+    const list = select.page().locator(`[id="${await select.getAttribute('aria-controls')}"]`);
+    await select.page().locator('input[type=search]:focus').fill(text);
+    const several = (await list.getAttribute('aria-multiselectable')) === 'true';
+    await list.getByRole('option').filter({ hasText: text }).first().click();
+    if (several) await select.page().keyboard.press('Escape'); // a single choice closes the list itself
+    return;
+  }
   let label;
   for (let i = 0; i < 50 && !label; i += 1) {
     label = await select.evaluate((el, wanted) => [...el.options].find((o) => o.text.includes(wanted))?.text, text);
@@ -329,9 +339,9 @@ async function employeeGuide(browser, { people, missingDay }, { tasks, projects 
   await admin.context().close();
   await page.goto(`${BASE}/tasks/new?projectId=${projects.mobile.id}`);
   await page.getByLabel('Title', { exact: true }).fill('Test the onboarding screens on a tablet');
-  await choose(page.getByRole('combobox', { name: 'Assignee' }), 'Daniel Brooks');
+  await choose(page.getByRole('combobox', { name: /^Assignee/ }), 'Daniel Brooks');
   await mark(page, [
-    page.getByLabel('Assignee', { exact: true }),
+    page.getByRole('combobox', { name: /^Assignee/ }),
     page.getByText('This person will be added to the project'),
   ]);
   await shot(page, G, 'lead-new-task', { clip: panel(page, 'Task') });
@@ -441,11 +451,11 @@ async function managerGuide(browser, company, { tasks, projects }) {
   await shot(page, G, 'team-tasks');
   await open('/tasks/new');
   await page.getByLabel('Title', { exact: true }).fill('Test the pricing page on phones');
-  await choose(page.getByLabel('Assignee', { exact: true }), 'Daniel Brooks');
+  await choose(page.getByRole('combobox', { name: /^Assignee/ }), 'Daniel Brooks');
   await page.getByLabel('Priority', { exact: true }).selectOption('HIGH');
   await mark(page, [
     page.getByLabel('Title', { exact: true }),
-    page.getByLabel('Assignee', { exact: true }),
+    page.getByRole('combobox', { name: /^Assignee/ }),
     page.getByRole('button', { name: 'Create task' }),
   ]);
   await shot(page, G, 'task-new-assign', { fullPage: true });
@@ -533,20 +543,20 @@ async function managerGuide(browser, company, { tasks, projects }) {
   // ---------- Leading a project (Stage 6): give a task to anyone, and sub-projects ----------
   await open(`/tasks/new?projectId=${projects.web.id}`);
   await page.getByLabel('Title', { exact: true }).fill('Draw the pricing page icons');
-  await choose(page.getByRole('combobox', { name: 'Assignee' }), 'Mei Lin');
+  await choose(page.getByRole('combobox', { name: /^Assignee/ }), 'Mei Lin');
   await mark(page, [
-    page.getByLabel('Assignee', { exact: true }),
+    page.getByRole('combobox', { name: /^Assignee/ }),
     page.getByText('This person will be added to the project'),
   ]);
   await shot(page, G, 'lead-new-task', { clip: panel(page, 'Task') });
 
   await open(`/projects/${projects.web.id}/sub-projects/new`);
   await page.getByLabel('Name', { exact: true }).fill('Pricing page');
-  await choose(page.getByLabel('Add a Lead', { exact: true }), 'Daniel Brooks');
-  await choose(page.getByLabel('Add a Lead', { exact: true }), 'Mei Lin');
+  await choose(page.getByRole('combobox', { name: /^Leads/ }), 'Daniel Brooks');
+  await choose(page.getByRole('combobox', { name: /^Leads/ }), 'Mei Lin');
   await mark(page, [
     page.getByLabel('Name', { exact: true }),
-    page.getByLabel('Add a Lead', { exact: true }),
+    page.getByRole('combobox', { name: /^Leads/ }),
     page.getByRole('button', { name: 'Create sub-project' }),
   ]);
   await shot(page, G, 'sub-project-new', { fullPage: true });

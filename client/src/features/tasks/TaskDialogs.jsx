@@ -3,7 +3,7 @@ import { UserRoundCog } from 'lucide-react';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Dialog } from '../../components/ui/Dialog.jsx';
-import { PersonPicker } from '../../components/ui/PersonPicker.jsx';
+import { SearchSelect } from '../../components/ui/SearchSelect.jsx';
 import { TextAreaField } from '../../components/ui/TextAreaField.jsx';
 import { useApiData } from '../../hooks/useApiData.js';
 import { useAuth } from '../auth/authContext.js';
@@ -27,7 +27,8 @@ export function ReassignDialog({ task, onClose, onSaved }) {
     .filter((person) => person.id !== task.assignee.id)
     .map((person) => ({
       value: String(person.id),
-      label: `${person.displayName}${person.id === me.employee.id ? ' (you)' : ''} · ${person.jobTitle ?? person.employeeCode}`,
+      label: `${person.displayName}${person.id === me.employee.id ? ' (you)' : ''}`,
+      description: person.jobTitle ?? person.employeeCode,
       group: person.group,
       addsToProject: person.addsToProject,
     }));
@@ -81,7 +82,7 @@ export function ReassignDialog({ task, onClose, onSaved }) {
     >
       <div className="flex flex-col gap-4">
         {(formError || loadError) && <Alert tone="error">{formError ?? 'Could not load people.'}</Alert>}
-        <PersonPicker
+        <SearchSelect
           label="New assignee"
           value={employeeId}
           onChange={setEmployeeId}

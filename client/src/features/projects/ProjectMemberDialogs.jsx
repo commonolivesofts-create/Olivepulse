@@ -3,7 +3,7 @@ import { UserPlus } from 'lucide-react';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Dialog } from '../../components/ui/Dialog.jsx';
-import { PersonPicker } from '../../components/ui/PersonPicker.jsx';
+import { SearchSelect } from '../../components/ui/SearchSelect.jsx';
 import { SelectField } from '../../components/ui/SelectField.jsx';
 import { useApiData } from '../../hooks/useApiData.js';
 import { MEMBER_ROLES } from './projectLabels.js';
@@ -24,7 +24,8 @@ export function AddMemberDialog({ project, onClose, onSaved }) {
 
   const options = (people ?? []).map((person) => ({
     value: String(person.id),
-    label: `${person.displayName} · ${person.jobTitle ?? person.employeeCode}`,
+    label: person.displayName,
+    description: person.jobTitle ?? person.employeeCode,
   }));
 
   const save = async () => {
@@ -64,7 +65,7 @@ export function AddMemberDialog({ project, onClose, onSaved }) {
     >
       <div className="flex flex-col gap-4">
         {(formError || loadError) && <Alert tone="error">{formError ?? 'Could not load people.'}</Alert>}
-        <PersonPicker
+        <SearchSelect
           label="Person"
           value={employeeId}
           onChange={setEmployeeId}

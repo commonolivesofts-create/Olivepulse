@@ -1,13 +1,12 @@
 import { useCallback, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { FolderPlus, UserMinus } from 'lucide-react';
+import { FolderPlus } from 'lucide-react';
 import { Alert } from '../../components/ui/Alert.jsx';
-import { Avatar } from '../../components/ui/Avatar.jsx';
 import { BackLink } from '../../components/ui/BackLink.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
 import { Panel } from '../../components/ui/Panel.jsx';
-import { PersonPicker } from '../../components/ui/PersonPicker.jsx';
+import { SearchSelect } from '../../components/ui/SearchSelect.jsx';
 import { SelectField } from '../../components/ui/SelectField.jsx';
 import { Spinner } from '../../components/ui/Spinner.jsx';
 import { TextAreaField } from '../../components/ui/TextAreaField.jsx';
@@ -72,13 +71,11 @@ function SubProjectForm({ parent }) {
   const [saving, setSaving] = useState(false);
   const set = (field) => (event) => setValues((prev) => ({ ...prev, [field]: event.target.value }));
 
-  const byId = new Map((people ?? []).map((person) => [String(person.id), person]));
-  const options = (people ?? [])
-    .filter((person) => !leads.includes(String(person.id)))
-    .map((person) => ({
-      value: String(person.id),
-      label: `${person.displayName}${person.id === me.employee.id ? ' (you)' : ''} · ${person.jobTitle ?? person.employeeCode}`,
-    }));
+  const options = (people ?? []).map((person) => ({
+    value: String(person.id),
+    label: `${person.displayName}${person.id === me.employee.id ? ' (you)' : ''}`,
+    description: person.jobTitle ?? person.employeeCode,
+  }));
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -144,36 +141,14 @@ function SubProjectForm({ parent }) {
       >
         <div className="flex flex-col gap-3">
           {peopleError && <Alert tone="error">Could not load people.</Alert>}
-          {leads.length > 0 && (
-            <ul className="flex flex-col divide-y divide-line rounded-xl border border-line">
-              {leads.map((leadId) => {
-                const person = byId.get(leadId);
-                return (
-                  <li key={leadId} className="flex items-center gap-3 px-3 py-2">
-                    <Avatar name={person?.displayName ?? '?'} />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate font-medium text-ink">{person?.displayName}</p>
-                      <p className="truncate text-small text-ink-muted">{person?.jobTitle ?? person?.employeeCode}</p>
-                    </div>
-                    <Button
-                      variant="ghost"
-                      iconOnly
-                      icon={UserMinus}
-                      label={`Remove ${person?.displayName ?? 'person'}`}
-                      onClick={() => setLeads((prev) => prev.filter((value) => value !== leadId))}
-                    />
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-          <PersonPicker
-            label="Add a Lead"
-            value=""
-            onChange={(value) => value && setLeads((prev) => [...prev, value].slice(0, MAX_LEADS))}
+          <SearchSelect
+            label="Leads"
+            multiple
+            value={leads}
+            onChange={(next) => setLeads(next.slice(0, MAX_LEADS))}
             groups={[{ options }]}
-            placeholder={people ? 'Choose a person to add…' : 'Loading…'}
-            disabled={!people || leads.length >= MAX_LEADS}
+            placeholder={people ? 'Choose people…' : 'Loading…'}
+            disabled={!people}
             error={fieldErrors.leadEmployeeIds}
             hint={`Anyone in the company, up to ${MAX_LEADS} people. Each one gets a notification.`}
           />

@@ -8,7 +8,7 @@ import { BackLink } from '../../components/ui/BackLink.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
 import { Panel } from '../../components/ui/Panel.jsx';
-import { PersonPicker } from '../../components/ui/PersonPicker.jsx';
+import { SearchSelect } from '../../components/ui/SearchSelect.jsx';
 import { SelectField } from '../../components/ui/SelectField.jsx';
 import { Spinner } from '../../components/ui/Spinner.jsx';
 import { TextAreaField } from '../../components/ui/TextAreaField.jsx';
@@ -161,7 +161,8 @@ function TaskForm({ mode, initial, task }) {
   }
   const assigneeOptions = (assignees ?? []).map((p) => ({
     value: String(p.id),
-    label: `${p.displayName}${p.id === me.employee.id ? ' (you)' : ''} · ${p.jobTitle ?? p.employeeCode}`,
+    label: `${p.displayName}${p.id === me.employee.id ? ' (you)' : ''}`,
+    description: p.jobTitle ?? p.employeeCode,
     group: p.group,
   }));
   const grouped = assigneeOptions.some((o) => o.group === 'OTHER');
@@ -285,7 +286,7 @@ function TaskForm({ mode, initial, task }) {
             hint="Optional. Only open projects you can see are listed."
           />
           {canChooseAssignee ? (
-            <PersonPicker
+            <SearchSelect
               label="Assignee"
               value={assigneeMissing ? '' : values.assigneeEmployeeId}
               onChange={(value) => setValues((prev) => ({ ...prev, assigneeEmployeeId: value }))}

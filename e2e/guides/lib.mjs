@@ -10,7 +10,10 @@ import { API_PORT, PASSWORD, SERVER_DIR, TEST_ENV, WEB_PORT } from '../support/e
 
 export const BASE = `http://localhost:${WEB_PORT}`;
 const CLIENT_DIR = fileURLToPath(new URL('../../client/', import.meta.url));
-export const IMAGES = fileURLToPath(new URL('../../docs/user-guide/images/', import.meta.url));
+/** Where the guide pictures go; GUIDE_IMAGES_DIR=<folder> saves them elsewhere (to try the script without retaking them). */
+export const IMAGES = process.env.GUIDE_IMAGES_DIR
+  ? `${process.env.GUIDE_IMAGES_DIR.replace(/[\\/]+$/, '')}/`
+  : fileURLToPath(new URL('../../docs/user-guide/images/', import.meta.url));
 export const VIEW = { desktop: { width: 1280, height: 800 }, phone: { width: 390, height: 844 } };
 
 /** Builds the web app and starts both servers; returns a function that stops them. */

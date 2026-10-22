@@ -2,8 +2,7 @@ import { useId } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { TextField, inputClassName } from './TextField.jsx';
 
-/** The chevron on the right of a select (also used by PersonPicker). */
-export function SelectChevron() {
+function SelectChevron() {
   return (
     <ChevronDown
       className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-ink-muted transition-colors peer-hover:text-ink peer-focus-visible:text-primary peer-disabled:text-ink-muted/60"
