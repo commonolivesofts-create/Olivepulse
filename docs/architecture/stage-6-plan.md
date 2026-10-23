@@ -310,3 +310,18 @@ others.
 - **"Assigned by"** in lists, reports and CSV: the approver once approved, otherwise the creator.
 - **Reminder (D-131).** In the reminder job: tasks waiting 2 working days after they were last sent (the company
   calendar; Monday to Friday until one is set up), once per sending and approver.
+
+<a id="d-132"></a>
+**D-132 · "Assigned by: Self" (changes D-119 and D-129; product owner, 2026-10-23)** — an Employee's own task needs
+approval only when they say someone gave it to them:
+- "Assigned by" has a first option **"Self (no approval needed)"**, chosen by default. With Self the task is an
+  ordinary To do task, exactly as before approval existed (assignment history, no notification to anyone). Only
+  choosing a manager, a project Lead or (when there is nobody else) an Admin starts the approval (D-120 … D-124).
+- **No way back to Self:** once a task was sent for approval (waiting, rejected, or withdrawn before approval),
+  changing "Assigned by" or sending it again needs an approver; otherwise the Employee withdraws it. The server refuses
+  an empty approver there.
+- **The setting (D-129)** now means: on — Employees see "Assigned by" with Self chosen; off — the field is hidden and
+  every Employee task is Self. Tasks already waiting still need a decision.
+- **"Assigned by" for a Self task** is the employee's own name, in the task page, lists, reports and CSVs.
+- `GET /tasks/approver-options` answers `{ available, options }` (was `required`); `approverEmployeeId` on
+  `POST /tasks` is optional (none = Self).

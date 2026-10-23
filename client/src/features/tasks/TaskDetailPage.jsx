@@ -259,7 +259,10 @@ function TaskDetail({ id }) {
                       ),
                     },
                   ]
-                : []),
+                : task.creator && task.creator.employeeId === task.assignee?.id
+                  ? // D-132: "Self" — their own task, no approval.
+                    [{ label: 'Assigned by', value: <Person name={task.creator.displayName} /> }]
+                  : []),
               { label: 'Priority', value: <PriorityBadge value={task.priority} /> },
               {
                 label: 'Project',

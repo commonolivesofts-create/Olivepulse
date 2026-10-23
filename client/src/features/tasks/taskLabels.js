@@ -26,10 +26,16 @@ export function approverGroups(options = []) {
     .filter((group) => group.options.length > 0);
 }
 
-/** "Assigned by Bilal" once approved, "Approver: Bilal" before (D-123); null for tasks that needed no approval. */
+/**
+ * "Assigned by Bilal" once approved, "Approver: Bilal" before (D-123); for a task someone gave themselves ("Self",
+ * D-132) their own name; null for tasks someone else gave them (the list shows that person as creator anyway).
+ */
 export function approvalLine(task) {
-  if (!task.approver) return null;
-  return task.approvedAt ? `Assigned by ${task.approver.displayName}` : `Approver: ${task.approver.displayName}`;
+  if (task.approver) {
+    return task.approvedAt ? `Assigned by ${task.approver.displayName}` : `Approver: ${task.approver.displayName}`;
+  }
+  const self = task.creator && task.assignee && task.creator.employeeId === task.assignee.id;
+  return self ? `Assigned by ${task.creator.displayName}` : null;
 }
 
 export const taskStatus = (value) =>

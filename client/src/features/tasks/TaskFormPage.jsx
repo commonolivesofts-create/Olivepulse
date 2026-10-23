@@ -30,6 +30,8 @@ import {
 
 const MAX_MINUTES = 100000;
 const MAX_FILES = 10;
+/** "Assigned by: Self (no approval needed)" (D-132). */
+const SELF = 'self';
 /** One task per person, at most this many (D-115). */
 const MAX_ASSIGNEES = 25;
 const loadProjects = (signal) => fetchTaskProjectOptions(signal);
@@ -52,7 +54,8 @@ export function NewTaskPage() {
           projectId,
           // Empty: choosing someone else must never also create a copy for yourself (D-115).
           assigneeIds: [],
-          approverId: '',
+          // D-132: "Self" — an ordinary To do task; choosing someone else asks for their approval.
+          approverId: SELF,
           priority: 'MEDIUM',
           startOn: '',
           dueDate: '',
@@ -155,20 +158,35 @@ function TaskForm({ mode, initial, task }) {
     [canAssign, values.projectId],
   );
   const { data: assignees, loading: assigneesLoading } = useApiData(loadAssignees);
-  // "Assigned by" (D-119, D-120): an Employee's new task waits for this person's approval — also chosen again while
-  // it still waits. Not needed in a project they lead, for Managers and Admins, or when the setting is off.
+  // "Assigned by" (D-119, D-120, D-132): an Employee may ask a manager or Lead to approve the new task; "Self", the
+  // default, is an ordinary To do task. Once sent for approval, "Self" is no longer offered (only another approver).
   const choosesApprover = mode === 'create' || Boolean(task?.can.changeApprover);
   const loadApprovers = useCallback(
     (signal) =>
       choosesApprover
         ? fetchApproverOptions(values.projectId || undefined, signal)
-        : Promise.resolve({ data: { required: false, options: [] } }),
+        : Promise.resolve({ data: { available: false, options: [] } }),
     [choosesApprover, values.projectId],
   );
   const { data: approvals } = useApiData(loadApprovers);
-  const needsApprover = Boolean(approvals?.required);
-  const approverChoices = approverGroups(approvals?.options);
-  const approverValue = approvals?.options.some((p) => String(p.id) === values.approverId) ? values.approverId : '';
+  const showApprover = Boolean(approvals?.available);
+  const offersSelf = mode === 'create';
+  const approverChoices = [
+    ...(offersSelf
+      ? [
+          {
+            options: [
+              { value: SELF, label: 'Self (no approval needed)', description: 'Starts at once as a To do task' },
+            ],
+          },
+        ]
+      : []),
+    ...approverGroups(approvals?.options),
+  ];
+  const approverValue = approverChoices.some((group) => group.options.some((o) => o.value === values.approverId))
+    ? values.approverId
+    : '';
+  const asksApproval = showApprover && approverValue !== '' && approverValue !== SELF;
   // Employees choose only themselves (matrix 3.3) — unless they lead the chosen project (D-93).
   const canChooseAssignee = canAssign && (me.role.dataScope !== 'SELF' || (assignees?.length ?? 0) > 1);
 
@@ -242,7 +260,11 @@ function TaskForm({ mode, initial, task }) {
     const errors = validate(values);
     if (canChooseAssignee && chosenIds.length === 0) errors.assigneeEmployeeIds = 'Choose who will do this task.';
     if (chosenIds.length > MAX_ASSIGNEES) errors.assigneeEmployeeIds = `Choose at most ${MAX_ASSIGNEES} people.`;
-    if (needsApprover && !approverValue) errors.approverEmployeeId = 'Choose who assigns this task to you.';
+    if (showApprover && !approverValue) {
+      errors.approverEmployeeId = offersSelf
+        ? 'Choose Self or who assigns this task to you.'
+        : 'Choose who approves it.';
+    }
     setFieldErrors(errors);
     if (Object.keys(errors).length > 0) return;
 
@@ -253,7 +275,7 @@ function TaskForm({ mode, initial, task }) {
         const { data, message } = await createTask({
           ...body,
           assigneeEmployeeIds: canChooseAssignee ? chosenIds.map(Number) : undefined,
-          approverEmployeeId: needsApprover ? Number(approverValue) : undefined,
+          approverEmployeeId: asksApproval ? Number(approverValue) : undefined,
         });
         const failed = await uploadPending(data.id, data.copies.length > 1);
         const created =
@@ -271,7 +293,7 @@ function TaskForm({ mode, initial, task }) {
         const changes = Object.fromEntries(
           Object.entries(body).filter(([field, value]) => String(value ?? '') !== String(before[field] ?? '')),
         );
-        if (needsApprover && approverValue !== initial.approverId) changes.approverEmployeeId = Number(approverValue);
+        if (asksApproval && approverValue !== initial.approverId) changes.approverEmployeeId = Number(approverValue);
         if (Object.keys(changes).length > 0) await updateTask(task.id, { ...changes, rowVersion: task.rowVersion });
         navigate(`/tasks/${task.id}`, { state: { flash: { tone: 'success', message: 'Task saved.' } } });
       }
@@ -342,7 +364,7 @@ function TaskForm({ mode, initial, task }) {
               }
             />
           )}
-          {needsApprover && (
+          {showApprover && (
             <SearchSelect
               label="Assigned by"
               value={approverValue}
@@ -353,7 +375,11 @@ function TaskForm({ mode, initial, task }) {
               groups={approverChoices}
               placeholder="Choose who approves it…"
               error={fieldErrors.approverEmployeeId}
-              hint="Your task waits until this person approves it. They are told at once."
+              hint={
+                asksApproval
+                  ? 'Your task waits until this person approves it. They are told at once.'
+                  : 'Self: the task starts at once. Did a manager or Lead give it to you? Choose them: it waits for their approval.'
+              }
               className="sm:col-span-2"
             />
           )}

@@ -87,14 +87,25 @@ describe('creating: who needs approval and who approves (D-119, D-120)', () => {
     ]);
   });
 
-  it('the approver must be one of the options; without one nothing is created', async () => {
+  it('"Self" (no approver) is an ordinary To do task: no approval, no notification (D-132)', async () => {
     const employee = await signIn(app, { user: c.report.user });
-    const missing = await create(employee, {});
-    expect(missing.status).toBe(400);
-    expect(missing.body.error.details[0]).toEqual({
-      field: 'approverEmployeeId',
-      message: 'Choose who assigns this task to you.',
+    const res = await create(employee, {});
+    expect(res.status).toBe(201);
+    expect(res.body.message).toBe('Task created.');
+    expect(res.body.data).toMatchObject({
+      status: 'TODO',
+      approver: null,
+      assignedBy: { employeeId: eid(c.report) }, // their own name
+      can: { transitions: expect.arrayContaining([{ to: 'IN_PROGRESS', reasonRequired: false }]) },
     });
+    expect(await TaskAssignmentHistory.count({ where: { taskId: res.body.data.id } })).toBe(1);
+    expect(await NotificationOutbox.count({ where: { eventType: 'TASK_APPROVAL_REQUESTED' } })).toBe(0);
+    await dispatchOutbox();
+    expect(await Notification.count()).toBe(0); // nobody is told about a task you gave yourself
+  });
+
+  it('a chosen approver must be one of the options; otherwise nothing is created', async () => {
+    const employee = await signIn(app, { user: c.report.user });
     for (const wrong of [c.report, c.peerManager, c.peerReport, c.subManager]) {
       const res = await create(employee, { approverEmployeeId: eid(wrong) });
       expect(res.status, wrong.employee.displayName).toBe(400);
@@ -107,7 +118,7 @@ describe('creating: who needs approval and who approves (D-119, D-120)', () => {
     const employee = await signIn(app, { user: c.report.user });
     // report → manager → admin: both managers.
     expect(await options(employee)).toMatchObject({
-      required: true,
+      available: true,
       options: [
         { id: eid(c.manager), group: 'MANAGER' },
         { id: eid(c.admin), group: 'MANAGER' },
@@ -131,18 +142,19 @@ describe('creating: who needs approval and who approves (D-119, D-120)', () => {
 
   it('no approval for Managers, Admins, an Employee in a project they lead, or when the setting is off', async () => {
     const manager = await signIn(app, { user: c.manager.user });
-    expect(await options(manager)).toEqual({ required: false, options: [] });
+    expect(await options(manager)).toEqual({ available: false, options: [] });
     expect((await create(manager, { assigneeEmployeeId: eid(c.report) })).body.data.status).toBe('TODO');
     expect((await create(admin, {})).body.data.status).toBe('TODO');
 
     const website = await project(c.peerManager, [], [c.report]);
     const lead = await signIn(app, { user: c.report.user });
-    expect((await options(lead, `?projectId=${website.id}`)).required).toBe(false);
+    expect((await options(lead, `?projectId=${website.id}`)).available).toBe(false);
     expect((await create(lead, { projectId: website.id })).body.data.status).toBe('TODO');
 
     expect((await setApproval(false)).status).toBe(200);
-    expect((await options(lead)).required).toBe(false);
-    const plain = await create(lead, {});
+    expect((await options(lead)).available).toBe(false);
+    // Setting off: "Assigned by" is hidden and every Employee task is Self, even if an approver is sent (D-132).
+    const plain = await create(lead, { approverEmployeeId: eid(c.peerManager) });
     expect(plain.body.data).toMatchObject({ status: 'TODO', approver: null });
     expect(await TaskAssignmentHistory.count({ where: { taskId: plain.body.data.id } })).toBe(1);
   });
@@ -165,6 +177,27 @@ describe('creating: who needs approval and who approves (D-119, D-120)', () => {
 });
 
 describe('while it waits (D-122, D-128)', () => {
+  it('once sent for approval, "Self" is gone: changing or sending again needs an approver (D-132)', async () => {
+    const { employee, task } = await waitingTask();
+    const toSelf = await send(employee, 'patch', api(`/tasks/${task.id}`)).send({
+      approverEmployeeId: null,
+      rowVersion: task.rowVersion,
+    });
+    expect(toSelf.status).toBe(400);
+    expect((await detail(employee, task.id)).status).toBe('PENDING_APPROVAL');
+
+    const manager = await signIn(app, { user: c.manager.user });
+    const rejected = (await reject(manager, task, 'No.')).body.data;
+    for (const body of [{}, { approverEmployeeId: null }, { approverEmployeeId: eid(c.report) }]) {
+      const res = await send(employee, 'post', api(`/tasks/${task.id}/resubmit`)).send({
+        ...body,
+        rowVersion: rejected.rowVersion,
+      });
+      expect(res.status, JSON.stringify(body)).toBe(400);
+    }
+    expect((await detail(employee, task.id)).status).toBe('REJECTED');
+  });
+
   it('the employee cannot start it, but can edit it, change the approver or withdraw it without a reason', async () => {
     const { employee, task } = await waitingTask();
     expect(task.can.transitions).toEqual([{ to: 'CANCELLED', reasonRequired: false }]);

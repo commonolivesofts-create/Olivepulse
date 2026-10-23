@@ -31,9 +31,6 @@ test('an Employee sends a task for approval; the manager rejects it; it is sent 
   await welcome(page);
   await page.goto('/tasks/new');
   await page.getByLabel('Title', { exact: true }).fill(title);
-  // Nobody chosen: the form says so.
-  await page.getByRole('button', { name: 'Create task' }).click();
-  await expect(page.getByText('Choose who assigns this task to you.')).toBeVisible();
   await chooseApprover(page, page, people.manager.name);
   await scan(page, 'new task with Assigned by');
   await page.getByRole('button', { name: 'Create task' }).click();
@@ -41,6 +38,14 @@ test('an Employee sends a task for approval; the manager rejects it; it is sent 
   await expect(page.getByRole('button', { name: 'Withdraw' })).toBeVisible();
   await scan(page, 'task waiting for approval');
   const taskUrl = page.url();
+
+  // Once sent, "Self" is no longer offered: only another approver (D-132).
+  await page.getByRole('link', { name: 'Edit' }).click();
+  await page.getByRole('combobox', { name: /^Assigned by/ }).click();
+  await expect(page.getByRole('option').filter({ hasText: people.manager.name })).toBeVisible();
+  await expect(page.getByRole('option', { name: /Self/ })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await page.goto(taskUrl);
 
   // The manager: on the home page and in the list, then rejects it with a reason.
   await signIn(page, people.manager.email);
@@ -77,6 +82,21 @@ test('an Employee sends a task for approval; the manager rejects it; it is sent 
   await again.getByRole('button', { name: 'Send again' }).click();
   await expect(page.getByText(`Task sent to ${people.admin.name} for approval.`)).toBeVisible();
   await expect(page.getByText(`Waiting for approval from ${people.admin.name}`)).toBeVisible();
+});
+
+test('"Self" is chosen at first: the task starts at once, with no approval (D-132)', async ({ page }) => {
+  const { people } = company();
+  const title = `My own small task ${Date.now()}`;
+  await signIn(page, people.report.email);
+  await welcome(page);
+  await page.goto('/tasks/new');
+  await page.getByLabel('Title', { exact: true }).fill(title);
+  await expect(page.getByRole('combobox', { name: /^Assigned by/ })).toContainText('Self (no approval needed)');
+  await scan(page, 'new task with Self');
+  await page.getByRole('button', { name: 'Create task' }).click();
+  await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start', exact: true })).toBeVisible();
+  await expect(page.getByText(/Waiting for approval/)).toHaveCount(0);
 });
 
 test('an Admin switches approval off and on in Settings (D-129)', async ({ page }) => {

@@ -1137,7 +1137,7 @@ paths:
                 description: { type: string, nullable: true }
                 projectId: { type: integer, nullable: true }
                 assigneeEmployeeId: { type: integer }
-                approverEmployeeId: { type: integer, description: 'Assigned by (D-119, D-120): required when the caller''s task needs approval; one of GET /tasks/approver-options' }
+                approverEmployeeId: { type: integer, description: 'Assigned by (D-119, D-120, D-132): optional; none = Self, an ordinary To do task. When given (and approval is available to the caller) it must be one of GET /tasks/approver-options and the task waits for that person' }
                 assigneeEmployeeIds: { type: array, items: { type: integer }, minItems: 1, maxItems: 25, uniqueItems: true, description: 'One task per person (D-115)' }
                 priority: { type: string, enum: [LOW, MEDIUM, HIGH, CRITICAL], default: MEDIUM }
                 startOn: { type: string, format: date, nullable: true }
@@ -1208,12 +1208,12 @@ paths:
     get:
       tags: [Tasks]
       summary: '"Assigned by" for a new task (D-119, D-120)'
-      description: 'required: whether the caller''s new task waits for approval (an Employee, not in a project they lead, setting on). options: their managers (group MANAGER, nearest first) and the Leads of projectId (LEAD); Admins (ADMIN) only when there is nobody else. Permission tasks.create.'
+      description: 'available: whether the caller may ask for approval (an Employee, not in a project they lead, setting on); "Self" (no approver) is always possible (D-132). options: their managers (group MANAGER, nearest first) and the Leads of projectId (LEAD); Admins (ADMIN) only when there is nobody else. Permission tasks.create.'
       operationId: taskApproverOptions
       parameters:
         - { name: projectId, in: query, schema: { type: integer } }
       responses:
-        '200': { description: '{ required, options: [{ id, displayName, employeeCode, jobTitle, group }] }' }
+        '200': { description: '{ available, options: [{ id, displayName, employeeCode, jobTitle, group }] }' }
         '404': { $ref: '#/components/responses/NotFound' }
   /tasks/{id}/approve:
     post:

@@ -119,11 +119,11 @@ Scope rule (D-30): Admin all; everyone else tasks assigned to or created by anyo
 | GET | `/tasks/assignee-options` | 🔒 | `tasks.view` | matrix 3.3 ∩ project members (`projectId`) | added (3B) |
 | GET | `/tasks/project-options` | 🔒 | `tasks.view` | visible and not archived (D-33) | added (3B) |
 | GET | `/tasks/:id` | 🔒 | `tasks.view` | same; includes `can` (update, assign, allowed status moves) | spec |
-| POST | `/tasks` | 🔒 | `tasks.create` (+ `tasks.assign` for others) | assignment matrix; `assigneeEmployeeIds` = one task per person, all or nothing (D-115); an Employee's task needs `approverEmployeeId` and waits (D-119) | spec |
+| POST | `/tasks` | 🔒 | `tasks.create` (+ `tasks.assign` for others) | assignment matrix; `assigneeEmployeeIds` = one task per person, all or nothing (D-115); an Employee's task waits only if they give `approverEmployeeId` (none = Self, D-132) | spec |
 | PATCH | `/tasks/:id` | 🔒 | `tasks.update` | scoped; `row_version` required | spec |
 | POST | `/tasks/:id/assign` | 🔒 | `tasks.assign` | assignment matrix | added |
 | POST | `/tasks/:id/transition` | 🔒 | `tasks.transition` | scoped; transition rules (D-8); a waiting task can only be withdrawn by its creator (D-122) | spec |
-| GET | `/tasks/approver-options` | 🔒 | `tasks.create` | `{ required, options }`: managers, the project's Leads, Admins only if nobody else (D-120) | added (D-119) |
+| GET | `/tasks/approver-options` | 🔒 | `tasks.create` | `{ available, options }`: managers, the project's Leads, Admins only if nobody else (D-120) | added (D-119) |
 | POST | `/tasks/:id/approve` | 🔒 | `tasks.view` | the approver or an Admin; task waiting (D-121, D-123) | added (D-119) |
 | POST | `/tasks/:id/reject` | 🔒 | `tasks.view` | the approver or an Admin; reason required (D-124) | added (D-119) |
 | POST | `/tasks/:id/resubmit` | 🔒 | `tasks.create` | the creator; rejected or withdrawn before approval (D-124) | added (D-119) |

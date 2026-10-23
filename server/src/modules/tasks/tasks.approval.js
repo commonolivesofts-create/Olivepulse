@@ -17,10 +17,11 @@ export async function approvalSwitchedOn({ transaction } = {}) {
 }
 
 /**
- * D-119: an Employee's new task waits for approval — not in a project they lead (they act as its Lead there), and
- * never for Managers or Admins.
+ * D-119, D-132: whether an Employee may ask for approval ("Assigned by"): when the setting is on, not in a project they
+ * lead (they act as its Lead there), never for Managers or Admins. Asking is their choice: "Self", the default, needs
+ * no approval.
  */
-export async function needsApproval(auth, { lead = false, transaction } = {}) {
+export async function approvalOffered(auth, { lead = false, transaction } = {}) {
   if (auth.role.code === 'ADMIN' || auth.role.dataScope !== 'SELF' || lead) return false;
   return approvalSwitchedOn({ transaction });
 }

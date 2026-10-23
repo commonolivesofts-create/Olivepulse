@@ -147,6 +147,10 @@ describe('approval labels (D-119 … D-124)', () => {
   it('shows who approves in lists: "Approver" before, "Assigned by" after', () => {
     const approver = { id: 2, displayName: 'Bilal Qureshi' };
     expect(approvalLine({ approver: null })).toBeNull();
+    // D-132: a task someone gave themselves ("Self") shows their own name.
+    const zara = { employeeId: 7, displayName: 'Zara Khan' };
+    expect(approvalLine({ approver: null, creator: zara, assignee: { id: 7 } })).toBe('Assigned by Zara Khan');
+    expect(approvalLine({ approver: null, creator: zara, assignee: { id: 8 } })).toBeNull();
     expect(approvalLine({ approver, approvedAt: null })).toBe('Approver: Bilal Qureshi');
     expect(approvalLine({ approver, approvedAt: '2026-10-22T10:00:00Z' })).toBe('Assigned by Bilal Qureshi');
   });

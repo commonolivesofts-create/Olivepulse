@@ -33,7 +33,7 @@ import {
   taskNumberFor,
 } from './tasks.repository.js';
 import { allowedMoves, isKnownMove, reasonRequired } from './tasks.workflow.js';
-import { approverOptions, checkedApprover, needsApproval } from './tasks.approval.js';
+import { approvalOffered, approverOptions, checkedApprover } from './tasks.approval.js';
 
 const STATUS_NAMES = {
   TODO: 'To do',
@@ -327,8 +327,8 @@ export async function getAssigneeOptions(auth, { projectId }) {
 }
 
 /**
- * "Assigned by" for the New task form (D-119, D-120): whether the caller's new task needs approval (for this project,
- * if one is chosen) and whom they may choose.
+ * "Assigned by" for the New task form (D-119, D-120, D-132): whether the caller may ask for approval (for this project,
+ * if one is chosen) and whom they may choose. "Self" (no approval) is always possible and is the default.
  */
 export async function getApproverOptions(auth, { projectId }) {
   let lead = false;
@@ -337,8 +337,8 @@ export async function getApproverOptions(auth, { projectId }) {
     if (!(await isProjectVisible(scope, projectId))) throw new AppError(404, 'NOT_FOUND', 'Project not found.');
     lead = await isProjectLead(projectId, auth.employee.id);
   }
-  const required = await needsApproval(auth, { lead });
-  return { required, options: required ? await approverOptions(auth, { projectId }) : [] };
+  const available = await approvalOffered(auth, { lead });
+  return { available, options: available ? await approverOptions(auth, { projectId }) : [] };
 }
 
 /** Projects a task can be linked to: visible to the caller and not archived. */
@@ -384,18 +384,14 @@ export async function createTask(auth, input, req) {
       assignees.push(checked.employee);
       if (checked.addedToProject) addedToProject.push(checked.employee.displayName);
     }
-    // D-119: an Employee's task waits for the person they choose in "Assigned by" (D-120).
-    const approval = await needsApproval(auth, { lead, transaction });
-    const approver = approval
+    // D-119, D-132: an Employee's task waits only if they chose someone in "Assigned by" (D-120). "Self" (no
+    // approverEmployeeId) is an ordinary To do task, as before approval existed.
+    const asked = input.approverEmployeeId && (await approvalOffered(auth, { lead, transaction }));
+    const approver = asked
       ? await checkedApprover(auth, input.approverEmployeeId, { projectId: project?.id, transaction })
       : null;
-    if (approval && !approver) {
-      throw fieldError(
-        'approverEmployeeId',
-        input.approverEmployeeId
-          ? 'Choose one of your managers or a Lead of the project.'
-          : 'Choose who assigns this task to you.',
-      );
+    if (asked && !approver) {
+      throw fieldError('approverEmployeeId', 'Choose one of your managers or a Lead of the project.');
     }
 
     const tasks = [];

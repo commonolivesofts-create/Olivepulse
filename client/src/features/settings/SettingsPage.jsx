@@ -179,8 +179,8 @@ function PolicyForm({ policy, canEdit, onSaved }) {
 }
 
 /**
- * D-129: "Tasks created by Employees need approval" (D-119). Switching it off does not touch tasks already waiting:
- * they still need a decision.
+ * D-129, D-132: "Tasks created by Employees need approval" — on: Employees see "Assigned by" (Self by default); off: the
+ * field is hidden and every Employee task is Self. Switching it off does not touch tasks already waiting.
  */
 function TaskSettingsForm({ canEdit }) {
   const { data: settings, error, setData } = useApiData(loadTaskSettings);
@@ -217,7 +217,7 @@ function TaskSettingsForm({ canEdit }) {
               onChange={(e) => setValue(e.target.value)}
               options={YES_NO}
               disabled={!canEdit}
-              hint="Yes: an Employee chooses who assigns the task (a manager or a project Lead), and it waits for that person. Not for tasks in a project they lead. Tasks already waiting still need a decision."
+              hint="Yes: Employees see “Assigned by” on New task, with “Self (no approval needed)” chosen. If they choose a manager or a project Lead instead, the task waits for that person’s approval. No: the field is hidden and every Employee task starts at once. Tasks already waiting still need a decision."
               className="max-w-md"
             />
           )}
