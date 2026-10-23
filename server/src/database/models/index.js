@@ -88,6 +88,8 @@ Project.hasMany(Project, { as: 'subProjects', foreignKey: 'parentProjectId' });
 Task.belongsTo(Project, { as: 'project', foreignKey: 'projectId' });
 Task.belongsTo(Employee, { as: 'assignee', foreignKey: 'assigneeEmployeeId' });
 Task.belongsTo(User, { as: 'creator', foreignKey: 'creatorUserId' });
+Task.belongsTo(Employee, { as: 'approver', foreignKey: 'approverEmployeeId' });
+Task.belongsTo(User, { as: 'approvedBy', foreignKey: 'approvedByUserId' });
 Task.hasMany(TaskStatusHistory, { as: 'statusHistory', foreignKey: 'taskId' });
 Task.hasMany(TaskAssignmentHistory, { as: 'assignmentHistory', foreignKey: 'taskId' });
 Task.hasMany(TaskComment, { as: 'comments', foreignKey: 'taskId' });

@@ -23,6 +23,7 @@ import {
   isProjectMember,
   isTaskVisible,
   latestBlockReason,
+  latestReason,
   loadTask,
   loadTasks,
   lockTask,
@@ -32,6 +33,7 @@ import {
   taskNumberFor,
 } from './tasks.repository.js';
 import { allowedMoves, isKnownMove, reasonRequired } from './tasks.workflow.js';
+import { approverOptions, checkedApprover, needsApproval } from './tasks.approval.js';
 
 const STATUS_NAMES = {
   TODO: 'To do',
@@ -40,6 +42,8 @@ const STATUS_NAMES = {
   IN_REVIEW: 'In review',
   COMPLETED: 'Completed',
   CANCELLED: 'Cancelled',
+  PENDING_APPROVAL: 'Waiting for approval',
+  REJECTED: 'Rejected',
 };
 // Max time-zone offset (UTC+14): a due time on the start day can be this far "before" the start in UTC.
 const MAX_ZONE_OFFSET_MS = 14 * 3600000;
@@ -72,6 +76,20 @@ function enqueueAssignment(taskId, assignment, auth, transaction) {
   );
 }
 
+/** "A task is waiting for your approval" for the approver (D-126); `round` makes each request its own event. */
+function enqueueApprovalRequest(taskId, round, auth, transaction) {
+  return enqueueEvent(
+    {
+      eventType: 'TASK_APPROVAL_REQUESTED',
+      aggregateType: 'task',
+      aggregateId: taskId,
+      eventKey: `TASK_APPROVAL_REQUESTED:${round}`,
+      payload: { taskId: Number(taskId), actorUserId: Number(auth.user.id) },
+    },
+    transaction,
+  );
+}
+
 /**
  * How the viewer relates to the task (decision D-8 / D-37). "manager" means the assignee is one of
  * their direct or indirect reports — never themselves, so nobody approves their own work as "manager".
@@ -91,22 +109,43 @@ function relationTo(auth, task, scope, lead = false) {
   };
 }
 
+/** True for a task that needed approval and never got it (waiting, rejected, or withdrawn before approval). */
+const neverApproved = (task) => Boolean(task.approverEmployeeId) && !task.approvedAt;
+
 /** What the viewer may do with this task (drives the buttons; the server checks again on every change). */
 function abilities(auth, task, scope, lead = false) {
   const relation = relationTo(auth, task, scope, lead);
   const related = relation.admin || relation.assignee || relation.creator || relation.manager;
   const open = !isClosed(task.status);
+  const waiting = task.status === 'PENDING_APPROVAL';
+  const ownCreation = Number(task.creatorUserId) === Number(auth.user.id);
   // Employees may assign to themselves only (matrix 3.3), so "reassign" means nothing if it is already theirs —
   // unless they lead the task's project, then they may give it to anyone (D-93).
   const selfOnly = !relation.admin && !relation.lead && auth.role.dataScope === 'SELF';
+  // D-124: a rejected task stays editable for its creator, to change it and send it again.
+  const editable = open || (task.status === 'REJECTED' && ownCreation);
+  // A task withdrawn before approval is sent again (with an approver), never just restored to To do.
+  const moves = allowedMoves(task.status, relation).filter(
+    (to) => !(task.status === 'CANCELLED' && to === 'TODO' && neverApproved(task)),
+  );
   return {
-    update: related && open && auth.permissions.has('tasks.update'),
-    assign: related && open && auth.permissions.has('tasks.assign') && !(selfOnly && relation.assignee),
+    update: related && editable && auth.permissions.has('tasks.update'),
+    // Nobody reassigns a task that waits for approval: the approval is about this person doing it.
+    assign: related && open && !waiting && auth.permissions.has('tasks.assign') && !(selfOnly && relation.assignee),
     // D-109: files — whoever may edit the task (the Lead included), while it is open.
     attach: related && open && auth.permissions.has('tasks.attach'),
     transitions: auth.permissions.has('tasks.transition')
-      ? allowedMoves(task.status, relation).map((to) => ({ to, reasonRequired: reasonRequired(task.status, to) }))
+      ? moves.map((to) => ({ to, reasonRequired: reasonRequired(task.status, to) }))
       : [],
+    // D-121: the person chosen in "Assigned by", or any Admin standing in.
+    approve: waiting && (relation.admin || Number(task.approverEmployeeId) === Number(auth.employee.id)),
+    // D-122, D-124: the creator changes the approver while it waits, or sends a rejected / withdrawn task again.
+    changeApprover: waiting && ownCreation,
+    resubmit:
+      ownCreation &&
+      neverApproved(task) &&
+      ['REJECTED', 'CANCELLED'].includes(task.status) &&
+      auth.permissions.has('tasks.create'),
   };
 }
 
@@ -211,12 +250,13 @@ function assertDates(startOn, dueAt) {
 
 async function buildDetail(auth, id) {
   const [task, scope] = await Promise.all([loadTask(id), getEmployeeScope(auth)]);
-  const [blockedReason, lead, copies] = await Promise.all([
+  const [blockedReason, rejectedReason, lead, copies] = await Promise.all([
     task.status === 'BLOCKED' ? latestBlockReason(id) : null,
+    task.status === 'REJECTED' ? latestReason(id, 'REJECTED') : null,
     leadsProjectOf(auth, task),
     findTaskCopies(scope, auth.employee.id, task),
   ]);
-  return presentTaskDetail(task, { blockedReason, copies, can: abilities(auth, task, scope, lead) });
+  return presentTaskDetail(task, { blockedReason, rejectedReason, copies, can: abilities(auth, task, scope, lead) });
 }
 
 // ---------- Reading ----------
@@ -238,9 +278,11 @@ export async function listTasks(auth, query) {
   const scope = await getEmployeeScope(auth);
   const { page, limit, sort, order, view, ...filters } = query;
   const assigneeIds = await assigneesForView(auth, view);
+  // D-127: "Waiting for my approval".
+  const waitingFor = view === 'approvals' ? Number(auth.employee.id) : undefined;
   const now = new Date();
   const { ids, total } = await findTaskPage(
-    { scope, viewerEmployeeId: auth.employee.id, assigneeIds, now, ...filters },
+    { scope, viewerEmployeeId: auth.employee.id, assigneeIds, waitingFor, now, ...filters },
     { sort, order, limit, offset: (page - 1) * limit },
   );
   const tasks = await loadTasks(ids);
@@ -282,6 +324,21 @@ export async function getAssigneeOptions(auth, { projectId }) {
   if (!anyone) return present(members, 'MEMBER');
   const others = await findAssigneeOptions({ scope: all, notMemberOf: projectId });
   return [...present(members, 'MEMBER'), ...present(others, 'OTHER')];
+}
+
+/**
+ * "Assigned by" for the New task form (D-119, D-120): whether the caller's new task needs approval (for this project,
+ * if one is chosen) and whom they may choose.
+ */
+export async function getApproverOptions(auth, { projectId }) {
+  let lead = false;
+  if (projectId) {
+    const scope = await getEmployeeScope(auth);
+    if (!(await isProjectVisible(scope, projectId))) throw new AppError(404, 'NOT_FOUND', 'Project not found.');
+    lead = await isProjectLead(projectId, auth.employee.id);
+  }
+  const required = await needsApproval(auth, { lead });
+  return { required, options: required ? await approverOptions(auth, { projectId }) : [] };
 }
 
 /** Projects a task can be linked to: visible to the caller and not archived. */
@@ -327,6 +384,19 @@ export async function createTask(auth, input, req) {
       assignees.push(checked.employee);
       if (checked.addedToProject) addedToProject.push(checked.employee.displayName);
     }
+    // D-119: an Employee's task waits for the person they choose in "Assigned by" (D-120).
+    const approval = await needsApproval(auth, { lead, transaction });
+    const approver = approval
+      ? await checkedApprover(auth, input.approverEmployeeId, { projectId: project?.id, transaction })
+      : null;
+    if (approval && !approver) {
+      throw fieldError(
+        'approverEmployeeId',
+        input.approverEmployeeId
+          ? 'Choose one of your managers or a Lead of the project.'
+          : 'Choose who assigns this task to you.',
+      );
+    }
 
     const tasks = [];
     for (const assignee of assignees) {
@@ -339,7 +409,8 @@ export async function createTask(auth, input, req) {
           description: input.description ?? null,
           creatorUserId: auth.user.id,
           assigneeEmployeeId: assignee.id,
-          status: 'TODO',
+          status: approver ? 'PENDING_APPROVAL' : 'TODO',
+          approverEmployeeId: approver?.id ?? null,
           priority: input.priority ?? 'MEDIUM',
           startOn: input.startOn ?? null,
           dueAt: input.dueAt ? new Date(input.dueAt) : null,
@@ -350,12 +421,17 @@ export async function createTask(auth, input, req) {
       const groupTaskId = assignees.length > 1 ? (tasks[0]?.id ?? task.id) : null;
       const taskNo = taskNumberFor(task.id);
       await Task.update({ taskNo, groupTaskId }, { where: { id: task.id }, transaction });
-      const assignment = await TaskAssignmentHistory.create(
-        { taskId: task.id, fromEmployeeId: null, toEmployeeId: assignee.id, actorUserId: auth.user.id },
-        { transaction },
-      );
-      // Every person gets their own "new task" notification (D-118).
-      await enqueueAssignment(task.id, assignment, auth, transaction);
+      if (approver) {
+        // Not assigned yet: the assignment (history, reports, "new task" notice) starts when it is approved (D-125).
+        await enqueueApprovalRequest(task.id, `${task.id}:created`, auth, transaction);
+      } else {
+        const assignment = await TaskAssignmentHistory.create(
+          { taskId: task.id, fromEmployeeId: null, toEmployeeId: assignee.id, actorUserId: auth.user.id },
+          { transaction },
+        );
+        // Every person gets their own "new task" notification (D-118).
+        await enqueueAssignment(task.id, assignment, auth, transaction);
+      }
       await audit(
         req,
         {
@@ -369,6 +445,7 @@ export async function createTask(auth, input, req) {
             priority: task.priority,
             dueAt: task.dueAt,
             ...(groupTaskId ? { copies: assignees.length, firstCopy: taskNumberFor(groupTaskId) } : {}),
+            ...(approver ? { status: 'PENDING_APPROVAL', approver: approver.displayName } : {}),
           },
         },
         transaction,
@@ -429,8 +506,26 @@ export async function updateTask(auth, id, { rowVersion, ...input }, req) {
       newValue.project = projectLabel(project);
     }
 
+    // D-122: while the task waits, its creator may choose someone else to approve it; that person is asked.
+    let newApprover = null;
+    if (
+      input.approverEmployeeId !== undefined &&
+      Number(input.approverEmployeeId) !== Number(current.approverEmployeeId ?? 0)
+    ) {
+      if (!can.changeApprover) {
+        throw fieldError('approverEmployeeId', 'Only the creator of a task waiting for approval can change this.');
+      }
+      const projectId = changes.projectId === undefined ? current.projectId : changes.projectId;
+      newApprover = await checkedApprover(auth, input.approverEmployeeId, { projectId, transaction });
+      if (!newApprover) throw fieldError('approverEmployeeId', 'Choose one of your managers or a Lead of the project.');
+      changes.approverEmployeeId = newApprover.id;
+      oldValue.approver = task.approver?.displayName ?? null;
+      newValue.approver = newApprover.displayName;
+    }
+
     if (Object.keys(changes).length === 0) return;
     await saveVersioned(current, changes, transaction);
+    if (newApprover) await enqueueApprovalRequest(id, `${id}:v${Number(current.rowVersion) + 1}`, auth, transaction);
     await audit(req, { action: 'TASK_UPDATED', resourceId: id, oldValue, newValue }, transaction);
   });
   return buildDetail(auth, id);
@@ -526,6 +621,129 @@ export async function transitionTask(auth, id, { toStatus, reason, rowVersion },
         oldValue: { status: current.status },
         newValue: { status: toStatus },
         reason: reason ?? null,
+      },
+      transaction,
+    );
+  });
+  return buildDetail(auth, id);
+}
+
+// ---------- Approval (D-119 … D-124) ----------
+
+const notWaitingError = () => new AppError(409, 'NOT_WAITING', 'This task is not waiting for approval any more.');
+
+/** Loads a task waiting for approval that the caller may approve or reject (D-121). */
+async function loadForDecision(auth, id) {
+  const { task, scope, lead } = await loadVisible(auth, id);
+  if (task.status !== 'PENDING_APPROVAL') throw notWaitingError();
+  if (!abilities(auth, task, scope, lead).approve) {
+    throw forbidden('Only the person chosen in “Assigned by” or an Admin can decide on this task.');
+  }
+  return task;
+}
+
+/** One status move, written to task_status_history like every other (D-125: reports read the approval from it). */
+function recordMove(id, fromStatus, toStatus, auth, reason, transaction) {
+  return TaskStatusHistory.create(
+    { taskId: id, fromStatus, toStatus, changedByUserId: auth.user.id, reason: reason ?? null },
+    { transaction },
+  );
+}
+
+function enqueueTaskEvent(eventType, id, move, auth, transaction, extra = {}) {
+  return enqueueEvent(
+    {
+      eventType,
+      aggregateType: 'task',
+      aggregateId: id,
+      eventKey: `${eventType}:${move.id}`,
+      payload: { taskId: Number(id), actorUserId: Number(auth.user.id), ...extra },
+    },
+    transaction,
+  );
+}
+
+/**
+ * Approving (D-123): the task moves to To do and is assigned from now on — the assignment history starts here, so
+ * the reports count it from the approval (D-125). The employee is told.
+ */
+export async function approveTask(auth, id, { rowVersion }, req) {
+  const task = await loadForDecision(auth, id);
+  await sequelize.transaction(async (transaction) => {
+    const current = await lockCurrent(id, rowVersion, transaction);
+    if (current.status !== 'PENDING_APPROVAL') throw notWaitingError();
+    await saveVersioned(
+      current,
+      { status: 'TODO', approvedAt: new Date(), approvedByUserId: auth.user.id },
+      transaction,
+    );
+    const move = await recordMove(id, 'PENDING_APPROVAL', 'TODO', auth, null, transaction);
+    await TaskAssignmentHistory.create(
+      { taskId: id, fromEmployeeId: null, toEmployeeId: current.assigneeEmployeeId, actorUserId: auth.user.id },
+      { transaction },
+    );
+    await enqueueTaskEvent('TASK_APPROVED', id, move, auth, transaction);
+    await audit(
+      req,
+      {
+        action: 'TASK_APPROVED',
+        resourceId: id,
+        oldValue: { status: 'PENDING_APPROVAL' },
+        newValue: { status: 'TODO', approver: task.approver?.displayName ?? null },
+      },
+      transaction,
+    );
+  });
+  return buildDetail(auth, id);
+}
+
+/** Rejecting (D-124): needs a reason; the task becomes read-only and the employee is told why. */
+export async function rejectTask(auth, id, { reason, rowVersion }, req) {
+  await loadForDecision(auth, id);
+  await sequelize.transaction(async (transaction) => {
+    const current = await lockCurrent(id, rowVersion, transaction);
+    if (current.status !== 'PENDING_APPROVAL') throw notWaitingError();
+    await saveVersioned(current, { status: 'REJECTED' }, transaction);
+    const move = await recordMove(id, 'PENDING_APPROVAL', 'REJECTED', auth, reason, transaction);
+    await enqueueTaskEvent('TASK_REJECTED', id, move, auth, transaction, { reason });
+    await audit(
+      req,
+      {
+        action: 'TASK_REJECTED',
+        resourceId: id,
+        oldValue: { status: 'PENDING_APPROVAL' },
+        newValue: { status: 'REJECTED' },
+        reason,
+      },
+      transaction,
+    );
+  });
+  return buildDetail(auth, id);
+}
+
+/**
+ * Sending again (D-124): the creator sends a rejected task — or one they withdrew before it was approved — to the
+ * same or another approver; it waits again. The history keeps every round.
+ */
+export async function resubmitTask(auth, id, { approverEmployeeId, rowVersion }, req) {
+  const { task, scope, lead } = await loadVisible(auth, id);
+  if (!abilities(auth, task, scope, lead).resubmit) {
+    throw forbidden('Only the creator can send a rejected or withdrawn task again.');
+  }
+  await sequelize.transaction(async (transaction) => {
+    const current = await lockCurrent(id, rowVersion, transaction);
+    const approver = await checkedApprover(auth, approverEmployeeId, { projectId: current.projectId, transaction });
+    if (!approver) throw fieldError('approverEmployeeId', 'Choose one of your managers or a Lead of the project.');
+    await saveVersioned(current, { status: 'PENDING_APPROVAL', approverEmployeeId: approver.id }, transaction);
+    const move = await recordMove(id, current.status, 'PENDING_APPROVAL', auth, null, transaction);
+    await enqueueApprovalRequest(id, `${id}:${move.id}`, auth, transaction);
+    await audit(
+      req,
+      {
+        action: 'TASK_RESUBMITTED',
+        resourceId: id,
+        oldValue: { status: current.status, approver: task.approver?.displayName ?? null },
+        newValue: { status: 'PENDING_APPROVAL', approver: approver.displayName },
       },
       transaction,
     );

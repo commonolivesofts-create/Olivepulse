@@ -1101,7 +1101,7 @@ paths:
       summary: List tasks in scope (D-30)
       operationId: listTasks
       parameters:
-        - { name: view, in: query, schema: { type: string, enum: [all, mine, team], default: all } }
+        - { name: view, in: query, schema: { type: string, enum: [all, mine, team, approvals], default: all }, description: 'approvals: waiting for my approval (D-127)' }
         - { name: status, in: query, schema: { type: string, enum: [open, closed, all, TODO, IN_PROGRESS, BLOCKED, IN_REVIEW, COMPLETED, CANCELLED], default: open } }
         - { name: q, in: query, schema: { type: string } }
         - { name: priority, in: query, schema: { type: string, enum: [LOW, MEDIUM, HIGH, CRITICAL] } }
@@ -1137,6 +1137,7 @@ paths:
                 description: { type: string, nullable: true }
                 projectId: { type: integer, nullable: true }
                 assigneeEmployeeId: { type: integer }
+                approverEmployeeId: { type: integer, description: 'Assigned by (D-119, D-120): required when the caller''s task needs approval; one of GET /tasks/approver-options' }
                 assigneeEmployeeIds: { type: array, items: { type: integer }, minItems: 1, maxItems: 25, uniqueItems: true, description: 'One task per person (D-115)' }
                 priority: { type: string, enum: [LOW, MEDIUM, HIGH, CRITICAL], default: MEDIUM }
                 startOn: { type: string, format: date, nullable: true }
@@ -1203,6 +1204,70 @@ paths:
         '200': { description: Reassigned; returns the task detail }
         '403': { description: Not allowed, or assignee outside the matrix }
         '409': { description: TASK_CHANGED or TASK_CLOSED }
+  /tasks/approver-options:
+    get:
+      tags: [Tasks]
+      summary: '"Assigned by" for a new task (D-119, D-120)'
+      description: 'required: whether the caller''s new task waits for approval (an Employee, not in a project they lead, setting on). options: their managers (group MANAGER, nearest first) and the Leads of projectId (LEAD); Admins (ADMIN) only when there is nobody else. Permission tasks.create.'
+      operationId: taskApproverOptions
+      parameters:
+        - { name: projectId, in: query, schema: { type: integer } }
+      responses:
+        '200': { description: '{ required, options: [{ id, displayName, employeeCode, jobTitle, group }] }' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /tasks/{id}/approve:
+    post:
+      tags: [Tasks]
+      summary: Approve a task waiting for approval (D-121, D-123)
+      description: 'Only the approver chosen in "Assigned by" or an Admin. Status → TODO; approvedAt / approvedBy set; the assignment starts now (history, reports); the creator is notified.'
+      operationId: approveTask
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { $ref: '#/components/parameters/CsrfHeader' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [rowVersion], properties: { rowVersion: { type: integer } } }
+      responses:
+        '200': { description: Approved; the task detail }
+        '403': { description: Not the approver or an Admin }
+        '409': { description: NOT_WAITING or TASK_CHANGED }
+  /tasks/{id}/reject:
+    post:
+      tags: [Tasks]
+      summary: Reject a task waiting for approval (D-121, D-124)
+      operationId: rejectTask
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { $ref: '#/components/parameters/CsrfHeader' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [reason, rowVersion], properties: { reason: { type: string, minLength: 1, maxLength: 1000 }, rowVersion: { type: integer } } }
+      responses:
+        '200': { description: 'Rejected (read-only; rejectedReason in the detail); the creator is notified with the reason' }
+        '403': { description: Not the approver or an Admin }
+        '409': { description: NOT_WAITING or TASK_CHANGED }
+  /tasks/{id}/resubmit:
+    post:
+      tags: [Tasks]
+      summary: Send a rejected or withdrawn task for approval again (D-124)
+      description: 'Only its creator; the approver must be one of their options. Status → PENDING_APPROVAL; the history keeps every round.'
+      operationId: resubmitTask
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { $ref: '#/components/parameters/CsrfHeader' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [approverEmployeeId, rowVersion], properties: { approverEmployeeId: { type: integer }, rowVersion: { type: integer } } }
+      responses:
+        '200': { description: Waiting for approval again; the task detail }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '403': { description: Not the creator, or not rejected / withdrawn before approval }
   /tasks/{id}/transition:
     post:
       tags: [Tasks]
@@ -1215,7 +1280,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: { type: object, required: [toStatus, rowVersion], properties: { toStatus: { type: string, enum: [TODO, IN_PROGRESS, BLOCKED, IN_REVIEW, COMPLETED, CANCELLED] }, reason: { type: string, maxLength: 1000 }, rowVersion: { type: integer } } }
+            schema: { type: object, required: [toStatus, rowVersion], properties: { toStatus: { type: string, enum: [TODO, IN_PROGRESS, BLOCKED, IN_REVIEW, COMPLETED, CANCELLED], description: 'PENDING_APPROVAL → CANCELLED (withdraw, D-122) needs no reason; approving, rejecting and sending again have their own routes' }, reason: { type: string, maxLength: 1000 }, rowVersion: { type: integer } } }
       responses:
         '200': { description: Changed; returns the task detail }
         '403': { description: Not your move under D-8 }
@@ -1549,6 +1614,27 @@ paths:
         - { $ref: '#/components/parameters/CsrfHeader' }
       responses:
         '200': { description: Removed }
+  /admin/settings/tasks:
+    get:
+      tags: [Settings]
+      summary: Task settings (D-129)
+      description: 'Permission settings.view. { employeeTasksNeedApproval }'
+      operationId: getTaskSettings
+      responses:
+        '200': { description: '{ employeeTasksNeedApproval: boolean }' }
+    put:
+      tags: [Settings]
+      summary: Switch approval for tasks created by Employees on or off (D-129)
+      description: 'Permission settings.configure; audited (TASK_SETTINGS_CHANGED). Tasks already waiting keep waiting.'
+      operationId: saveTaskSettings
+      parameters: [{ $ref: '#/components/parameters/CsrfHeader' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [employeeTasksNeedApproval], properties: { employeeTasksNeedApproval: { type: boolean } } }
+      responses:
+        '200': { description: Saved }
   /admin/settings/reporting-policy:
     get:
       tags: [Settings]

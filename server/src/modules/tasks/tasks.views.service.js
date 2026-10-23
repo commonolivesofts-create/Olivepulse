@@ -53,11 +53,11 @@ export async function getSummary(auth) {
   const mineIds = await assigneesForView(auth, 'mine');
   const teamIds = auth.role.dataScope === 'SELF' ? null : await assigneesForView(auth, 'team');
 
-  const [mine, team, next] = await Promise.all([
+  const [mine, team, next, waiting] = await Promise.all([
     countTasks({ ...base, assigneeIds: mineIds }),
     teamIds ? countTasks({ ...base, assigneeIds: teamIds }) : null,
     findTaskPage(
-      { ...base, assigneeIds: mineIds, status: 'open', due: 'set' },
+      { ...base, assigneeIds: mineIds, status: 'active', due: 'set' },
       {
         sort: 'dueAt',
         order: 'asc',
@@ -65,9 +65,19 @@ export async function getSummary(auth) {
         offset: 0,
       },
     ),
+    // D-127: "Waiting for your approval", oldest first.
+    findTaskPage(
+      { ...base, waitingFor: Number(auth.employee.id), status: 'all' },
+      { sort: 'createdAt', order: 'asc', limit: NEXT_DUE, offset: 0 },
+    ),
   ]);
-  const nextDue = (await loadTasks(next.ids)).map((task) => presentTaskRow(task, now));
-  return { mine, team, nextDue };
+  const [nextTasks, waitingTasks] = await Promise.all([loadTasks(next.ids), loadTasks(waiting.ids)]);
+  return {
+    mine,
+    team,
+    nextDue: nextTasks.map((task) => presentTaskRow(task, now)),
+    approvals: { total: waiting.total, items: waitingTasks.map((task) => presentTaskRow(task, now)) },
+  };
 }
 
 /** Projects need both their own visibility (D-27, D-41) and projects.view. */

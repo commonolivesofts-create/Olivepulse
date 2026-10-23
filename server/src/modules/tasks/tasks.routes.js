@@ -13,6 +13,7 @@ import {
 import * as service from './tasks.service.js';
 import * as comments from './tasks.comments.service.js';
 import * as views from './tasks.views.service.js';
+import * as approval from './tasks.approval.js';
 
 const id = z.coerce.number().int().positive();
 const emptyToNull = (schema) =>
@@ -46,7 +47,8 @@ const fields = {
 };
 
 const listQuery = z.object({
-  view: z.enum(['all', 'mine', 'team']).default('all'),
+  // approvals: waiting for my approval (D-127).
+  view: z.enum(['all', 'mine', 'team', 'approvals']).default('all'),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),
   q: z.string().trim().max(100).optional(),
@@ -95,6 +97,8 @@ const createSchema = {
     .object({
       ...fields,
       assigneeEmployeeId: id.optional(),
+      // D-119: who approves an Employee's task ("Assigned by").
+      approverEmployeeId: id.optional(),
       assigneeEmployeeIds: z
         .array(id, { message: 'Choose who will do this task.' })
         .min(1, 'Choose who will do this task.')
@@ -112,7 +116,7 @@ const createSchema = {
 const { assigneeEmployeeId: _assignee, ...editable } = fields;
 const updateSchema = {
   params: z.object({ id }),
-  body: z.object(editable).partial().extend({ rowVersion }).strict(),
+  body: z.object(editable).partial().extend({ approverEmployeeId: id.optional(), rowVersion }).strict(),
 };
 const assignSchema = { params: z.object({ id }), body: z.object({ assigneeEmployeeId: id, rowVersion }).strict() };
 const transitionSchema = {
@@ -131,6 +135,25 @@ const transitionSchema = {
     .strict(),
 };
 const idParams = { params: z.object({ id }) };
+const approveSchema = { params: z.object({ id }), body: z.object({ rowVersion }).strict() };
+const rejectSchema = {
+  params: z.object({ id }),
+  body: z
+    .object({
+      reason: z
+        .string({ message: 'Say why the task is rejected.' })
+        .trim()
+        .min(1, 'Say why the task is rejected.')
+        .max(1000, 'Use at most 1000 characters.'),
+      rowVersion,
+    })
+    .strict(),
+};
+const resubmitSchema = {
+  params: z.object({ id }),
+  body: z.object({ approverEmployeeId: id, rowVersion }).strict(),
+};
+const taskSettingsSchema = { body: z.object({ employeeTasksNeedApproval: z.boolean() }).strict() };
 /** "Zara, Omar and Mei". */
 const listNames = (names) => `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 const assigneeOptionsSchema = { query: z.object({ projectId: id.optional() }) };
@@ -154,6 +177,15 @@ export function createTasksRouter() {
     validate(assigneeOptionsSchema),
     async (req, res) => {
       sendSuccess(res, { data: await service.getAssigneeOptions(req.auth, v(req).query) });
+    },
+  );
+
+  router.get(
+    '/tasks/approver-options',
+    requirePermission('tasks.create'),
+    validate(assigneeOptionsSchema),
+    async (req, res) => {
+      sendSuccess(res, { data: await service.getApproverOptions(req.auth, v(req).query) });
     },
   );
 
@@ -191,8 +223,11 @@ export function createTasksRouter() {
     let added = '';
     if (addedToProject.length === 1) added = ` ${addedToProject[0]} was added to the project.`;
     if (addedToProject.length > 1) added = ` ${listNames(addedToProject)} were added to the project.`;
-    const created =
+    let created =
       data.copies.length > 1 ? `${data.copies.length} tasks created, one for each person.` : 'Task created.';
+    // D-119: it waits for the person chosen in "Assigned by".
+    if (data.status === 'PENDING_APPROVAL')
+      created = `Task created and sent to ${data.approver.displayName} for approval.`;
     sendSuccess(res, { status: 201, data, message: `${created}${added}` });
   });
 
@@ -214,6 +249,40 @@ export function createTasksRouter() {
     async (req, res) => {
       const data = await service.transitionTask(req.auth, v(req).params.id, v(req).body, req);
       sendSuccess(res, { data, message: 'Status changed.' });
+    },
+  );
+
+  // ---------- Approval (D-119 … D-124): who may decide is checked in the service ----------
+
+  router.post('/tasks/:id/approve', requirePermission('tasks.view'), validate(approveSchema), async (req, res) => {
+    const data = await service.approveTask(req.auth, v(req).params.id, v(req).body, req);
+    sendSuccess(res, { data, message: 'Task approved.' });
+  });
+
+  router.post('/tasks/:id/reject', requirePermission('tasks.view'), validate(rejectSchema), async (req, res) => {
+    const data = await service.rejectTask(req.auth, v(req).params.id, v(req).body, req);
+    sendSuccess(res, { data, message: 'Task rejected.' });
+  });
+
+  router.post('/tasks/:id/resubmit', requirePermission('tasks.create'), validate(resubmitSchema), async (req, res) => {
+    const data = await service.resubmitTask(req.auth, v(req).params.id, v(req).body, req);
+    sendSuccess(res, { data, message: `Task sent to ${data.approver.displayName} for approval.` });
+  });
+
+  // D-129: "Tasks created by Employees need approval".
+  router.get('/admin/settings/tasks', requirePermission('settings.view'), async (req, res) => {
+    sendSuccess(res, { data: await approval.getTaskSettings() });
+  });
+
+  router.put(
+    '/admin/settings/tasks',
+    requirePermission('settings.configure'),
+    validate(taskSettingsSchema),
+    async (req, res) => {
+      sendSuccess(res, {
+        data: await approval.updateTaskSettings(req.auth, v(req).body, req),
+        message: 'Task settings saved.',
+      });
     },
   );
 

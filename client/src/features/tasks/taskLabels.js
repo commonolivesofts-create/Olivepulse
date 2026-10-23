@@ -6,7 +6,31 @@ export const TASK_STATUSES = [
   { value: 'IN_REVIEW', label: 'In review', tone: 'warning' },
   { value: 'COMPLETED', label: 'Completed', tone: 'success' },
   { value: 'CANCELLED', label: 'Cancelled', tone: 'neutral' },
+  // D-119, D-124: a task an Employee created, before and after the decision of the person in "Assigned by".
+  { value: 'PENDING_APPROVAL', label: 'Waiting for approval', tone: 'primary' },
+  { value: 'REJECTED', label: 'Rejected', tone: 'danger' },
 ];
+
+/**
+ * "Assigned by" options (D-120) → SearchSelect groups: the employee's managers, the project's Leads, or (only when
+ * there is nobody else) the Admins.
+ */
+export function approverGroups(options = []) {
+  const option = (p) => ({ value: String(p.id), label: p.displayName, description: p.jobTitle ?? p.employeeCode });
+  return [
+    { label: 'Your managers', group: 'MANAGER' },
+    { label: 'Project Leads', group: 'LEAD' },
+    { label: 'Admins', group: 'ADMIN' },
+  ]
+    .map(({ label, group }) => ({ label, options: options.filter((p) => p.group === group).map(option) }))
+    .filter((group) => group.options.length > 0);
+}
+
+/** "Assigned by Bilal" once approved, "Approver: Bilal" before (D-123); null for tasks that needed no approval. */
+export function approvalLine(task) {
+  if (!task.approver) return null;
+  return task.approvedAt ? `Assigned by ${task.approver.displayName}` : `Approver: ${task.approver.displayName}`;
+}
 
 export const taskStatus = (value) =>
   TASK_STATUSES.find((item) => item.value === value) ?? { value, label: value, tone: 'neutral' };
@@ -20,6 +44,7 @@ export function moveLabel(from, to) {
     return 'Back to in progress';
   }
   if (to === 'TODO') return from === 'CANCELLED' ? 'Restore' : 'Back to to-do';
+  if (from === 'PENDING_APPROVAL' && to === 'CANCELLED') return 'Withdraw';
   return { BLOCKED: 'Mark blocked', IN_REVIEW: 'Send for review', COMPLETED: 'Complete', CANCELLED: 'Cancel task' }[to];
 }
 

@@ -292,3 +292,21 @@ waiting for approval always has one person.
 **D-131 · Approver reminder** — if a task is still waiting after **2 working days** (the company's working days and
 holidays), the approver is reminded **once**, in the app and by email; a rule Admins can switch on or off like the
 others.
+
+### How Change 3 is built (notes for later work)
+
+- **Statuses.** `REJECTED` counts as closed (`CLOSED_STATUSES`). `PENDING_APPROVAL` is open in its creator's lists
+  (the "Open" filter and the home count), but never overdue or due soon, gets no due-date reminders, is not on the board
+  and cannot be chosen in the daily update (`INACTIVE_STATUSES`). Reports and dashboards leave out both
+  (`UNREPORTED_STATUSES`, `reportedTaskSql`).
+- **Assignment starts with the approval.** A waiting task has no `task_assignment_history` row and sends no "new task"
+  notice; approving writes the first assignment row and the move `PENDING_APPROVAL → TODO`. So the reports, which
+  read the history, count the task from its approval without special cases (D-125).
+- **Moves.** Withdraw = `PENDING_APPROVAL → CANCELLED` by its creator, no reason needed. Approve, reject (reason
+  required) and send again are separate routes (`/tasks/:id/approve`, `/reject`, `/resubmit`). A task withdrawn or
+  rejected before approval is sent again, never just restored to To do.
+- **Who may approve.** The person in `approver_employee_id` or any Admin. A Lead of the task's project who is the
+  approver may also edit the task, as Leads may (D-97).
+- **"Assigned by"** in lists, reports and CSV: the approver once approved, otherwise the creator.
+- **Reminder (D-131).** In the reminder job: tasks waiting 2 working days after they were last sent (the company
+  calendar; Monday to Friday until one is set up), once per sending and approver.

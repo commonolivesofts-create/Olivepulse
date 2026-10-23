@@ -286,6 +286,7 @@ export async function personTasks(auth, employeeId, query) {
         { header: 'Title', value: (r) => r.title },
         { header: 'Status', value: (r) => r.status },
         { header: 'Priority', value: (r) => r.priority },
+        { header: 'Assigned by', value: (r) => r.assignedBy?.displayName ?? '' },
         { header: 'Project', value: (r) => (r.project ? `${r.project.projectCode} ${r.project.name}` : '') },
         { header: 'Due', value: (r) => csvDateTime(r.dueAt, ctx.calendar.timezone) },
         { header: 'Completed', value: (r) => csvDateTime(r.completedAt, ctx.calendar.timezone) },

@@ -1,6 +1,18 @@
 import { useCallback, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
-import { FileText, Info, ListTodo, Paperclip, Pencil, RefreshCw, UserRoundCog, Users } from 'lucide-react';
+import {
+  Check,
+  FileText,
+  Info,
+  ListTodo,
+  Paperclip,
+  Pencil,
+  RefreshCw,
+  Send,
+  ThumbsDown,
+  UserRoundCog,
+  Users,
+} from 'lucide-react';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { AttachmentsEditor } from '../../components/ui/Attachments.jsx';
 import { Avatar } from '../../components/ui/Avatar.jsx';
@@ -19,9 +31,10 @@ import { PriorityBadge } from '../projects/ProjectBadges.jsx';
 import { TaskActivity } from './TaskActivity.jsx';
 import { TaskComments } from './TaskComments.jsx';
 import { OverdueBadge, TaskStatusBadge } from './TaskBadges.jsx';
-import { ReassignDialog, TransitionDialog } from './TaskDialogs.jsx';
+import { ReassignDialog, RejectDialog, ResubmitDialog, TransitionDialog } from './TaskDialogs.jsx';
 import { formatDue, formatMinutes, moveLabel } from './taskLabels.js';
 import {
+  approveTask,
   fetchComments,
   fetchTask,
   fetchTaskActivity,
@@ -104,6 +117,19 @@ function TaskDetail({ id }) {
       setBusy(null);
     }
   };
+  // D-123: approving needs no words; rejecting asks for the reason (dialog).
+  const approve = async () => {
+    setBusy('APPROVE');
+    setFlash(null);
+    try {
+      const { data, message } = await approveTask(task.id, task.rowVersion);
+      done(data, message);
+    } catch (err) {
+      failed(err);
+    } finally {
+      setBusy(null);
+    }
+  };
   const reloadAll = () => {
     setFlash(null);
     reload();
@@ -152,17 +178,41 @@ function TaskDetail({ id }) {
           title="Status"
           icon={ListTodo}
           className="lg:col-span-2"
-          actions={can.transitions.map((move) => (
-            <Button
-              key={move.to}
-              variant={MAIN_MOVES.has(move.to) ? 'primary' : 'secondary'}
-              loading={busy === move.to}
-              disabled={busy !== null}
-              onClick={() => startMove(move)}
-            >
-              {moveLabel(task.status, move.to)}
-            </Button>
-          ))}
+          actions={
+            <>
+              {can.approve && (
+                <>
+                  <Button icon={Check} loading={busy === 'APPROVE'} disabled={busy !== null} onClick={approve}>
+                    Approve
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    icon={ThumbsDown}
+                    disabled={busy !== null}
+                    onClick={() => setDialog('reject')}
+                  >
+                    Reject
+                  </Button>
+                </>
+              )}
+              {can.resubmit && (
+                <Button icon={Send} disabled={busy !== null} onClick={() => setDialog('resubmit')}>
+                  Send again
+                </Button>
+              )}
+              {can.transitions.map((move) => (
+                <Button
+                  key={move.to}
+                  variant={MAIN_MOVES.has(move.to) ? 'primary' : 'secondary'}
+                  loading={busy === move.to}
+                  disabled={busy !== null}
+                  onClick={() => startMove(move)}
+                >
+                  {moveLabel(task.status, move.to)}
+                </Button>
+              ))}
+            </>
+          }
         >
           <div className="flex flex-col gap-3">
             <p className="flex flex-wrap items-center gap-2">
@@ -177,7 +227,8 @@ function TaskDetail({ id }) {
                 {task.blockedReason}
               </Alert>
             )}
-            {can.transitions.length === 0 && (
+            <ApprovalNote task={task} />
+            {can.transitions.length === 0 && !can.approve && !can.resubmit && task.status !== 'PENDING_APPROVAL' && (
               <p className="text-small text-ink-muted">You cannot change the status of this task.</p>
             )}
           </div>
@@ -191,6 +242,24 @@ function TaskDetail({ id }) {
                 value: <Person name={task.assignee?.displayName} inactive={task.assignee?.status === 'INACTIVE'} />,
               },
               { label: 'Created by', value: <Person name={task.creator?.displayName} /> },
+              // D-123: the approver once approved; before that, whom it waits for (or who rejected it).
+              ...(task.approver
+                ? [
+                    {
+                      label: 'Assigned by',
+                      value: task.approvedAt ? (
+                        <Person name={task.approver.displayName} inactive={task.approver.status === 'INACTIVE'} />
+                      ) : (
+                        <span className="flex flex-wrap items-center gap-2">
+                          <Person name={task.approver.displayName} />
+                          <TaskStatusBadge
+                            status={task.status === 'PENDING_APPROVAL' ? 'PENDING_APPROVAL' : 'REJECTED'}
+                          />
+                        </span>
+                      ),
+                    },
+                  ]
+                : []),
               { label: 'Priority', value: <PriorityBadge value={task.priority} /> },
               {
                 label: 'Project',
@@ -233,9 +302,38 @@ function TaskDetail({ id }) {
       </div>
 
       {dialog === 'reassign' && <ReassignDialog task={task} onClose={() => setDialog(null)} onSaved={done} />}
+      {dialog === 'reject' && <RejectDialog task={task} onClose={() => setDialog(null)} onSaved={done} />}
+      {dialog === 'resubmit' && <ResubmitDialog task={task} onClose={() => setDialog(null)} onSaved={done} />}
       {dialog?.to && <TransitionDialog task={task} move={dialog} onClose={() => setDialog(null)} onSaved={done} />}
     </>
   );
+}
+
+/** What the approval means right now (D-122 … D-124), under the status. */
+function ApprovalNote({ task }) {
+  if (!task.approver) return null;
+  const who = task.approver.displayName;
+  if (task.status === 'PENDING_APPROVAL') {
+    return (
+      <Alert tone="info" title={`Waiting for approval from ${who}`}>
+        {task.can.approve
+          ? 'Approve it so the work can start, or reject it with a reason.'
+          : 'Nobody can start this task until it is approved. You can still edit it or withdraw it.'}
+      </Alert>
+    );
+  }
+  if (task.status === 'REJECTED') {
+    return (
+      <Alert tone="warning" title="Rejected — the reason">
+        <p>{task.rejectedReason}</p>
+        {task.can.resubmit && <p className="mt-1">Edit the task if needed, then send it again.</p>}
+      </Alert>
+    );
+  }
+  if (task.status === 'CANCELLED' && !task.approvedAt && task.can.resubmit) {
+    return <Alert tone="info">Withdrawn before approval. You can send it again.</Alert>;
+  }
+  return null;
 }
 
 /**

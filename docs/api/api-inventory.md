@@ -119,10 +119,14 @@ Scope rule (D-30): Admin all; everyone else tasks assigned to or created by anyo
 | GET | `/tasks/assignee-options` | 🔒 | `tasks.view` | matrix 3.3 ∩ project members (`projectId`) | added (3B) |
 | GET | `/tasks/project-options` | 🔒 | `tasks.view` | visible and not archived (D-33) | added (3B) |
 | GET | `/tasks/:id` | 🔒 | `tasks.view` | same; includes `can` (update, assign, allowed status moves) | spec |
-| POST | `/tasks` | 🔒 | `tasks.create` (+ `tasks.assign` for others) | assignment matrix; `assigneeEmployeeIds` = one task per person, all or nothing (D-115) | spec |
+| POST | `/tasks` | 🔒 | `tasks.create` (+ `tasks.assign` for others) | assignment matrix; `assigneeEmployeeIds` = one task per person, all or nothing (D-115); an Employee's task needs `approverEmployeeId` and waits (D-119) | spec |
 | PATCH | `/tasks/:id` | 🔒 | `tasks.update` | scoped; `row_version` required | spec |
 | POST | `/tasks/:id/assign` | 🔒 | `tasks.assign` | assignment matrix | added |
-| POST | `/tasks/:id/transition` | 🔒 | `tasks.transition` | scoped; transition rules (D-8) | spec |
+| POST | `/tasks/:id/transition` | 🔒 | `tasks.transition` | scoped; transition rules (D-8); a waiting task can only be withdrawn by its creator (D-122) | spec |
+| GET | `/tasks/approver-options` | 🔒 | `tasks.create` | `{ required, options }`: managers, the project's Leads, Admins only if nobody else (D-120) | added (D-119) |
+| POST | `/tasks/:id/approve` | 🔒 | `tasks.view` | the approver or an Admin; task waiting (D-121, D-123) | added (D-119) |
+| POST | `/tasks/:id/reject` | 🔒 | `tasks.view` | the approver or an Admin; reason required (D-124) | added (D-119) |
+| POST | `/tasks/:id/resubmit` | 🔒 | `tasks.create` | the creator; rejected or withdrawn before approval (D-124) | added (D-119) |
 | GET | `/tasks/:id/activity` | 🔒 | `tasks.view` | scoped (created, edits, assignments, status moves; comments have their own list) | added |
 | GET | `/tasks/board` | 🔒 | `tasks.view` | D-30; columns by status (D-39); filters `view`, `q`, `priority`, `projectId`, `assigneeId`, `creatorId`, `due` | added (3C) |
 | GET | `/tasks/summary` | 🔒 | `tasks.view` | D-30; my counts, team counts (null for Employees), next 5 due (D-43) | added (3C) |
@@ -197,6 +201,7 @@ Notifications are created only by the **worker** (`npm run worker`), from outbox
 
 | Method | Path | Auth | Permission | Scope | Source |
 |---|---|---|---|---|---|
+| GET / PUT | `/admin/settings/tasks` | 🔒 | `settings.view` / `settings.configure` | `employeeTasksNeedApproval` (D-129); changes audited | added (D-129) |
 | GET / PUT | `/admin/settings/reporting-policy` | 🔒 | `settings.view` / `settings.configure` | — (D-46; changes audited as the policy history) | spec (✅ 4A) |
 | GET | `/admin/email-settings` | 🔒 | `email_settings.configure` | — (password never returned: only `hasPassword`; also where emails go now) | spec (✅ 4D) |
 | PUT | `/admin/email-settings` | 🔒 | `email_settings.configure` + password confirmation (`X-Reauth-Token`) | — (`password` only when changed; empty keeps it; audited without the password) | spec (✅ 4D) |

@@ -2,11 +2,12 @@ import { QueryTypes } from 'sequelize';
 import { sequelize } from '../../database/models/index.js';
 import { CLOSED_STATUSES, TASK_STATUSES } from '../../database/models/tasks.js';
 import { getEmployeeScope } from '../../services/scope.service.js';
-import { visibleTasksCondition } from '../tasks/tasks.repository.js';
+import { reportedTaskSql, visibleTasksCondition } from '../tasks/tasks.repository.js';
 
 /**
  * Tasks for the Stage 5B reports (task performance, project progress, team capacity). Only tasks the viewer
- * may see (D-30) — the same rule as the task list — so a number never counts a task its link would hide.
+ * may see (D-30) — the same rule as the task list — so a number never counts a task its link would hide. Tasks
+ * waiting for approval or rejected are left out (D-125).
  */
 
 const WEEK_MS = 7 * 86400000;
@@ -22,7 +23,7 @@ export const isOpen = (status) => !CLOSED_STATUSES.includes(status);
 export async function loadReportTasks(auth, filters = {}, now = new Date()) {
   const scope = await getEmployeeScope(auth);
   const visible = visibleTasksCondition(scope, auth.employee.id, 't');
-  const conditions = [visible.sql];
+  const conditions = [visible.sql, reportedTaskSql('t')];
   const replacements = { ...visible.replacements, now, weekLater: new Date(now.getTime() + WEEK_MS) };
   const add = (sql, values = {}) => {
     conditions.push(sql);
@@ -63,10 +64,14 @@ export async function loadReportTasks(auth, filters = {}, now = new Date()) {
             t.assignee_employee_id AS assigneeId, t.due_at AS dueAt, t.completed_at AS completedAt,
             t.created_at AS createdAt, t.estimated_minutes AS estimatedMinutes,
             p.project_code AS projectCode, p.name AS projectName, p.archived_at AS projectArchivedAt,
-            e.display_name AS assigneeName, e.employee_code AS assigneeCode, e.status AS assigneeStatus
+            e.display_name AS assigneeName, e.employee_code AS assigneeCode, e.status AS assigneeStatus,
+            CASE WHEN t.approved_at IS NOT NULL THEN ap.display_name ELSE ce.display_name END AS assignedByName
      FROM tasks t
      JOIN employees e ON e.id = t.assignee_employee_id
      LEFT JOIN projects p ON p.id = t.project_id
+     LEFT JOIN employees ap ON ap.id = t.approver_employee_id
+     LEFT JOIN users cu ON cu.id = t.creator_user_id
+     LEFT JOIN employees ce ON ce.id = cu.employee_id
      WHERE ${conditions.join(' AND ')}`,
     { replacements, type: QueryTypes.SELECT },
   );
@@ -94,6 +99,8 @@ export async function loadReportTasks(auth, filters = {}, now = new Date()) {
       employeeCode: row.assigneeCode,
       status: row.assigneeStatus,
     },
+    // D-125: the approver of an approved task, otherwise its creator.
+    assignedBy: row.assignedByName ?? null,
   }));
 }
 

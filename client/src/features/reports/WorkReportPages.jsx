@@ -176,6 +176,7 @@ export function TaskPerformancePage() {
                       Task
                     </SortTh>
                     <Th>Assignee</Th>
+                    <Th>Assigned by</Th>
                     <SortTh column="status" {...sortProps}>
                       Status
                     </SortTh>
@@ -212,6 +213,8 @@ export function TaskPerformancePage() {
                           </span>
                         </Td>
                         <Td className="whitespace-nowrap">{task.assignee.displayName}</Td>
+                        {/* D-125: the approver of an approved task, otherwise its creator. */}
+                        <Td className="whitespace-nowrap text-ink-muted">{task.assignedBy ?? '—'}</Td>
                         <Td>
                           <TaskStatusBadge status={task.status} />
                         </Td>

@@ -6,7 +6,7 @@ import { CodeChip } from '../../components/ui/Table.jsx';
 import { Tag } from '../../components/ui/Tag.jsx';
 import { PriorityBadge } from '../projects/ProjectBadges.jsx';
 import { OverdueBadge, TaskStatusBadge } from './TaskBadges.jsx';
-import { formatDue } from './taskLabels.js';
+import { approvalLine, formatDue } from './taskLabels.js';
 
 /** The Cards / Table switch above a task list. */
 export function TaskLayoutSwitch({ value, onChange }) {
@@ -49,6 +49,7 @@ export function TaskCards({ rows, busy = false, showAssignee = true, showProject
                 {task.title}
               </Link>
             </h3>
+            {approvalLine(task) && <p className="-mt-2 text-caption text-ink-muted">{approvalLine(task)}</p>}
             <div className="flex flex-wrap items-center gap-1.5">
               <TaskStatusBadge status={task.status} />
               <PriorityBadge value={task.priority} />

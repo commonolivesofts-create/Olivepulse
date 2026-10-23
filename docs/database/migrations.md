@@ -85,3 +85,12 @@ Both migrations have a working `down`. Nothing in them is MySQL-8-only (tested o
 | `20261022100000-add-task-group.js` | `tasks.group_task_id` (NULL, FK `fk_tasks_group` to `tasks.id` RESTRICT, index `ix_tasks_group`) — one task per person, linked, D-115 … D-118 |
 
 It has a working `down` and nothing MySQL-8-only (a self-referencing foreign key works the same on MariaDB 10.4).
+
+## Task changes (2026-10-22): approval for tasks created by Employees
+
+| File | What it does |
+|---|---|
+| `20261022110000-add-task-approval.js` | `tasks.approver_employee_id` (NULL, FK to `employees` RESTRICT), `tasks.approved_at` (DATETIME(3) NULL), `tasks.approved_by_user_id` (NULL, FK to `users` RESTRICT), index `ix_tasks_approver_status`; the status checks `chk_tasks_status`, `chk_task_status_history_from` and `_to` also allow `PENDING_APPROVAL` and `REJECTED` — D-119 … D-124 |
+| seeder `20261022110100-task-approval-catalog.js` | the rules `TASK_APPROVAL_REQUESTED`, `TASK_APPROVED`, `TASK_REJECTED`, `TASK_APPROVAL_REMINDER` with their emails (on), and the setting `tasks.employee_tasks_need_approval` = true — idempotent, D-126, D-129, D-131 |
+
+The checks are replaced with `ALTER TABLE … DROP CONSTRAINT` / `ADD CONSTRAINT`, which MariaDB 10.4 and MySQL 8.0.19+ both understand. The `down` refuses while tasks are waiting or rejected (the old check fails): decide about them first; nothing is changed automatically.

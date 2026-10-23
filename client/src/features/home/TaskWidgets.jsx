@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { ListChecks, UsersRound } from 'lucide-react';
+import { ClipboardCheck, ListChecks, UsersRound } from 'lucide-react';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { LinkButton } from '../../components/ui/LinkButton.jsx';
 import { Panel } from '../../components/ui/Panel.jsx';
@@ -8,6 +8,7 @@ import { StatGrid } from '../../components/ui/StatGrid.jsx';
 import { useApiData } from '../../hooks/useApiData.js';
 import { OverdueBadge, TaskStatusBadge } from '../tasks/TaskBadges.jsx';
 import { formatDue } from '../tasks/taskLabels.js';
+import { formatDateTime } from '../../utils/format.js';
 import { fetchTaskSummary } from '../tasks/tasksApi.js';
 
 const loadSummary = (signal) => fetchTaskSummary(signal);
@@ -21,10 +22,40 @@ export function TaskWidgets() {
 
   if (loading && !data) return <Spinner />;
   if (error) return <Alert tone="error">Could not load task information.</Alert>;
-  const { mine, team, nextDue } = data;
+  const { mine, team, nextDue, approvals } = data;
 
   return (
     <>
+      {/* D-127: only when something waits for this person's decision. */}
+      {approvals.total > 0 && (
+        <Panel
+          title="Waiting for your approval"
+          description={`${approvals.total === 1 ? '1 task' : `${approvals.total} tasks`} created by Employees, oldest first`}
+          icon={ClipboardCheck}
+          actions={
+            <LinkButton to="/tasks/approvals" icon={ClipboardCheck}>
+              Open the list
+            </LinkButton>
+          }
+        >
+          <ul className="divide-y divide-line">
+            {approvals.items.map((task) => (
+              <li key={task.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 first:pt-0 last:pb-0">
+                <Link
+                  to={`/tasks/${task.id}`}
+                  className="min-w-0 flex-1 truncate font-medium text-ink hover:text-primary hover:underline"
+                >
+                  {task.title}
+                </Link>
+                <span className="text-small text-ink-muted">
+                  {task.assignee?.displayName} · {formatDateTime(task.createdAt)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
+
       <Panel
         title="My tasks"
         description="Assigned to you"

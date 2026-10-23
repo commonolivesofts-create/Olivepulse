@@ -24,10 +24,17 @@ const MOVES = [
   { from: 'IN_REVIEW', to: ['CANCELLED'], by: [CREATOR, MANAGER] },
   { from: 'COMPLETED', to: ['IN_PROGRESS'], by: [CREATOR, MANAGER] },
   { from: 'CANCELLED', to: ['TODO'], by: [CREATOR, MANAGER] },
+  // D-122: while it waits for approval, its creator may withdraw it. Approving, rejecting and sending again are
+  // separate actions (tasks.service: approveTask, rejectTask, resubmitTask), not status moves anyone may pick.
+  { from: 'PENDING_APPROVAL', to: ['CANCELLED'], by: [CREATOR] },
 ];
 
-/** A reason is required when blocking, cancelling (D-36) and reopening a completed task. */
+/**
+ * A reason is required when blocking, cancelling (D-36) and reopening a completed task — not when withdrawing a task
+ * that is still waiting for approval (nobody has started it).
+ */
 export function reasonRequired(from, to) {
+  if (from === 'PENDING_APPROVAL') return false;
   return to === 'BLOCKED' || to === 'CANCELLED' || (from === 'COMPLETED' && to === 'IN_PROGRESS');
 }
 

@@ -19,6 +19,9 @@ const move = (session, task, toStatus, reason) =>
 const list = async (session, query = '') => (await session.agent.get(`/api/v1/tasks?${query}`)).body;
 const ids = (body) => body.data.map((task) => task.id);
 
+/** Switches "Tasks created by Employees need approval" off (D-129); resetData switches it on again. */
+const approvalOff = () => send(admin, 'put', '/api/v1/admin/settings/tasks').send({ employeeTasksNeedApproval: false });
+
 async function projectWith(owner, members = []) {
   const res = await send(admin, 'post', '/api/v1/projects').send({ name: 'Website', ownerEmployeeId: eid(owner) });
   for (const member of members) {
@@ -35,6 +38,7 @@ beforeEach(async () => {
 
 describe('creating tasks (TSK-001, TSK-002, AC-04, AC-05)', () => {
   it('an Employee creates a standalone task for themselves: TSK number, To do, history and audit', async () => {
+    await approvalOff(); // when Employees' tasks need no approval (D-129); with approval: tasks.approval.test.js
     const employee = await signIn(app, { user: c.report.user });
     const res = await create(employee, { priority: 'HIGH', estimatedMinutes: 90 });
     expect(res.status).toBe(201);
@@ -144,7 +148,15 @@ describe('project tasks (TSK-002, D-33, AC-06)', () => {
     const res = await report.agent.get(`/api/v1/tasks/${task.id}`);
     expect(res.status).toBe(200);
     // …but only to look at: they are not related to the task.
-    expect(res.body.data.can).toEqual({ update: false, assign: false, attach: false, transitions: [] });
+    expect(res.body.data.can).toEqual({
+      update: false,
+      assign: false,
+      attach: false,
+      transitions: [],
+      approve: false,
+      changeApprover: false,
+      resubmit: false,
+    });
     expect((await send(report, 'patch', `/api/v1/tasks/${task.id}`).send({ title: 'x', rowVersion: 1 })).status).toBe(
       403,
     );
@@ -299,6 +311,7 @@ describe('cancelling a started task (D-36)', () => {
   });
 
   it('an Employee who created their own task cancels it (as creator) from Blocked and from In review', async () => {
+    await approvalOff(); // tested here without approval (D-129); approval: tasks.approval.test.js
     const report = await signIn(app, { user: c.report.user });
     for (const stop of ['BLOCKED', 'IN_REVIEW']) {
       const task = (await create(report, {})).body.data;

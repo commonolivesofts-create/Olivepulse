@@ -15,6 +15,17 @@ export const fetchTaskActivity = (id, signal) => apiRequest(`/tasks/${id}/activi
 export const fetchAssigneeOptions = (projectId, signal) =>
   apiRequest(`/tasks/assignee-options${toQuery({ projectId })}`, { signal });
 export const fetchTaskProjectOptions = (signal) => apiRequest('/tasks/project-options', { signal });
+/** "Assigned by" (D-119, D-120): { required, options } for the caller's new task in that project. */
+export const fetchApproverOptions = (projectId, signal) =>
+  apiRequest(`/tasks/approver-options${toQuery({ projectId })}`, { signal });
+export const approveTask = (id, rowVersion) =>
+  apiRequest(`/tasks/${id}/approve`, { method: 'POST', body: { rowVersion } });
+export const rejectTask = (id, reason, rowVersion) =>
+  apiRequest(`/tasks/${id}/reject`, { method: 'POST', body: { reason, rowVersion } });
+export const resubmitTask = (id, approverEmployeeId, rowVersion) =>
+  apiRequest(`/tasks/${id}/resubmit`, { method: 'POST', body: { approverEmployeeId, rowVersion } });
+export const fetchTaskSettings = (signal) => apiRequest('/admin/settings/tasks', { signal });
+export const saveTaskSettings = (body) => apiRequest('/admin/settings/tasks', { method: 'PUT', body });
 
 export const createTask = (body) => apiRequest('/tasks', { method: 'POST', body });
 export const updateTask = (id, body) => apiRequest(`/tasks/${id}`, { method: 'PATCH', body });

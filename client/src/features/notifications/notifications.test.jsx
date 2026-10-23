@@ -34,6 +34,10 @@ describe('reminder rule texts', () => {
       'DAILY_REPORT_MISSING',
       'DAILY_REPORT_ESCALATION',
       'PROJECT_LEAD_ASSIGNED',
+      'TASK_APPROVAL_REQUESTED',
+      'TASK_APPROVED',
+      'TASK_REJECTED',
+      'TASK_APPROVAL_REMINDER',
     ]);
     expect(RULE_TEXT.TASK_DUE_SOON.lead).toBe(true);
     expect(RULE_TEXT.DAILY_REPORT_ESCALATION.escalation).toBe(true);

@@ -48,6 +48,26 @@ export const RULE_TEXT = {
     who: 'To the new Lead',
     when: 'When an Admin makes someone a Lead, when a sub-project is created with them as a Lead, or when they become a project’s owner (not when you do it yourself).',
   },
+  TASK_APPROVAL_REQUESTED: {
+    title: 'Task waiting for approval',
+    who: 'To the person chosen in “Assigned by”',
+    when: 'When an Employee creates a task and chooses them, changes the choice to them, or sends a rejected task again.',
+  },
+  TASK_APPROVED: {
+    title: 'Task approved',
+    who: 'To the employee who created the task',
+    when: 'When the approver (or an Admin) approves it.',
+  },
+  TASK_REJECTED: {
+    title: 'Task rejected',
+    who: 'To the employee who created the task',
+    when: 'When the approver (or an Admin) rejects it, with the reason.',
+  },
+  TASK_APPROVAL_REMINDER: {
+    title: 'Task still waiting for approval',
+    who: 'To the person chosen in “Assigned by”',
+    when: 'Once, when a task has been waiting for 2 working days (the company’s working days and holidays).',
+  },
 };
 
 /** Email attempt results in the email log (NOT-003). */

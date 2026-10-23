@@ -24,11 +24,13 @@ export async function countTasks({ scope, viewerEmployeeId, assigneeIds, project
     replacements.projectId = projectId;
   }
   const open = `t.status NOT IN ${CLOSED_SQL}`;
+  // Work that can be late: open and not waiting for approval (D-122), the same as the list's due filters.
+  const active = `${open} AND t.status <> 'PENDING_APPROVAL'`;
   const [row] = await sequelize.query(
     `SELECT COUNT(*) AS total,
             COALESCE(SUM(${open}), 0) AS open,
-            COALESCE(SUM(${open} AND t.due_at < :now), 0) AS overdue,
-            COALESCE(SUM(${open} AND t.due_at >= :now AND t.due_at < :weekAhead), 0) AS due_soon,
+            COALESCE(SUM(${active} AND t.due_at < :now), 0) AS overdue,
+            COALESCE(SUM(${active} AND t.due_at >= :now AND t.due_at < :weekAhead), 0) AS due_soon,
             COALESCE(SUM(t.status = 'BLOCKED'), 0) AS blocked,
             COALESCE(SUM(t.status = 'IN_REVIEW'), 0) AS in_review,
             COALESCE(SUM(t.status = 'COMPLETED'), 0) AS completed,

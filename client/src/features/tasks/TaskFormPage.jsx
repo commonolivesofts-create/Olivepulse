@@ -17,9 +17,10 @@ import { useApiData } from '../../hooks/useApiData.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { useAuth } from '../auth/authContext.js';
 import { PRIORITIES } from '../projects/projectLabels.js';
-import { formatMinutes, fromDueAt, toDueAt } from './taskLabels.js';
+import { approverGroups, formatMinutes, fromDueAt, toDueAt } from './taskLabels.js';
 import {
   createTask,
+  fetchApproverOptions,
   fetchAssigneeOptions,
   fetchTask,
   fetchTaskProjectOptions,
@@ -51,6 +52,7 @@ export function NewTaskPage() {
           projectId,
           // Empty: choosing someone else must never also create a copy for yourself (D-115).
           assigneeIds: [],
+          approverId: '',
           priority: 'MEDIUM',
           startOn: '',
           dueDate: '',
@@ -90,6 +92,7 @@ export function EditTaskPage() {
             description: task.description ?? '',
             projectId: task.project ? String(task.project.id) : '',
             assigneeEmployeeId: String(task.assignee.id),
+            approverId: task.approver ? String(task.approver.id) : '',
             priority: task.priority,
             startOn: task.startOn ?? '',
             dueDate: fromDueAt(task.dueAt).date,
@@ -151,6 +154,20 @@ function TaskForm({ mode, initial, task }) {
     [canAssign, values.projectId],
   );
   const { data: assignees, loading: assigneesLoading } = useApiData(loadAssignees);
+  // "Assigned by" (D-119, D-120): an Employee's new task waits for this person's approval — also chosen again while
+  // it still waits. Not needed in a project they lead, for Managers and Admins, or when the setting is off.
+  const choosesApprover = mode === 'create' || Boolean(task?.can.changeApprover);
+  const loadApprovers = useCallback(
+    (signal) =>
+      choosesApprover
+        ? fetchApproverOptions(values.projectId || undefined, signal)
+        : Promise.resolve({ data: { required: false, options: [] } }),
+    [choosesApprover, values.projectId],
+  );
+  const { data: approvals } = useApiData(loadApprovers);
+  const needsApprover = Boolean(approvals?.required);
+  const approverChoices = approverGroups(approvals?.options);
+  const approverValue = approvals?.options.some((p) => String(p.id) === values.approverId) ? values.approverId : '';
   // Employees choose only themselves (matrix 3.3) — unless they lead the chosen project (D-93).
   const canChooseAssignee = canAssign && (me.role.dataScope !== 'SELF' || (assignees?.length ?? 0) > 1);
 
@@ -224,6 +241,7 @@ function TaskForm({ mode, initial, task }) {
     const errors = validate(values);
     if (canChooseAssignee && chosenIds.length === 0) errors.assigneeEmployeeIds = 'Choose who will do this task.';
     if (chosenIds.length > MAX_ASSIGNEES) errors.assigneeEmployeeIds = `Choose at most ${MAX_ASSIGNEES} people.`;
+    if (needsApprover && !approverValue) errors.approverEmployeeId = 'Choose who assigns this task to you.';
     setFieldErrors(errors);
     if (Object.keys(errors).length > 0) return;
 
@@ -234,6 +252,7 @@ function TaskForm({ mode, initial, task }) {
         const { data, message } = await createTask({
           ...body,
           assigneeEmployeeIds: canChooseAssignee ? chosenIds.map(Number) : undefined,
+          approverEmployeeId: needsApprover ? Number(approverValue) : undefined,
         });
         const failed = await uploadPending(data.id, data.copies.length > 1);
         const created =
@@ -251,6 +270,7 @@ function TaskForm({ mode, initial, task }) {
         const changes = Object.fromEntries(
           Object.entries(body).filter(([field, value]) => String(value ?? '') !== String(before[field] ?? '')),
         );
+        if (needsApprover && approverValue !== initial.approverId) changes.approverEmployeeId = Number(approverValue);
         if (Object.keys(changes).length > 0) await updateTask(task.id, { ...changes, rowVersion: task.rowVersion });
         navigate(`/tasks/${task.id}`, { state: { flash: { tone: 'success', message: 'Task saved.' } } });
       }
@@ -319,6 +339,21 @@ function TaskForm({ mode, initial, task }) {
                   ? 'You can create tasks for yourself.'
                   : 'Use “Reassign” on the task page to change it.'
               }
+            />
+          )}
+          {needsApprover && (
+            <SearchSelect
+              label="Assigned by"
+              value={approverValue}
+              onChange={(value) => {
+                setValues((prev) => ({ ...prev, approverId: value }));
+                setFieldErrors(({ approverEmployeeId: _done, ...rest }) => rest);
+              }}
+              groups={approverChoices}
+              placeholder="Choose who approves it…"
+              error={fieldErrors.approverEmployeeId}
+              hint="Your task waits until this person approves it. They are told at once."
+              className="sm:col-span-2"
             />
           )}
         </div>

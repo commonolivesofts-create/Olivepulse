@@ -150,7 +150,12 @@ export async function createDemoWork(browser, { people }) {
 
   // ---------- Zara: her own task (no project) and her work so far ----------
   await signIn(page, people.zara.email);
-  tasks.checklist = await create('zara', 'Review the accessibility checklist', { priority: 'LOW', dueAt: at(-2) });
+  // Her own task waits for Bilal, her manager, chosen in "Assigned by" (D-119); he approves it below.
+  tasks.checklist = await create('zara', 'Review the accessibility checklist', {
+    priority: 'LOW',
+    dueAt: at(-2),
+    approverEmployeeId: people.bilal.employeeId,
+  });
   tasks.pricing = await move(page, tasks.pricing, ['IN_PROGRESS']);
   tasks.careers = await move(page, tasks.careers, ['IN_PROGRESS', 'IN_REVIEW']);
   tasks.newsletter = await move(page, tasks.newsletter, [
@@ -169,8 +174,11 @@ export async function createDemoWork(browser, { people }) {
   tasks.phones = await move(page, tasks.phones, ['IN_PROGRESS']);
   await signIn(page, people.mei.email);
   tasks.screens = await move(page, tasks.screens, ['IN_PROGRESS', 'IN_REVIEW']);
-  // Bilal approves the staging website.
+  // Bilal approves the staging website, and Zara's own task.
   await signIn(page, people.bilal.email);
+  tasks.checklist = await api(page, 'POST', `/tasks/${tasks.checklist.id}/approve`, {
+    rowVersion: tasks.checklist.rowVersion,
+  });
   tasks.staging = await move(page, tasks.staging, ['COMPLETED']);
 
   await page.context().close();

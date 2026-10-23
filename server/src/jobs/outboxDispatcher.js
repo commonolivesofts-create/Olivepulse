@@ -108,6 +108,49 @@ HANDLERS.PROJECT_LEAD_ASSIGNED = async (payload, eventKey) => {
   return Number(created);
 };
 
+// D-126: approval of tasks created by Employees.
+HANDLERS.TASK_APPROVAL_REQUESTED = async (payload, eventKey) => {
+  const task = await Task.findByPk(payload.taskId);
+  // Only while it still waits for this approver (they may have been changed in between).
+  if (!task || task.status !== 'PENDING_APPROVAL') return 0;
+  const user = await activeUserOfEmployee(task.approverEmployeeId);
+  if (!user || Number(user.id) === Number(payload.actorUserId)) return 0;
+  const created = await notifyOnce({
+    recipientUserId: user.id,
+    eventCode: 'TASK_APPROVAL_REQUESTED',
+    entityType: 'task',
+    entityId: task.id,
+    title: `Waiting for your approval: ${task.taskNo} ${task.title}`,
+    body: `${await actorName(payload.actorUserId)} chose you in “Assigned by”. Approve or reject it.`,
+    key: `${eventKey}:${user.id}`,
+  });
+  return Number(created);
+};
+
+/** "Approved" / "Rejected" for the person who created the task (D-123, D-124). */
+async function decision(payload, eventKey, eventCode, title, sentence) {
+  const task = await Task.findByPk(payload.taskId);
+  if (!task) return 0;
+  const user = await activeUser(task.creatorUserId);
+  if (!user || Number(user.id) === Number(payload.actorUserId)) return 0;
+  const created = await notifyOnce({
+    recipientUserId: user.id,
+    eventCode,
+    entityType: 'task',
+    entityId: task.id,
+    title: `${title}: ${task.taskNo} ${task.title}`,
+    body: `${await actorName(payload.actorUserId)} ${sentence}`,
+    key: `${eventKey}:${user.id}`,
+  });
+  return Number(created);
+}
+
+HANDLERS.TASK_APPROVED = (payload, eventKey) =>
+  decision(payload, eventKey, 'TASK_APPROVED', 'Approved', 'approved it. You can start working on it.');
+
+HANDLERS.TASK_REJECTED = (payload, eventKey) =>
+  decision(payload, eventKey, 'TASK_REJECTED', 'Rejected', `rejected it. Reason: “${payload.reason}”`);
+
 async function statusChange(payload, eventKey, eventCode, verb, sentence) {
   const task = await Task.findByPk(payload.taskId);
   if (!task) return 0;

@@ -1,9 +1,9 @@
-import { Op } from 'sequelize';
-import { Employee, Task, User } from '../database/models/index.js';
-import { CLOSED_STATUSES } from '../database/models/tasks.js';
+import { Op, QueryTypes } from 'sequelize';
+import { sequelize, Employee, Task, User } from '../database/models/index.js';
+import { INACTIVE_STATUSES } from '../database/models/tasks.js';
 import { dayInfo, employeeContext, loadDayRecords } from '../modules/dailyReports/compliance.js';
 import { getCalendar, getPolicy } from '../modules/dailyReports/policy.service.js';
-import { cutoffFor, todayIn } from '../modules/dailyReports/workdays.js';
+import { cutoffFor, isWorkingDay, todayIn } from '../modules/dailyReports/workdays.js';
 import { getRules, notifyOnce } from '../services/notifications.service.js';
 import { addDays, formatInstant, formatWorkDate, localDate } from '../utils/workTime.js';
 
@@ -25,7 +25,8 @@ async function activeUsersByEmployee(employeeIds) {
 
 const openTasks = (where) =>
   Task.findAll({
-    where: { status: { [Op.notIn]: CLOSED_STATUSES }, ...where },
+    // Closed tasks and tasks still waiting for approval get no due-date reminders (D-122).
+    where: { status: { [Op.notIn]: INACTIVE_STATUSES }, ...where },
     include: [{ model: Employee, as: 'assignee', attributes: ['id', 'managerEmployeeId'] }],
   });
 
@@ -170,15 +171,72 @@ async function dailyReports({ now, missingRule, escalationRule }) {
   return { missing, escalated };
 }
 
+/** Before the Admin has set up the work calendar: Monday to Friday, no holidays. */
+const WEEKDAYS = { timezone: 'UTC', workingWeekdays: new Set([1, 2, 3, 4, 5]), holidays: new Map() };
+const APPROVAL_WAIT_DAYS = 2;
+
+/** When each waiting task was last sent for approval: its newest move to PENDING_APPROVAL, else its creation. */
+async function sentTimes(tasks) {
+  const rows = await sequelize.query(
+    `SELECT task_id AS taskId, MAX(changed_at) AS sentAt FROM task_status_history
+     WHERE to_status = 'PENDING_APPROVAL' AND task_id IN (:ids) GROUP BY task_id`,
+    { replacements: { ids: tasks.map((t) => t.id) }, type: QueryTypes.SELECT },
+  );
+  const moved = new Map(rows.map((row) => [Number(row.taskId), new Date(row.sentAt)]));
+  return new Map(tasks.map((t) => [Number(t.id), moved.get(Number(t.id)) ?? new Date(t.createdAt)]));
+}
+
+/**
+ * D-131: a task still waiting for approval 2 working days after it was sent (the company's working days and
+ * holidays) — the approver is reminded once per sending and approver.
+ */
+async function approvalReminders({ now, calendar }) {
+  const tasks = await Task.findAll({ where: { status: 'PENDING_APPROVAL' } });
+  if (tasks.length === 0) return 0;
+  const days = calendar ?? WEEKDAYS;
+  const [sent, users] = await Promise.all([
+    sentTimes(tasks),
+    activeUsersByEmployee(tasks.map((t) => Number(t.approverEmployeeId))),
+  ]);
+  const today = localDate(now, days.timezone);
+  let created = 0;
+  for (const task of tasks) {
+    const user = users.get(Number(task.approverEmployeeId));
+    const sentAt = sent.get(Number(task.id));
+    if (!user) continue;
+    // Count the working days after the day it was sent, up to today.
+    let day = localDate(sentAt, days.timezone);
+    let passed = 0;
+    while (day < today && passed < APPROVAL_WAIT_DAYS) {
+      day = addDays(day, 1);
+      if (isWorkingDay(days, day)) passed += 1;
+    }
+    if (passed < APPROVAL_WAIT_DAYS) continue;
+    created += Number(
+      await notifyOnce({
+        recipientUserId: user.id,
+        eventCode: 'TASK_APPROVAL_REMINDER',
+        entityType: 'task',
+        entityId: task.id,
+        title: `Still waiting for your approval: ${task.taskNo} ${task.title}`,
+        body: `Sent for approval ${formatInstant(sentAt, days.timezone)}.`,
+        key: `TASK_APPROVAL_REMINDER:${task.id}:${sentAt.toISOString()}:${task.approverEmployeeId}`,
+      }),
+    );
+  }
+  return created;
+}
+
 /** All scheduled checks. Returns what was created, for the job record. */
 export async function runReminders({ now = new Date() } = {}) {
   const rules = await getRules();
   const calendar = await getCalendar();
   const timeZone = calendar?.timezone ?? 'UTC';
   const on = (code) => rules.get(code)?.enabled !== false;
-  const result = { dueSoon: 0, overdue: 0, missing: 0, escalated: 0 };
+  const result = { dueSoon: 0, overdue: 0, approval: 0, missing: 0, escalated: 0 };
   if (on('TASK_DUE_SOON')) result.dueSoon = await dueSoon({ now, rule: rules.get('TASK_DUE_SOON') ?? {}, timeZone });
   if (on('TASK_OVERDUE')) result.overdue = await overdue({ now, rule: rules.get('TASK_OVERDUE') ?? {}, timeZone });
+  if (on('TASK_APPROVAL_REMINDER')) result.approval = await approvalReminders({ now, calendar });
   Object.assign(
     result,
     await dailyReports({

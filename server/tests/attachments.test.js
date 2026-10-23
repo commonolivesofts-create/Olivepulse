@@ -174,7 +174,8 @@ describe('task files (D-107 … D-110)', () => {
 
   it('removing hides the file at once, is in the activity, and an Admin needs a reason for others’ files', async () => {
     const report = await signIn(app, { user: c.report.user });
-    const task = (await createTask(report, {})).body.data;
+    // Their own task waits for their manager (D-119); files can be added meanwhile.
+    const task = (await createTask(report, { approverEmployeeId: eid(c.manager) })).body.data;
     const url = `/tasks/${task.id}/attachments`;
     const mine = (await attach(report, url, PNG, 'mine.png')).body.data;
     const theirs = (await attach(admin, url, PDF, 'admin.pdf')).body.data;
@@ -206,7 +207,8 @@ describe('task files (D-107 … D-110)', () => {
     const employee = await Role.findOne({ where: { code: 'EMPLOYEE' } });
     await RolePermission.destroy({ where: { roleId: employee.id, permissionId: permission.id } });
     const report = await signIn(app, { user: c.report.user });
-    const task = (await createTask(report, {})).body.data;
+    // Their own task waits for their manager (D-119); files can be added meanwhile.
+    const task = (await createTask(report, { approverEmployeeId: eid(c.manager) })).body.data;
     expect(task.can.attach).toBe(false);
     expect((await attach(report, `/tasks/${task.id}/attachments`, PNG, 'x.png')).status).toBe(403);
   });

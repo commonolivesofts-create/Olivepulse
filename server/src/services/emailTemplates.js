@@ -60,6 +60,27 @@ export const DEFAULT_EMAILS = {
     subject: '{{appName}}: you are now a project Lead',
     body: `${greeting}You have been made a Lead of a project. You can now plan its tasks and give them to anyone.\n\nOpen the project here: {{link}}`,
   },
+  // D-126, D-131: approval of tasks created by Employees.
+  TASK_APPROVAL_REQUESTED: {
+    email: true,
+    subject: '{{appName}}: a task is waiting for your approval',
+    body: `${greeting}Someone created a task and chose you to approve it.\n\nApprove or reject it here: {{link}}`,
+  },
+  TASK_APPROVED: {
+    email: true,
+    subject: '{{appName}}: your task was approved',
+    body: `${greeting}A task you created was approved. You can start working on it.\n\nOpen it here: {{link}}`,
+  },
+  TASK_REJECTED: {
+    email: true,
+    subject: '{{appName}}: your task was not approved',
+    body: `${greeting}A task you created was rejected. Read the reason, change the task if needed and send it again.\n\nOpen it here: {{link}}`,
+  },
+  TASK_APPROVAL_REMINDER: {
+    email: true,
+    subject: '{{appName}}: a task is still waiting for your approval',
+    body: `${greeting}A task has been waiting for your approval for two working days.\n\nApprove or reject it here: {{link}}`,
+  },
 };
 
 const PLACEHOLDER = /\{\{\s*([a-zA-Z]+)\s*\}\}/g;

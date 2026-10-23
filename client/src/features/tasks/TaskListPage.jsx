@@ -35,11 +35,17 @@ const VIEWS = {
     description: 'Every task you can see: your team’s, the ones you created and those of your projects.',
     empty: 'No tasks yet.',
   },
+  // D-127: tasks Employees sent to me for approval.
+  approvals: {
+    title: 'Waiting for my approval',
+    description: 'Tasks that Employees created and chose you to approve in “Assigned by”.',
+    empty: 'Nothing is waiting for your approval.',
+  },
 };
 const STATUS_OPTIONS = [
   { value: 'open', label: 'Open tasks' },
   { value: 'all', label: 'All statuses' },
-  { value: 'closed', label: 'Completed or cancelled' },
+  { value: 'closed', label: 'Completed, cancelled or rejected' },
   ...TASK_STATUSES,
 ];
 const PRIORITY_OPTIONS = [{ value: '', label: 'All priorities' }, ...PRIORITIES];

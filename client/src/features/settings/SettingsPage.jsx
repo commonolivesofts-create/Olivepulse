@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { CalendarCog, Save, SlidersHorizontal } from 'lucide-react';
+import { CalendarCog, ClipboardCheck, Save, SlidersHorizontal } from 'lucide-react';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { LinkButton } from '../../components/ui/LinkButton.jsx';
@@ -14,8 +14,10 @@ import { useAuth } from '../auth/authContext.js';
 import { fetchAudit } from '../audit/auditApi.js';
 import { LATEST, RecordHistory } from '../audit/RecordHistory.jsx';
 import { fetchReportingPolicy, saveReportingPolicy } from '../dailyReports/dailyReportsApi.js';
+import { fetchTaskSettings, saveTaskSettings } from '../tasks/tasksApi.js';
 
 const loadPolicy = (signal) => fetchReportingPolicy(signal);
+const loadTaskSettings = (signal) => fetchTaskSettings(signal);
 const loadHistory = (signal) =>
   fetchAudit({ resourceType: 'setting', resourceId: 'reporting_policy', limit: LATEST }, signal);
 const YES_NO = [
@@ -23,7 +25,7 @@ const YES_NO = [
   { value: 'false', label: 'No' },
 ];
 
-/** /admin/settings — the daily reporting policy (DAY-001, decision D-46). */
+/** /admin/settings — the daily reporting policy (DAY-001, decision D-46) and task approval (D-129). */
 export function SettingsPage() {
   useDocumentTitle('Settings');
   const { hasPermission } = useAuth();
@@ -34,7 +36,7 @@ export function SettingsPage() {
     <>
       <PageHeader
         title="Settings"
-        description="Company-wide rules for daily updates."
+        description="Company-wide rules for daily updates and tasks."
         actions={
           hasPermission('work_calendar.configure') && (
             <LinkButton to="/admin/work-calendar" icon={CalendarCog}>
@@ -55,6 +57,7 @@ export function SettingsPage() {
               setHistoryVersion((v) => v + 1);
             }}
           />
+          <TaskSettingsForm canEdit={hasPermission('settings.configure')} />
           {hasPermission('audit.view') && (
             <RecordHistory
               key={historyVersion}
@@ -166,6 +169,62 @@ function PolicyForm({ policy, canEdit, onSaved }) {
             <div>
               <Button type="submit" icon={Save} loading={saving}>
                 Save policy
+              </Button>
+            </div>
+          )}
+        </div>
+      </Panel>
+    </form>
+  );
+}
+
+/**
+ * D-129: "Tasks created by Employees need approval" (D-119). Switching it off does not touch tasks already waiting:
+ * they still need a decision.
+ */
+function TaskSettingsForm({ canEdit }) {
+  const { data: settings, error, setData } = useApiData(loadTaskSettings);
+  const [value, setValue] = useState(null);
+  const [flash, setFlash] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const current = value ?? (settings ? String(settings.employeeTasksNeedApproval) : '');
+
+  const save = async (event) => {
+    event.preventDefault();
+    setSaving(true);
+    setFlash(null);
+    try {
+      const { data, message } = await saveTaskSettings({ employeeTasksNeedApproval: current === 'true' });
+      setData(data);
+      setValue(null);
+      setFlash({ tone: 'success', message });
+    } catch (err) {
+      setFlash({ tone: 'error', message: err.message });
+    }
+    setSaving(false);
+  };
+
+  return (
+    <form onSubmit={save} noValidate>
+      <Panel title="Tasks" icon={ClipboardCheck}>
+        <div className="flex flex-col gap-4">
+          {(flash || error) && <Alert tone={flash?.tone ?? 'error'}>{flash?.message ?? error.message}</Alert>}
+          {!settings && !error && <Spinner />}
+          {settings && (
+            <SelectField
+              label="Tasks created by Employees need approval"
+              value={current}
+              onChange={(e) => setValue(e.target.value)}
+              options={YES_NO}
+              disabled={!canEdit}
+              hint="Yes: an Employee chooses who assigns the task (a manager or a project Lead), and it waits for that person. Not for tasks in a project they lead. Tasks already waiting still need a decision."
+              className="max-w-md"
+            />
+          )}
+          {canEdit && settings && (
+            <div>
+              <Button type="submit" icon={Save} loading={saving}>
+                Save task settings
               </Button>
             </div>
           )}

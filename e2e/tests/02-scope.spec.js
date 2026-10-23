@@ -32,8 +32,14 @@ test('an Employee cannot assign a task to someone else, even with a forged reque
   const forged = await api(page, 'POST', '/tasks', { title: 'Sneaky', assigneeEmployeeId: people.indirect.employeeId });
   expect([400, 403]).toContain(forged.status);
 
-  const own = await api(page, 'POST', '/tasks', { title: 'My own task', assigneeEmployeeId: people.report.employeeId });
+  // Their own task is allowed; it waits for the manager chosen in "Assigned by" (D-119).
+  const own = await api(page, 'POST', '/tasks', {
+    title: 'My own task',
+    assigneeEmployeeId: people.report.employeeId,
+    approverEmployeeId: people.manager.employeeId,
+  });
   expect(own.status).toBe(201);
+  expect(own.body.data.status).toBe('PENDING_APPROVAL');
 });
 
 test("a Manager can assign within their tree but not to a peer's employee", async ({ page }) => {

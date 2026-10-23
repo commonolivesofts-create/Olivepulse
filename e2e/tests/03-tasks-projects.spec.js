@@ -5,15 +5,33 @@ import { api, company, signIn, welcome } from '../support/helpers.js';
  * Master prompt acceptance 4 (AC-05, AC-06): tasks work without a project; linking one is optional; archiving a
  * project keeps the history and its tasks.
  */
-test('a task without a project is created, worked on and completed', async ({ page }) => {
+test('a task without a project is created, approved, worked on and completed', async ({ page }) => {
   const { people } = company();
   await signIn(page, people.report.email);
   await welcome(page);
 
+  // An Employee's own task waits for the manager chosen in "Assigned by" (D-119).
+  const title = `Write the release notes ${Date.now()}`;
   await page.goto('/tasks/new');
-  await page.getByLabel('Title').fill('Write the release notes');
+  await page.getByLabel('Title').fill(title);
+  await page.getByRole('combobox', { name: /^Assigned by/ }).click();
+  await page.getByRole('searchbox', { name: 'Search Assigned by' }).fill(people.manager.name);
+  await page.getByRole('option').filter({ hasText: people.manager.name }).first().click();
   await page.getByRole('button', { name: 'Create task' }).click();
-  await expect(page.getByRole('heading', { name: 'Write the release notes' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: title })).toBeVisible();
+  await expect(page.getByText(`Waiting for approval from ${people.manager.name}`)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start', exact: true })).toHaveCount(0);
+  const taskUrl = page.url();
+
+  await signIn(page, people.manager.email);
+  await welcome(page);
+  await page.goto(taskUrl);
+  await page.getByRole('button', { name: 'Approve' }).click();
+  await expect(page.getByText('Task approved.')).toBeVisible();
+
+  await signIn(page, people.report.email);
+  await welcome(page);
+  await page.goto(taskUrl);
 
   await page.getByRole('button', { name: 'Start', exact: true }).click();
   await expect(page.getByText('In progress').first()).toBeVisible();

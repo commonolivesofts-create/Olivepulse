@@ -109,6 +109,7 @@ export const router = createBrowserRouter([
             { path: 'tasks', element: <TasksIndexPage /> },
             { path: 'tasks/mine', element: <TaskListPage key="mine" view="mine" /> },
             { path: 'tasks/team', element: <TaskListPage key="team" view="team" /> },
+            { path: 'tasks/approvals', element: <TaskListPage key="approvals" view="approvals" /> },
             { path: 'tasks/board', element: <TaskBoardPage /> },
             { path: 'tasks/:id', element: <TaskDetailPage /> },
           ]),

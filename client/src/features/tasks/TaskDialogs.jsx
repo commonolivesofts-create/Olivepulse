@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { UserRoundCog } from 'lucide-react';
+import { Send, ThumbsDown, UserRoundCog } from 'lucide-react';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Dialog } from '../../components/ui/Dialog.jsx';
@@ -7,8 +7,15 @@ import { SearchSelect } from '../../components/ui/SearchSelect.jsx';
 import { TextAreaField } from '../../components/ui/TextAreaField.jsx';
 import { useApiData } from '../../hooks/useApiData.js';
 import { useAuth } from '../auth/authContext.js';
-import { moveLabel, taskStatus } from './taskLabels.js';
-import { assignTask, fetchAssigneeOptions, transitionTask } from './tasksApi.js';
+import { approverGroups, moveLabel, taskStatus } from './taskLabels.js';
+import {
+  assignTask,
+  fetchApproverOptions,
+  fetchAssigneeOptions,
+  rejectTask,
+  resubmitTask,
+  transitionTask,
+} from './tasksApi.js';
 
 /**
  * Hand the task to someone else, within the assignment matrix (3.3) and the project's members — or, for the project's
@@ -155,6 +162,130 @@ export function TransitionDialog({ task, move, onClose, onSaved }) {
           maxLength={1000}
           rows={3}
           hint="Saved in the task history."
+        />
+      </div>
+    </Dialog>
+  );
+}
+
+/** Rejecting a task that waits for approval (D-124): the reason is required and the employee reads it. */
+export function RejectDialog({ task, onClose, onSaved }) {
+  const [reason, setReason] = useState('');
+  const [error, setError] = useState(null);
+  const [formError, setFormError] = useState(null);
+  const [saving, setSaving] = useState(false);
+
+  const save = async () => {
+    if (!reason.trim()) {
+      setError('Say why the task is rejected.');
+      return;
+    }
+    setSaving(true);
+    setError(null);
+    setFormError(null);
+    try {
+      const { data, message } = await rejectTask(task.id, reason.trim(), task.rowVersion);
+      onSaved(data, message);
+    } catch (err) {
+      setError(err.fieldErrors.reason ?? null);
+      setFormError(err.fieldErrors.reason ? null : err.message);
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      title="Reject this task?"
+      description={`${task.assignee.displayName} can change it and send it again.`}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose} disabled={saving}>
+            Cancel
+          </Button>
+          <Button variant="danger" icon={ThumbsDown} onClick={save} loading={saving}>
+            Reject
+          </Button>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-4">
+        {formError && <Alert tone="error">{formError}</Alert>}
+        <TextAreaField
+          label="Reason"
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+          error={error}
+          maxLength={1000}
+          rows={3}
+          hint="Shown to the employee and saved in the task history."
+        />
+      </div>
+    </Dialog>
+  );
+}
+
+/**
+ * Sending a rejected (or withdrawn) task again (D-124): to the same or another person in "Assigned by". It waits for
+ * approval again.
+ */
+export function ResubmitDialog({ task, onClose, onSaved }) {
+  const load = useCallback((signal) => fetchApproverOptions(task.project?.id, signal), [task.project?.id]);
+  const { data: approvals, error: loadError } = useApiData(load);
+  const [approverId, setApproverId] = useState(task.approver ? String(task.approver.id) : '');
+  const [error, setError] = useState(null);
+  const [formError, setFormError] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const choices = approverGroups(approvals?.options);
+  const value = approvals?.options.some((p) => String(p.id) === approverId) ? approverId : '';
+
+  const save = async () => {
+    if (!value) {
+      setError('Choose who assigns this task to you.');
+      return;
+    }
+    setSaving(true);
+    setError(null);
+    setFormError(null);
+    try {
+      const { data, message } = await resubmitTask(task.id, Number(value), task.rowVersion);
+      onSaved(data, message);
+    } catch (err) {
+      setError(err.fieldErrors.approverEmployeeId ?? null);
+      setFormError(err.fieldErrors.approverEmployeeId ? null : err.message);
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      title="Send for approval again"
+      description="Change the task first if you need to; it waits for approval again."
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose} disabled={saving}>
+            Cancel
+          </Button>
+          <Button icon={Send} onClick={save} loading={saving} disabled={!approvals}>
+            Send again
+          </Button>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-4">
+        {(formError || loadError) && <Alert tone="error">{formError ?? loadError.message}</Alert>}
+        <SearchSelect
+          label="Assigned by"
+          value={value}
+          onChange={setApproverId}
+          groups={choices}
+          placeholder={approvals ? 'Choose who approves it…' : 'Loading…'}
+          disabled={!approvals}
+          error={error}
+          hint="The same person or someone else. They are told at once."
         />
       </div>
     </Dialog>

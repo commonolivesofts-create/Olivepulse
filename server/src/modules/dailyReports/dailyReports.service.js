@@ -316,13 +316,16 @@ export async function getAuthorTaskOptions(auth, id) {
   return getTaskOptions(await authorAuth(report.employeeId));
 }
 
-/** Tasks for the entry picker (D-52): assigned to me, open or completed in the last 14 days. */
+/**
+ * Tasks for the entry picker (D-52): assigned to me, open or completed in the last 14 days. Not tasks waiting for
+ * approval: nobody works on them yet (D-122).
+ */
 export async function getTaskOptions(auth) {
   const scope = await getEmployeeScope(auth);
   const now = new Date();
   const base = { scope, viewerEmployeeId: auth.employee.id, assigneeIds: [Number(auth.employee.id)], now };
   const [open, done] = await Promise.all([
-    findTaskPage({ ...base, status: 'open' }, { sort: 'dueAt', order: 'asc', limit: 100, offset: 0 }),
+    findTaskPage({ ...base, status: 'active' }, { sort: 'dueAt', order: 'asc', limit: 100, offset: 0 }),
     findTaskPage(
       { ...base, status: 'COMPLETED', completedFrom: new Date(now.getTime() - RECENT_COMPLETED_DAYS * 86400000) },
       { sort: 'completedAt', order: 'desc', limit: 50, offset: 0 },
@@ -354,6 +357,10 @@ async function resolveEntries(auth, entries, { transaction }) {
         throw fieldError(field('taskId'), 'Choose a task you can see.');
       }
       const task = await Task.findByPk(entry.taskId, { transaction });
+      // Nobody works on a task before it is approved (D-122).
+      if (task.status === 'PENDING_APPROVAL') {
+        throw fieldError(field('taskId'), `${task.taskNo} is still waiting for approval.`);
+      }
       taskId = Number(task.id);
       projectId = task.projectId ? Number(task.projectId) : null;
     } else {

@@ -8,7 +8,7 @@ import { Tabs } from '../../components/ui/Tabs.jsx';
 import { useAuth } from '../auth/authContext.js';
 import { PriorityBadge } from '../projects/ProjectBadges.jsx';
 import { OverdueBadge, TaskStatusBadge } from './TaskBadges.jsx';
-import { formatDue } from './taskLabels.js';
+import { approvalLine, formatDue } from './taskLabels.js';
 
 /** Rows of tasks: title with number and project, assignee, status, priority and due date. */
 export function TaskTable({ rows, busy, showAssignee = true, showProject = true }) {
@@ -31,6 +31,7 @@ export function TaskTable({ rows, busy, showAssignee = true, showProject = true 
               <span className="mt-0.5 flex flex-wrap items-center gap-2 text-caption text-ink-muted">
                 <CodeChip>{task.taskNo}</CodeChip>
                 {showProject && task.project && <span>{task.project.projectCode}</span>}
+                {approvalLine(task) && <span>{approvalLine(task)}</span>}
               </span>
             </Td>
             {showAssignee && (
@@ -85,6 +86,7 @@ export function TasksHeader() {
             ? [
                 { to: '/tasks/team', label: 'Team tasks' },
                 { to: '/tasks', label: 'All tasks' },
+                { to: '/tasks/approvals', label: 'Waiting for approval' },
               ]
             : []),
           { to: '/tasks/board', label: 'Board' },

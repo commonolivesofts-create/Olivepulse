@@ -133,6 +133,8 @@ export async function taskPerformance(auth, query) {
         { header: 'Title', value: (r) => r.title },
         { header: 'Project', value: (r) => (r.project ? `${r.project.projectCode} ${r.project.name}` : '') },
         { header: 'Assignee', value: (r) => r.assignee.displayName },
+        // D-125: the approver of an approved task, otherwise its creator.
+        { header: 'Assigned by', value: (r) => r.assignedBy ?? '' },
         { header: 'Status', value: (r) => r.status },
         { header: 'Priority', value: (r) => r.priority },
         { header: 'Due', value: (r) => csvDateTime(r.dueAt, ctx.calendar.timezone) },

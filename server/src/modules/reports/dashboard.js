@@ -11,7 +11,7 @@ import { resolvePeriod } from './period.js';
 import { completionEvents } from './taskMetrics.js';
 import { isOpen, percent } from './taskData.js';
 import { visibleProjectsCondition } from '../projects/projects.repository.js';
-import { visibleTasksCondition } from '../tasks/tasks.repository.js';
+import { reportedTaskSql, visibleTasksCondition } from '../tasks/tasks.repository.js';
 
 /**
  * Role dashboards (spec 6.1, D-86). Every number is worked out by the same rules as the report it links to —
@@ -97,13 +97,19 @@ async function teams(auth, people, daysByPerson, month) {
 
 const CLOSED_SQL = `('${CLOSED_STATUSES.join("', '")}')`;
 
+/** Tasks the viewer may see that count in reports: not waiting for approval and not rejected (D-125). */
+function reportedTasks(scope, viewerEmployeeId) {
+  const visible = visibleTasksCondition(scope, viewerEmployeeId, 't');
+  return { ...visible, sql: `(${visible.sql} AND ${reportedTaskSql('t')})` };
+}
+
 /**
  * Tasks by status now, and the most urgent overdue ones — counted in the database with the same visibility
  * rule as task performance ("any time"), so each number equals that report filtered by status or overdue.
  */
 async function taskOverview(auth) {
   const scope = await getEmployeeScope(auth);
-  const visible = visibleTasksCondition(scope, auth.employee.id, 't');
+  const visible = reportedTasks(scope, auth.employee.id);
   const replacements = { ...visible.replacements, now: new Date() };
   const select = (sql) => sequelize.query(sql, { replacements, type: QueryTypes.SELECT });
   const [byStatusRows, [overdueRow], urgent] = await Promise.all([
@@ -150,7 +156,7 @@ async function taskOverview(auth) {
 async function projects(auth) {
   const scope = await getEmployeeScope(auth);
   const visibleProjects = visibleProjectsCondition(scope, 'p');
-  const visibleTasks = visibleTasksCondition(scope, auth.employee.id, 't');
+  const visibleTasks = reportedTasks(scope, auth.employee.id);
   const rows = await sequelize.query(
     `SELECT p.id, p.project_code AS projectCode, p.name, p.status, o.id AS ownerId, o.display_name AS ownerName,
             (SELECT COUNT(*) FROM project_members m WHERE m.project_id = p.id) AS members,

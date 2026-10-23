@@ -103,7 +103,10 @@ describe('creating one task per person (D-115)', () => {
     expect((await create(employee, { assigneeEmployeeIds: [eid(c.report), eid(c.manager)] })).status).toBe(403);
     expect((await create(employee, { assigneeEmployeeIds: [eid(c.peerReport)] })).status).toBe(403);
     expect(await Task.count()).toBe(0);
-    expect((await create(employee, { assigneeEmployeeIds: [eid(c.report)] })).status).toBe(201);
+    // Their own task waits for their manager's approval (D-119).
+    const own = await create(employee, { assigneeEmployeeIds: [eid(c.report)], approverEmployeeId: eid(c.manager) });
+    expect(own.status).toBe(201);
+    expect(own.body.data.status).toBe('PENDING_APPROVAL');
   });
 
   it('a project Lead gives a task to people outside the project: each one becomes a member (D-93, D-95)', async () => {

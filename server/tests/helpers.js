@@ -16,6 +16,7 @@ import * as freezeCatalogSeeder from '../src/database/seeders/20261017090100-com
 import * as reportsCatalogSeeder from '../src/database/seeders/20261017100100-reports-catalog.js';
 import * as mfaCatalogSeeder from '../src/database/seeders/20261017120100-mfa-catalog.js';
 import * as leadAttachmentsCatalogSeeder from '../src/database/seeders/20261020100100-lead-attachments-catalog.js';
+import * as taskApprovalCatalogSeeder from '../src/database/seeders/20261022110100-task-approval-catalog.js';
 import * as policySettingsSeeder from '../src/database/seeders/20261016190200-reporting-policy-settings.js';
 import * as systemSettingsSeeder from '../src/database/seeders/20261015140100-system-settings.js';
 
@@ -90,6 +91,7 @@ export async function resetData() {
   await sequelize.query('DELETE FROM system_settings');
   await systemSettingsSeeder.up(sequelize.getQueryInterface());
   await policySettingsSeeder.up(sequelize.getQueryInterface());
+  await taskApprovalCatalogSeeder.up(sequelize.getQueryInterface());
 }
 
 export function buildApp(options = {}) {

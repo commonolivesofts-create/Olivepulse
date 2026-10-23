@@ -1,6 +1,6 @@
 import { QueryTypes } from 'sequelize';
 import { sequelize, Employee, Project, Task, User } from '../../database/models/index.js';
-import { CLOSED_STATUSES } from '../../database/models/tasks.js';
+import { CLOSED_STATUSES, INACTIVE_STATUSES, UNREPORTED_STATUSES } from '../../database/models/tasks.js';
 import { readJsonValue as parse } from '../../database/jsonValue.js';
 
 const PREFIX = 'TSK-';
@@ -12,7 +12,8 @@ export const taskNumberFor = (id) => `${PREFIX}${String(id).padStart(4, '0')}`;
 /**
  * Which tasks someone may see (decision D-30): Admin all; everyone else the tasks assigned to or
  * created by anyone in their employee scope, plus every task of a project they are a member of (D-10), and of
- * the sub-projects of a project they lead (D-100).
+ * the sub-projects of a project they lead (D-100). The approver chosen in "Assigned by" also sees the task while it waits
+ * for them and after approving it (D-128).
  * Used by the list, the detail and every check, so they always agree (ACC-03).
  */
 export function visibleTasksCondition(scope, viewerEmployeeId, alias = 't') {
@@ -25,7 +26,9 @@ export function visibleTasksCondition(scope, viewerEmployeeId, alias = 't') {
            OR (${alias}.project_id IS NOT NULL AND EXISTS (
                 SELECT 1 FROM projects ssp
                 JOIN project_members sppm ON sppm.project_id = ssp.parent_project_id
-                WHERE ssp.id = ${alias}.project_id AND sppm.employee_id = :viewerId AND sppm.member_role = 'LEAD')))`,
+                WHERE ssp.id = ${alias}.project_id AND sppm.employee_id = :viewerId AND sppm.member_role = 'LEAD'))
+           OR (${alias}.approver_employee_id = :viewerId
+               AND (${alias}.status = 'PENDING_APPROVAL' OR ${alias}.approved_at IS NOT NULL)))`,
     replacements: { scopeIds: scope.employeeIds.length ? scope.employeeIds : [0], viewerId: viewerEmployeeId },
   };
 }
@@ -40,6 +43,10 @@ export async function isTaskVisible(scope, viewerEmployeeId, taskId) {
 }
 
 const CLOSED_SQL = `('${CLOSED_STATUSES.join("', '")}')`;
+const INACTIVE_SQL = `('${INACTIVE_STATUSES.join("', '")}')`;
+
+/** Tasks that count in reports and dashboards (D-125): not waiting for approval and not rejected. */
+export const reportedTaskSql = (alias = 't') => `${alias}.status NOT IN ('${UNREPORTED_STATUSES.join("', '")}')`;
 const ORDER = {
   dueAt: (dir) => `(t.due_at IS NULL) ASC, t.due_at ${dir}`, // tasks without a due date always last
   createdAt: (dir) => `t.created_at ${dir}`,
@@ -53,6 +60,8 @@ const ORDER = {
 /**
  * One page of task IDs plus the total, with a stable order (TSK-005).
  * `assigneeIds` limits the list to those assignees (My tasks / Team tasks); `now` decides what is overdue.
+ * `status: 'active'` (internal): work that can be done now — not closed and not waiting for approval (D-122).
+ * `waitingFor`: tasks waiting for that employee's approval (D-127).
  */
 export async function findTaskPage(
   {
@@ -71,6 +80,7 @@ export async function findTaskPage(
     createdFrom,
     createdTo,
     completedFrom,
+    waitingFor,
     now,
   },
   { sort, order, limit, offset },
@@ -88,6 +98,7 @@ export async function findTaskPage(
   if (q) add('(t.title LIKE :q OR t.task_no LIKE :q)', { q: likePattern(q) });
   if (status === 'open') add(`t.status NOT IN ${CLOSED_SQL}`);
   else if (status === 'closed') add(`t.status IN ${CLOSED_SQL}`);
+  else if (status === 'active') add(`t.status NOT IN ${INACTIVE_SQL}`);
   else if (status && status !== 'all') add('t.status = :status', { status });
   if (priority) add('t.priority = :priority', { priority });
   if (projectId === 'none') add('t.project_id IS NULL');
@@ -98,10 +109,14 @@ export async function findTaskPage(
       creatorId,
     });
   }
-  if (due === 'overdue') add(`t.due_at < :now AND t.status NOT IN ${CLOSED_SQL}`);
+  // A task waiting for approval is never overdue or due soon (D-122).
+  if (due === 'overdue') add(`t.due_at < :now AND t.status NOT IN ${INACTIVE_SQL}`);
   if (due === 'next7') {
-    add('t.due_at >= :now AND t.due_at < :weekAhead', { weekAhead: new Date(now.getTime() + 7 * 86400000) });
+    add(`t.due_at >= :now AND t.due_at < :weekAhead AND t.status <> 'PENDING_APPROVAL'`, {
+      weekAhead: new Date(now.getTime() + 7 * 86400000),
+    });
   }
+  if (waitingFor) add("t.approver_employee_id = :waitingFor AND t.status = 'PENDING_APPROVAL'", { waitingFor });
   if (due === 'none') add('t.due_at IS NULL');
   if (due === 'set') add('t.due_at IS NOT NULL'); // internal: home widget "next due"
   if (dueFrom) add('t.due_at >= :dueFrom', { dueFrom: new Date(dueFrom) });
@@ -134,6 +149,13 @@ const INCLUDE = [
     attributes: ['id', 'employeeId'],
     include: [{ model: Employee, as: 'employee', attributes: ['id', 'displayName'] }],
   },
+  { model: Employee, as: 'approver', attributes: ['id', 'displayName', 'status'] },
+  {
+    model: User,
+    as: 'approvedBy',
+    attributes: ['id'],
+    include: [{ model: Employee, as: 'employee', attributes: ['id', 'displayName'] }],
+  },
 ];
 
 export async function loadTasks(ids) {
@@ -152,15 +174,16 @@ export function lockTask(id, transaction) {
   return Task.findByPk(id, { transaction, lock: transaction.LOCK.UPDATE });
 }
 
-/** The reason given when the task was last blocked. */
-export async function latestBlockReason(taskId) {
+/** The reason given when the task last moved to `status` (BLOCKED: what blocks it; REJECTED: why, D-124). */
+export async function latestReason(taskId, status = 'BLOCKED') {
   const [row] = await sequelize.query(
-    `SELECT reason FROM task_status_history WHERE task_id = :taskId AND to_status = 'BLOCKED'
+    `SELECT reason FROM task_status_history WHERE task_id = :taskId AND to_status = :status
      ORDER BY changed_at DESC, id DESC LIMIT 1`,
-    { replacements: { taskId }, type: QueryTypes.SELECT },
+    { replacements: { taskId, status }, type: QueryTypes.SELECT },
   );
   return row?.reason ?? null;
 }
+export const latestBlockReason = (taskId) => latestReason(taskId, 'BLOCKED');
 
 /**
  * Active employees the actor may assign to (matrix 3.3), optionally only the members of one project
@@ -317,10 +340,20 @@ export async function findTaskActivity(taskId) {
 
 export const isClosed = (status) => CLOSED_STATUSES.includes(status);
 export const isOverdue = (task, now = new Date()) =>
-  Boolean(task.dueAt) && new Date(task.dueAt) < now && !isClosed(task.status);
+  Boolean(task.dueAt) && new Date(task.dueAt) < now && !INACTIVE_STATUSES.includes(task.status);
 
 /** "PRJ-0001 · Website relaunch" — stored in audit records so history stays readable. */
 export const projectLabel = (project) => (project ? `${project.projectCode} · ${project.name}` : null);
+
+/**
+ * "Assigned by" (D-123, D-125): the approver of an approved task, otherwise the person who created it.
+ */
+function assignedBy(task) {
+  if (task.approvedAt && task.approver)
+    return { employeeId: Number(task.approver.id), displayName: task.approver.displayName };
+  const creator = task.creator?.employee;
+  return creator ? { employeeId: Number(creator.id), displayName: creator.displayName } : null;
+}
 
 export function presentTaskRow(task, now = new Date()) {
   const creator = task.creator?.employee;
@@ -352,12 +385,19 @@ export function presentTaskRow(task, now = new Date()) {
         }
       : null,
     creator: creator ? { employeeId: Number(creator.id), displayName: creator.displayName } : null,
+    assignedBy: assignedBy(task),
+    // Who was chosen in "Assigned by" (also while waiting or after a rejection), and the approval itself.
+    approver: task.approver
+      ? { id: Number(task.approver.id), displayName: task.approver.displayName, status: task.approver.status }
+      : null,
+    approvedAt: task.approvedAt ?? null,
+    approvedBy: task.approvedBy?.employee?.displayName ?? null,
     createdAt: task.createdAt,
     updatedAt: task.updatedAt,
     rowVersion: task.rowVersion,
   };
 }
 
-export function presentTaskDetail(task, { blockedReason, can, copies = null }) {
-  return { ...presentTaskRow(task), description: task.description, blockedReason, copies, can };
+export function presentTaskDetail(task, { blockedReason, rejectedReason = null, can, copies = null }) {
+  return { ...presentTaskRow(task), description: task.description, blockedReason, rejectedReason, copies, can };
 }

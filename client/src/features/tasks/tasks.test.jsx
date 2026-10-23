@@ -4,7 +4,15 @@ import { MemoryRouter } from 'react-router';
 import { Tabs } from '../../components/ui/Tabs.jsx';
 import { StatGrid } from '../../components/ui/StatGrid.jsx';
 import { Board, BoardCard, BoardColumn } from '../../components/ui/Board.jsx';
-import { formatMinutes, fromDueAt, moveLabel, taskStatus, toDueAt } from './taskLabels.js';
+import {
+  approvalLine,
+  approverGroups,
+  formatMinutes,
+  fromDueAt,
+  moveLabel,
+  taskStatus,
+  toDueAt,
+} from './taskLabels.js';
 import { AlsoAssigned } from './TaskDetailPage.jsx';
 
 describe('task labels (TSK-003, D-8)', () => {
@@ -125,5 +133,31 @@ describe('Also assigned to (D-117)', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
     expect(screen.getByText('This task was also given to 2 other people. Each copy is a separate task.')).toBeVisible();
     expect(screen.getByText('You cannot open their tasks.')).toBeVisible();
+  });
+});
+
+describe('approval labels (D-119 … D-124)', () => {
+  it('names the new statuses and the withdraw move', () => {
+    expect(taskStatus('PENDING_APPROVAL')).toMatchObject({ label: 'Waiting for approval', tone: 'primary' });
+    expect(taskStatus('REJECTED')).toMatchObject({ label: 'Rejected', tone: 'danger' });
+    expect(moveLabel('PENDING_APPROVAL', 'CANCELLED')).toBe('Withdraw');
+    expect(moveLabel('TODO', 'CANCELLED')).toBe('Cancel task');
+  });
+
+  it('shows who approves in lists: "Approver" before, "Assigned by" after', () => {
+    const approver = { id: 2, displayName: 'Bilal Qureshi' };
+    expect(approvalLine({ approver: null })).toBeNull();
+    expect(approvalLine({ approver, approvedAt: null })).toBe('Approver: Bilal Qureshi');
+    expect(approvalLine({ approver, approvedAt: '2026-10-22T10:00:00Z' })).toBe('Assigned by Bilal Qureshi');
+  });
+
+  it('groups the "Assigned by" options and leaves out empty groups', () => {
+    const groups = approverGroups([
+      { id: 1, displayName: 'Bilal Qureshi', jobTitle: 'Engineering Manager', group: 'MANAGER' },
+      { id: 3, displayName: 'Mei Lin', jobTitle: null, employeeCode: 'E-7', group: 'LEAD' },
+    ]);
+    expect(groups.map((g) => g.label)).toEqual(['Your managers', 'Project Leads']);
+    expect(groups[1].options).toEqual([{ value: '3', label: 'Mei Lin', description: 'E-7' }]);
+    expect(approverGroups()).toEqual([]);
   });
 });
