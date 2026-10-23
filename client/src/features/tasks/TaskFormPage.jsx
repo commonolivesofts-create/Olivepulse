@@ -91,7 +91,8 @@ export function EditTaskPage() {
             title: task.title,
             description: task.description ?? '',
             projectId: task.project ? String(task.project.id) : '',
-            assigneeEmployeeId: String(task.assignee.id),
+            // Assignees are chosen only when creating ("Reassign" changes them later), but the form counts them.
+            assigneeIds: [],
             approverId: task.approver ? String(task.approver.id) : '',
             priority: task.priority,
             startOn: task.startOn ?? '',

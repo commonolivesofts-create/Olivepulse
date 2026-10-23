@@ -64,3 +64,20 @@ test('a project task appears in the project, and archiving keeps it', async ({ p
   await expect(page.getByRole('heading', { name: 'Landing page' })).toBeVisible();
   await expect(page.getByText(project.projectCode).first()).toBeVisible();
 });
+
+test('the Edit page opens and saves a change', async ({ page }) => {
+  const { people } = company();
+  await signIn(page, people.manager.email);
+  await welcome(page);
+  const task = (
+    await api(page, 'POST', '/tasks', { title: `Edit me ${Date.now()}`, assigneeEmployeeId: people.report.employeeId })
+  ).body.data;
+  await page.goto(`/tasks/${task.id}/edit`);
+  await expect(page.getByRole('heading', { name: 'Edit task', level: 1 })).toBeVisible();
+  const title = page.getByLabel('Title', { exact: true });
+  await expect(title).toHaveValue(task.title);
+  await title.fill(`${task.title} (edited)`);
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByText('Task saved.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: `${task.title} (edited)`, level: 1 })).toBeVisible();
+});
