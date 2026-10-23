@@ -1710,6 +1710,62 @@ paths:
       responses:
         '200': { description: Removed; returns the calendar }
 
+  /reports/{report}/email:
+    post:
+      tags: [Reports]
+      summary: Email the CSV of a report (D-133 … D-141)
+      description: 'report = any report path (daily-compliance, daily-compliance/days, employees, employees/{employeeId}/tasks, employees/{employeeId}/blockers, tasks, projects, team-capacity, activity). Takes the same query string as the CSV download of that report; the attachment is built by the same function, so it equals the download. Needs the report''s permission and reports.export; counts against the download limit; sent at once (no queue); audited as REPORT_EMAILED (recipient, filters, rows — never the data).'
+      operationId: emailReport
+      parameters:
+        - { name: report, in: path, required: true, schema: { type: string } }
+        - { $ref: '#/components/parameters/CsrfHeader' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [to], properties: { to: { type: string, format: email, description: 'Someone on the Admin''s list, or an address in an allowed domain' } } }
+      responses:
+        '200': { description: 'Sent; { to, rows }, message "Report sent to …"' }
+        '400': { description: 'VALIDATION_ERROR (to: not on the list and not an allowed domain)' }
+        '403': { description: Without reports.export }
+        '409': { description: NOT_SET_UP (no work calendar yet) }
+        '413': { description: 'REPORT_TOO_LARGE: over 5 MB — download it instead' }
+        '429': { description: Too many downloads and emails }
+        '502': { description: 'EMAIL_FAILED: the mail server did not accept it — try again or download' }
+  /reports/email-options:
+    get:
+      tags: [Reports]
+      summary: Whom "Email report" offers (D-135)
+      operationId: reportEmailOptions
+      responses:
+        '200': { description: '{ recipients: [{ name, email }], allowedDomains: [string] }' }
+        '403': { description: Without reports.export }
+  /admin/settings/reports:
+    get:
+      tags: [Settings]
+      summary: Report email settings (D-135)
+      description: 'Permission settings.view. The list starts empty; allowed domains start as [olivesofts.com].'
+      operationId: getReportSettings
+      responses:
+        '200': { description: '{ emailRecipients: [{ name, email }], allowedDomains: [string] }' }
+    put:
+      tags: [Settings]
+      summary: Change who can receive emailed reports (D-135)
+      description: 'Permission settings.configure; audited (REPORT_SETTINGS_CHANGED). Up to 20 people, 5 domains (like olivesofts.com, without @).'
+      operationId: saveReportSettings
+      parameters: [{ $ref: '#/components/parameters/CsrfHeader' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                emailRecipients: { type: array, maxItems: 20, items: { type: object, required: [name, email], properties: { name: { type: string, maxLength: 100 }, email: { type: string, format: email } } } }
+                allowedDomains: { type: array, maxItems: 5, items: { type: string } }
+      responses:
+        '200': { description: Saved }
+        '400': { $ref: '#/components/responses/ValidationError' }
   /reports/options:
     get:
       tags: [Reports]

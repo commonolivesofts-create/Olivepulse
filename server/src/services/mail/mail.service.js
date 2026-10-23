@@ -86,16 +86,19 @@ const fileTransporter = nodemailer.createTransport({ streamTransport: true, buff
  *   devNote is printed in the API terminal in file mode only (e.g. the activation link).
  * @returns {Promise<{ kind: string }>}
  */
-export async function sendMail({ to, subject, text, html, devNote }) {
+/**
+ * Sends one email. `attachments` (optional): [{ filename, content, contentType }] — used by "Email report" (D-136).
+ */
+export async function sendMail({ to, subject, text, html, devNote, attachments }) {
   const transport = await currentTransport();
 
   if (transport.kind === 'memory') {
-    sentMail.push({ to, subject, text, html });
+    sentMail.push({ to, subject, text, html, attachments });
     return { kind: transport.kind };
   }
 
   if (transport.kind === 'file') {
-    const info = await fileTransporter.sendMail({ from: env.mail.from, to, subject, text, html });
+    const info = await fileTransporter.sendMail({ from: env.mail.from, to, subject, text, html, attachments });
     await mkdir(MAIL_DIR, { recursive: true });
     const stamp = new Date().toISOString().replace(/[:.]/g, '-');
     const fileName = `${stamp}-${to.replace(/[^a-z0-9@._-]/gi, '_')}.eml`;
@@ -104,7 +107,7 @@ export async function sendMail({ to, subject, text, html, devNote }) {
     return { kind: transport.kind };
   }
 
-  const info = await transport.transporter.sendMail({ from: transport.from, to, subject, text, html });
+  const info = await transport.transporter.sendMail({ from: transport.from, to, subject, text, html, attachments });
   logger.info({ messageId: info.messageId }, `Email sent to ${to}`);
   return { kind: transport.kind };
 }

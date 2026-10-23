@@ -325,3 +325,46 @@ approval only when they say someone gave it to them:
 - **"Assigned by" for a Self task** is the employee's own name, in the task page, lists, reports and CSVs.
 - `GET /tasks/approver-options` answers `{ available, options }` (was `required`); `approverEmployeeId` on
   `POST /tasks` is optional (none = Self).
+
+## Email report (D-133 to D-141)
+
+Approved by the product owner on 2026-10-23 (D-135 B, D-136 A, D-137 yes, D-138 5 MB, the rest as recommended).
+
+<a id="d-133"></a>
+**D-133 · Who sees "Email report"** — on every report tab, next to "Download CSV", for the same people
+(`reports.export`); the server checks it again.
+
+<a id="d-134"></a>
+**D-134 · Always the downloaded CSV** — `POST /reports/<report>/email` takes the download's query string; the
+route table in `reports.routes.js` gives every report its GET (page and CSV) and POST …/email, built by the same
+report function, `sortedRows` and `csvFile` — same tab, filters, period, sorting and the sender's scope. Tests
+compare the files byte for byte.
+
+<a id="d-135"></a>
+**D-135 · Who may receive it (option B)** — Settings → Reports: a list of people (name, email; starts empty, the
+Admin adds them) and the domains "Other…" accepts (starts as `olivesofts.com`). Two rows in `system_settings`
+(`reports.email_recipients`, `reports.email_allowed_domains`) — no table or column. The server refuses anyone else.
+
+<a id="d-136"></a>
+**D-136 · Sent at once (option A)** — with the existing email settings (Admin → Email; development: server/.mail;
+tests: memory). Nothing is queued or stored; on failure the dialog shows the reason and the person tries again or
+downloads. Not in the email log (that log is for notifications to people with a login).
+
+<a id="d-137"></a>
+**D-137 · The email** — subject `OlivePulse: <report> report`; plain text with the report, period, filters in words
+(project and people names — allowed for this email only; every other email keeps D-66), rows and sender. The data is
+only in the CSV attachment.
+
+<a id="d-138"></a>
+**D-138 · 5 MB** — a larger CSV is not emailed: "too large to email … Download the CSV instead."
+
+<a id="d-139"></a>
+**D-139 · Rate limit** — an email counts against the same per-person limit as downloads.
+
+<a id="d-140"></a>
+**D-140 · Audit** — `REPORT_EMAILED`: report, recipient, filters in words, period, rows, sent or failed. Never the
+data. Changes to the list: `REPORT_SETTINGS_CHANGED`.
+
+<a id="d-141"></a>
+**D-141 · Whose data** — built with the sender's own access, like the download; the recipient may get rows they
+could not open themselves. The dialog says so ("They will see the same rows you see").

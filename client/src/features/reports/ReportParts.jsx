@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Download, Info } from 'lucide-react';
+import { Download, Info, Mail } from 'lucide-react';
 import { FilterBar } from '../../components/ui/FilterBar.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Avatar } from '../../components/ui/Avatar.jsx';
@@ -13,6 +13,7 @@ import { formatDate } from '../../utils/format.js';
 import { useAuth } from '../auth/authContext.js';
 import { PAGE_SIZES, PERIODS } from './reportLabels.js';
 import { downloadReport } from './reportsApi.js';
+import { EmailReportDialog } from './EmailReportDialog.jsx';
 import { useReportOptions } from './useReportParams.js';
 
 /** "Reports" title with a tab per report. */
@@ -48,6 +49,8 @@ export function ReportFilters({ path, params, update, period, peopleFilters = tr
   const { hasPermission } = useAuth();
   const options = useReportOptions();
   const [download, setDownload] = useState({ busy: false, error: null });
+  const [emailing, setEmailing] = useState(false);
+  const [sent, setSent] = useState(null);
   const preset = params.period ?? 'this_month';
   const seesOthers = options && options.scope !== 'SELF';
   const people = options?.people ?? [];
@@ -74,6 +77,7 @@ export function ReportFilters({ path, params, update, period, peopleFilters = tr
             </p>
           )}
           {download.error && <Alert tone="error">{download.error}</Alert>}
+          {sent && <Alert tone="success">{sent}</Alert>}
         </>
       }
     >
@@ -133,11 +137,34 @@ export function ReportFilters({ path, params, update, period, peopleFilters = tr
       )}
       {children}
       {hasPermission('reports.export') && (
-        <div className="sm:ml-auto">
+        <div className="flex flex-wrap gap-2 sm:ml-auto">
           <Button variant="secondary" icon={Download} loading={download.busy} onClick={runDownload}>
             Download CSV
           </Button>
+          {/* D-133: the same people who may download (reports.export). */}
+          <Button
+            variant="secondary"
+            icon={Mail}
+            onClick={() => {
+              setSent(null);
+              setEmailing(true);
+            }}
+          >
+            Email report
+          </Button>
         </div>
+      )}
+      {emailing && (
+        <EmailReportDialog
+          path={path}
+          params={params}
+          period={period}
+          onClose={() => setEmailing(false)}
+          onSent={(message) => {
+            setEmailing(false);
+            setSent(message);
+          }}
+        />
       )}
     </FilterBar>
   );

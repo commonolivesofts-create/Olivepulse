@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { CalendarCog, ClipboardCheck, Save, SlidersHorizontal } from 'lucide-react';
+import { CalendarCog, ClipboardCheck, Mail, Plus, Save, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { LinkButton } from '../../components/ui/LinkButton.jsx';
@@ -15,9 +15,11 @@ import { fetchAudit } from '../audit/auditApi.js';
 import { LATEST, RecordHistory } from '../audit/RecordHistory.jsx';
 import { fetchReportingPolicy, saveReportingPolicy } from '../dailyReports/dailyReportsApi.js';
 import { fetchTaskSettings, saveTaskSettings } from '../tasks/tasksApi.js';
+import { fetchReportSettings, saveReportSettings } from '../reports/reportsApi.js';
 
 const loadPolicy = (signal) => fetchReportingPolicy(signal);
 const loadTaskSettings = (signal) => fetchTaskSettings(signal);
+const loadReportSettings = (signal) => fetchReportSettings(signal);
 const loadHistory = (signal) =>
   fetchAudit({ resourceType: 'setting', resourceId: 'reporting_policy', limit: LATEST }, signal);
 const YES_NO = [
@@ -36,7 +38,7 @@ export function SettingsPage() {
     <>
       <PageHeader
         title="Settings"
-        description="Company-wide rules for daily updates and tasks."
+        description="Company-wide rules for daily updates, tasks and reports."
         actions={
           hasPermission('work_calendar.configure') && (
             <LinkButton to="/admin/work-calendar" icon={CalendarCog}>
@@ -58,6 +60,7 @@ export function SettingsPage() {
             }}
           />
           <TaskSettingsForm canEdit={hasPermission('settings.configure')} />
+          <ReportSettingsForm canEdit={hasPermission('settings.configure')} />
           {hasPermission('audit.view') && (
             <RecordHistory
               key={historyVersion}
@@ -227,6 +230,130 @@ function TaskSettingsForm({ canEdit }) {
                 Save task settings
               </Button>
             </div>
+          )}
+        </div>
+      </Panel>
+    </form>
+  );
+}
+
+/**
+ * D-135: whom "Email report" offers (name and address), and which domains "Other…" accepts. The list starts empty.
+ */
+function ReportSettingsForm({ canEdit }) {
+  const { data: settings, error, setData } = useApiData(loadReportSettings);
+  const [draft, setDraft] = useState(null);
+  const [flash, setFlash] = useState(null);
+  const [errors, setErrors] = useState({});
+  const [saving, setSaving] = useState(false);
+  const values = draft ?? {
+    recipients: settings?.emailRecipients ?? [],
+    domains: (settings?.allowedDomains ?? []).join(', '),
+  };
+  const change = (next) => setDraft({ ...values, ...next });
+  const setPerson = (index, field, value) =>
+    change({ recipients: values.recipients.map((p, i) => (i === index ? { ...p, [field]: value } : p)) });
+
+  const save = async (event) => {
+    event.preventDefault();
+    setSaving(true);
+    setFlash(null);
+    setErrors({});
+    try {
+      const { data, message } = await saveReportSettings({
+        emailRecipients: values.recipients.map((p) => ({ name: p.name.trim(), email: p.email.trim() })),
+        allowedDomains: values.domains
+          .split(',')
+          .map((d) => d.trim().replace(/^@/, ''))
+          .filter(Boolean),
+      });
+      setData(data);
+      setDraft(null);
+      setFlash({ tone: 'success', message });
+    } catch (err) {
+      setErrors(err.fieldErrors ?? {});
+      setFlash({ tone: 'error', message: err.message });
+    }
+    setSaving(false);
+  };
+
+  return (
+    <form onSubmit={save} noValidate>
+      <Panel
+        title="Reports"
+        description="Who “Email report” can send to. People with the right to download reports see the button."
+        icon={Mail}
+      >
+        <div className="flex flex-col gap-4">
+          {(flash || error) && <Alert tone={flash?.tone ?? 'error'}>{flash?.message ?? error.message}</Alert>}
+          {!settings && !error && <Spinner />}
+          {settings && (
+            <>
+              <fieldset className="flex flex-col gap-3">
+                <legend className="mb-2 text-small font-semibold text-ink">People in the “Send to” list</legend>
+                {values.recipients.length === 0 && (
+                  <p className="text-small text-ink-muted">Nobody yet: people can only use “Other…”.</p>
+                )}
+                {values.recipients.map((person, index) => (
+                  <div key={index} className="grid grid-cols-1 items-end gap-2 sm:grid-cols-[1fr_1.4fr_auto]">
+                    <TextField
+                      label={`Name ${index + 1}`}
+                      value={person.name}
+                      onChange={(e) => setPerson(index, 'name', e.target.value)}
+                      error={errors[`emailRecipients.${index}.name`]}
+                      maxLength={100}
+                      disabled={!canEdit}
+                    />
+                    <TextField
+                      label={`Email ${index + 1}`}
+                      type="email"
+                      value={person.email}
+                      onChange={(e) => setPerson(index, 'email', e.target.value)}
+                      error={errors[`emailRecipients.${index}.email`]}
+                      maxLength={254}
+                      disabled={!canEdit}
+                    />
+                    {canEdit && (
+                      <Button
+                        variant="ghost"
+                        icon={Trash2}
+                        iconOnly
+                        label={`Remove ${person.name || `person ${index + 1}`}`}
+                        onClick={() => change({ recipients: values.recipients.filter((_, i) => i !== index) })}
+                      />
+                    )}
+                  </div>
+                ))}
+                {errors.emailRecipients && <Alert tone="error">{errors.emailRecipients}</Alert>}
+                {canEdit && values.recipients.length < 20 && (
+                  <div>
+                    <Button
+                      variant="secondary"
+                      icon={Plus}
+                      onClick={() => change({ recipients: [...values.recipients, { name: '', email: '' }] })}
+                    >
+                      Add a person
+                    </Button>
+                  </div>
+                )}
+              </fieldset>
+              <TextField
+                label="Domains allowed for “Other…”"
+                value={values.domains}
+                onChange={(e) => change({ domains: e.target.value })}
+                error={errors.allowedDomains ?? errors['allowedDomains.0']}
+                disabled={!canEdit}
+                hint="For example olivesofts.com. Several: separate them with commas. Empty: only the people above."
+                className="max-w-md"
+              />
+              {canEdit && (
+                <div>
+                  <Button type="submit" icon={Save} loading={saving}>
+                    Save report settings
+                  </Button>
+                </div>
+              )}
+            </>
           )}
         </div>
       </Panel>

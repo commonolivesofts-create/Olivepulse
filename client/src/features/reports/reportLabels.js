@@ -96,3 +96,17 @@ export function formatDuration(minutes) {
   const hours = Math.floor((minutes % 1440) / 60);
   return hours ? `${Math.floor(minutes / 1440)} d ${hours} h` : `${Math.floor(minutes / 1440)} d`;
 }
+
+/** The report's name as its tab shows it, from its address. */
+export function reportTitle(path) {
+  if (path.startsWith('/daily-compliance/days')) return 'Daily submission register — days';
+  if (path.startsWith('/daily-compliance')) return 'Daily submission register';
+  if (/^\/employees\/\d+\/tasks/.test(path)) return 'Employee tasks';
+  if (/^\/employees\/\d+\/blockers/.test(path)) return 'Employee blockers';
+  if (path.startsWith('/employees')) return 'Employee work summary';
+  if (path.startsWith('/tasks')) return 'Task performance';
+  if (path.startsWith('/projects')) return 'Project progress';
+  if (path.startsWith('/team-capacity')) return 'Team capacity';
+  if (path.startsWith('/activity')) return 'Activity';
+  return 'Report';
+}
