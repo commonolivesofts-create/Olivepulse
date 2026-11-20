@@ -41,3 +41,5 @@ e2e/playwright-report/
 
 # UI before/after screenshots (Stage 5F), kept locally only
 screenshots/
+prod-copy/
+server/.env.backup-before-prod-copy

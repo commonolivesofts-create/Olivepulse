@@ -101,7 +101,7 @@ export function CommandPalette({ onClose }) {
       onClick={(event) => {
         if (event.target === ref.current) onClose();
       }}
-      className="mx-auto mt-[12vh] w-[calc(100%-1.5rem)] max-w-lg overflow-hidden rounded-2xl border border-line bg-raised p-0 text-ink open:animate-dialog-in backdrop:bg-scrim/50 backdrop:animate-fade-in"
+      className="mx-auto mt-[12vh] w-[calc(100%-1.5rem)] max-w-lg overflow-hidden op-float rounded-2xl border border-line bg-raised p-0 text-ink open:animate-dialog-in backdrop:bg-scrim/40 backdrop:backdrop-blur-sm backdrop:animate-fade-in"
     >
       <div className="flex items-center gap-2.5 border-b border-line px-4">
         <Search size={17} className="shrink-0 text-ink-muted" aria-hidden="true" />

@@ -26,6 +26,21 @@ export function AppShell() {
     mainRef.current?.focus({ preventScroll: true });
   }, [pathname]);
 
+  // Page transition (premium redesign): the new page fades and rises in. Played on the existing element, so
+  // nothing re-mounts and no page state is lost; skipped with reduced motion.
+  useEffect(() => {
+    const main = mainRef.current;
+    if (!main?.animate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const animation = main.animate(
+      [
+        { opacity: 0, transform: 'translateY(6px)' },
+        { opacity: 1, transform: 'none' },
+      ],
+      { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+    );
+    return () => animation.cancel();
+  }, [pathname]);
+
   // Ctrl K (⌘ K on a Mac) opens the command palette — not while another dialog is open.
   useEffect(() => {
     const onKey = (event) => {
@@ -65,7 +80,7 @@ export function AppShell() {
         id="main"
         ref={mainRef}
         tabIndex={-1}
-        className="mx-auto w-full max-w-6xl px-4 py-6 outline-none sm:px-6 sm:py-8"
+        className="w-full px-4 py-6 outline-none sm:px-6 sm:py-8 lg:px-8 2xl:px-12"
       >
         {/* Pages are downloaded when first opened (D-87); the menu stays usable meanwhile. */}
         <Suspense fallback={<Spinner className="justify-center py-16" />}>

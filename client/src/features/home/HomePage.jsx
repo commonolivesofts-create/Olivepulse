@@ -1,86 +1,77 @@
-import { KeyRound, MonitorSmartphone, ShieldCheck, UserRound } from 'lucide-react';
-import { LinkButton } from '../../components/ui/LinkButton.jsx';
-import { PageHeader } from '../../components/ui/PageHeader.jsx';
-import { DetailList, Panel } from '../../components/ui/Panel.jsx';
-import { Spinner } from '../../components/ui/Spinner.jsx';
-import { useApiData } from '../../hooks/useApiData.js';
-import { formatDateTime } from '../../utils/format.js';
 import { useAuth } from '../auth/authContext.js';
-import { fetchSessions } from '../profile/profileApi.js';
-import { EmployeeWidgets } from './EmployeeWidgets.jsx';
-import { TaskWidgets } from './TaskWidgets.jsx';
-import { DailyUpdateWidget } from './DailyUpdateWidget.jsx';
-import { TeamDailyWidget } from './TeamDailyWidget.jsx';
-import { DashboardWidgets, HealthWidget } from './DashboardWidgets.jsx';
-
-const loadSessions = () => fetchSessions();
+import { Board } from './Board.jsx';
+import { HomeKpis } from './HomeKpis.jsx';
+import {
+  HealthCard,
+  MyWorkCard,
+  PeopleCards,
+  ProjectsCard,
+  PulseCard,
+  TeamTasksCards,
+  TeamTodayCard,
+  TeamsCard,
+  UrgentCard,
+} from './HomeSections.jsx';
+import { ProfileHero } from './ProfileHero.jsx';
 
 /**
- * Role-based home page (spec 6.1, D-86). Real data only (D-11): today's update, team daily updates and system
- * health first, then the report-based blocks (this week, trends, teams, work by status, projects) whose
- * numbers equal the reports they link to, then tasks, employees and the account.
+ * Role-based home page (spec 6.1, D-86). Real data only (D-11); every number links to the list or report it
+ * counts. Redesign part 4: a big profile hero (you, your account, today's update and your rhythm), then a few
+ * boards instead of many cards — This week, Trends, Work, Team, People and system. Inside a board the panes are
+ * divided by hairlines; a pane someone may not see leaves the others more room.
  */
 export function HomePage() {
   const { me, hasPermission } = useAuth();
-  const { user, employee, role } = me;
-  const canSeeSessions = hasPermission('sessions.view_own');
+  const { role } = me;
+  const canReport = hasPermission('reports.view');
+  const canTeamDaily = hasPermission('daily_reports.view_compliance');
+  const canTasks = hasPermission('tasks.view');
+  const canHealth = hasPermission('system.view_status');
   // Admins and managers see real employee numbers; employees only see their own account (D-11).
   const showEmployees = hasPermission('employees.view') && role.dataScope !== 'SELF';
 
   return (
     <>
-      <PageHeader title={`Welcome, ${employee.displayName}`} description={`${role.name} · ${employee.employeeCode}`} />
+      <ProfileHero />
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {hasPermission('daily_reports.submit_own') && <DailyUpdateWidget />}
-        {hasPermission('daily_reports.view_compliance') && <TeamDailyWidget />}
-        {hasPermission('system.view_status') && <HealthWidget />}
-        {hasPermission('reports.view') && <DashboardWidgets />}
-        {hasPermission('tasks.view') && <TaskWidgets />}
+      {canReport && (
+        <Board title="This week" description="Click any title to open the report behind the number" minPane={230}>
+          <HomeKpis />
+        </Board>
+      )}
 
-        <Panel title="Your account" icon={UserRound}>
-          <DetailList
-            items={[
-              { label: 'Email', value: user.email },
-              { label: 'Role', value: role.name },
-              { label: 'Job title', value: employee.jobTitle || <span className="text-ink-muted">Not set</span> },
-              {
-                label: 'Manager',
-                value: employee.manager?.displayName ?? <span className="text-ink-muted">No manager</span>,
-              },
-            ]}
-          />
-        </Panel>
+      {(canReport || canTeamDaily) && (
+        <Board
+          title="Trends"
+          description="The last 8 weeks and today"
+          gridClassName={canReport && canTeamDaily ? 'xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]!' : ''}
+        >
+          {canReport && <PulseCard />}
+          {canTeamDaily && <TeamTodayCard />}
+        </Board>
+      )}
 
-        <Panel title="Security" icon={ShieldCheck}>
-          <DetailList
-            items={[
-              { label: 'Last sign-in', value: formatDateTime(user.lastLoginAt) },
-              { label: 'Password changed', value: formatDateTime(user.passwordChangedAt) },
-              ...(canSeeSessions ? [{ label: 'Signed-in devices', value: <SessionCount /> }] : []),
-            ]}
-          />
-          <div className="mt-4 flex flex-wrap gap-2">
-            <LinkButton to="/me/password" icon={KeyRound}>
-              Change password
-            </LinkButton>
-            {canSeeSessions && (
-              <LinkButton to="/me/sessions" icon={MonitorSmartphone}>
-                Manage sessions
-              </LinkButton>
-            )}
-          </div>
-        </Panel>
+      {(canTasks || canReport) && (
+        <Board title="Work" description="Your tasks, what is overdue and how projects are going">
+          {canTasks && <MyWorkCard />}
+          {canReport && <UrgentCard />}
+          {canReport && <ProjectsCard />}
+        </Board>
+      )}
 
-        {showEmployees && <EmployeeWidgets showCounts={role.dataScope === 'ALL'} />}
-      </div>
+      {role.dataScope !== 'SELF' && (canTasks || canReport) && (
+        <Board title="Team" description="Daily updates by team, approvals and team tasks">
+          {canReport && <TeamsCard />}
+          {canTasks && <TeamTasksCards />}
+        </Board>
+      )}
+
+      {(showEmployees || canHealth) && (
+        <Board title="People and system">
+          {showEmployees && <PeopleCards showCounts={role.dataScope === 'ALL'} />}
+          {canHealth && <HealthCard />}
+        </Board>
+      )}
     </>
   );
-}
-
-function SessionCount() {
-  const { data, error, loading } = useApiData(loadSessions);
-  if (loading) return <Spinner label="Loading…" />;
-  if (error) return <span className="text-danger-text">Could not load</span>;
-  return data.length === 1 ? '1 (this device)' : `${data.length} devices`;
 }

@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-accent="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OlivePulse Dashboard Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+@property --angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+
+/* ---------- Tokens: OlivePulse amber + slate-teal, both themes ---------- */
+:root {
+  --brand: #f2a33a; --brand-rgb: 242,163,58; --brand-ink: #8f5300;
+  --teal: #4f7573; --info: #3663a4; --violet: #7c5cc4; --rose: #c2415d;
+  --good: #2f8767; --wait: #b5601e; --bad: #bd5552; --idle: #e3ddd0;
+  --page: #f5f2eb; --card: #fcfaf6; --soft: #f2ede2; --line: rgba(60,45,20,.12);
+  --ink: #1c1a16; --sub: #4a4438; --mute: #615b50;
+  --shadow: 0 1px 2px rgba(60,45,20,.05), 0 22px 50px -30px rgba(60,45,20,.35);
+  --hero-1: #fbf0dc; --hero-2: #fcfaf6; --glass: rgba(255,255,255,.7); --glass-line: rgba(60,45,20,.1);
+  --ease: cubic-bezier(.22,1,.36,1);
+}
+[data-accent="green"] { --brand: #2dd4a0; --brand-rgb: 45,212,160; --brand-ink: #0d4a38; --hero-1: #e8f7ee; }
+[data-theme="dark"] {
+  --page: #12110e; --card: #1b1915; --soft: #24211b; --line: rgba(255,236,200,.09);
+  --ink: #f4efe6; --sub: #cfc6b5; --mute: #a99f8c; --idle: #3a352c;
+  --teal: #7fb1ad; --info: #7ea6e0; --violet: #a991e6; --rose: #f08aa0;
+  --good: #5cc49b; --wait: #f0a35c; --bad: #ef8a86; --brand-ink: #f2a33a;
+  --shadow: 0 1px 2px rgba(0,0,0,.35), 0 24px 60px -30px rgba(0,0,0,.75);
+  --hero-1: #2a1f0e; --hero-2: #12110e; --glass: rgba(255,255,255,.05); --glass-line: rgba(255,236,200,.12);
+}
+[data-theme="dark"][data-accent="green"] { --hero-1: #083328; --brand-ink: #2dd4a0; }
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.5 Geist, system-ui, sans-serif;
+  transition: background .4s, color .4s; }
+.mono, b, .num { font-family: 'Geist Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 16px; display: grid; gap: 20px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ---------- Floating pill top bar (kept from OlivePulse) ---------- */
+.bar { position: sticky; top: 12px; z-index: 20; display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 16px;
+  border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--card) 80%, transparent);
+  backdrop-filter: blur(14px); }
+.logo { font-weight: 800; letter-spacing: -.02em; display: flex; gap: 8px; align-items: center; }
+.logo i { width: 22px; height: 22px; border-radius: 50%; background: conic-gradient(from 0deg, var(--brand), var(--teal), var(--brand)); animation: spin 8s linear infinite; }
+.nav { display: flex; gap: 4px; margin-left: 12px; flex-wrap: wrap; }
+.nav a { padding: 6px 12px; border-radius: 999px; color: var(--sub); text-decoration: none; font-weight: 500; }
+.nav a.on { background: rgba(var(--brand-rgb), .16); color: var(--brand-ink); }
+.bar .sp { flex: 1; }
+.pill { border: 1px solid var(--line); background: var(--soft); color: var(--ink); border-radius: 999px; padding: 6px 12px; font: inherit; cursor: pointer; }
+.kbd { font-family: 'Geist Mono'; font-size: 11px; color: var(--mute); }
+
+/* ---------- Masthead with aurora ---------- */
+.mast { position: relative; overflow: hidden; isolation: isolate; display: grid; gap: 22px; padding: 24px 28px 26px;
+  border: 1px solid var(--glass-line); border-radius: 28px; box-shadow: var(--shadow);
+  background: radial-gradient(70% 120% at 100% 0%, rgba(var(--brand-rgb), .18), transparent 60%),
+              linear-gradient(160deg, var(--hero-1), var(--hero-2)); }
+.mast::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(rgba(var(--brand-rgb), .22) 1px, transparent 1px); background-size: 22px 22px;
+  mask-image: linear-gradient(180deg, rgba(0,0,0,.55), transparent 75%); }
+.glow { position: absolute; inset: 0; z-index: -2; pointer-events: none; }
+.glow i { position: absolute; border-radius: 50%; filter: blur(60px); opacity: .45; animation: drift 16s ease-in-out infinite alternate; }
+.glow i:nth-child(1) { top: -160px; left: 6%; width: 380px; height: 380px; background: rgba(var(--brand-rgb), .75); }
+.glow i:nth-child(2) { top: 30%; right: -120px; width: 340px; height: 340px; background: var(--teal); opacity: .3; animation-duration: 21s; animation-delay: -7s; }
+.glow i:nth-child(3) { bottom: -220px; left: 42%; width: 360px; height: 360px; background: var(--violet); opacity: .2; animation-duration: 25s; animation-delay: -12s; }
+[data-theme="light"] .glow i { opacity: .25; }
+@keyframes drift { 50% { transform: translate(70px,40px) scale(1.15); } 100% { transform: translate(-40px,20px) scale(.95); } }
+.mast-top { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.crumbs { display: flex; gap: 8px; color: var(--mute); font-size: 12px; list-style: none; margin: 0; padding: 0; }
+.crumbs li + li::before { content: '/'; margin-right: 8px; opacity: .5; }
+.seg { display: flex; padding: 3px; border: 1px solid var(--glass-line); border-radius: 999px; background: var(--glass); backdrop-filter: blur(12px); }
+.seg button { border: 0; background: none; color: var(--sub); padding: 6px 12px; border-radius: 999px; font: inherit; cursor: pointer; }
+.seg button[aria-checked="true"] { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: var(--shadow); }
+.cta { position: relative; overflow: hidden; display: inline-flex; gap: 8px; align-items: center; padding: 9px 16px; border-radius: 999px; border: 0;
+  background: var(--brand); color: #1b1305; font: 600 14px Geist; cursor: pointer; transition: transform .3s var(--ease); }
+.cta::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.55), transparent 70%);
+  transform: translateX(-120%); animation: sweep 3.6s var(--ease) infinite; }
+.cta:hover { transform: translateY(-2px); }
+@keyframes sweep { 60%,100% { transform: translateX(120%); } }
+.hero { display: grid; grid-template-columns: minmax(0,1.6fr) minmax(260px,1fr); gap: 24px; align-items: end; }
+.eyebrow { font: 600 11px 'Geist Mono'; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
+h1 { margin: 6px 0 18px; font-size: clamp(30px,3.6vw,46px); font-weight: 800; letter-spacing: -.04em; line-height: 1.05; }
+h1 em { font-style: normal; color: transparent; -webkit-background-clip: text; background-clip: text; background-size: 240% 100%;
+  background-image: linear-gradient(100deg, var(--brand), var(--teal) 35%, var(--violet) 65%, var(--brand)); animation: shine 7s linear infinite; }
+@keyframes shine { to { background-position: -240% 0; } }
+.pulse { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; list-style: none; margin: 0; padding: 0; }
+.pulse li { padding: 14px; border: 1px solid var(--glass-line); border-radius: 18px; background: var(--glass); backdrop-filter: blur(14px);
+  animation: rise .8s var(--ease) both; transition: transform .3s var(--ease); }
+.pulse li:hover { transform: translateY(-3px); }
+.pulse li:nth-child(2) { animation-delay: 80ms; } .pulse li:nth-child(3) { animation-delay: 160ms; } .pulse li:nth-child(4) { animation-delay: 240ms; }
+.pulse span { display: block; font-size: 12px; color: var(--sub); }
+.pulse b { font-size: 26px; font-weight: 600; letter-spacing: -.03em; }
+.delta { font: 600 11px 'Geist Mono'; padding: 2px 7px; border-radius: 999px; margin-left: 6px; }
+.up { color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
+.down { color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
+.ping { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--good); position: relative; margin-right: 6px; }
+.ping::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: ping 2s var(--ease) infinite; }
+@keyframes ping { to { transform: scale(2.8); opacity: 0; } }
+
+/* Compliance gauge */
+.index { position: relative; padding: 18px 18px 16px; border: 1px solid var(--glass-line); border-radius: 24px; background: var(--glass);
+  backdrop-filter: blur(16px); animation: rise .9s var(--ease) .1s both; }
+.index svg { display: block; width: 100%; overflow: visible; }
+.track, .arc { fill: none; stroke-width: 14; stroke-linecap: round; }
+.track { stroke: rgba(var(--brand-rgb), .14); }
+.arc { stroke: url(#g); stroke-dasharray: 283; filter: drop-shadow(0 0 10px rgba(var(--brand-rgb), .55)); animation: gauge 1.6s var(--ease) both; }
+@keyframes gauge { from { stroke-dashoffset: 283; } }
+.score { position: absolute; left: 0; right: 0; top: 70px; text-align: center; }
+.score b { display: block; font-size: 46px; font-weight: 700; letter-spacing: -.05em; line-height: 1; }
+.band { display: flex; justify-content: center; margin-top: 10px; }
+.badge { font: 600 11px 'Geist Mono'; padding: 3px 10px; border-radius: 999px; animation: pop .6s var(--ease) .6s both; }
+@keyframes pop { from { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.06); } }
+
+/* Ticker */
+.ticker { overflow: hidden; border: 1px solid var(--line); border-radius: 999px; background: var(--card); padding: 10px 0;
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.ticker ul { display: flex; gap: 36px; width: max-content; margin: 0; padding: 0; list-style: none; animation: marquee 60s linear infinite; }
+.ticker:hover ul { animation-play-state: paused; }
+.ticker li { display: flex; gap: 8px; align-items: center; white-space: nowrap; font-size: 13px; color: var(--sub); }
+.ticker b { color: var(--ink); font-weight: 600; }
+.dot { width: 7px; height: 7px; border-radius: 50%; }
+.dot.act { background: var(--bad); animation: beat 1.8s ease-out infinite; }
+@keyframes beat { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--bad) 60%, transparent); } 100% { box-shadow: 0 0 0 9px transparent; } }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+/* ---------- Bento cards ---------- */
+.bento { display: grid; grid-template-columns: repeat(12, minmax(0,1fr)); gap: 18px; perspective: 1400px; }
+.s4 { grid-column: span 4; } .s5 { grid-column: span 5; } .s7 { grid-column: span 7; } .s8 { grid-column: span 8; } .s12 { grid-column: 1 / -1; }
+.card { --a: var(--brand); position: relative; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; gap: 18px; min-width: 0;
+  padding: 22px; border: 1px solid var(--line); border-radius: 24px; background: var(--card); box-shadow: var(--shadow);
+  animation: rise .8s var(--ease) both; transform: rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)); transform-style: preserve-3d;
+  transition: transform .5s var(--ease), box-shadow .4s var(--ease); }
+.card::before { content: ''; position: absolute; top: 0; left: 24px; right: 24px; height: 3px; border-radius: 0 0 4px 4px;
+  background: linear-gradient(90deg, var(--a), color-mix(in srgb, var(--a) 15%, transparent)); }
+.card::after { content: ''; position: absolute; inset: 0; z-index: -1; padding: 1.5px; border-radius: inherit; opacity: 0;
+  background: conic-gradient(from var(--angle), transparent 0deg, var(--a) 70deg, transparent 140deg, transparent 360deg);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
+  transition: opacity .4s var(--ease); animation: orbit 4s linear infinite; }
+.card:hover { box-shadow: var(--shadow), 0 26px 60px -34px color-mix(in srgb, var(--a) 70%, transparent); }
+.card:hover::after, .card:hover .light { opacity: 1; }
+@keyframes orbit { to { --angle: 360deg; } }
+.light { position: absolute; inset: 0; z-index: -1; opacity: 0; pointer-events: none; transition: opacity .4s var(--ease);
+  background: radial-gradient(420px circle at var(--mx,50%) var(--my,-20%), color-mix(in srgb, var(--a) 14%, transparent), transparent 60%); }
+.bento > :nth-child(2) { animation-delay: 70ms; } .bento > :nth-child(3) { animation-delay: 140ms; }
+.bento > :nth-child(4) { animation-delay: 210ms; } .bento > :nth-child(5) { animation-delay: 280ms; } .bento > :nth-child(n+6) { animation-delay: 350ms; }
+@keyframes rise { from { opacity: 0; filter: blur(6px); transform: translateY(18px) scale(.985); } }
+.head { display: flex; align-items: center; gap: 12px; }
+.icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 14px; color: var(--a);
+  background: color-mix(in srgb, var(--a) 14%, transparent); transition: transform .4s var(--ease); }
+.card:hover .icon { transform: rotate(-8deg) scale(1.08); }
+.head h2 { margin: 0; font-size: 16px; font-weight: 650; letter-spacing: -.01em; }
+.head p { margin: 0; font-size: 12px; color: var(--mute); }
+.head .more { margin-left: auto; font-size: 12px; color: var(--sub); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; }
+.big { display: flex; align-items: baseline; gap: 10px; }
+.big b { font-size: 40px; font-weight: 600; letter-spacing: -.04em; line-height: 1; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+.stats.two { grid-template-columns: repeat(2, minmax(0,1fr)); }
+.stat { padding: 12px; border-radius: 14px; background: var(--soft); }
+.stat span { display: block; font-size: 12px; color: var(--mute); }
+.stat b { font-size: 20px; font-weight: 600; }
+
+/* Trend chart */
+.trend svg { width: 100%; height: 190px; overflow: visible; }
+.grid line { stroke: var(--line); }
+.tick { fill: var(--mute); font: 10px 'Geist Mono'; }
+.tline { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1200; animation: draw 1.8s var(--ease) both; }
+.tarea { opacity: 0; animation: fade 1s .8s forwards; }
+@keyframes draw { from { stroke-dashoffset: 1200; } }
+@keyframes fade { to { opacity: 1; } }
+.tdot { animation: pop .5s var(--ease) both; transform-origin: center; transform-box: fill-box; }
+.legend { display: flex; gap: 16px; font-size: 12px; color: var(--sub); list-style: none; margin: 0; padding: 0; }
+.legend i { display: inline-block; width: 10px; height: 3px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+
+/* Ring */
+.ringwrap { display: flex; gap: 20px; align-items: center; }
+.ring { width: 120px; height: 120px; transform: rotate(-90deg); flex: none; }
+.ring circle { fill: none; stroke-width: 12; stroke-linecap: round; }
+.ring .rt { stroke: var(--soft); }
+.ring .ra { stroke: var(--a); stroke-dasharray: 327; animation: ringin 1.5s var(--ease) both; }
+@keyframes ringin { from { stroke-dashoffset: 327; } }
+
+/* Status segments */
+.segbar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; gap: 3px; }
+.segbar i { animation: grow 1.2s var(--ease) both; transform-origin: left; }
+@keyframes grow { from { transform: scaleX(0); } }
+.rows { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.rows li { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.rows li b { margin-left: auto; font-weight: 600; }
+
+/* Team bullets */
+.bullet { display: grid; grid-template-columns: 120px 1fr 52px; gap: 12px; align-items: center; font-size: 13px; }
+.bchart { position: relative; height: 12px; border-radius: 999px; background: linear-gradient(90deg,
+  color-mix(in srgb, var(--bad) 18%, transparent) 0 60%, color-mix(in srgb, var(--wait) 18%, transparent) 60% 85%,
+  color-mix(in srgb, var(--good) 18%, transparent) 85%); }
+.bchart i { position: absolute; left: 0; top: 3px; bottom: 3px; border-radius: 999px; background: var(--a); animation: grow 1.3s var(--ease) both; transform-origin: left; }
+.bchart u { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); left: 90%; }
+
+/* Capacity bar with moving stripes */
+.cap { height: 12px; border-radius: 999px; background: var(--soft); overflow: hidden; }
+.cap i { display: block; height: 100%; border-radius: 999px; animation: grow 1.4s var(--ease) both; transform-origin: left;
+  background: repeating-linear-gradient(45deg, var(--a) 0 10px, color-mix(in srgb, var(--a) 75%, #fff) 10px 20px); background-size: 28px 28px;
+  animation: grow 1.4s var(--ease) both, stripes 1.2s linear infinite; }
+@keyframes stripes { to { background-position: 28px 0; } }
+
+/* Action centre */
+.actions { display: grid; gap: 10px; list-style: none; margin: 0; padding: 0; }
+.action { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px;
+  background: var(--soft); animation: slide .6s var(--ease) both; transition: transform .3s var(--ease), border-color .3s; }
+.action:hover { transform: translateX(4px); border-color: var(--a); }
+.action:nth-child(2) { animation-delay: 90ms; } .action:nth-child(3) { animation-delay: 180ms; } .action:nth-child(4) { animation-delay: 270ms; }
+@keyframes slide { from { opacity: 0; transform: translateX(-14px); } }
+.count { position: relative; display: grid; place-items: center; min-width: 34px; height: 34px; border-radius: 12px; font: 600 14px 'Geist Mono';
+  color: var(--a); background: color-mix(in srgb, var(--a) 16%, transparent); }
+.count::after { content: ''; position: absolute; inset: 0; border-radius: inherit; border: 2px solid var(--a); animation: aping 2.4s var(--ease) infinite; }
+@keyframes aping { from { opacity: .7; transform: scale(1); } to { opacity: 0; transform: scale(1.5); } }
+.action p { margin: 0; font-size: 13px; } .action p small { display: block; color: var(--mute); }
+
+/* Projects */
+.proj { display: grid; gap: 12px; list-style: none; margin: 0; padding: 0; }
+.proj li { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; font-size: 13px; }
+.proj .mini { grid-column: 1 / -1; height: 6px; border-radius: 999px; background: var(--soft); overflow: hidden; }
+.proj .mini i { display: block; height: 100%; background: var(--a); animation: grow 1.2s var(--ease) both; transform-origin: left; }
+.tag { font: 600 11px 'Geist Mono'; padding: 2px 8px; border-radius: 999px; }
+
+.note { text-align: center; font-size: 12px; color: var(--mute); padding: 8px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Reduced motion: keep fades, stop movement */
+@media (prefers-reduced-motion: reduce) {
+  .glow i, .ticker ul, h1 em, .cta::after, .logo i, .card::after, .count::after, .cap i, .dot.act, .ping::after { animation: none !important; }
+  .card { transform: none !important; }
+}
+[data-motion="off"] *, [data-motion="off"] *::before, [data-motion="off"] *::after { animation: none !important; transition: none !important; }
+
+@media (max-width: 1000px) {
+  .hero { grid-template-columns: 1fr; } .pulse { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .s4, .s5, .s7, .s8 { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) { .nav { display: none; } .stats { grid-template-columns: 1fr 1fr; } .bullet { grid-template-columns: 90px 1fr 44px; } .mast { padding: 18px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Top bar (OlivePulse floating pill, kept) -->
+  <nav class="bar" aria-label="Main">
+    <span class="logo"><i aria-hidden="true"></i>OlivePulse</span>
+    <div class="nav"><a class="on" href="#">Home</a><a href="#">Work</a><a href="#">Daily updates</a><a href="#">Reports</a><a href="#">Admin</a></div>
+    <span class="sp"></span>
+    <button class="pill" type="button"><span class="kbd">Ctrl K</span> Search</button>
+    <button class="pill" id="accentBtn" type="button" title="Compare colours">Accent: Amber</button>
+    <button class="pill" id="motionBtn" type="button">Motion: On</button>
+    <button class="pill" id="themeBtn" type="button" aria-label="Switch theme">☀︎ / ☾</button>
+  </nav>
+
+  <!-- Masthead -->
+  <header class="mast">
+    <div class="glow" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="mast-top">
+      <ol class="crumbs"><li>OlivePulse</li><li>Home</li><li>Dashboard</li></ol>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <div class="seg" role="radiogroup" aria-label="Period">
+          <button role="radio" aria-checked="false">Today</button>
+          <button role="radio" aria-checked="true">This week</button>
+          <button role="radio" aria-checked="false">This month</button>
+        </div>
+        <button class="cta" type="button">＋ New task</button>
+      </div>
+    </div>
+    <div class="hero">
+      <div>
+        <span class="eyebrow">Wednesday · 19 Nov 2026</span>
+        <h1>Good afternoon.<br>Your team is <em>in sync</em> this week.</h1>
+        <ul class="pulse" aria-label="This week at a glance">
+          <li><span>Daily update compliance</span><b class="cu" data-to="87" data-suf="%">0</b><span class="delta up">▲ 4%</span></li>
+          <li><span>Tasks completed</span><b class="cu" data-to="42">0</b><span class="delta up">▲ 9</span></li>
+          <li><span>Open tasks</span><b class="cu" data-to="96">0</b><span class="delta down">▲ 6</span></li>
+          <li><span>Overdue</span><b class="cu" data-to="7">0</b><span class="delta up">▼ 3</span></li>
+        </ul>
+        <p class="eyebrow" style="margin:14px 0 0"><span class="ping"></span>Live · updated 12:31</p>
+      </div>
+      <div class="index">
+        <span class="eyebrow">Team pulse</span>
+        <svg viewBox="0 0 220 125" aria-hidden="true">
+          <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="var(--brand)"/><stop offset=".55" stop-color="var(--teal)"/><stop offset="1" stop-color="var(--violet)"/></linearGradient></defs>
+          <path class="track" d="M20 115 A90 90 0 0 1 200 115"/>
+          <path class="arc" d="M20 115 A90 90 0 0 1 200 115" style="stroke-dashoffset:37"/>
+        </svg>
+        <div class="score"><b class="cu" data-to="87">0</b><span class="eyebrow">of 100</span></div>
+        <div class="band"><span class="badge up">On track</span></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Ticker -->
+  <div class="ticker" aria-label="Live activity"><ul id="tick"></ul></div>
+
+  <!-- Bento -->
+  <main class="bento">
+    <section class="card s7" style="--a:var(--brand)">
+      <span class="light"></span>
+      <div class="head"><span class="icon">📈</span><div><h2>Last 8 weeks</h2><p>Compliance and completed tasks</p></div><a class="more" href="#">Open report →</a></div>
+      <div class="trend"><svg id="trend" viewBox="0 0 640 190" preserveAspectRatio="none"></svg></div>
+      <ul class="legend"><li><i style="background:var(--brand)"></i>Compliance %</li><li><i style="background:var(--teal)"></i>Tasks completed</li></ul>
+    </section>
+
+    <section class="card s5" style="--a:var(--teal)">
+      <span class="light"></span>
+      <div class="head"><span class="icon">✍︎</span><div><h2>Daily updates</h2><p>Your last 5 working days</p></div></div>
+      <div class="ringwrap">
+        <svg class="ring" viewBox="0 0 120 120"><circle class="rt" cx="60" cy="60" r="52"/><circle class="ra" cx="60" cy="60" r="52" style="stroke-dashoffset:65"/></svg>
+        <div><div class="big"><b class="cu" data-to="4">0</b><span style="color:var(--mute)">of 5 submitted</span></div>
+          <p style="margin:6px 0 0;color:var(--sub);font-size:13px">Today's update is due by <b>21:00</b>.</p></div>
+      </div>
+      <div class="stats"><div class="stat"><span>On time</span><b>3</b></div><div class="stat"><span>Late</span><b>1</b></div><div class="stat"><span>Missing</span><b>1</b></div></div>
+    </section>
+
+    <section class="card s4" style="--a:var(--info)">
+      <span class="light"></span>
+      <div class="head"><span class="icon">☰</span><div><h2>Work by status</h2><p>All open tasks</p></div></div>
+      <div class="segbar" aria-hidden="true">
+        <i style="flex:38;background:var(--info)"></i><i style="flex:27;background:var(--brand)"></i><i style="flex:19;background:var(--violet)"></i><i style="flex:12;background:var(--wait)"></i>
+      </div>
+      <ul class="rows">
+        <li><span class="dot" style="background:var(--info)"></span>To do<b>38</b></li>
+        <li><span class="dot" style="background:var(--brand)"></span>In progress<b>27</b></li>
+        <li><span class="dot" style="background:var(--violet)"></span>In review<b>19</b></li>
+        <li><span class="dot" style="background:var(--wait)"></span>Waiting approval<b>12</b></li>
+      </ul>
+    </section>
+
+    <section class="card s4" style="--a:var(--violet)">
+      <span class="light"></span>
+      <div class="head"><span class="icon">◆</span><div><h2>Projects</h2><p>Most overdue first</p></div></div>
+      <ul class="proj">
+        <li><span>Project A</span><span class="tag down">3 overdue</span><span class="mini"><i style="width:72%"></i></span></li>
+        <li><span>Project B</span><span class="tag down">2 overdue</span><span class="mini"><i style="width:54%"></i></span></li>
+        <li><span>Project C</span><span class="tag up">on track</span><span class="mini"><i style="width:88%"></i></span></li>
+        <li><span>Project D</span><span class="tag up">on track</span><span class="mini"><i style="width:31%"></i></span></li>
+      </ul>
+    </section>
+
+    <section class="card s4" style="--a:var(--rose)">
+      <span class="light"></span>
+      <div class="head"><span class="icon">⚑</span><div><h2>Needs your action</h2><p>Action centre</p></div></div>
+      <ul class="actions">
+        <li class="action"><span class="count">5</span><p>Tasks waiting for approval<small>Created by employees</small></p></li>
+        <li class="action"><span class="count">3</span><p>Missing daily updates<small>Yesterday</small></p></li>
+        <li class="action"><span class="count">7</span><p>Overdue tasks<small>Across 3 projects</small></p></li>
+      </ul>
+    </section>
+
+    <section class="card s8" style="--a:var(--good)">
+      <span class="light"></span>
+      <div class="head"><span class="icon">👥</span><div><h2>Daily updates by team</h2><p>This month · target 90%</p></div></div>
+      <div style="display:grid;gap:14px" id="teams"></div>
+    </section>
+
+    <section class="card s4" style="--a:var(--teal)">
+      <span class="light"></span>
+      <div class="head"><span class="icon">⚙︎</span><div><h2>System health</h2><p>Worker and email</p></div></div>
+      <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px"><span><span class="ping"></span>Background worker</span><b>Running</b></div>
+        <div class="cap"><i style="width:64%"></i></div><p class="eyebrow" style="margin:8px 0 0">Queue 64% processed</p></div>
+      <div class="stats two"><div class="stat"><span>Emails sent today</span><b>128</b></div><div class="stat"><span>Last job</span><b>30s</b></div></div>
+    </section>
+  </main>
+
+  <p class="note">Demo with sample numbers — not connected to the database. Move the mouse over a card to see the tilt, light and orbit border.</p>
+</div>
+
+<script>
+const root = document.documentElement;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.getElementById('themeBtn').onclick = () => root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+document.getElementById('accentBtn').onclick = (e) => {
+  root.dataset.accent = root.dataset.accent === 'amber' ? 'green' : 'amber';
+  e.target.textContent = 'Accent: ' + (root.dataset.accent === 'amber' ? 'Amber' : 'Green');
+};
+document.getElementById('motionBtn').onclick = (e) => {
+  root.dataset.motion = root.dataset.motion === 'off' ? 'on' : 'off';
+  e.target.textContent = 'Motion: ' + (root.dataset.motion === 'off' ? 'Off' : 'On');
+};
+document.querySelectorAll('.seg button').forEach((b) => b.onclick = () => {
+  b.parentElement.querySelectorAll('button').forEach((x) => x.setAttribute('aria-checked', x === b));
+});
+
+// Count-up numbers
+document.querySelectorAll('.cu').forEach((el) => {
+  const to = +el.dataset.to, suf = el.dataset.suf || '', t0 = performance.now(), d = 1300;
+  const step = (t) => { const p = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(to * e) + suf; if (p < 1) requestAnimationFrame(step); };
+  reduce ? el.textContent = to + suf : requestAnimationFrame(step);
+});
+
+// Card tilt + pointer light
+document.querySelectorAll('.card').forEach((c) => {
+  c.addEventListener('pointermove', (ev) => {
+    const r = c.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
+    c.style.setProperty('--mx', x * 100 + '%'); c.style.setProperty('--my', y * 100 + '%');
+    if (!reduce && root.dataset.motion !== 'off') { c.style.setProperty('--ry', (x - .5) * 6 + 'deg'); c.style.setProperty('--rx', (.5 - y) * 6 + 'deg'); }
+  });
+  c.addEventListener('pointerleave', () => { c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); });
+});
+
+// Ticker (duplicated for a seamless loop)
+const items = [['good','Compliance this week','87%'],['act','Overdue tasks','7'],['good','Tasks completed','42'],['watch','Waiting approval','5'],
+  ['good','Reports submitted today','11 of 13'],['act','Missing updates yesterday','3'],['good','Active projects','12'],['watch','Late updates','4']];
+const col = { good: 'var(--good)', watch: 'var(--wait)', act: 'var(--bad)' };
+document.getElementById('tick').innerHTML = [...items, ...items].map(([k, l, v]) =>
+  `<li><span class="dot ${k}" style="background:${col[k]}"></span>${l} <b>${v}</b></li>`).join('');
+
+// Trend chart
+(() => {
+  const comp = [71, 76, 74, 80, 78, 83, 84, 87], done = [22, 28, 25, 31, 35, 30, 38, 42];
+  const W = 640, H = 170, pad = 24, n = comp.length, X = (i) => pad + i * (W - 2 * pad) / (n - 1);
+  const Y1 = (v) => H - (v - 60) / 40 * (H - 20), Y2 = (v) => H - v / 50 * (H - 20);
+  const path = (a, Y) => a.map((v, i) => (i ? 'L' : 'M') + X(i) + ' ' + Y(v)).join(' ');
+  let s = '<defs><linearGradient id="ta" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity=".3"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0"/></linearGradient></defs><g class="grid">';
+  for (let i = 0; i < 4; i++) s += `<line x1="${pad}" x2="${W - pad}" y1="${20 + i * 50}" y2="${20 + i * 50}"/>`;
+  s += '</g>';
+  s += `<path class="tarea" fill="url(#ta)" d="${path(comp, Y1)} L${X(n - 1)} ${H} L${X(0)} ${H}Z"/>`;
+  s += `<path class="tline" stroke="var(--brand)" d="${path(comp, Y1)}"/>`;
+  s += `<path class="tline" stroke="var(--teal)" stroke-dasharray="6 6" style="animation-delay:.3s" d="${path(done, Y2)}"/>`;
+  comp.forEach((v, i) => s += `<circle class="tdot" style="animation-delay:${.9 + i * .08}s" cx="${X(i)}" cy="${Y1(v)}" r="4" fill="var(--card)" stroke="var(--brand)" stroke-width="2.5"/>`);
+  comp.forEach((v, i) => s += `<text class="tick" x="${X(i)}" y="${H + 16}" text-anchor="middle">W${i + 1}</text>`);
+  document.getElementById('trend').innerHTML = s;
+})();
+
+// Team bullets
+document.getElementById('teams').innerHTML = [['Team A', 96], ['Team B', 88], ['Team C', 81], ['Team D', 64]].map(([t, v], i) =>
+  `<div class="bullet"><span>${t}</span><span class="bchart"><i style="width:${v}%;animation-delay:${i * 100}ms;background:${v >= 90 ? 'var(--good)' : v >= 80 ? 'var(--wait)' : 'var(--bad)'}"></i><u></u></span><b class="num">${v}%</b></div>`).join('');
+</script>
+</body>
+</html>

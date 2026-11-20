@@ -169,11 +169,11 @@ export function EmployeeForm({ mode, initial, employee, roles = [], companyDefau
   };
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="flex max-w-3xl flex-col gap-4">
+    <form onSubmit={handleSubmit} noValidate className="op-form">
       {formError && <Alert tone="error">{formError}</Alert>}
 
       <Panel title="Person">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
           <TextField
             label="First name"
             value={values.firstName}
@@ -256,7 +256,7 @@ export function EmployeeForm({ mode, initial, employee, roles = [], companyDefau
       {mode === 'create' && (
         <Panel title="Role and reporting">
           <div className="flex flex-col gap-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
               <SelectField
                 label="Role"
                 value={values.roleCode}

@@ -10,17 +10,17 @@ import { NavLink } from 'react-router';
 export function Tabs({ label, items, className = '' }) {
   return (
     <nav aria-label={label} className={`-mx-1 overflow-x-auto px-1 py-1 ${className}`}>
-      <ul className="flex min-w-max gap-1">
+      <ul className="inline-flex min-w-max gap-0.5 rounded-full border border-line bg-surface-alt/70 p-1">
         {items.map((item) => (
           <li key={item.to}>
             <NavLink
               to={item.to}
               end={item.end ?? true}
               className={({ isActive }) =>
-                `flex h-item items-center rounded-full border px-3.5 font-medium whitespace-nowrap transition-colors max-sm:h-touch focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary ${
+                `flex h-8 items-center rounded-full px-3.5 font-medium whitespace-nowrap transition-[background-color,color,box-shadow] duration-200 max-sm:h-touch focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary ${
                   isActive
-                    ? 'border-transparent bg-primary-soft text-primary'
-                    : 'border-line bg-surface text-ink-muted hover:border-line-strong hover:text-ink'
+                    ? 'bg-surface text-ink shadow-[0_1px_3px_color-mix(in_srgb,var(--color-scrim)_14%,transparent)]'
+                    : 'text-ink-muted hover:text-ink'
                 }`
               }
             >

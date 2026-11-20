@@ -49,7 +49,7 @@ export function TableHead({ children }) {
   return (
     <thead
       role={stack ? 'rowgroup' : undefined}
-      className={`font-mono text-overline tracking-wider text-ink-muted uppercase ${stack ? 'max-sm:sr-only' : ''}`}
+      className={`bg-surface-alt/60 font-mono text-overline tracking-wider text-ink-muted uppercase ${stack ? 'max-sm:sr-only' : ''}`}
     >
       <tr role={stack ? 'row' : undefined}>{children}</tr>
     </thead>
@@ -94,7 +94,7 @@ export function Tr({ children }) {
   return (
     <tr
       role={stack ? 'row' : undefined}
-      className={`h-touch transition-colors hover:bg-surface-alt/70 ${
+      className={`h-touch transition-[background-color,box-shadow] duration-150 hover:bg-surface-alt/70 hover:shadow-[inset_2px_0_0_var(--color-fill)] ${
         stack ? 'max-sm:flex max-sm:h-auto max-sm:flex-col max-sm:gap-1.5 max-sm:px-4 max-sm:py-3' : ''
       }`}
     >

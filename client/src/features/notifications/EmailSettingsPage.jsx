@@ -66,7 +66,7 @@ export function EmailSettingsPage() {
       {loading && !data && <Spinner />}
       {error && <Alert tone="error">{error.message}</Alert>}
       {data && (
-        <div className="flex max-w-3xl flex-col gap-4">
+        <div className="op-form">
           <Alert tone={data.transport.kind === 'smtp-admin' ? 'success' : 'info'} title="Emails are going to">
             {data.transport.label}
           </Alert>
@@ -192,7 +192,7 @@ function SettingsForm({ data, onSaved }) {
               onChange={set('tlsMode')}
               options={TLS_OPTIONS}
             />
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
               <TextField
                 label="User name (optional)"
                 value={values.username}
@@ -210,7 +210,7 @@ function SettingsForm({ data, onSaved }) {
                 hint="Stored encrypted and never shown again."
               />
             </div>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
               <TextField
                 label="Sender name"
                 value={values.fromName}

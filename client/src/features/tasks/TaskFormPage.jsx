@@ -305,11 +305,11 @@ function TaskForm({ mode, initial, task }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="flex max-w-3xl flex-col gap-4">
+    <form onSubmit={handleSubmit} noValidate className="op-form">
       {formError && <Alert tone="error">{formError}</Alert>}
 
       <Panel title="Task">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
           <TextField
             label="Title"
             value={values.title}
@@ -387,7 +387,7 @@ function TaskForm({ mode, initial, task }) {
       </Panel>
 
       <Panel title="Priority and dates">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
           <SelectField label="Priority" value={values.priority} onChange={set('priority')} options={PRIORITIES} />
           <TextField
             label="Estimated time in minutes (optional)"

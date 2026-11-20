@@ -34,7 +34,7 @@ export function TwoStepPage() {
       {loading && !status && <Spinner />}
       {error && <Alert tone="error">{error.message}</Alert>}
       {status && (
-        <div className="flex max-w-3xl flex-col gap-4">
+        <div className="flex w-full max-w-5xl flex-col gap-3">
           {codes && (
             <RecoveryCodes
               codes={codes}

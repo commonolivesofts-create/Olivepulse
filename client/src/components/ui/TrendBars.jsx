@@ -22,7 +22,7 @@ function LinePiece({ prev, value, next, top }) {
       viewBox={`0 0 100 ${PLOT}`}
       preserveAspectRatio="none"
       aria-hidden="true"
-      className="absolute inset-0 size-full overflow-visible"
+      className="op-fade absolute inset-0 size-full overflow-visible"
     >
       {points.length > 1 && (
         <polygon points={`${startX},${PLOT} ${points.join(' ')} ${endX},${PLOT}`} className="fill-fill/15" />
@@ -43,8 +43,8 @@ function LinePiece({ prev, value, next, top }) {
 
 /**
  * A small chart for trends (D-86, Stage 5G), e.g. 8 weeks of compliance. No chart library. In the reference style:
- * `bars` — rounded slate-teal bars with the highlighted week (by default the last one) in amber;
- * `line` — a thin amber line with a soft fill and a dot for each week.
+ * `bars` — rounded slate-teal bars with the highlighted week (by default the last one) in blue;
+ * `line` — a thin blue line with a soft fill and a dot for each week.
  * Both write the value above each week (so the numbers can be read without the drawing, also by screen readers)
  * and each week opens the report it comes from. Empty values (null) show "—" and no bar or dot; 0 gets a small mark.
  * @param {{ label: string, items: { key: string, label: string, value: number | null, display?: string,
@@ -53,7 +53,7 @@ function LinePiece({ prev, value, next, top }) {
  *   shown ("Week of" → "85%, week of 12 Oct"). Each week's name is made from its visible text, so what people
  *   see is what voice control and screen readers use (WCAG 2.5.3, 5D-2).
  *   `max` fixes the top of the scale (100 for percentages); otherwise the largest value is the top.
- *   `highlightKey` picks the amber week; by default the last week with a value.
+ *   `highlightKey` picks the blue week; by default the last week with a value.
  */
 export function TrendBars({ label, items, max, labelPrefix, variant = 'bars', highlightKey }) {
   const top = max ?? Math.max(1, ...items.map((item) => item.value ?? 0));
@@ -74,7 +74,7 @@ export function TrendBars({ label, items, max, labelPrefix, variant = 'bars', hi
               <>
                 <LinePiece prev={items[i - 1]?.value} value={item.value} next={items[i + 1]?.value} top={top} />
                 <span
-                  className={`absolute left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-fill transition-transform group-hover:scale-125 ${
+                  className={`op-pop absolute left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-fill transition-transform group-hover:scale-125 ${
                     highlighted ? 'size-3 bg-fill' : 'size-2.5 bg-surface'
                   }`}
                   style={{ top: `${yOf(item.value, top)}%` }}
@@ -86,7 +86,7 @@ export function TrendBars({ label, items, max, labelPrefix, variant = 'bars', hi
           <span className="flex h-24 w-full items-end justify-center border-b border-line-strong" aria-hidden="true">
             {height > 0 && (
               <span
-                className={`block w-full max-w-10 rounded-t-md transition-[filter] group-hover:brightness-110 ${
+                className={`op-grow-y block w-full max-w-10 rounded-t-md transition-[filter] group-hover:brightness-110 ${
                   highlighted ? 'bg-fill' : 'bg-teal'
                 }`}
                 style={{ height: `${height}%` }}

@@ -103,11 +103,11 @@ function SubProjectForm({ parent }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="flex max-w-3xl flex-col gap-4">
+    <form onSubmit={handleSubmit} noValidate className="op-form">
       {formError && <Alert tone="error">{formError}</Alert>}
 
       <Panel title="Sub-project">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
           <TextField
             label="Name"
             value={values.name}
@@ -156,7 +156,7 @@ function SubProjectForm({ parent }) {
       </Panel>
 
       <Panel title="Status and dates">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
           <SelectField label="Status" value={values.status} onChange={set('status')} options={PROJECT_STATUSES} />
           <SelectField label="Priority" value={values.priority} onChange={set('priority')} options={PRIORITIES} />
           <TextField

@@ -114,7 +114,7 @@ export function NavMenu({ label, buttonLabel, buttonClassName, align = 'left', p
         ref={panelRef}
         id={panelId}
         hidden={!open}
-        className={`absolute top-full z-50 mt-3 rounded-2xl border border-line bg-raised p-1.5 ${
+        className={`op-menu op-float absolute top-full z-50 mt-3 rounded-2xl border border-line bg-raised p-1.5 ${
           align === 'right' ? 'right-0' : 'left-0'
         } ${panelClassName}`}
       >

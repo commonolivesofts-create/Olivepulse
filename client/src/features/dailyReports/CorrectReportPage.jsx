@@ -78,7 +78,7 @@ function CorrectionForm({ report, onReload }) {
         title={`Correct ${report.employee.displayName}'s report`}
         description={`${formatDate(report.workDate)} · the submission time and late flag do not change`}
       />
-      <form onSubmit={save} noValidate className="flex max-w-4xl flex-col gap-4">
+      <form onSubmit={save} noValidate className="op-form">
         {flash && (
           <Alert tone={flash.tone}>
             <span className="flex flex-wrap items-center gap-3">

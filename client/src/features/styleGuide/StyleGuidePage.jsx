@@ -79,8 +79,8 @@ import { listEmployees } from '../employees/employeesApi.js';
 // Token names only; the values are read from the live CSS for the theme on screen, so this page always matches
 // styles/index.css. Switch the theme with the sun/moon button to see the other set.
 const COLOR_GROUPS = [
-  ['Amber (text)', ['primary', 'primary-hover', 'primary-press', 'primary-soft', 'accent']],
-  ['Amber (fill) and teal', ['fill', 'fill-hover', 'fill-press', 'on-fill', 'teal', 'teal-soft']],
+  ['Blue (text)', ['primary', 'primary-hover', 'primary-press', 'primary-soft', 'accent']],
+  ['Blue (fill) and teal', ['fill', 'fill-hover', 'fill-press', 'on-fill', 'teal', 'teal-soft']],
   ['Text', ['ink', 'ink-muted']],
   ['Surfaces', ['app', 'surface', 'surface-alt', 'raised', 'line', 'line-strong', 'field']],
   ['Texture and overlays', ['grid-line', 'scrim', 'paper']],
@@ -203,7 +203,7 @@ export function StyleGuidePage() {
           </div>
           <p className="mt-4 text-small text-ink-muted">
             Use <code>*-text</code> for small status text on <code>*-soft</code> backgrounds (WCAG AA). The base status
-            colours are for icons, borders and dots. Amber text is always <code>primary</code>; anything on the amber
+            colours are for icons, borders and dots. Blue text is always <code>primary</code>; anything on the blue
             <code>fill</code> uses <code>on-fill</code>. <code>accent</code> is for small highlights only, never text.
           </p>
         </Panel>
@@ -245,7 +245,9 @@ export function StyleGuidePage() {
                 <Badge tone="primary">Pill</Badge>
                 <Avatar name="Ada Lovelace" size="md" />
               </div>
-              <p className="text-ink-muted">Shadowless: separation by 1px borders and surface tints only.</p>
+              <p className="text-ink-muted">
+                Soft elevation: thin borders with a quiet resting shadow; menus and dialogs float higher.
+              </p>
             </div>
           </div>
         </Panel>
@@ -388,8 +390,8 @@ export function StyleGuidePage() {
               </FilterBar>
               <ReportingPolicyField value={policy} onChange={setPolicy} companyDefault />
               <p className="text-small text-ink-muted">
-                Press Tab into a field to see its focus ring: the border turns amber with a 1px outline (red on a field
-                with an error). Errors always have an icon, never colour alone.
+                Press Tab into a field to see its focus ring: the border turns blue with a soft halo and a 1px outline
+                (red on a field with an error). Errors always have an icon, never colour alone.
               </p>
               <div className="flex flex-wrap items-center gap-4">
                 <Checkbox checked={checked} onChange={setChecked} label="Checkbox" />
@@ -595,7 +597,7 @@ export function StyleGuidePage() {
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <div className="rounded-xl border border-line bg-app bg-grid p-3 sm:p-4">
               <h3 className="mb-2 font-mono text-overline tracking-wider text-ink-muted uppercase">
-                Bars · this week amber
+                Bars · this week blue
               </h3>
               <TrendBars
                 label="Example: tasks completed per week"
@@ -631,7 +633,7 @@ export function StyleGuidePage() {
             <span>ProgressBar · 64% done</span>
           </div>
           <p className="mt-3 text-small text-ink-muted">
-            Example numbers. Normal weeks are slate-teal, the highlighted week (by default the last one) amber. An empty
+            Example numbers. Normal weeks are slate-teal, the highlighted week (by default the last one) blue. An empty
             week shows “—” and no bar or dot (the line breaks); a zero gets a small mark. Use <code>max</code> for
             percentages. Charts sit on the grid texture.
           </p>
@@ -688,7 +690,8 @@ export function StyleGuidePage() {
             ]}
           />
           <p className="mt-3 text-small text-ink-muted">
-            Tabs are pills like the top bar; the current one is amber. Scrolls sideways inside itself on narrow screens.
+            Tabs sit in a soft track; the current one is raised on a white chip. Scrolls sideways inside itself on
+            narrow screens.
           </p>
         </Panel>
 
@@ -696,7 +699,7 @@ export function StyleGuidePage() {
           <p className="text-small text-ink-muted">
             Groups Home · Work · People · Reports · Admin; a group whose pages you cannot see is left out, and a group
             with one page is a plain link. The group and the item of the current page — also on its sub-pages — are
-            amber. Dropdowns: Enter opens, ↑ ↓ move, Escape closes and returns to the button. Search with Ctrl K (⌘ K)
+            blue. Dropdowns: Enter opens, ↑ ↓ move, Escape closes and returns to the button. Search with Ctrl K (⌘ K)
             lists only your pages. Below 1024px: logo, bell and a menu button that opens a full-screen menu with 44px
             rows.
           </p>

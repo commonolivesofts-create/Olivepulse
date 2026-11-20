@@ -10,7 +10,7 @@ export function Segmented({ label, value, onChange, options }) {
     <div
       role="group"
       aria-label={label}
-      className="inline-flex shrink-0 rounded-full border border-line bg-surface p-0.5"
+      className="inline-flex shrink-0 rounded-full border border-line bg-surface-alt/70 p-0.5"
     >
       {options.map(({ value: optionValue, label: optionLabel, icon: Icon }) => {
         const active = optionValue === value;
@@ -20,8 +20,10 @@ export function Segmented({ label, value, onChange, options }) {
             type="button"
             aria-pressed={active}
             onClick={() => onChange(optionValue)}
-            className={`flex h-segment items-center gap-1.5 rounded-full px-3 text-small font-medium whitespace-nowrap transition-colors max-sm:h-touch focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary ${
-              active ? 'bg-primary-soft text-primary' : 'text-ink-muted hover:text-ink'
+            className={`flex h-segment items-center gap-1.5 rounded-full px-3 text-small font-medium whitespace-nowrap transition-[background-color,color,box-shadow] duration-200 max-sm:h-touch focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary ${
+              active
+                ? 'bg-surface text-ink shadow-[0_1px_3px_color-mix(in_srgb,var(--color-scrim)_14%,transparent)]'
+                : 'text-ink-muted hover:text-ink'
             }`}
           >
             {Icon && <Icon aria-hidden="true" className="size-3.5" />}

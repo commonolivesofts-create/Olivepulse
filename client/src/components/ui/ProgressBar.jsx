@@ -10,7 +10,10 @@ export function ProgressBar({ value, className = 'w-24 sm:w-32' }) {
       aria-hidden="true"
       className={`block h-1.5 shrink-0 overflow-hidden rounded-full bg-surface-alt ${className}`}
     >
-      <span className="block h-full rounded-full bg-teal" style={{ width: `${width}%` }} />
+      <span
+        className="op-grow-x block h-full rounded-full bg-linear-to-r from-teal to-fill"
+        style={{ width: `${width}%` }}
+      />
     </span>
   );
 }

@@ -51,7 +51,7 @@ export function Dialog({ open, onClose, title, description, children, footer }) 
         onClose();
       }}
       aria-labelledby={titleId}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-line bg-surface p-0 text-ink open:animate-dialog-in backdrop:bg-scrim/50 backdrop:animate-fade-in"
+      className="m-auto w-[calc(100%-2rem)] max-w-md op-float rounded-2xl border border-line bg-surface p-0 text-ink open:animate-dialog-in backdrop:bg-scrim/40 backdrop:backdrop-blur-sm backdrop:animate-fade-in"
     >
       {open && (
         <div>

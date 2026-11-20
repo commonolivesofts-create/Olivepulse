@@ -10,7 +10,9 @@ import { ICON } from './iconSizes.js';
  */
 const fieldClassName =
   'peer w-full border bg-surface px-3 text-ink placeholder:text-ink-muted ' +
-  'transition-[border-color,outline-color,background-color] hover:border-ink-muted ' +
+  'transition-[border-color,outline-color,background-color,box-shadow] duration-200 hover:border-ink-muted ' +
+  // A soft halo around the focused field, on top of the outline (which stays for forced-colours mode).
+  'focus-visible:shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-primary)_14%,transparent)] ' +
   'focus-visible:border-primary focus-visible:outline-1 focus-visible:outline-offset-0 focus-visible:outline-primary ' +
   'aria-invalid:hover:border-danger aria-invalid:focus-visible:border-danger aria-invalid:focus-visible:outline-danger ' +
   'disabled:cursor-not-allowed disabled:border-line-strong disabled:bg-surface-alt disabled:text-ink-muted';
@@ -25,12 +27,12 @@ export const searchInputClassName = `h-control max-sm:h-touch rounded-full ${fie
 const textareaClassName = `${fieldClassName} min-h-20 resize-y rounded-lg py-2 leading-relaxed`;
 
 /** Label above a field (13px, medium). */
-export const labelClassName = 'mb-1.5 block text-small font-medium text-ink';
+export const labelClassName = 'mb-1 block text-small font-medium text-ink';
 
 /** Help text under a field. */
 export function FieldHint({ id, children }) {
   return (
-    <p id={id} className="mt-1.5 text-small text-ink-muted">
+    <p id={id} className="mt-1 text-caption text-ink-muted">
       {children}
     </p>
   );
@@ -39,7 +41,7 @@ export function FieldHint({ id, children }) {
 /** Error under a field, with an icon so it is not told by colour alone. */
 export function FieldError({ id, children }) {
   return (
-    <p id={id} className="mt-1.5 flex items-start gap-1.5 text-small text-danger-text">
+    <p id={id} className="mt-1 flex items-start gap-1.5 text-small text-danger-text">
       <CircleAlert size={ICON.inline} className="mt-0.5 shrink-0" aria-hidden="true" />
       <span>{children}</span>
     </p>

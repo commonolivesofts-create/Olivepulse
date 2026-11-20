@@ -11,7 +11,7 @@ const DISABLED = '[&:disabled:not([aria-busy])]:';
 
 const BASE =
   'inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border font-medium whitespace-nowrap select-none ' +
-  'h-control max-sm:h-touch transition-[background-color,border-color,color,transform] ' +
+  'h-control max-sm:h-touch transition-[background-color,border-color,color,transform,box-shadow,filter] duration-200 ' +
   'active:translate-y-px data-[force=pressed]:translate-y-px motion-reduce:transition-none motion-reduce:active:translate-y-0 ' +
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ' +
   'data-[force=focus]:outline-2 data-[force=focus]:outline-offset-2 data-[force=focus]:outline-primary data-[force=focus]:outline ' +
@@ -20,11 +20,13 @@ const BASE =
 
 export const BUTTON_VARIANTS = {
   primary:
-    'border-fill-press bg-fill text-on-fill hover:bg-fill-hover active:bg-fill-press ' +
+    // A soft top-to-bottom gradient with a light inner edge; it lifts a pixel on hover.
+    'border-fill-press bg-fill bg-linear-to-b from-fill-hover to-fill text-on-fill shadow-[inset_0_1px_0_color-mix(in_srgb,var(--color-on-hero)_22%,transparent),0_1px_2px_color-mix(in_srgb,var(--color-scrim)_18%,transparent)] ' +
+    'hover:-translate-y-px hover:brightness-105 hover:shadow-[inset_0_1px_0_color-mix(in_srgb,var(--color-on-hero)_22%,transparent),0_6px_16px_-6px_color-mix(in_srgb,var(--color-fill)_70%,transparent)] active:bg-fill-press active:from-fill-press active:to-fill-press ' +
     'data-[force=hover]:bg-fill-hover data-[force=pressed]:bg-fill-press ' +
-    `${DISABLED}border-transparent ${DISABLED}bg-fill/40`,
+    `${DISABLED}border-transparent ${DISABLED}bg-fill/40 ${DISABLED}bg-none ${DISABLED}shadow-none ${DISABLED}translate-y-0 ${DISABLED}brightness-100`,
   secondary:
-    'border-line-strong bg-surface text-ink hover:border-field hover:bg-surface-alt active:bg-line ' +
+    'border-line-strong bg-surface text-ink shadow-[0_1px_2px_color-mix(in_srgb,var(--color-scrim)_7%,transparent)] hover:border-field hover:bg-surface-alt active:bg-line ' +
     'data-[force=hover]:border-field data-[force=hover]:bg-surface-alt data-[force=pressed]:bg-line ' +
     `${DISABLED}border-line ${DISABLED}bg-surface-alt ${DISABLED}text-ink-muted`,
   ghost:

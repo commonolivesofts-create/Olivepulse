@@ -56,7 +56,7 @@ export function FinishedDaysPage() {
         </Alert>
       )}
       {data?.setup && (
-        <div className="flex max-w-3xl flex-col gap-4">
+        <div className="flex w-full max-w-5xl flex-col gap-3">
           <SavedStatus status={data} />
           <Recalculate
             status={data}
@@ -212,7 +212,7 @@ function Recalculate({ status, onDone }) {
           </p>
           {flash && <Alert tone={flash.tone}>{flash.message}</Alert>}
           <form onSubmit={showPreview} noValidate className="flex flex-col gap-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
               <TextField
                 label="First day"
                 type="date"

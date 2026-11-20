@@ -1,6 +1,6 @@
 import { initialsOf } from '../../utils/initials.js';
 
-const SIZES = { sm: 'size-7 text-overline', md: 'size-8 text-caption' };
+const SIZES = { sm: 'size-7 text-overline', md: 'size-8 text-caption', xl: 'size-20 text-[26px]' };
 
 /**
  * Round initials for a person (approved exception to the 6–10px radius rule).
