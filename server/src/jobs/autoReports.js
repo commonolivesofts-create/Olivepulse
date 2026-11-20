@@ -63,7 +63,6 @@ export async function runAutoReports({ now = new Date() } = {}) {
   return { filled, submitted };
 }
 
-
 /** The latest reason each blocked task was blocked with (there is no "blocked reason" column). */
 async function blockedReasons(taskIds, transaction) {
   if (taskIds.length === 0) return new Map();
@@ -175,4 +174,3 @@ function submittable(report, policy) {
     (e) => e.description.trim() !== '' && (!policy.requireMinutes || e.minutesSpent !== null),
   );
 }
-

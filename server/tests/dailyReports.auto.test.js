@@ -1,7 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DailyReport, DailyReportEntry, DailyReportException, Employee, Task } from '../src/database/models/index.js';
 import { runAutoReports } from '../src/jobs/autoReports.js';
-import { buildAutoEntries, capDay, pickTasks, splitMinutes, taskWorkDays } from '../src/modules/dailyReports/autofill.js';
+import {
+  buildAutoEntries,
+  capDay,
+  pickTasks,
+  splitMinutes,
+  taskWorkDays,
+} from '../src/modules/dailyReports/autofill.js';
 import { addDays, localDate } from '../src/utils/workTime.js';
 import { buildApp, createCompany, resetData, send, signIn } from './helpers.js';
 
@@ -83,7 +89,10 @@ describe('choosing tasks (D-143)', () => {
   });
 
   it('shortens the time when the day goes over 24 hours', () => {
-    const capped = capDay([{ minutesSpent: 1000, progressNote: 'x' }, { minutesSpent: 1000, progressNote: 'y' }]);
+    const capped = capDay([
+      { minutesSpent: 1000, progressNote: 'x' },
+      { minutesSpent: 1000, progressNote: 'y' },
+    ]);
     expect(capped.reduce((s, e) => s + e.minutesSpent, 0)).toBeLessThanOrEqual(1440);
   });
 });
@@ -96,7 +105,10 @@ describe('the worker job', () => {
   const at = (time) => new Date(`${today}T${time}:00Z`);
   const me = () => Number(c.report.employee.id);
   const reportOf = (employeeId = me()) =>
-    DailyReport.findOne({ where: { employeeId, workDate: today }, include: [{ model: DailyReportEntry, as: 'entries' }] });
+    DailyReport.findOne({
+      where: { employeeId, workDate: today },
+      include: [{ model: DailyReportEntry, as: 'entries' }],
+    });
 
   beforeEach(async () => {
     await resetData();

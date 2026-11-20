@@ -457,9 +457,7 @@ export async function saveMyDay(auth, date, input, { submit }, req) {
       const report =
         existing ??
         (await DailyReport.create({ employeeId: auth.employee.id, workDate: date, ...header }, { transaction }));
-      const autoKeys = new Set(
-        (existing?.entries ?? []).filter((e) => e.source === 'AUTO').map((e) => entryKey(e)),
-      );
+      const autoKeys = new Set((existing?.entries ?? []).filter((e) => e.source === 'AUTO').map((e) => entryKey(e)));
       await DailyReportEntry.destroy({ where: { dailyReportId: report.id }, transaction });
       await DailyReportEntry.bulkCreate(
         entries.map((entry) => ({

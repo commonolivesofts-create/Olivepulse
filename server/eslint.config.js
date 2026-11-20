@@ -16,10 +16,15 @@ export default [
     },
   },
   {
-    files: ['**/*.cjs', '.sequelizerc'],
+    files: ['**/*.cjs'],
     languageOptions: {
       sourceType: 'commonjs',
       globals: globals.node,
     },
+  },
+  {
+    // ES module syntax since Node 22.12 loads it as ESM (package.json "type": "module").
+    files: ['.sequelizerc'],
+    languageOptions: { sourceType: 'module', globals: globals.node },
   },
 ];

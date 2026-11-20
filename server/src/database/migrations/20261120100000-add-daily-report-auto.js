@@ -28,7 +28,9 @@ export async function up(queryInterface, Sequelize) {
 
 /** @param {import('sequelize').QueryInterface} queryInterface */
 export async function down(queryInterface) {
-  await queryInterface.sequelize.query('ALTER TABLE daily_report_entries DROP CONSTRAINT chk_daily_report_entries_source');
+  await queryInterface.sequelize.query(
+    'ALTER TABLE daily_report_entries DROP CONSTRAINT chk_daily_report_entries_source',
+  );
   await queryInterface.sequelize.query('ALTER TABLE daily_reports DROP CONSTRAINT chk_daily_reports_submit_source');
   await queryInterface.removeColumn('daily_report_entries', 'source');
   await queryInterface.removeColumn('daily_reports', 'auto_filled_at');

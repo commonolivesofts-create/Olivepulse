@@ -24,7 +24,10 @@ import { MAX_ENTRIES, emptyEntry } from './reportFormState.js';
 export function ReportFields({ form, setForm, errors, tasks, projects, requireMinutes, noTasksText }) {
   const set = (field) => (event) => setForm((prev) => ({ ...prev, [field]: event.target.value }));
   const setEntry = (index, changes) =>
-    setForm((prev) => ({ ...prev, entries: prev.entries.map((e, i) => (i === index ? { ...e, ...changes, auto: false } : e)) }));
+    setForm((prev) => ({
+      ...prev,
+      entries: prev.entries.map((e, i) => (i === index ? { ...e, ...changes, auto: false } : e)),
+    }));
   const totalMinutes = form.entries.reduce((sum, e) => sum + (Number(e.minutesSpent) || 0), 0);
   const count = form.entries.length;
 
