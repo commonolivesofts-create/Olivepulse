@@ -368,3 +368,35 @@ data. Changes to the list: `REPORT_SETTINGS_CHANGED`.
 <a id="d-141"></a>
 **D-141 · Whose data** — built with the sender's own access, like the download; the recipient may get rows they
 could not open themselves. The dialog says so ("They will see the same rows you see").
+
+## Auto-fill and auto-submit of daily reports (D-142 to D-147)
+
+<a id="d-142"></a>
+**D-142 · Times** — two Admin settings: `daily_reporting.autofill_time` (default 19:30) and
+`daily_reporting.auto_submit_enabled` (default on). The auto-fill time must be before the deadline. Nothing runs
+while no deadline (`cutoff_time`) is set (D-2). Times are in the work calendar's time zone.
+
+<a id="d-143"></a>
+**D-143 · Which tasks** — the employee's own tasks that are In progress or In review, Blocked, Completed that day,
+or created that day (not before their start date). Never Cancelled, Rejected or Waiting for approval. The latest
+"Blocked" reason goes into the Blockers field.
+
+<a id="d-144"></a>
+**D-144 · Auto lines** — `daily_report_entries.source` AUTO/MANUAL. A line the employee changes becomes MANUAL.
+The fill runs once per report (`daily_reports.auto_filled_at`), keeps every line already written and never adds a
+task twice.
+
+<a id="d-145"></a>
+**D-145 · Long tasks** — the estimate ÷ working days from start to due date (weekends, holidays and excused days
+skipped), remainder on the last day. No estimate, not started, or overdue: time Unknown (null), never 0.
+More than 24 h in a day: times are scaled down with a note.
+
+<a id="d-146"></a>
+**D-146 · Auto-submit** — at the deadline, a draft with valid content is submitted with
+`daily_reports.submit_source = AUTO`, submitted at the deadline, on time. Shown as "Submitted automatically".
+Audit: `DAILY_REPORT_AUTO_SUBMITTED` (no actor). Still editable in the edit window.
+
+<a id="d-147"></a>
+**D-147 · Missing** — an empty day (no tasks, nothing written), or a draft that fails the submit rules (e.g. time
+required but unknown), is not submitted and becomes Missing as before. The job runs before the reminders and the
+saving of finished days, and looks back two days, so a stopped worker still submits on time.

@@ -59,8 +59,8 @@ Source: requirements Section 9 (33 tables), master prompt "Normalized MySQL desi
 | 21 | `work_calendars` | `name`, `timezone`, `active_from`, `active_to` NULL, `is_default` | — |
 | 22 | `work_calendar_days` | PK(`calendar_id`,`weekday_iso` 1–7), `is_working` | calendar 1–7 days |
 | 23 | `calendar_holidays` | `calendar_id`, `holiday_date`, `name`, `is_working_override`, UQ(`calendar_id`,`holiday_date`) | calendar 1–N |
-| 24 | `daily_reports` | `employee_id`, `work_date`, `status` (DRAFT/SUBMITTED), `summary`, `blockers`, `next_plan`, `no_work_reason`, `submitted_at`, `first_submitted_at`, **`is_late`** ➕, **`cutoff_at`** ➕, UQ(`employee_id`,`work_date`) | employee 1–N |
-| 25 | `daily_report_entries` | `daily_report_id`, `task_id` NULL, `project_id` NULL, `work_type`, `description`, `minutes_spent` NULL, `progress_note`, `sort_order` | report 1–N; task/project optional |
+| 24 | `daily_reports` | `employee_id`, `work_date`, `status` (DRAFT/SUBMITTED), `summary`, `blockers`, `next_plan`, `no_work_reason`, `submitted_at`, `first_submitted_at`, **`is_late`** ➕, **`cutoff_at`** ➕, **`submit_source`** (MANUAL/AUTO, D-146) ➕, **`auto_filled_at`** NULL (D-144) ➕, UQ(`employee_id`,`work_date`) | employee 1–N |
+| 25 | `daily_report_entries` | `daily_report_id`, `task_id` NULL, `project_id` NULL, `work_type`, `description`, `minutes_spent` NULL, `progress_note`, `sort_order`, **`source`** (MANUAL/AUTO, D-144) ➕ | report 1–N; task/project optional |
 | 37 ➕ | `daily_report_attachments` | `daily_report_id`, `uploaded_by_user_id`, `storage_key` UQ, `original_name`, `mime_type`, `byte_size`, `checksum`, `created_at`, `deleted_at` NULL, `deleted_by_user_id` NULL — like table 20 | report 1–N (D-103 — migration `20261020110000-create-attachments.js`) |
 | 26 | `daily_report_revisions` | `daily_report_id`, `actor_user_id`, `revision_no`, `changed_at`, `change_reason`, `before_json`, `after_json` | report 1–N |
 | 27 | `daily_report_exceptions` | `employee_id`, `work_date`, `reason_code`, `note`, `approved_by_user_id`, UQ(`employee_id`,`work_date`) | employee 1–N excused days |

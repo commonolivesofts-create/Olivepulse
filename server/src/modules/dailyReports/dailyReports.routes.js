@@ -112,6 +112,8 @@ const policySchema = {
       graceMinutes: z.coerce.number().int().min(0, 'Use 0 or more minutes.').max(720, 'Use at most 720 minutes.'),
       editWindowWorkingDays: z.coerce.number().int().min(0, 'Use 0 or more days.').max(10, 'Use at most 10 days.'),
       requireMinutes: z.boolean(),
+      autofillTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use a time such as 19:30.'),
+      autoSubmitEnabled: z.boolean(),
     })
     .partial()
     .strict(),

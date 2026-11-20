@@ -32,10 +32,12 @@ export function formFrom(report) {
     noWork: report.noWork,
     noWorkReason: report.noWorkReason ?? '',
     // A draft saved without entries (e.g. to attach a file first) starts with one empty entry, like a new form.
-    entries: (report.entries.length === 0 && !report.noWork ? [null] : report.entries).map((e) =>
+    entries: (report.entries.length === 0 && !report.noWork ? [null] : report.entries).map((e, i) =>
       e === null
         ? emptyEntry()
         : {
+            // Added by the auto-fill and not changed since (D-144); only shown, never sent.
+            auto: report.entrySources?.[i] === 'AUTO',
             workType: e.workType,
             taskId: e.task ? String(e.task.id) : '',
             // Shown if the task is no longer in the short list of tasks to choose from.

@@ -85,7 +85,7 @@ export function ReportDetailPage() {
         }
         description={
           report.status === 'SUBMITTED'
-            ? `Submitted ${formatDateTime(report.firstSubmittedAt)}${report.isLate ? ' (late)' : ''}`
+            ? `Submitted ${report.submitSource === 'AUTO' ? 'automatically ' : ''}${formatDateTime(report.firstSubmittedAt)}${report.isLate ? ' (late)' : ''}`
             : 'Draft — not submitted yet'
         }
         actions={

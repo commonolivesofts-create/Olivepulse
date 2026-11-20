@@ -156,9 +156,20 @@ function presentReport(report) {
     firstSubmittedAt: report.firstSubmittedAt,
     isLate: report.isLate,
     cutoffAt: report.cutoffAt,
+    submitSource: report.submitSource,
+    autoFilledAt: report.autoFilledAt,
+    // Same order as content.entries: AUTO = added by the auto-fill and not changed since (D-144).
+    entrySources: (report.entries ?? [])
+      .slice()
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .map((entry) => entry.source),
     updatedAt: report.updatedAt,
   };
 }
+
+/** Identity of an entry's content: an AUTO entry the employee sent back unchanged stays AUTO (D-144). */
+export const entryKey = (e) =>
+  JSON.stringify([e.workType, Number(e.taskId) || null, e.description, e.minutesSpent ?? null, e.progressNote ?? null]);
 
 /** One day for the Today / backfill screen: its state, the report (if any) and what may be done. */
 async function buildDay(auth, ctx, date) {
@@ -446,9 +457,16 @@ export async function saveMyDay(auth, date, input, { submit }, req) {
       const report =
         existing ??
         (await DailyReport.create({ employeeId: auth.employee.id, workDate: date, ...header }, { transaction }));
+      const autoKeys = new Set(
+        (existing?.entries ?? []).filter((e) => e.source === 'AUTO').map((e) => entryKey(e)),
+      );
       await DailyReportEntry.destroy({ where: { dailyReportId: report.id }, transaction });
       await DailyReportEntry.bulkCreate(
-        entries.map((entry) => ({ ...entry, dailyReportId: report.id })),
+        entries.map((entry) => ({
+          ...entry,
+          source: autoKeys.has(entryKey(entry)) ? 'AUTO' : 'MANUAL',
+          dailyReportId: report.id,
+        })),
         { transaction },
       );
 

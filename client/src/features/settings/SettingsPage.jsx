@@ -50,7 +50,7 @@ export function SettingsPage() {
       {loading && !policy && <Spinner />}
       {error && <Alert tone="error">{error.message}</Alert>}
       {policy && (
-        <div className="flex max-w-3xl flex-col gap-4">
+        <div className="flex w-full max-w-5xl flex-col gap-3">
           <PolicyForm
             policy={policy}
             canEdit={hasPermission('settings.configure')}
@@ -82,6 +82,8 @@ function PolicyForm({ policy, canEdit, onSaved }) {
       graceMinutes: String(policy.graceMinutes),
       editWindowWorkingDays: String(policy.editWindowWorkingDays),
       requireMinutes: String(policy.requireMinutes),
+      autofillTime: policy.autofillTime ?? '19:30',
+      autoSubmitEnabled: String(policy.autoSubmitEnabled ?? true),
     }),
     [policy],
   );
@@ -103,6 +105,8 @@ function PolicyForm({ policy, canEdit, onSaved }) {
         graceMinutes: Number(values.graceMinutes),
         editWindowWorkingDays: Number(values.editWindowWorkingDays),
         requireMinutes: values.requireMinutes === 'true',
+        autofillTime: values.autofillTime,
+        autoSubmitEnabled: values.autoSubmitEnabled === 'true',
       });
       onSaved(data);
       setFlash({ tone: 'success', message });
@@ -118,7 +122,7 @@ function PolicyForm({ policy, canEdit, onSaved }) {
       <Panel title="Daily reporting policy" icon={SlidersHorizontal}>
         <div className="flex flex-col gap-4">
           {flash && <Alert tone={flash.tone}>{flash.message}</Alert>}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
             <SelectField
               label="Employees must report by default"
               value={values.defaultRequired}
@@ -166,6 +170,23 @@ function PolicyForm({ policy, canEdit, onSaved }) {
               error={errors.editWindowWorkingDays}
               disabled={!canEdit}
               hint="1 = people can change a submitted report until the end of the next working day."
+            />
+            <TextField
+              label="Auto-fill reports from tasks at"
+              type="time"
+              value={values.autofillTime}
+              onChange={set('autofillTime')}
+              error={errors.autofillTime}
+              disabled={!canEdit}
+              hint="Must be before the deadline. Needs a deadline to run."
+            />
+            <SelectField
+              label="Submit filled reports automatically at the deadline"
+              value={values.autoSubmitEnabled}
+              onChange={set('autoSubmitEnabled')}
+              options={YES_NO}
+              disabled={!canEdit}
+              hint="Empty reports are not submitted: the day stays Missing."
             />
           </div>
           {canEdit && (

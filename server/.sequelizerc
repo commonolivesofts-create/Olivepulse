@@ -1,9 +1,13 @@
 // Tells the Sequelize CLI where to find its config, migrations and seeders.
-const path = require('node:path');
+// ES module syntax (package.json has "type": "module"): Node 22.12+ loads this file as ESM even through require(),
+// and the 'module.exports' export name is what require() then returns to the Sequelize CLI.
+import path from 'node:path';
 
-module.exports = {
+const options = {
   config: path.resolve('src', 'config', 'database.cjs'),
   'models-path': path.resolve('src', 'database', 'models'),
   'migrations-path': path.resolve('src', 'database', 'migrations'),
   'seeders-path': path.resolve('src', 'database', 'seeders'),
 };
+
+export { options as 'module.exports' };

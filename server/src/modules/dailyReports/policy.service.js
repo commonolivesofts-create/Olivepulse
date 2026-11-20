@@ -17,6 +17,8 @@ const POLICY_KEYS = {
   graceMinutes: 'daily_reporting.grace_minutes',
   editWindowWorkingDays: 'daily_reporting.edit_window_working_days',
   requireMinutes: 'daily_reporting.require_minutes',
+  autofillTime: 'daily_reporting.autofill_time',
+  autoSubmitEnabled: 'daily_reporting.auto_submit_enabled',
 };
 const POLICY_DEFAULTS = {
   defaultRequired: true,
@@ -24,6 +26,8 @@ const POLICY_DEFAULTS = {
   graceMinutes: 0,
   editWindowWorkingDays: 1,
   requireMinutes: false,
+  autofillTime: '19:30',
+  autoSubmitEnabled: true,
 };
 
 const fieldError = (field, message) =>
@@ -44,6 +48,12 @@ export async function getPolicy({ transaction } = {}) {
 /** Saves the changed values and audits old → new, which is the policy's change history (DAY-001). */
 export async function updatePolicy(auth, input, req) {
   const current = await getPolicy();
+  // The auto-fill must come before the cutoff, or there is no time to review it (D-142).
+  const cutoff = input.cutoffTime !== undefined ? input.cutoffTime : current.cutoffTime;
+  const autofill = input.autofillTime !== undefined ? input.autofillTime : current.autofillTime;
+  if (cutoff && autofill && autofill >= cutoff) {
+    throw fieldError('autofillTime', 'Choose an auto-fill time before the daily deadline.');
+  }
   const changes = Object.fromEntries(
     Object.entries(input).filter(([name, value]) => value !== undefined && value !== current[name]),
   );

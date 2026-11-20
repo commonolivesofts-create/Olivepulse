@@ -162,7 +162,7 @@ function DayEditor({ day, flash, setFlash, onSaved, onReload, onFilesChanged }) 
   const title = day.date === day.today ? `Today · ${formatDate(day.date)}` : formatDate(day.date);
 
   return (
-    <div className="flex max-w-4xl flex-col gap-4">
+    <div className="flex w-full max-w-5xl flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="font-heading text-headline font-semibold text-ink">{title}</h2>
         <DayStateBadge state={day.state} />
@@ -192,7 +192,8 @@ function DayEditor({ day, flash, setFlash, onSaved, onReload, onFilesChanged }) 
       )}
       {submitted && (
         <Alert tone={report.isLate ? 'warning' : 'success'}>
-          Submitted {formatDateTime(report.firstSubmittedAt)}
+          Submitted {report.submitSource === 'AUTO' ? 'automatically at the deadline, ' : ''}
+          {formatDateTime(report.firstSubmittedAt)}
           {report.isLate ? ' (late)' : ''}
           {report.submittedAt !== report.firstSubmittedAt ? `, last changed ${formatDateTime(report.submittedAt)}` : ''}
           .{' '}
@@ -202,6 +203,13 @@ function DayEditor({ day, flash, setFlash, onSaved, onReload, onFilesChanged }) 
           <Link to={`/daily-updates/${report.id}`} className="font-medium text-primary hover:underline">
             View report and changes
           </Link>
+        </Alert>
+      )}
+      {!submitted && report?.autoFilledAt && (
+        <Alert tone="info">
+          We filled this report from your tasks at {formatDateTime(report.autoFilledAt)}. Check the time on each line
+          and add meetings or other work. If it has content, it is submitted automatically at the deadline (
+          {formatDateTime(day.cutoffAt)}).
         </Alert>
       )}
       {late && day.state !== 'NON_WORKING' && (

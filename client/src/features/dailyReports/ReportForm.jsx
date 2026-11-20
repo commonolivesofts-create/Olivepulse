@@ -6,6 +6,7 @@ import { Panel } from '../../components/ui/Panel.jsx';
 import { SelectField } from '../../components/ui/SelectField.jsx';
 import { TextAreaField } from '../../components/ui/TextAreaField.jsx';
 import { TextField } from '../../components/ui/TextField.jsx';
+import { Tag } from '../../components/ui/Tag.jsx';
 import { formatMinutes } from '../tasks/taskLabels.js';
 import { WORK_TYPES } from './dailyReportLabels.js';
 import { MAX_ENTRIES, emptyEntry } from './reportFormState.js';
@@ -23,7 +24,7 @@ import { MAX_ENTRIES, emptyEntry } from './reportFormState.js';
 export function ReportFields({ form, setForm, errors, tasks, projects, requireMinutes, noTasksText }) {
   const set = (field) => (event) => setForm((prev) => ({ ...prev, [field]: event.target.value }));
   const setEntry = (index, changes) =>
-    setForm((prev) => ({ ...prev, entries: prev.entries.map((e, i) => (i === index ? { ...e, ...changes } : e)) }));
+    setForm((prev) => ({ ...prev, entries: prev.entries.map((e, i) => (i === index ? { ...e, ...changes, auto: false } : e)) }));
   const totalMinutes = form.entries.reduce((sum, e) => sum + (Number(e.minutesSpent) || 0), 0);
   const count = form.entries.length;
 
@@ -144,6 +145,11 @@ function EntryEditor({
 
   return (
     <Panel bodyClassName="p-3">
+      {entry.auto && (
+        <div className="mb-2">
+          <Tag>Auto-filled from your tasks</Tag>
+        </div>
+      )}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-[12rem_1fr_auto]">
         <SelectField
           label="Type"

@@ -2,6 +2,8 @@ import { DataTypes, Model } from 'sequelize';
 import { jsonColumn } from './jsonColumn.js';
 
 export const REPORT_STATUSES = ['DRAFT', 'SUBMITTED'];
+/** Who submitted a report / added an entry: the employee, or the worker's auto-fill and auto-submit (D-142). */
+export const SOURCES = ['MANUAL', 'AUTO'];
 /** Entry types (decision D-48). TASK needs a task; PROJECT needs a project; the rest need neither. */
 export const WORK_TYPES = ['TASK', 'PROJECT', 'MEETING', 'SUPPORT', 'ADMIN', 'LEARNING', 'OTHER'];
 /** Reasons for excused days (decision D-51). */
@@ -81,6 +83,8 @@ export function initDailyReportModels(sequelize) {
       firstSubmittedAt: { type: DataTypes.DATE(3), allowNull: true },
       isLate: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
       cutoffAt: { type: DataTypes.DATE(3), allowNull: true },
+      submitSource: { type: DataTypes.STRING(10), allowNull: false, defaultValue: 'MANUAL' },
+      autoFilledAt: { type: DataTypes.DATE(3), allowNull: true },
     },
     { sequelize, tableName: 'daily_reports', modelName: 'DailyReport' },
   );
@@ -96,6 +100,7 @@ export function initDailyReportModels(sequelize) {
       minutesSpent: { type: DataTypes.INTEGER.UNSIGNED, allowNull: true },
       progressNote: { type: DataTypes.TEXT, allowNull: true },
       sortOrder: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, defaultValue: 0 },
+      source: { type: DataTypes.STRING(10), allowNull: false, defaultValue: 'MANUAL' },
     },
     { sequelize, tableName: 'daily_report_entries', modelName: 'DailyReportEntry', timestamps: false },
   );
