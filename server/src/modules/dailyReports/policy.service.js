@@ -48,10 +48,12 @@ export async function getPolicy({ transaction } = {}) {
 /** Saves the changed values and audits old → new, which is the policy's change history (DAY-001). */
 export async function updatePolicy(auth, input, req) {
   const current = await getPolicy();
-  // The auto-fill must come before the cutoff, or there is no time to review it (D-142).
+  // A chosen auto-fill time must come before the cutoff, or there is no time to review it (D-142). Changing only the
+  // deadline is always allowed: when the auto-fill time is not earlier, the report is filled at the deadline.
   const cutoff = input.cutoffTime !== undefined ? input.cutoffTime : current.cutoffTime;
-  const autofill = input.autofillTime !== undefined ? input.autofillTime : current.autofillTime;
-  if (cutoff && autofill && autofill >= cutoff) {
+  const autofill = input.autofillTime;
+  const autofillChanged = autofill !== undefined && autofill !== current.autofillTime;
+  if (autofillChanged && cutoff && autofill >= cutoff) {
     throw fieldError('autofillTime', 'Choose an auto-fill time before the daily deadline.');
   }
   const changes = Object.fromEntries(

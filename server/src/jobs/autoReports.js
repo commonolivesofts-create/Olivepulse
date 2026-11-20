@@ -51,7 +51,10 @@ export async function runAutoReports({ now = new Date() } = {}) {
       const day = dayInfo(ctx, date, report, own.exceptions.get(date), { now });
       if (day.state !== 'DUE' && day.state !== 'MISSING') continue; // not expected: holiday, leave, not required …
 
-      const fillAt = zonedToUtc(date, policy.autofillTime || policy.cutoffTime, calendar.timezone);
+      // Never later than the deadline: a report filled after it would be submitted with a back-dated time.
+      const fillTime =
+        policy.autofillTime && policy.autofillTime < policy.cutoffTime ? policy.autofillTime : policy.cutoffTime;
+      const fillAt = zonedToUtc(date, fillTime, calendar.timezone);
       if (now >= fillAt) filled += Number(await autofill({ employee, date, calendar }));
 
       const cutoff = cutoffFor(policy, calendar, date);
