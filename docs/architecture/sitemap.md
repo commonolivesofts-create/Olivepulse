@@ -24,7 +24,7 @@ flowchart TB
   App --> Me["My account"]
 ```
 
-Top bar menu (Stage 5G part 2): Home · Work (Tasks, Daily updates, Projects) · People (Employees, Reporting tree) · Reports · Admin, then search (Ctrl K), the theme switch, the notification bell and the avatar menu (My account pages, Sign out). Below 1024px a menu button opens the same groups full screen. Earlier stages used a sidebar.
+Top bar menu (Stage 5G part 2, HRMS groups since Stages 7–8): Home · Work (Tasks, Daily updates, Projects) · People (Employees, Reporting tree) · HRMS (HRMS home, Shift calendar, Shifts, Shift assignments, Holidays, Entities) · Attendance (My attendance, Attendance, Attendance month, Attendance import, Month approval, Attendance reports, Attendance processing, Attendance policies) · Leave (My leave, Leave approvals, Leave calendar, Leave reports, Leave balances, Leave setup) · Reports · Admin. Each person sees only the items their permissions and module access allow; HRMS, Attendance and Leave disappear for people without HRMS. Then search (Ctrl K), the theme switch, the notification bell and the avatar menu (My account pages, Sign out). Below 1024px a menu button opens the same groups full screen. Earlier stages used a sidebar.
 
 ## Page list
 

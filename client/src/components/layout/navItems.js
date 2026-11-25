@@ -73,6 +73,22 @@ export const NAV_GROUPS = [
     label: 'HRMS',
     items: [
       { to: '/hrms', label: 'HRMS home', icon: Blocks, permission: 'hrms.view' },
+      { to: '/hrms/calendar', label: 'Shift calendar', icon: CalendarDays, permission: 'work_schedule.view_own' },
+      { to: '/hrms/shifts', label: 'Shifts', icon: Clock, permission: 'shifts.view' },
+      {
+        to: '/hrms/shift-assignments',
+        label: 'Shift assignments',
+        icon: UserCog,
+        permission: 'shift_assignments.view',
+      },
+      { to: '/hrms/holidays', label: 'Holidays', icon: CalendarHeart, permission: 'holidays.manage' },
+      { to: '/hrms/entities', label: 'Entities', icon: Building2, permission: 'entities.view' },
+    ],
+  },
+  {
+    label: 'Attendance',
+    wide: true,
+    items: [
       { to: '/hrms/my-attendance', label: 'My attendance', icon: Timer, permission: 'attendance.view_own' },
       { to: '/hrms/attendance', label: 'Attendance', icon: ClipboardList, permission: 'attendance.view_team' },
       {
@@ -105,6 +121,18 @@ export const NAV_GROUPS = [
         icon: Cog,
         permission: 'attendance.recalculate',
       },
+      {
+        to: '/hrms/attendance-policies',
+        label: 'Attendance policies',
+        icon: Scale,
+        permission: 'attendance_policies.view',
+      },
+    ],
+  },
+  {
+    label: 'Leave',
+    wide: true,
+    items: [
       {
         to: '/hrms/my-leave',
         label: 'My leave',
@@ -140,22 +168,6 @@ export const NAV_GROUPS = [
       },
       { to: '/hrms/leave/balances', label: 'Leave balances', icon: Wallet, permission: 'leave_balances.view_team' },
       { to: '/hrms/leave/setup', label: 'Leave setup', icon: Settings2, permission: 'leave_setup.view' },
-      { to: '/hrms/calendar', label: 'Shift calendar', icon: CalendarDays, permission: 'work_schedule.view_own' },
-      { to: '/hrms/shifts', label: 'Shifts', icon: Clock, permission: 'shifts.view' },
-      {
-        to: '/hrms/shift-assignments',
-        label: 'Shift assignments',
-        icon: UserCog,
-        permission: 'shift_assignments.view',
-      },
-      { to: '/hrms/holidays', label: 'Holidays', icon: CalendarHeart, permission: 'holidays.manage' },
-      {
-        to: '/hrms/attendance-policies',
-        label: 'Attendance policies',
-        icon: Scale,
-        permission: 'attendance_policies.view',
-      },
-      { to: '/hrms/entities', label: 'Entities', icon: Building2, permission: 'entities.view' },
     ],
   },
   { label: 'Reports', items: [{ to: '/reports', label: 'Reports', icon: BarChart3, permission: 'reports.view' }] },
