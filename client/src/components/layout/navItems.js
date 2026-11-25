@@ -16,6 +16,8 @@ import {
   Wallet,
   Settings2,
   CheckSquare,
+  CalendarSearch,
+  FileBarChart2,
   FileBarChart,
   Scale,
   UserCog,
@@ -119,6 +121,22 @@ export const NAV_GROUPS = [
             (me.permissions ?? []).includes(k),
           ),
         also: ['/hrms/leave/requests'],
+      },
+      {
+        to: '/hrms/leave/calendar',
+        label: 'Leave calendar',
+        icon: CalendarSearch,
+        when: (me) =>
+          ['leave_requests.view_team', 'leave_requests.approve_all'].some((k) => (me.permissions ?? []).includes(k)),
+      },
+      {
+        to: '/hrms/leave/reports',
+        label: 'Leave reports',
+        icon: FileBarChart2,
+        when: (me) =>
+          ['leave_balances.view_team', 'leave_requests.view_team', 'leave_requests.approve_all'].some((k) =>
+            (me.permissions ?? []).includes(k),
+          ),
       },
       { to: '/hrms/leave/balances', label: 'Leave balances', icon: Wallet, permission: 'leave_balances.view_team' },
       { to: '/hrms/leave/setup', label: 'Leave setup', icon: Settings2, permission: 'leave_setup.view' },

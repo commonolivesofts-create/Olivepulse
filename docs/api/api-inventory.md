@@ -356,3 +356,11 @@ Every posting has a period key and a unique index: running a period twice never 
 | POST | `/leave/requests/:id/attachments` | 🔒 | `leave_requests.apply` | applicant, while pending; multipart `file` (10 MB, same types as task files, content checked); audited | added (8C, decision 3) |
 | GET | `/leave/requests/:id/attachments/:fileId` | 🔒 | any leave request permission | download (always as a file) | added (8C) |
 | DELETE | `/leave/requests/:id/attachments/:fileId` | 🔒 | `leave_requests.apply` | own file while pending (hidden, kept); audited | added (8C) |
+
+## Leave calendar and reports — Stage 8E
+
+| Method | Path | Auth | Permission | Notes | Source |
+|---|---|---|---|---|---|
+| GET | `/leave/calendar` | 🔒 | `leave_requests.view_team` or `leave_requests.approve_all` | `entityId`, `month`; people in scope × days with approved and pending leave (code, part, request) | added (8E, row 121) |
+| GET | `/leave/reports/balances` | 🔒 | `leave_balances.view_team` | `entityId`, `year`, `format` json / xlsx; per person and type: opening, carried, credited, adjusted, taken, expired, balance, waiting, available | added (8E, row 176) |
+| GET | `/leave/reports/register` | 🔒 | `leave_requests.view_team` or `leave_requests.approve_all` | `entityId`, `from`, `to` (≤ a year), optional `status`; Excel of the requests | added (8E, row 121) |

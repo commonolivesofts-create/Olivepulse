@@ -1,4 +1,4 @@
-import { apiRequest, apiUrl } from '../../services/apiClient.js';
+import { apiRequest, apiUrl, downloadFile } from '../../services/apiClient.js';
 
 const q = (params) => {
   const search = new URLSearchParams();
@@ -49,3 +49,11 @@ export const attachLeaveFile = (id, file) => {
 export const removeLeaveFile = (id, fileId) =>
   apiRequest(`/leave/requests/${id}/attachments/${fileId}`, { method: 'DELETE' });
 export const leaveFileUrl = (id, fileId) => apiUrl(`/leave/requests/${id}/attachments/${fileId}`);
+
+/* Stage 8E — calendar and reports. */
+export const fetchLeaveCalendar = (params, signal) => apiRequest(`/leave/calendar?${q(params)}`, { signal });
+export const fetchLeaveBalanceReport = (params, signal) =>
+  apiRequest(`/leave/reports/balances?${q(params)}`, { signal });
+export const downloadLeaveBalanceReport = (params) =>
+  downloadFile(`/leave/reports/balances?${q({ ...params, format: 'xlsx' })}`);
+export const downloadLeaveRegister = (params) => downloadFile(`/leave/reports/register?${q(params)}`);

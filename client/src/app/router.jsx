@@ -115,6 +115,8 @@ const MyLeavePage = lazyPage(() => import('../features/leave/PersonLeavePage.jsx
 const ApplyLeavePage = lazyPage(() => import('../features/leave/ApplyLeavePage.jsx'), 'ApplyLeavePage');
 const LeaveRequestPage = lazyPage(() => import('../features/leave/LeaveRequestPage.jsx'), 'LeaveRequestPage');
 const LeaveApprovalsPage = lazyPage(() => import('../features/leave/LeaveApprovalsPage.jsx'), 'LeaveApprovalsPage');
+const LeaveCalendarPage = lazyPage(() => import('../features/leave/LeaveCalendarPage.jsx'), 'LeaveCalendarPage');
+const LeaveReportsPage = lazyPage(() => import('../features/leave/LeaveReportsPage.jsx'), 'LeaveReportsPage');
 const AuditLogPage = lazyPage(() => import('../features/audit/AuditLogPage.jsx'), 'AuditLogPage');
 const SessionsAdminPage = lazyPage(() => import('../features/admin/SessionsAdminPage.jsx'), 'SessionsAdminPage');
 
@@ -236,6 +238,9 @@ export const router = createBrowserRouter([
           guarded('leave_requests.apply', [{ path: 'hrms/leave/apply', element: <ApplyLeavePage /> }]),
           { path: 'hrms/leave/requests/:id', element: <LeaveRequestPage /> },
           { path: 'hrms/leave/approvals', element: <LeaveApprovalsPage /> },
+          // Leave calendar and reports (Stage 8E); the API checks the permissions.
+          { path: 'hrms/leave/calendar', element: <LeaveCalendarPage /> },
+          { path: 'hrms/leave/reports', element: <LeaveReportsPage /> },
           guarded('access.view', [{ path: 'admin/permissions', element: <PermissionMatrixPage /> }]),
           guarded('settings.view', [{ path: 'admin/settings', element: <SettingsPage /> }]),
           guarded('notifications.view_own', [

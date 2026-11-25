@@ -9,6 +9,8 @@ import { AppError } from '../../utils/AppError.js';
 import { sendSuccess } from '../../utils/response.js';
 import { isValidDate } from '../../utils/workTime.js';
 import * as requests from './leaveRequests.service.js';
+import * as reports from './leaveReports.service.js';
+import { toWorkbook } from '../hrms/attendanceReports.service.js';
 
 const id = z.coerce.number().int().positive();
 const idParams = { params: z.object({ id }) };
@@ -175,6 +177,58 @@ export function createLeaveRequestsRouter() {
     async (req, res) => {
       const data = await requests.removeAttachment(req.auth, v(req).params.id, v(req).params.fileId, req);
       sendSuccess(res, { data, message: 'File removed.' });
+    },
+  );
+
+  // Calendar and reports (8E, rows 121, 176).
+  const month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Use the format YYYY-MM.');
+  const format = z.enum(['json', 'xlsx']).default('json');
+  const sendXlsx = (res, buffer, name) => {
+    res.set({
+      'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'Content-Length': String(buffer.length),
+      'Content-Disposition': `attachment; filename="${name}"`,
+      'Cache-Control': 'private, no-store',
+      'X-Content-Type-Options': 'nosniff',
+    });
+    res.end(buffer);
+  };
+  router.get(
+    '/leave/calendar',
+    requireAnyPermission('leave_requests.view_team', 'leave_requests.approve_all'),
+    validate({ query: z.object({ entityId: id, month }) }),
+    async (req, res) => {
+      sendSuccess(res, { data: await reports.getLeaveCalendar(req.auth, v(req).query) });
+    },
+  );
+  router.get(
+    '/leave/reports/balances',
+    requirePermission('leave_balances.view_team'),
+    validate({ query: z.object({ entityId: id, year, format }) }),
+    async (req, res) => {
+      const query = v(req).query;
+      const data = await reports.balanceReport(req.auth, query);
+      if (query.format === 'json') return sendSuccess(res, { data });
+      const buffer = await toWorkbook(`Leave balances ${query.year}`, reports.BALANCE_COLUMNS, data.rows);
+      return sendXlsx(res, buffer, `leave-balances-${data.entity.code}-${query.year}.xlsx`);
+    },
+  );
+  router.get(
+    '/leave/reports/register',
+    requireAnyPermission('leave_requests.view_team', 'leave_requests.approve_all'),
+    validate({
+      query: z.object({
+        entityId: id,
+        from: date,
+        to: date,
+        status: z.enum(['PENDING', 'APPROVED', 'REJECTED', 'CANCELLED']).optional(),
+      }),
+    }),
+    async (req, res) => {
+      const query = v(req).query;
+      const rows = await reports.registerRows(req.auth, query);
+      const buffer = await toWorkbook('Leave register', reports.REGISTER_COLUMNS, rows);
+      return sendXlsx(res, buffer, `leave-register-${query.from}-${query.to}.xlsx`);
     },
   );
 

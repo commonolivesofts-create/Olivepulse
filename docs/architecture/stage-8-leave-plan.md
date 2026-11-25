@@ -37,7 +37,7 @@ Each sub-stage ends with the usual file list, commands and checklist, and I stop
 | **8B** Accrual ✅ built 2026-11-25 | Yearly/monthly credit and year-end carry-forward / expiry, posted once per period (a button for a period, and the worker each night when switched on). |
 | **8C** Requests ✅ built 2026-11-26 | Apply (dates, full / first half / second half), working-day count from the schedule, balance and overlap checks, approve / reject / cancel with history, My leave. |
 | **8D** Attendance link ✅ built 2026-11-26 | Approved leave turns the days into On leave (paid or unpaid), half leave combines with half a day worked; approving or cancelling recalculates the days; locked months refuse leave changes. |
-| **8E** Calendar & reports | Team leave calendar, leave register, balance and utilisation report with Excel. |
+| **8E** Calendar & reports ✅ built 2026-11-26 | Team leave calendar, leave register, balance and utilisation report with Excel. |
 
 ## Notes from 8A
 
@@ -74,6 +74,13 @@ Each sub-stage ends with the usual file list, commands and checklist, and I stop
 - Approving leave, and cancelling approved leave, recalculate the leave's days up to today in the same transaction (a history entry "LV-… approved / cancelled"); later days pick the leave up when they are calculated.
 - Applying for, approving or cancelling leave on days of an approved or locked attendance month is refused (409 `MONTH_LOCKED`).
 - The day page shows the leave (full / half, paid / unpaid, request number), stored in the day's rule snapshot.
+
+## Notes from 8E
+
+- Leave calendar: people in scope × days of a month with approved (bold) and waiting (italic) leave, half days marked; each cell opens the request.
+- Balance and usage report from the ledger: opening + carried, credited, adjusted, taken, expired, balance, waiting and available, on screen and as Excel.
+- Leave register: every request of a period (≤ a year), optionally by status, as Excel.
+- **Stage 8 (leave) is complete.**
 
 ## Key design rules
 
