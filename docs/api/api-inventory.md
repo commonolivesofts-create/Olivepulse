@@ -257,3 +257,14 @@ Every request names an `entityId` the person may use (else 404). Times are `HH:M
 | GET | `/hrms/schedule` | 🔒 | `work_schedule.view_own` or `work_schedule.view_team` | `entityId`, `month` (YYYY-MM), optional `employeeId` (others need `view_team` + scope); each day: `dayType` WORKDAY / WEEK_OFF / HOLIDAY / NO_SHIFT / NOT_ASSIGNED, `source` TEMPORARY / REGULAR / DEFAULT, shift, timing with UTC `startAt` / `endAt` | added (7B, rows 48, 91, 133) |
 | GET | `/hrms/schedule/team` | 🔒 | `work_schedule.view_team` | the month grid of people in scope | added (7B, row 48) |
 | GET | `/hrms/entity-employees` | 🔒 | `shift_assignments.manage` or `work_schedule.view_team` | active people in scope assigned to the entity today or later (pickers) | added (7B) |
+
+## Attendance policies — Stage 7C
+
+| Method | Path | Auth | Permission | Notes | Source |
+|---|---|---|---|---|---|
+| GET | `/attendance-statuses` | 🔒 | `attendance_policies.view` | the seeded statuses with their pay category | added (7C, row 49) |
+| GET | `/attendance-policies` | 🔒 | `attendance_policies.view` | `entityId`; entity policies and employee overrides | added (7C, row 50) |
+| GET | `/attendance-policies/:id` | 🔒 | `attendance_policies.view` | — | added (7C) |
+| POST | `/attendance-policies` | 🔒 | `attendance_policies.view` + `attendance_policies.manage` | method FIRST_LAST / PAIRS, break FIXED / ACTUAL (FIRST_LAST needs FIXED), full/half-day minutes (empty = from the shift), grace in/out, punch window, dates; optional `employeeId` = override; one active policy per scope and date (409 `POLICY_OVERLAP`); audited `ATTENDANCE_POLICY_CREATED` | added (7C, rows 50–54, 57) |
+| PATCH | `/attendance-policies/:id` | 🔒 | `attendance_policies.view` + `attendance_policies.manage` | calculated days keep their rule snapshot; audited `ATTENDANCE_POLICY_UPDATED` | added (7C) |
+| POST | `/attendance-policies/simulate` | 🔒 | `attendance_policies.view` | `{ entityId, shiftId, date, policy, punches: [{ time, nextDay, type }] }`; the real calculation, nothing saved | added (7C, row 58) |

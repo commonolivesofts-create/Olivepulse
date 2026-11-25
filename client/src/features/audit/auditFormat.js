@@ -41,6 +41,8 @@ const ACTION_LABELS = {
   SHIFT_ASSIGNED: 'Shift assigned',
   SHIFT_ASSIGNMENT_ENDED: 'Shift assignment ended',
   SHIFT_ASSIGNMENT_CANCELLED: 'Shift assignment cancelled',
+  ATTENDANCE_POLICY_CREATED: 'Attendance policy created',
+  ATTENDANCE_POLICY_UPDATED: 'Attendance policy changed',
   HOLIDAY_UPDATED: 'Holiday changed',
   PROJECT_UPDATED: 'Project updated',
   PROJECT_OWNER_CHANGED: 'Project owner changed',

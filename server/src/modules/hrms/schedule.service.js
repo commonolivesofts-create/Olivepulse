@@ -11,7 +11,7 @@ import { getEmployeeScope, isInScope } from '../../services/scope.service.js';
 import { AppError } from '../../utils/AppError.js';
 import { addDays, datesBetween, weekdayIso, zonedToUtc } from '../../utils/workTime.js';
 import { requireEntityAccess } from './hrms.service.js';
-import { shortTime } from './shiftTime.js';
+import { shortTime, spanMinutes } from './shiftTime.js';
 
 /**
  * The work schedule (spreadsheet rows 41, 43, 45, 46, 48, 91): which shift applies to an employee on a date and
@@ -72,10 +72,21 @@ export function resolveDay(data, employeeId, date) {
     const start = shortTime(day?.startTime ?? shift.startTime);
     const end = shortTime(day?.endTime ?? shift.endTime);
     const endDate = shift.isOvernight ? addDays(date, 1) : date;
+    const breakMinutes = day?.breakMinutes ?? shift.breakMinutes;
+    // A day with its own hours or break expects its own working time; otherwise the shift's (possibly set by hand).
+    const ownTiming = Boolean(day?.startTime) || (day?.breakMinutes != null && day.breakMinutes !== shift.breakMinutes);
+    const expectedMinutes = ownTiming
+      ? spanMinutes(start, end, shift.isOvernight) - breakMinutes
+      : shift.expectedMinutes;
     timing = {
       start,
       end,
-      breakMinutes: day?.breakMinutes ?? shift.breakMinutes,
+      breakMinutes,
+      expectedMinutes,
+      // The shift's minimum scaled to a shorter (or longer) day, e.g. a Saturday half day.
+      minMinutes: ownTiming
+        ? Math.round((shift.minMinutes * expectedMinutes) / shift.expectedMinutes)
+        : shift.minMinutes,
       overnight: shift.isOvernight,
       // Full instants in UTC, made from the date and the entity's time zone (row 54).
       startAt: zonedToUtc(date, start, data.entity.timezone).toISOString(),

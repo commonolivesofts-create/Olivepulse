@@ -24,6 +24,7 @@ import { createReportsRouter } from './modules/reports/reports.routes.js';
 import { createAttachmentsRouter } from './modules/attachments/attachments.routes.js';
 import { createHrmsRouter } from './modules/hrms/hrms.routes.js';
 import { createScheduleRouter } from './modules/hrms/schedule.routes.js';
+import { createAttendanceRouter } from './modules/hrms/attendance.routes.js';
 
 /**
  * Builds the Express app without starting it, so tests can use it directly.
@@ -73,6 +74,7 @@ export function createApp({
   api.use(createAttachmentsRouter({ uploadLimiter: rateLimiters.uploads }));
   api.use(createHrmsRouter());
   api.use(createScheduleRouter());
+  api.use(createAttendanceRouter());
   app.use('/api/v1', api);
 
   app.use(notFound);

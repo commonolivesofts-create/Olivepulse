@@ -36,6 +36,9 @@ import {
   ShiftWeekday,
   EmployeeShiftAssignment,
   EntityHoliday,
+  AttendanceStatus,
+  AttendancePolicy,
+  AttendanceDay,
   initHrmsModels,
 } from './hrms.js';
 
@@ -146,8 +149,17 @@ EmployeeShiftAssignment.belongsTo(Employee, { as: 'employee', foreignKey: 'emplo
 EmployeeShiftAssignment.belongsTo(Entity, { as: 'entity', foreignKey: 'entityId' });
 EntityHoliday.belongsTo(Entity, { as: 'entity', foreignKey: 'entityId' });
 
+// Attendance (Stage 7C)
+AttendancePolicy.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
+AttendancePolicy.belongsTo(Entity, { as: 'entity', foreignKey: 'entityId' });
+AttendanceDay.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
+AttendanceDay.belongsTo(Shift, { as: 'shift', foreignKey: 'shiftId' });
+
 export {
   sequelize,
+  AttendanceStatus,
+  AttendancePolicy,
+  AttendanceDay,
   Shift,
   ShiftWeekday,
   EmployeeShiftAssignment,

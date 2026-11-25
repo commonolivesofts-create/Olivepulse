@@ -493,6 +493,28 @@ export const STAGE_7B_ROLE_GRANTS = {
   EMPLOYEE: ['work_schedule.view_own'],
 };
 
+/** Stage 7C — attendance statuses and policies (rows 49–54). Same 'hrms' module. */
+export const STAGE_7C_MODULES = [
+  {
+    code: 'hrms',
+    title: 'HRMS',
+    sortOrder: 60,
+    resources: [
+      {
+        code: 'attendance_policies',
+        type: 'PAGE',
+        label: 'Attendance policies',
+        actions: {
+          view: 'View attendance statuses and policies, and try a policy on sample punches',
+          manage: 'Create and edit attendance policies and employee overrides',
+        },
+      },
+    ],
+  },
+];
+
+export const STAGE_7C_ROLE_GRANTS = {};
+
 /**
  * Module groups an employee can have on or off (spreadsheet row 3: Tasks only, HRMS only, or both). The permissions
  * of these permission modules are dropped when the group is off, so the API refuses them as well as the menu hiding
@@ -529,6 +551,7 @@ export const GRANTABLE = {
     'entities.view', // G: lets a Manager read the entity list
     ...STAGE_7B_ROLE_GRANTS.MANAGER,
     'shift_assignments.manage', // G: own team only
+    'attendance_policies.view', // G
   ],
   EMPLOYEE: [
     ...STAGE_2_ROLE_GRANTS.EMPLOYEE,

@@ -84,6 +84,9 @@ const ShiftAssignmentsPage = lazyPage(
 );
 const HolidaysPage = lazyPage(() => import('../features/hrms/HolidaysPage.jsx'), 'HolidaysPage');
 const SchedulePage = lazyPage(() => import('../features/hrms/SchedulePage.jsx'), 'SchedulePage');
+const PolicyListPage = lazyPage(() => import('../features/hrms/PolicyListPage.jsx'), 'PolicyListPage');
+const NewPolicyPage = lazyPage(() => import('../features/hrms/PolicyFormPage.jsx'), 'NewPolicyPage');
+const EditPolicyPage = lazyPage(() => import('../features/hrms/PolicyFormPage.jsx'), 'EditPolicyPage');
 const AuditLogPage = lazyPage(() => import('../features/audit/AuditLogPage.jsx'), 'AuditLogPage');
 const SessionsAdminPage = lazyPage(() => import('../features/admin/SessionsAdminPage.jsx'), 'SessionsAdminPage');
 
@@ -169,6 +172,12 @@ export const router = createBrowserRouter([
           guarded('shift_assignments.view', [{ path: 'hrms/shift-assignments', element: <ShiftAssignmentsPage /> }]),
           guarded('holidays.manage', [{ path: 'hrms/holidays', element: <HolidaysPage /> }]),
           guarded('work_schedule.view_own', [{ path: 'hrms/calendar', element: <SchedulePage /> }]),
+          // Attendance policies (Stage 7C)
+          guarded('attendance_policies.view', [{ path: 'hrms/attendance-policies', element: <PolicyListPage /> }]),
+          guarded('attendance_policies.manage', [
+            { path: 'hrms/attendance-policies/new', element: <NewPolicyPage /> },
+            { path: 'hrms/attendance-policies/:id/edit', element: <EditPolicyPage /> },
+          ]),
           guarded('access.view', [{ path: 'admin/permissions', element: <PermissionMatrixPage /> }]),
           guarded('settings.view', [{ path: 'admin/settings', element: <SettingsPage /> }]),
           guarded('notifications.view_own', [

@@ -50,3 +50,25 @@ export const formatMinutes = (minutes) => {
 
 /** This month as 'YYYY-MM' (browser time; a default for the month picker only). */
 export const thisMonth = () => localToday().slice(0, 7);
+
+export const POLICY_METHODS = [
+  { value: 'FIRST_LAST', label: 'First IN / last OUT' },
+  { value: 'PAIRS', label: 'IN/OUT pairs' },
+];
+export const BREAK_METHODS = [
+  { value: 'FIXED', label: 'Fixed break of the shift' },
+  { value: 'ACTUAL', label: 'Actual breaks between pairs' },
+];
+export const methodLabel = (value) => POLICY_METHODS.find((m) => m.value === value)?.label ?? value;
+
+/** Attendance results as Badge tones (colours come from the tokens). */
+export const ATTENDANCE_STATUS = {
+  PRESENT: { label: 'Present', tone: 'success' },
+  HALF_DAY: { label: 'Half day', tone: 'warning' },
+  ABSENT: { label: 'Absent', tone: 'danger' },
+  LEAVE: { label: 'On leave', tone: 'info' },
+  HOLIDAY: { label: 'Holiday', tone: 'info' },
+  WEEK_OFF: { label: 'Weekly off', tone: 'neutral' },
+  MISSING_PUNCH: { label: 'Missing punch', tone: 'warning' },
+  PENDING: { label: 'Pending review', tone: 'warning' },
+};

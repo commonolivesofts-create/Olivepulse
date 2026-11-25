@@ -19,6 +19,7 @@ import * as leadAttachmentsCatalogSeeder from '../src/database/seeders/202610201
 import * as taskApprovalCatalogSeeder from '../src/database/seeders/20261022110100-task-approval-catalog.js';
 import * as hrmsFoundationSeeder from '../src/database/seeders/20261125100100-hrms-foundation-catalog.js';
 import * as shiftsCatalogSeeder from '../src/database/seeders/20261125120100-shifts-holidays-catalog.js';
+import * as attendanceCatalogSeeder from '../src/database/seeders/20261125140100-attendance-catalog.js';
 import * as policySettingsSeeder from '../src/database/seeders/20261016190200-reporting-policy-settings.js';
 import * as systemSettingsSeeder from '../src/database/seeders/20261015140100-system-settings.js';
 
@@ -29,6 +30,8 @@ export const PASSWORD = 'Correct-Horse-Battery-42';
 
 // Tables holding test data. Reference data from the seeders (roles, permissions, settings) is kept.
 const DATA_TABLES = [
+  'attendance_days',
+  'attendance_policies',
   'employee_shift_assignments',
   'shift_weekdays',
   'entity_holidays',
@@ -104,6 +107,7 @@ export async function resetData() {
   // HRMS permissions and the two seeded entities (OES, OSPL).
   await hrmsFoundationSeeder.up(sequelize.getQueryInterface());
   await shiftsCatalogSeeder.up(sequelize.getQueryInterface());
+  await attendanceCatalogSeeder.up(sequelize.getQueryInterface());
 }
 
 export function buildApp(options = {}) {

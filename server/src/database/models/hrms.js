@@ -1,4 +1,5 @@
 import { DataTypes, Model } from 'sequelize';
+import { jsonColumn } from './jsonColumn.js';
 
 export const ENTITY_TYPES = ['SCHOOL', 'COMPANY', 'OTHER'];
 export const ENTITY_STATUSES = ['ACTIVE', 'INACTIVE'];
@@ -11,6 +12,12 @@ export class ShiftWeekday extends Model {}
 export class EmployeeShiftAssignment extends Model {}
 export class EntityHoliday extends Model {}
 
+export class AttendanceStatus extends Model {}
+export class AttendancePolicy extends Model {}
+export class AttendanceDay extends Model {}
+
+export const POLICY_METHODS = ['FIRST_LAST', 'PAIRS'];
+export const BREAK_METHODS = ['FIXED', 'ACTUAL'];
 export const SHIFT_STATUSES = ['ACTIVE', 'INACTIVE'];
 export const ASSIGNMENT_TYPES = ['REGULAR', 'TEMPORARY'];
 export const HOLIDAY_TYPES = ['PUBLIC', 'OPTIONAL', 'COMPULSORY'];
@@ -117,5 +124,81 @@ export function initHrmsModels(sequelize) {
       status: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'ACTIVE' },
     },
     { sequelize, tableName: 'entity_holidays', modelName: 'EntityHoliday' },
+  );
+
+  // Stage 7C (blueprint tables 45, 46, 48).
+  AttendanceStatus.init(
+    {
+      id: { type: DataTypes.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
+      code: { type: DataTypes.STRING(20), allowNull: false },
+      label: { type: DataTypes.STRING(60), allowNull: false },
+      payCategory: { type: DataTypes.STRING(10), allowNull: false },
+      isSystem: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
+      active: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
+    },
+    { sequelize, tableName: 'attendance_statuses', modelName: 'AttendanceStatus' },
+  );
+
+  AttendancePolicy.init(
+    {
+      id: { type: DataTypes.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
+      entityId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+      employeeId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: true },
+      name: { type: DataTypes.STRING(100), allowNull: false },
+      method: { type: DataTypes.STRING(20), allowNull: false },
+      fullDayMinutes: { type: DataTypes.SMALLINT.UNSIGNED, allowNull: true },
+      halfDayMinutes: { type: DataTypes.SMALLINT.UNSIGNED, allowNull: true },
+      breakMethod: { type: DataTypes.STRING(10), allowNull: false, defaultValue: 'FIXED' },
+      maxBreakMinutes: { type: DataTypes.SMALLINT.UNSIGNED, allowNull: true },
+      graceInMinutes: { type: DataTypes.SMALLINT.UNSIGNED, allowNull: false, defaultValue: 0 },
+      graceOutMinutes: { type: DataTypes.SMALLINT.UNSIGNED, allowNull: false, defaultValue: 0 },
+      overnightWindowMinutes: { type: DataTypes.SMALLINT.UNSIGNED, allowNull: false, defaultValue: 240 },
+      effectiveFrom: { type: DataTypes.DATEONLY, allowNull: false },
+      effectiveTo: { type: DataTypes.DATEONLY, allowNull: true },
+      status: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'ACTIVE' },
+      createdByUserId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: true },
+    },
+    { sequelize, tableName: 'attendance_policies', modelName: 'AttendancePolicy' },
+  );
+
+  const minutes = { type: DataTypes.SMALLINT.UNSIGNED, allowNull: false, defaultValue: 0 };
+  AttendanceDay.init(
+    {
+      id: { type: DataTypes.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
+      employeeId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+      entityId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+      attendanceDate: { type: DataTypes.DATEONLY, allowNull: false },
+      shiftId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: true },
+      policyId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: true },
+      scheduledStartAt: { type: DataTypes.DATE(3), allowNull: true },
+      scheduledEndAt: { type: DataTypes.DATE(3), allowNull: true },
+      effectiveInAt: { type: DataTypes.DATE(3), allowNull: true },
+      effectiveOutAt: { type: DataTypes.DATE(3), allowNull: true },
+      breakMinutes: minutes,
+      expectedMinutes: minutes,
+      workedMinutes: minutes,
+      lateMinutes: minutes,
+      lateApplicableMinutes: minutes,
+      earlyMinutes: minutes,
+      earlyApplicableMinutes: minutes,
+      shortMinutes: minutes,
+      payableUnits: {
+        type: DataTypes.DECIMAL(4, 2),
+        allowNull: false,
+        defaultValue: 0,
+        get() {
+          const value = this.getDataValue('payableUnits');
+          return value == null ? null : Number(value);
+        },
+      },
+      statusCode: { type: DataTypes.STRING(20), allowNull: false },
+      needsReview: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+      reviewReason: { type: DataTypes.STRING(500), allowNull: true },
+      hasManualOverride: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+      ruleSnapshotJson: jsonColumn('ruleSnapshotJson', { allowNull: false }),
+      calculatedAt: { type: DataTypes.DATE(3), allowNull: false },
+      rowVersion: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, defaultValue: 1 },
+    },
+    { sequelize, tableName: 'attendance_days', modelName: 'AttendanceDay' },
   );
 }

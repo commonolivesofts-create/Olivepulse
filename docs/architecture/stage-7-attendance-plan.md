@@ -32,7 +32,7 @@ Each sub-stage ends with the usual file list, commands and test checklist, and I
 |---|---|---|
 | **7A** Foundation ✅ built 2026-11-25 | `entities` table and an Entities admin page; per-employee module access (Tasks / HRMS / both); an "HRMS" group in the pill top bar and the Ctrl K palette; an entity selector; new HRMS permissions (`hrms.view`, `entities.*`, `module_access.manage`) in the existing permission matrix (the `attendance.*` permissions come with 7C–7F); a role-based HRMS home with real data only. | 1–5, 8, 11 |
 | **7B** Shifts & calendar ✅ built 2026-11-25 | Shift master with per-weekday timings and week-off days; individual and bulk shift assignment; temporary shift overrides; holiday master per entity; a month calendar that shows shifts, week-offs and holidays. | 39–43, 45, 46, 48 |
-| **7C** Policies & engine | Attendance status master and attendance policy master (first-IN/last-OUT or IN/OUT pairs, thresholds, break method, grace in/out, overnight window). One **central calculation service**, with automated tests for late, early, short-hours, half-day, missing punches and cross-midnight shifts. | 49–54, 88–94, 96 |
+| **7C** Policies & engine ✅ built 2026-11-25 | Attendance status master and attendance policy master (first-IN/last-OUT or IN/OUT pairs, thresholds, break method, grace in/out, overnight window). One **central calculation service**, with automated tests for late, early, short-hours, half-day, missing punches and cross-midnight shifts. | 49–54, 88–94, 96 |
 | **7D** Attendance screens | Admin manual entry and timing corrections (a reason is required and every change goes to an immutable revision history). Daily attendance register, monthly calendar, My Attendance (read-only for employees), and protection of manual corrections. | 86–87, 90, 97, 100–102, 108, 132–133 |
 | **7E** Excel import | Download a template, upload it, see a preview (valid / invalid / duplicate / conflict), then submit, approve and view import history with downloadable errors. | 103–107 |
 | **7F** Month lock & reports | Approve, lock and reopen a month (with a reason and an audit entry). Processing history. Reports: daily/monthly attendance; late, early, short-hours and missing punches; correction audit. Excel export. | 98–99, 173–174, 181–182 |
@@ -44,6 +44,16 @@ Each sub-stage ends with the usual file list, commands and test checklist, and I
 - The bulk selection is by person; filtering by department waits for the department master (rows 13–15, later build).
 - Rotating rosters (row 44, add-on) and recurring holidays (row 47, add-on) are not built.
 - The month calendar shows "Not in this entity" for days outside the employee's entity assignment.
+
+## Notes from 7C
+
+- The calculation is one pure function (`server/src/modules/hrms/attendanceEngine.js`) with its own tests; `attendance.service.js` resolves the schedule and policy, calls it and stores the day (replace, never add; rule snapshot kept).
+- Thresholds: worked ≥ full-day minutes → Present (1); ≥ half-day minutes → Half day (0.5); less → Absent. Empty thresholds come from the shift (full = minimum minutes, half = half of it).
+- Late/early: the actual minutes are always stored; past the grace, **all** the minutes count (not only those beyond the grace). Open question to the product owner.
+- Breaks: FIXED = the span minus the shift break; ACTUAL (pairs only) = the gaps between pairs. Never both.
+- One punch, an unpaired IN/OUT, or punches without a type → flagged for review; a missing punch never produces hours.
+- Weekly offs and holidays keep their status even with punches (worked time is recorded for overtime later).
+- The policy page has "Try this policy": the real calculation on sample punches, nothing saved (row 58).
 
 ## Key design rules
 

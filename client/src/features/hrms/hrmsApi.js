@@ -46,3 +46,11 @@ export const fetchSchedule = (params, signal) => apiRequest(`/hrms/schedule?${q(
 export const fetchTeamSchedule = (params, signal) => apiRequest(`/hrms/schedule/team?${q(params)}`, { signal });
 export const fetchEntityEmployees = (entityId, signal) =>
   apiRequest(`/hrms/entity-employees?${q({ entityId })}`, { signal });
+
+/* Stage 7C — attendance statuses and policies. */
+export const listAttendanceStatuses = (signal) => apiRequest('/attendance-statuses', { signal });
+export const listPolicies = (entityId, signal) => apiRequest(`/attendance-policies?${q({ entityId })}`, { signal });
+export const fetchPolicy = (id, signal) => apiRequest(`/attendance-policies/${id}`, { signal });
+export const createPolicy = (body) => apiRequest('/attendance-policies', { method: 'POST', body });
+export const updatePolicy = (id, body) => apiRequest(`/attendance-policies/${id}`, { method: 'PATCH', body });
+export const simulatePolicy = (body) => apiRequest('/attendance-policies/simulate', { method: 'POST', body });
