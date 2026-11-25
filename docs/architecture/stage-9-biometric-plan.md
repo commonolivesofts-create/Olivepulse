@@ -30,7 +30,7 @@ Each sub-stage ends with the usual file list, commands and checklist, and I stop
 | Sub-stage | What you get | Rows |
 |---|---|---|
 | **9A** Devices & mapping ✅ built 2026-11-26 | Device master (code, model, IP / port, entity, collector, go-live instant). Collector master with a revocable key (shown once, stored only as a hash). Employee ↔ device user ID mapping, dated. | 32, 59, 60, 70, 85, 187 |
-| **9B** Punch intake | Bulk intake API for collectors: validation per record, idempotency by observation and device event, raw punch register, go-live filter, repeated-scan flag, unmapped punches with re-process after mapping. Matched punches become attendance punches (attendance date from the shift, also overnight) and the day is recalculated; a manual correction is never overwritten silently. | 71–79, 84, 85, 97, 107 |
+| **9B** Punch intake ✅ built 2026-11-26 | Bulk intake API for collectors: validation per record, idempotency by observation and device event, raw punch register, go-live filter, repeated-scan flag, unmapped punches with re-process after mapping. Matched punches become attendance punches (attendance date from the shift, also overnight) and the day is recalculated; a manual correction is never overwritten silently. | 71–79, 84, 85, 97, 107 |
 | **9C** Monitoring | Heartbeats, device and collector health, sync history, recovery requests queued for the collector, clock-drift and log-capacity warnings, biometric reports. | 65–69, 78, 80–83, 180, 189 |
 | **9D** Windows collector | The Python program: live capture, SQLite queue, batch upload with retries, heartbeat, recovery with overlap, a small local status page, running as a Windows service that starts with the PC. Tested against a simulated device; a real device test with you. | 61–64, 66, 69, 81, 82 |
 
@@ -40,6 +40,16 @@ Each sub-stage ends with the usual file list, commands and checklist, and I stop
 - A device has one collector, a unique code and a unique IP + port. Go-live is entered in India time on the page and stored as an instant; empty = not live (nothing is used).
 - Device user IDs are mapped per device and dated: on one device an ID means one person at a time, and a person has one ID per device at a time; the same ID may be used on other devices. The person must be in the device's entity.
 - Biometric pages and APIs are Admin-only by default (`biometric.view`, `biometric.manage`).
+
+## Notes from 9B
+
+- Collector API: `POST /api/v1/collector/v1/punches`, `Authorization: Bearer opc_…`, mounted before the browser CSRF check (collectors send no cookies), 120 uploads per collector per minute, 1–500 records per batch.
+- Each record: device must belong to the collector and be active; device time `YYYY-MM-DD HH:MM:SS` in the entity's time zone (kept as text; converted to UTC); more than 10 minutes in the future = INVALID (check the device clock). Answers: ACCEPTED (+ result), ALREADY_STORED, INVALID, RETRY.
+- Results: BEFORE_GO_LIVE, UNMAPPED, REPEAT (same person, same device, within 2 minutes of a used scan), CONFLICT (approved / locked month, person not in the entity, or a hand-corrected day — that day is flagged), MAPPED.
+- Attendance date: of the local date and the day before, the one whose shift window (shift ± the policy's punch window) contains the scan and is closest to it — night-shift scans after midnight go to the start date.
+- Device in/out codes are kept but not trusted: biometric punches have type UNKNOWN; the first IN / last OUT policy reads them in time order (with IN/OUT pairs the day is flagged for checking).
+- Adding a mapping or moving a go-live re-processes waiting scans automatically; "Re-process waiting scans" does it by hand.
+- Test tool until the collector exists: `npm run collector:send -- --key opc_… --device CODE --user 101 --time "YYYY-MM-DD HH:MM:SS"`.
 
 ## Key design rules
 

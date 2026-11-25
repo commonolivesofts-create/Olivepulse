@@ -4,7 +4,9 @@ import { requirePermission } from '../../middleware/authenticate.js';
 import { validate } from '../../middleware/validate.js';
 import { sendSuccess } from '../../utils/response.js';
 import { isValidDate } from '../../utils/workTime.js';
+import { requireEntityAccess } from '../hrms/hrms.service.js';
 import * as setup from './biometricSetup.service.js';
+import * as intake from './biometricIntake.service.js';
 
 const id = z.coerce.number().int().positive();
 const idParams = { params: z.object({ id }) };
@@ -127,10 +129,10 @@ export function createBiometricSetupRouter() {
         .strict(),
     }),
     async (req, res) => {
-      sendSuccess(res, {
-        data: await setup.updateDevice(req.auth, v(req).params.id, v(req).body, req),
-        message: 'Device saved.',
-      });
+      const data = await setup.updateDevice(req.auth, v(req).params.id, v(req).body, req);
+      // A moved go-live may make stored punches usable.
+      if (v(req).body.goLiveAt !== undefined) await intake.reprocess({ deviceId: data.id }, req);
+      sendSuccess(res, { data, message: 'Device saved.' });
     },
   );
 
@@ -162,10 +164,13 @@ export function createBiometricSetupRouter() {
         .strict(),
     }),
     async (req, res) => {
+      const data = await setup.createMapping(req.auth, v(req).body, req);
+      // Punches that waited for this mapping are matched now (row 76).
+      const redone = await intake.reprocess({ deviceId: data.device.id, deviceUserId: data.deviceUserId }, req);
       sendSuccess(res, {
         status: 201,
-        data: await setup.createMapping(req.auth, v(req).body, req),
-        message: 'Device ID mapped.',
+        data: { ...data, reprocessed: redone },
+        message: redone.mapped ? `Device ID mapped; ${redone.mapped} waiting punch(es) used.` : 'Device ID mapped.',
       });
     },
   );
@@ -178,6 +183,38 @@ export function createBiometricSetupRouter() {
         data: await setup.endMapping(req.auth, v(req).params.id, v(req).body, req),
         message: 'Mapping ended.',
       });
+    },
+  );
+
+  router.get(
+    '/biometric/raw-punches',
+    view,
+    validate({
+      query: z.object({
+        entityId: id,
+        from: date,
+        to: date,
+        deviceId: id.optional(),
+        deviceUserId: z.string().max(32).optional(),
+        result: z.enum(['MAPPED', 'UNMAPPED', 'BEFORE_GO_LIVE', 'INVALID', 'REPEAT', 'CONFLICT']).optional(),
+        page: z.coerce.number().int().min(1).default(1),
+        limit: z.coerce.number().int().min(1).max(200).default(50),
+      }),
+    }),
+    async (req, res) => {
+      const { items, meta } = await intake.listRaw(req.auth, v(req).query);
+      sendSuccess(res, { data: items, meta });
+    },
+  );
+  router.post(
+    '/biometric/raw-punches/reprocess',
+    manage,
+    validate({ body: z.object({ entityId: id, deviceId: id.optional() }).strict() }),
+    async (req, res) => {
+      const { entityId, deviceId } = v(req).body;
+      await requireEntityAccess(req.auth, entityId);
+      const data = await intake.reprocess({ entityId, deviceId }, req);
+      sendSuccess(res, { data, message: `${data.checked} checked, ${data.mapped} now used.` });
     },
   );
 

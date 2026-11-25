@@ -56,7 +56,14 @@ import {
   LeaveRequestAttachment,
   initLeaveModels,
 } from './leave.js';
-import { BiometricCollector, BiometricDevice, EmployeeBiometricId, initBiometricModels } from './biometric.js';
+import {
+  BiometricCollector,
+  BiometricDevice,
+  EmployeeBiometricId,
+  BiometricUploadBatch,
+  BiometricRawPunch,
+  initBiometricModels,
+} from './biometric.js';
 
 initEmployee(sequelize);
 initUser(sequelize);
@@ -208,9 +215,14 @@ BiometricDevice.belongsTo(Entity, { as: 'entity', foreignKey: 'entityId' });
 BiometricCollector.hasMany(BiometricDevice, { as: 'devices', foreignKey: 'collectorId' });
 EmployeeBiometricId.belongsTo(BiometricDevice, { as: 'device', foreignKey: 'deviceId' });
 EmployeeBiometricId.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
+BiometricRawPunch.belongsTo(BiometricDevice, { as: 'device', foreignKey: 'deviceId' });
+BiometricRawPunch.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
+BiometricUploadBatch.belongsTo(BiometricCollector, { as: 'collector', foreignKey: 'collectorId' });
 
 export {
   sequelize,
+  BiometricUploadBatch,
+  BiometricRawPunch,
   BiometricCollector,
   BiometricDevice,
   EmployeeBiometricId,

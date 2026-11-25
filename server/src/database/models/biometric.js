@@ -4,6 +4,8 @@ import { jsonColumn } from './jsonColumn.js';
 export class BiometricCollector extends Model {}
 export class BiometricDevice extends Model {}
 export class EmployeeBiometricId extends Model {}
+export class BiometricUploadBatch extends Model {}
+export class BiometricRawPunch extends Model {}
 
 /** Stage 9A models (blueprint tables 60–62). */
 /** @param {import('sequelize').Sequelize} sequelize */
@@ -59,5 +61,46 @@ export function initBiometricModels(sequelize) {
       createdByUserId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: true },
     },
     { sequelize, tableName: 'employee_biometric_ids', modelName: 'EmployeeBiometricId' },
+  );
+
+  // Stage 9B (blueprint tables 63, 64).
+  const count = () => ({ type: DataTypes.INTEGER.UNSIGNED, allowNull: false, defaultValue: 0 });
+  BiometricUploadBatch.init(
+    {
+      id: { type: DataTypes.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
+      collectorId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+      batchKey: { type: DataTypes.STRING(64), allowNull: false },
+      receivedAt: { type: DataTypes.DATE(3), allowNull: false },
+      recordCount: count(),
+      accepted: count(),
+      duplicate: count(),
+      invalid: count(),
+      unmapped: count(),
+      skippedBeforeGoLive: count(),
+      failed: count(),
+    },
+    { sequelize, tableName: 'biometric_upload_batches', modelName: 'BiometricUploadBatch', timestamps: false },
+  );
+
+  BiometricRawPunch.init(
+    {
+      id: { type: DataTypes.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
+      deviceId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+      collectorId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+      observationKey: { type: DataTypes.STRING(64), allowNull: false },
+      deviceEventKey: { type: DataTypes.STRING(64), allowNull: true },
+      deviceUserId: { type: DataTypes.STRING(32), allowNull: false },
+      deviceTime: { type: DataTypes.STRING(19), allowNull: false },
+      punchAt: { type: DataTypes.DATE(3), allowNull: false },
+      punchCode: { type: DataTypes.STRING(10), allowNull: true },
+      verifyMode: { type: DataTypes.STRING(10), allowNull: true },
+      batchId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+      receivedAt: { type: DataTypes.DATE(3), allowNull: false, defaultValue: DataTypes.NOW },
+      result: { type: DataTypes.STRING(20), allowNull: false },
+      employeeId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: true },
+      attendancePunchId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: true },
+      note: { type: DataTypes.STRING(500), allowNull: true },
+    },
+    { sequelize, tableName: 'biometric_raw_punches', modelName: 'BiometricRawPunch', timestamps: false },
   );
 }

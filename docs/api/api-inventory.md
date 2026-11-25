@@ -382,3 +382,13 @@ Collector keys: `opc_…`, shown once on create / rotate; only the SHA-256 hash 
 | GET | `/biometric/mappings` | 🔒 | `biometric.view` | `entityId`, optional `deviceId`, `employeeId`; people in scope | added (9A, row 32) |
 | POST | `/biometric/mappings` | 🔒 | `biometric.view` + `biometric.manage` | `{ deviceId, employeeId, deviceUserId, effectiveFrom, effectiveTo? }`; the person must be in the device's entity; one person per ID and one ID per person on a device at a time (409 `MAPPING_OVERLAP`); audited `BIOMETRIC_ID_MAPPED` | added (9A, row 32) |
 | POST | `/biometric/mappings/:id/end` | 🔒 | `biometric.view` + `biometric.manage` | `{ effectiveTo }`; audited `BIOMETRIC_ID_ENDED` | added (9A) |
+
+## Biometric intake — Stage 9B
+
+Collector routes are authenticated with the collector key (`Authorization: Bearer opc_…`, compared by hash), use no cookies and therefore no CSRF token, and are limited to 120 uploads per collector per minute.
+
+| Method | Path | Auth | Permission | Notes | Source |
+|---|---|---|---|---|---|
+| POST | `/collector/v1/punches` | 🔑 collector key | — | `{ batchKey, records: [{ observationKey, deviceCode, deviceEventKey?, deviceUserId, deviceTime 'YYYY-MM-DD HH:MM:SS' (device clock), punchCode?, verifyMode? }] }` (1–500); per record `ACCEPTED` (with result MAPPED / UNMAPPED / BEFORE_GO_LIVE / REPEAT / CONFLICT), `ALREADY_STORED`, `INVALID` (permanent) or `RETRY`; acknowledged only after commit; matched punches become BIOMETRIC attendance punches and their days are recalculated | added (9B, rows 71–77) |
+| GET | `/biometric/raw-punches` | 🔒 | `biometric.view` | `entityId`, `from`, `to`, optional `deviceId`, `deviceUserId`, `result`, paged; the raw punch register | added (9B, rows 73, 76, 84) |
+| POST | `/biometric/raw-punches/reprocess` | 🔒 | `biometric.view` + `biometric.manage` | `{ entityId, deviceId? }`; matches UNMAPPED and BEFORE_GO_LIVE observations again (also done automatically after a mapping is added or a go-live changes) | added (9B, rows 76, 79) |

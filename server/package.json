@@ -28,7 +28,8 @@
     "worker:dev": "node --watch src/worker.js",
     "worker:once": "node src/worker.js --once",
     "perf:seed": "node perf/seed.js",
-    "perf:measure": "node perf/measure.js"
+    "perf:measure": "node perf/measure.js",
+    "collector:send": "node src/scripts/send-test-punches.js"
   },
   "dependencies": {
     "argon2": "^0.45.1",

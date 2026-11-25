@@ -23,3 +23,7 @@ export const listMappings = (params, signal) => apiRequest(`/biometric/mappings?
 export const createMapping = (body) => apiRequest('/biometric/mappings', { method: 'POST', body });
 export const endMapping = (id, effectiveTo) =>
   apiRequest(`/biometric/mappings/${id}/end`, { method: 'POST', body: { effectiveTo } });
+
+/* Stage 9B — raw punch register. */
+export const listRawPunches = (params, signal) => apiRequest(`/biometric/raw-punches?${q(params)}`, { signal });
+export const reprocessRawPunches = (body) => apiRequest('/biometric/raw-punches/reprocess', { method: 'POST', body });

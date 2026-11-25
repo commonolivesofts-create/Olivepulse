@@ -31,6 +31,7 @@ import { createAttendanceMonthsRouter } from './modules/hrms/attendanceMonths.ro
 import { createLeaveRouter } from './modules/leave/leave.routes.js';
 import { createLeaveRequestsRouter } from './modules/leave/leaveRequests.routes.js';
 import { createBiometricSetupRouter } from './modules/biometric/biometricSetup.routes.js';
+import { createCollectorRouter } from './modules/biometric/collector.routes.js';
 
 /**
  * Builds the Express app without starting it, so tests can use it directly.
@@ -63,6 +64,8 @@ export function createApp({
   const rateLimiters = createRateLimiters(rateLimits);
   const api = express.Router();
   api.use(createSystemRouter({ checkDatabase }));
+  // Collectors authenticate with their own key and send no cookies, so they come before the browser CSRF check.
+  api.use(createCollectorRouter());
   api.use(csrfProtection(allowedOrigins));
   api.use(authenticate);
   api.use(createAuthRouter({ rateLimiters }));

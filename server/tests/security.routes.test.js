@@ -24,7 +24,9 @@ const PUBLIC = new Set([
   'POST /auth/forgot-password',
   'POST /auth/reset-password',
 ]);
-const GUARDS = new Set(['requireAuth', 'requirePermission', 'requireAnyPermission']);
+const GUARDS = new Set(['requireAuth', 'requirePermission', 'requireAnyPermission', 'requireCollector']);
+/** Machine routes for the biometric collector (Stage 9B): key in the Authorization header, no cookies, so no CSRF. */
+const MACHINE = new Set(['POST /collector/v1/punches']);
 
 function listRoutes() {
   const routes = [];
@@ -81,7 +83,7 @@ describe('route walker (D-89)', () => {
 
   it('refuses every change without the CSRF token, also when signed in', async () => {
     const wrong = [];
-    for (const r of ROUTES.filter((x) => x.method !== 'GET')) {
+    for (const r of ROUTES.filter((x) => x.method !== 'GET' && !MACHINE.has(key(x)))) {
       const res = await call(employee.agent, r).set('Origin', ORIGIN);
       if (res.body?.error?.code !== 'CSRF_INVALID') wrong.push(`${key(r)} → ${res.status} ${res.body?.error?.code}`);
     }

@@ -18,6 +18,7 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { formatDate, formatDateTime } from '../../utils/format.js';
 import { useAuth } from '../auth/authContext.js';
 import { EntitySwitcher } from '../hrms/EntitySwitcher.jsx';
+import { RawPunchesPanel } from './RawPunchesPanel.jsx';
 import { fetchEntityEmployees } from '../hrms/hrmsApi.js';
 import { localToday } from '../hrms/hrmsLabels.js';
 import { useActiveEntity } from '../hrms/useActiveEntity.js';
@@ -74,6 +75,7 @@ export function BiometricPage() {
               onChanged={() => setVersion((v) => v + 1)}
             />
             <Mappings key={`m-${entityId}-${version}`} entityId={entityId} canManage={canManage} />
+            <RawPunchesPanel key={`r-${entityId}`} entityId={entityId} canManage={canManage} />
           </>
         )}
       </div>
