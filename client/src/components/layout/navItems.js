@@ -7,6 +7,9 @@ import {
   CalendarDays,
   CalendarHeart,
   Clock,
+  ClipboardList,
+  CalendarRange,
+  Timer,
   Scale,
   UserCog,
   Blocks,
@@ -61,6 +64,14 @@ export const NAV_GROUPS = [
     label: 'HRMS',
     items: [
       { to: '/hrms', label: 'HRMS home', icon: Blocks, permission: 'hrms.view' },
+      { to: '/hrms/my-attendance', label: 'My attendance', icon: Timer, permission: 'attendance.view_own' },
+      { to: '/hrms/attendance', label: 'Attendance', icon: ClipboardList, permission: 'attendance.view_team' },
+      {
+        to: '/hrms/attendance/month',
+        label: 'Attendance month',
+        icon: CalendarRange,
+        permission: 'attendance.view_team',
+      },
       { to: '/hrms/calendar', label: 'Shift calendar', icon: CalendarDays, permission: 'work_schedule.view_own' },
       { to: '/hrms/shifts', label: 'Shifts', icon: Clock, permission: 'shifts.view' },
       {

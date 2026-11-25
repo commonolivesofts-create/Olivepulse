@@ -15,22 +15,16 @@ import { formatDate } from '../../utils/format.js';
 import { useAuth } from '../auth/authContext.js';
 import { EntitySwitcher } from './EntitySwitcher.jsx';
 import { fetchSchedule, fetchTeamSchedule } from './hrmsApi.js';
-import { DAY_TYPES, WEEKDAY_SHORT, holidayTypeLabel, thisMonth } from './hrmsLabels.js';
+import {
+  DAY_TYPES,
+  WEEKDAY_SHORT,
+  holidayTypeLabel,
+  isoWeekday,
+  monthLabel,
+  shiftMonth,
+  thisMonth,
+} from './hrmsLabels.js';
 import { useActiveEntity } from './useActiveEntity.js';
-
-const shiftMonth = (month, delta) => {
-  const [y, m] = month.split('-').map(Number);
-  const d = new Date(Date.UTC(y, m - 1 + delta, 1));
-  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
-};
-const monthLabel = (month) =>
-  new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
-    new Date(`${month}-01T00:00:00Z`),
-  );
-const isoWeekday = (date) => {
-  const day = new Date(`${date}T00:00:00Z`).getUTCDay();
-  return day === 0 ? 7 : day;
-};
 
 /** /hrms/calendar — shifts, weekly offs and holidays together (spreadsheet rows 48 and 133). */
 export function SchedulePage() {

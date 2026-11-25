@@ -33,7 +33,8 @@ const present = (row) => ({
   cancelled: row.endedAt !== null,
 });
 
-const INCLUDE = [
+// A function, not a shared constant: Sequelize writes into include definitions.
+const include = () => [
   { model: Employee, as: 'employee', attributes: ['id', 'displayName', 'employeeCode'] },
   { model: Shift, as: 'shift', attributes: ['id', 'code', 'name'] },
 ];
@@ -51,7 +52,7 @@ export async function listAssignments(auth, { entityId, employeeId, current }) {
   }
   const rows = await EmployeeShiftAssignment.findAll({
     where,
-    include: INCLUDE,
+    include: include(),
     order: [
       ['effectiveFrom', 'DESC'],
       ['id', 'DESC'],
@@ -90,7 +91,7 @@ async function plan(auth, entity, shift, employeeId, input, transaction) {
 
   const existing = await EmployeeShiftAssignment.findAll({
     where: { employeeId, entityId: entity.id, assignmentType, endedAt: null },
-    include: INCLUDE,
+    include: include(),
     transaction,
   });
   let close = null;
@@ -200,7 +201,7 @@ export async function assignShift(auth, input, req) {
     }
     return (await apply(auth, entity, shift, planned, input, req, transaction)).id;
   });
-  return present(await EmployeeShiftAssignment.findByPk(id, { include: INCLUDE }));
+  return present(await EmployeeShiftAssignment.findByPk(id, { include: include() }));
 }
 
 /**
@@ -261,7 +262,7 @@ export async function bulkAssign(auth, input, req) {
 
 async function findAssignment(auth, id, transaction) {
   const row = await EmployeeShiftAssignment.findByPk(id, {
-    include: INCLUDE,
+    include: include(),
     transaction,
     lock: transaction.LOCK.UPDATE,
   });
@@ -299,7 +300,7 @@ export async function endAssignment(auth, id, { effectiveTo }, req) {
       transaction,
     );
   });
-  return present(await EmployeeShiftAssignment.findByPk(id, { include: INCLUDE }));
+  return present(await EmployeeShiftAssignment.findByPk(id, { include: include() }));
 }
 
 /** Cancels an assignment that has not started yet (kept, marked cancelled). */
@@ -322,5 +323,5 @@ export async function cancelAssignment(auth, id, req) {
       transaction,
     );
   });
-  return present(await EmployeeShiftAssignment.findByPk(id, { include: INCLUDE }));
+  return present(await EmployeeShiftAssignment.findByPk(id, { include: include() }));
 }

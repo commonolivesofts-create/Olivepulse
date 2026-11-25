@@ -72,3 +72,42 @@ export const ATTENDANCE_STATUS = {
   MISSING_PUNCH: { label: 'Missing punch', tone: 'warning' },
   PENDING: { label: 'Pending review', tone: 'warning' },
 };
+
+/** A UTC instant shown as wall-clock time in the entity's time zone, e.g. "09:05" (or "01:00 +1" the next day). */
+export const timeIn = (iso, timeZone, date) => {
+  if (!iso) return '—';
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(new Date(iso));
+  const get = (type) => parts.find((p) => p.type === type)?.value;
+  const day = `${get('year')}-${get('month')}-${get('day')}`;
+  const time = `${get('hour')}:${get('minute')}`;
+  return date && day > date ? `${time} +1` : time;
+};
+
+/** The day link used by every attendance list. */
+export const dayLink = (entityId, employeeId, date) =>
+  `/hrms/attendance/day?entityId=${entityId}&employeeId=${employeeId}&date=${date}`;
+
+/** 'YYYY-MM' moved by `delta` months. */
+export const shiftMonth = (month, delta) => {
+  const [y, m] = month.split('-').map(Number);
+  const d = new Date(Date.UTC(y, m - 1 + delta, 1));
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+};
+/** 'YYYY-MM' as "November 2026". */
+export const monthLabel = (month) =>
+  new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+    new Date(`${month}-01T00:00:00Z`),
+  );
+/** ISO weekday of 'YYYY-MM-DD': 1 = Monday … 7 = Sunday. */
+export const isoWeekday = (date) => {
+  const day = new Date(`${date}T00:00:00Z`).getUTCDay();
+  return day === 0 ? 7 : day;
+};

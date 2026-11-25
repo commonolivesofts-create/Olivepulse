@@ -268,3 +268,16 @@ Every request names an `entityId` the person may use (else 404). Times are `HH:M
 | POST | `/attendance-policies` | 🔒 | `attendance_policies.view` + `attendance_policies.manage` | method FIRST_LAST / PAIRS, break FIXED / ACTUAL (FIRST_LAST needs FIXED), full/half-day minutes (empty = from the shift), grace in/out, punch window, dates; optional `employeeId` = override; one active policy per scope and date (409 `POLICY_OVERLAP`); audited `ATTENDANCE_POLICY_CREATED` | added (7C, rows 50–54, 57) |
 | PATCH | `/attendance-policies/:id` | 🔒 | `attendance_policies.view` + `attendance_policies.manage` | calculated days keep their rule snapshot; audited `ATTENDANCE_POLICY_UPDATED` | added (7C) |
 | POST | `/attendance-policies/simulate` | 🔒 | `attendance_policies.view` | `{ entityId, shiftId, date, policy, punches: [{ time, nextDay, type }] }`; the real calculation, nothing saved | added (7C, row 58) |
+
+## Attendance days — Stage 7D
+
+Punches are never edited: a correction voids the active punches (kept, with the reason) and adds new MANUAL ones. Every change of a day is written to `attendance_day_revisions` (before / after / reason / who).
+
+| Method | Path | Auth | Permission | Notes | Source |
+|---|---|---|---|---|---|
+| GET | `/attendance/register` | 🔒 | `attendance.view_team` | `entityId`, `date`; everyone in scope in the entity that day, with the plan (shift / week-off / holiday) and the calculated day or `null` | added (7D, row 86) |
+| GET | `/attendance/day` | 🔒 | `attendance.view_own` or `attendance.view_team` | `entityId`, `employeeId`, `date`; day, punches (voided too), revisions; own day or in scope | added (7D, rows 97, 102) |
+| GET | `/attendance/month` | 🔒 | `attendance.view_own` or `attendance.view_team` | `entityId`, `month`, optional `employeeId`; one person's month with totals (My Attendance) | added (7D, row 132) |
+| GET | `/attendance/team-month` | 🔒 | `attendance.view_team` | `entityId`, `month`; people × days | added (7D, row 87) |
+| PUT | `/attendance/day/punches` | 🔒 | `attendance.view_team` + `attendance.manage` | `{ entityId, employeeId, date, punches: [{ time, nextDay, type }], reason }` (reason required; no future dates; the person must be in the entity that day); recalculates, marks the day manually corrected, revision + audit `ATTENDANCE_ENTERED` / `ATTENDANCE_CORRECTED`; 409 `NO_CHANGE` | added (7D, rows 100, 101) |
+| POST | `/attendance/recalculate` | 🔒 | `attendance.view_team` + `attendance.recalculate` | `{ entityId, from, to, employeeId? }`, at most 31 days, not past today; a revision only where the result changed; audited `ATTENDANCE_RECALCULATED` | added (7D, row 96) |

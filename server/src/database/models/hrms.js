@@ -15,6 +15,8 @@ export class EntityHoliday extends Model {}
 export class AttendanceStatus extends Model {}
 export class AttendancePolicy extends Model {}
 export class AttendanceDay extends Model {}
+export class AttendancePunch extends Model {}
+export class AttendanceDayRevision extends Model {}
 
 export const POLICY_METHODS = ['FIRST_LAST', 'PAIRS'];
 export const BREAK_METHODS = ['FIXED', 'ACTUAL'];
@@ -161,7 +163,8 @@ export function initHrmsModels(sequelize) {
     { sequelize, tableName: 'attendance_policies', modelName: 'AttendancePolicy' },
   );
 
-  const minutes = { type: DataTypes.SMALLINT.UNSIGNED, allowNull: false, defaultValue: 0 };
+  // A new object per column: Sequelize writes into attribute definitions, so they must never be shared.
+  const minutes = () => ({ type: DataTypes.SMALLINT.UNSIGNED, allowNull: false, defaultValue: 0 });
   AttendanceDay.init(
     {
       id: { type: DataTypes.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
@@ -174,14 +177,14 @@ export function initHrmsModels(sequelize) {
       scheduledEndAt: { type: DataTypes.DATE(3), allowNull: true },
       effectiveInAt: { type: DataTypes.DATE(3), allowNull: true },
       effectiveOutAt: { type: DataTypes.DATE(3), allowNull: true },
-      breakMinutes: minutes,
-      expectedMinutes: minutes,
-      workedMinutes: minutes,
-      lateMinutes: minutes,
-      lateApplicableMinutes: minutes,
-      earlyMinutes: minutes,
-      earlyApplicableMinutes: minutes,
-      shortMinutes: minutes,
+      breakMinutes: minutes(),
+      expectedMinutes: minutes(),
+      workedMinutes: minutes(),
+      lateMinutes: minutes(),
+      lateApplicableMinutes: minutes(),
+      earlyMinutes: minutes(),
+      earlyApplicableMinutes: minutes(),
+      shortMinutes: minutes(),
       payableUnits: {
         type: DataTypes.DECIMAL(4, 2),
         allowNull: false,
@@ -200,5 +203,38 @@ export function initHrmsModels(sequelize) {
       rowVersion: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, defaultValue: 1 },
     },
     { sequelize, tableName: 'attendance_days', modelName: 'AttendanceDay' },
+  );
+
+  // Stage 7D (blueprint tables 47, 49).
+  AttendancePunch.init(
+    {
+      id: { type: DataTypes.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
+      employeeId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+      entityId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+      attendanceDate: { type: DataTypes.DATEONLY, allowNull: false },
+      punchAt: { type: DataTypes.DATE(3), allowNull: false },
+      punchType: { type: DataTypes.STRING(10), allowNull: false },
+      source: { type: DataTypes.STRING(20), allowNull: false },
+      importRowId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: true },
+      createdByUserId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: true },
+      voidedAt: { type: DataTypes.DATE(3), allowNull: true },
+      voidedByUserId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: true },
+      voidReason: { type: DataTypes.STRING(500), allowNull: true },
+    },
+    { sequelize, tableName: 'attendance_punches', modelName: 'AttendancePunch', updatedAt: false },
+  );
+
+  AttendanceDayRevision.init(
+    {
+      id: { type: DataTypes.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
+      attendanceDayId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+      actorUserId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: true },
+      action: { type: DataTypes.STRING(20), allowNull: false },
+      beforeJson: jsonColumn('beforeJson'),
+      afterJson: jsonColumn('afterJson', { allowNull: false }),
+      reason: { type: DataTypes.STRING(500), allowNull: true },
+      requestId: { type: DataTypes.STRING(64), allowNull: true },
+    },
+    { sequelize, tableName: 'attendance_day_revisions', modelName: 'AttendanceDayRevision', updatedAt: false },
   );
 }

@@ -87,6 +87,13 @@ const SchedulePage = lazyPage(() => import('../features/hrms/SchedulePage.jsx'),
 const PolicyListPage = lazyPage(() => import('../features/hrms/PolicyListPage.jsx'), 'PolicyListPage');
 const NewPolicyPage = lazyPage(() => import('../features/hrms/PolicyFormPage.jsx'), 'NewPolicyPage');
 const EditPolicyPage = lazyPage(() => import('../features/hrms/PolicyFormPage.jsx'), 'EditPolicyPage');
+const AttendanceRegisterPage = lazyPage(
+  () => import('../features/hrms/AttendanceRegisterPage.jsx'),
+  'AttendanceRegisterPage',
+);
+const AttendanceDayPage = lazyPage(() => import('../features/hrms/AttendanceDayPage.jsx'), 'AttendanceDayPage');
+const AttendanceMonthPage = lazyPage(() => import('../features/hrms/AttendanceMonthPage.jsx'), 'AttendanceMonthPage');
+const MyAttendancePage = lazyPage(() => import('../features/hrms/MyAttendancePage.jsx'), 'MyAttendancePage');
 const AuditLogPage = lazyPage(() => import('../features/audit/AuditLogPage.jsx'), 'AuditLogPage');
 const SessionsAdminPage = lazyPage(() => import('../features/admin/SessionsAdminPage.jsx'), 'SessionsAdminPage');
 
@@ -177,6 +184,16 @@ export const router = createBrowserRouter([
           guarded('attendance_policies.manage', [
             { path: 'hrms/attendance-policies/new', element: <NewPolicyPage /> },
             { path: 'hrms/attendance-policies/:id/edit', element: <EditPolicyPage /> },
+          ]),
+          // Attendance days (Stage 7D)
+          guarded('attendance.view_own', [
+            { path: 'hrms/my-attendance', element: <MyAttendancePage /> },
+            // Own day for everyone; others' days need attendance.view_team (the API checks the scope).
+            { path: 'hrms/attendance/day', element: <AttendanceDayPage /> },
+          ]),
+          guarded('attendance.view_team', [
+            { path: 'hrms/attendance', element: <AttendanceRegisterPage /> },
+            { path: 'hrms/attendance/month', element: <AttendanceMonthPage /> },
           ]),
           guarded('access.view', [{ path: 'admin/permissions', element: <PermissionMatrixPage /> }]),
           guarded('settings.view', [{ path: 'admin/settings', element: <SettingsPage /> }]),

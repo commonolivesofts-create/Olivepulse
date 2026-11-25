@@ -54,3 +54,12 @@ export const fetchPolicy = (id, signal) => apiRequest(`/attendance-policies/${id
 export const createPolicy = (body) => apiRequest('/attendance-policies', { method: 'POST', body });
 export const updatePolicy = (id, body) => apiRequest(`/attendance-policies/${id}`, { method: 'PATCH', body });
 export const simulatePolicy = (body) => apiRequest('/attendance-policies/simulate', { method: 'POST', body });
+
+/* Stage 7D — attendance days. */
+export const fetchRegister = (params, signal) => apiRequest(`/attendance/register?${q(params)}`, { signal });
+export const fetchAttendanceDay = (params, signal) => apiRequest(`/attendance/day?${q(params)}`, { signal });
+export const fetchAttendanceMonth = (params, signal) => apiRequest(`/attendance/month?${q(params)}`, { signal });
+export const fetchAttendanceTeamMonth = (params, signal) =>
+  apiRequest(`/attendance/team-month?${q(params)}`, { signal });
+export const saveDayPunches = (body) => apiRequest('/attendance/day/punches', { method: 'PUT', body });
+export const recalculateAttendance = (body) => apiRequest('/attendance/recalculate', { method: 'POST', body });

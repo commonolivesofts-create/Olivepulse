@@ -515,6 +515,33 @@ export const STAGE_7C_MODULES = [
 
 export const STAGE_7C_ROLE_GRANTS = {};
 
+/** Stage 7D — attendance days: view, manual entry and corrections, recalculation (rows 86–108, 132). */
+export const STAGE_7D_MODULES = [
+  {
+    code: 'hrms',
+    title: 'HRMS',
+    sortOrder: 60,
+    resources: [
+      {
+        code: 'attendance',
+        type: 'PAGE',
+        label: 'Attendance',
+        actions: {
+          view_own: 'View own attendance, punches and corrections (read-only)',
+          view_team: 'View the attendance of people in scope',
+          manage: 'Enter and correct attendance (Manage Attendance); a reason is required',
+          recalculate: 'Recalculate attendance days of an entity',
+        },
+      },
+    ],
+  },
+];
+
+export const STAGE_7D_ROLE_GRANTS = {
+  MANAGER: ['attendance.view_own', 'attendance.view_team'],
+  EMPLOYEE: ['attendance.view_own'],
+};
+
 /**
  * Module groups an employee can have on or off (spreadsheet row 3: Tasks only, HRMS only, or both). The permissions
  * of these permission modules are dropped when the group is off, so the API refuses them as well as the menu hiding
@@ -552,6 +579,7 @@ export const GRANTABLE = {
     ...STAGE_7B_ROLE_GRANTS.MANAGER,
     'shift_assignments.manage', // G: own team only
     'attendance_policies.view', // G
+    ...STAGE_7D_ROLE_GRANTS.MANAGER,
   ],
   EMPLOYEE: [
     ...STAGE_2_ROLE_GRANTS.EMPLOYEE,
@@ -565,6 +593,7 @@ export const GRANTABLE = {
     ...STAGE_6_ROLE_GRANTS.EMPLOYEE,
     ...STAGE_7A_ROLE_GRANTS.EMPLOYEE,
     ...STAGE_7B_ROLE_GRANTS.EMPLOYEE,
+    ...STAGE_7D_ROLE_GRANTS.EMPLOYEE,
   ],
 };
 

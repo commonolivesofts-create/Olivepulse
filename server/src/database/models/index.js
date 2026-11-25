@@ -39,6 +39,8 @@ import {
   AttendanceStatus,
   AttendancePolicy,
   AttendanceDay,
+  AttendancePunch,
+  AttendanceDayRevision,
   initHrmsModels,
 } from './hrms.js';
 
@@ -154,9 +156,15 @@ AttendancePolicy.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' 
 AttendancePolicy.belongsTo(Entity, { as: 'entity', foreignKey: 'entityId' });
 AttendanceDay.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
 AttendanceDay.belongsTo(Shift, { as: 'shift', foreignKey: 'shiftId' });
+AttendancePunch.belongsTo(User, { as: 'createdBy', foreignKey: 'createdByUserId' });
+AttendancePunch.belongsTo(User, { as: 'voidedBy', foreignKey: 'voidedByUserId' });
+AttendanceDay.hasMany(AttendanceDayRevision, { as: 'revisions', foreignKey: 'attendanceDayId' });
+AttendanceDayRevision.belongsTo(User, { as: 'actor', foreignKey: 'actorUserId' });
 
 export {
   sequelize,
+  AttendancePunch,
+  AttendanceDayRevision,
   AttendanceStatus,
   AttendancePolicy,
   AttendanceDay,

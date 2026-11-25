@@ -25,6 +25,7 @@ import { createAttachmentsRouter } from './modules/attachments/attachments.route
 import { createHrmsRouter } from './modules/hrms/hrms.routes.js';
 import { createScheduleRouter } from './modules/hrms/schedule.routes.js';
 import { createAttendanceRouter } from './modules/hrms/attendance.routes.js';
+import { createAttendanceDaysRouter } from './modules/hrms/attendanceDays.routes.js';
 
 /**
  * Builds the Express app without starting it, so tests can use it directly.
@@ -75,6 +76,7 @@ export function createApp({
   api.use(createHrmsRouter());
   api.use(createScheduleRouter());
   api.use(createAttendanceRouter());
+  api.use(createAttendanceDaysRouter());
   app.use('/api/v1', api);
 
   app.use(notFound);
