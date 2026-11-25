@@ -19,6 +19,7 @@ export class AttendancePunch extends Model {}
 export class AttendanceDayRevision extends Model {}
 export class AttendanceImportBatch extends Model {}
 export class AttendanceImportRow extends Model {}
+export class AttendanceMonthLock extends Model {}
 
 export const POLICY_METHODS = ['FIRST_LAST', 'PAIRS'];
 export const BREAK_METHODS = ['FIXED', 'ACTUAL'];
@@ -277,5 +278,24 @@ export function initHrmsModels(sequelize) {
       errorMessage: { type: DataTypes.STRING(500), allowNull: true },
     },
     { sequelize, tableName: 'attendance_import_rows', modelName: 'AttendanceImportRow', timestamps: false },
+  );
+
+  // Stage 7F (blueprint table 50).
+  AttendanceMonthLock.init(
+    {
+      id: { type: DataTypes.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
+      entityId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+      periodMonth: { type: DataTypes.CHAR(7), allowNull: false },
+      status: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'OPEN' },
+      unresolvedCount: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, defaultValue: 0 },
+      approvedByUserId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: true },
+      approvedAt: { type: DataTypes.DATE(3), allowNull: true },
+      lockedByUserId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: true },
+      lockedAt: { type: DataTypes.DATE(3), allowNull: true },
+      reopenReason: { type: DataTypes.STRING(500), allowNull: true },
+      reopenedByUserId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: true },
+      reopenedAt: { type: DataTypes.DATE(3), allowNull: true },
+    },
+    { sequelize, tableName: 'attendance_month_locks', modelName: 'AttendanceMonthLock' },
   );
 }

@@ -14,6 +14,7 @@ import { AppError } from '../../utils/AppError.js';
 import { addDays, datesBetween, daysBetween, localDate, zonedToUtc } from '../../utils/workTime.js';
 import { DERIVED, presentDay, recalculateDay } from './attendance.service.js';
 import { requireEntityAccess } from './hrms.service.js';
+import { assertMonthOpen } from './monthLock.js';
 import { entityEmployees, loadScheduleData, resolveDay } from './schedule.service.js';
 
 /**
@@ -84,6 +85,7 @@ export async function recalcWithRevision({
   transaction,
   manualOverride,
 }) {
+  await assertMonthOpen(entityId, date, transaction);
   const punches = await activePunches(employeeId, entityId, date, transaction);
   const { row, before, after } = await recalculateDay({
     entityId,
@@ -204,7 +206,25 @@ export async function recalculatePeriod(auth, { entityId, from, to, employeeId }
   }
   let people = await entityEmployees(auth, entity, from, end);
   if (employeeId) people = people.filter((p) => Number(p.employee.id) === Number(employeeId));
-  const totals = { calculated: 0, changed: 0, failed: 0 };
+  const totals = await calculateEntityPeriod(entity, people, from, end, req);
+  if (totals.calculated > 0) {
+    await recordAudit({
+      ...auditContext(req),
+      action: 'ATTENDANCE_RECALCULATED',
+      resourceType: 'entity',
+      resourceId: entity.id,
+      newValue: { from, to: end, employeeId: employeeId ?? null, ...totals },
+    });
+  }
+  return { from, to: end, ...totals };
+}
+
+/**
+ * The work behind recalculation and the nightly run (row 99): each person-day in its own transaction; days of an
+ * approved or locked month are skipped, never changed.
+ */
+export async function calculateEntityPeriod(entity, people, from, end, req) {
+  const totals = { calculated: 0, changed: 0, skipped: 0, failed: 0 };
   for (const { employee, ranges } of people) {
     for (const date of datesBetween(from, end)) {
       if (!ranges.some((r) => covers(r, date))) continue;
@@ -222,21 +242,16 @@ export async function recalculatePeriod(auth, { entityId, from, to, employeeId }
         totals.calculated += 1;
         if (outcome.changed) totals.changed += 1;
       } catch (error) {
-        req.log?.error({ err: error, employeeId: employee.id, date }, 'Attendance recalculation failed');
-        totals.failed += 1;
+        if (error.code === 'MONTH_LOCKED') {
+          totals.skipped += 1;
+        } else {
+          req.log?.error({ err: error, employeeId: employee.id, date }, 'Attendance recalculation failed');
+          totals.failed += 1;
+        }
       }
     }
   }
-  if (totals.calculated > 0) {
-    await recordAudit({
-      ...auditContext(req),
-      action: 'ATTENDANCE_RECALCULATED',
-      resourceType: 'entity',
-      resourceId: entity.id,
-      newValue: { from, to: end, employeeId: employeeId ?? null, ...totals },
-    });
-  }
-  return { from, to: end, ...totals };
+  return totals;
 }
 
 /** The daily register (row 86): everyone in scope in the entity on that date, calculated or not. */

@@ -409,8 +409,12 @@ export async function decideBatch(auth, id, { decision, remark }, req) {
         await r.update({ result: 'APPLIED', errorMessage: null }, { transaction });
       });
     } catch (error) {
-      req.log?.error({ err: error, rowId: r.id }, 'Attendance import row failed');
-      await r.update({ result: 'FAILED', errorMessage: 'Could not be applied. Enter this day by hand.' });
+      const locked = error.code === 'MONTH_LOCKED';
+      if (!locked) req.log?.error({ err: error, rowId: r.id }, 'Attendance import row failed');
+      await r.update({
+        result: 'FAILED',
+        errorMessage: locked ? error.message : 'Could not be applied. Enter this day by hand.',
+      });
     }
   }
   await AttendanceImportBatch.update({ status: 'APPLIED' }, { where: { id: batch.id } });

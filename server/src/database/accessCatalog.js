@@ -559,6 +559,31 @@ export const STAGE_7E_MODULES = [
 
 export const STAGE_7E_ROLE_GRANTS = {};
 
+/** Stage 7F — month approval and lock, attendance reports (rows 98, 99, 173, 174, 181, 182). */
+export const STAGE_7F_MODULES = [
+  {
+    code: 'hrms',
+    title: 'HRMS',
+    sortOrder: 60,
+    resources: [
+      {
+        code: 'attendance_months',
+        type: 'ACTION',
+        label: 'Attendance month approval',
+        actions: { approve: 'Approve, lock and reopen (with a reason) the attendance month of an entity' },
+      },
+      {
+        code: 'attendance_reports',
+        type: 'REPORT',
+        label: 'Attendance reports',
+        actions: { view: 'View and download attendance reports of people in scope' },
+      },
+    ],
+  },
+];
+
+export const STAGE_7F_ROLE_GRANTS = { MANAGER: ['attendance_reports.view'] };
+
 export const STAGE_7D_ROLE_GRANTS = {
   MANAGER: ['attendance.view_own', 'attendance.view_team'],
   EMPLOYEE: ['attendance.view_own'],
@@ -602,6 +627,7 @@ export const GRANTABLE = {
     'shift_assignments.manage', // G: own team only
     'attendance_policies.view', // G
     ...STAGE_7D_ROLE_GRANTS.MANAGER,
+    ...STAGE_7F_ROLE_GRANTS.MANAGER,
   ],
   EMPLOYEE: [
     ...STAGE_2_ROLE_GRANTS.EMPLOYEE,

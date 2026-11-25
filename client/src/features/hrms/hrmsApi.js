@@ -77,3 +77,17 @@ export const submitImport = (id) => apiRequest(`/attendance-imports/${id}/submit
 export const decideImport = (id, decision, remark) =>
   apiRequest(`/attendance-imports/${id}/decide`, { method: 'POST', body: { decision, remark: remark || undefined } });
 export const downloadImportProblems = (id) => downloadFile(`/attendance-imports/${id}/problems`);
+
+/* Stage 7F — month approval, processing, reports. */
+export const listMonths = (entityId, year, signal) =>
+  apiRequest(`/attendance/months?${q({ entityId, year })}`, { signal });
+export const fetchMonthStatus = (entityId, month, signal) =>
+  apiRequest(`/attendance/months/status?${q({ entityId, month })}`, { signal });
+export const monthAction = (action, body) => apiRequest(`/attendance/months/${action}`, { method: 'POST', body });
+export const fetchProcessing = (signal) => apiRequest('/attendance/processing', { signal });
+export const saveProcessing = (nightlyEnabled) =>
+  apiRequest('/attendance/processing/settings', { method: 'PUT', body: { nightlyEnabled } });
+export const fetchAttendanceReport = (kind, params, signal) =>
+  apiRequest(`/attendance/reports/${kind}?${q(params)}`, { signal });
+export const downloadAttendanceReport = (kind, params) =>
+  downloadFile(`/attendance/reports/${kind}?${q({ ...params, format: 'xlsx' })}`);

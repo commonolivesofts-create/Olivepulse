@@ -25,6 +25,7 @@ import { freezeFinishedDays } from './modules/dailyReports/freeze.service.js';
 import { runReminders } from './jobs/reminders.js';
 import { runAutoReports } from './jobs/autoReports.js';
 import { housekeeping, runOnce, slotStart } from './jobs/scheduler.js';
+import { runNightlyAttendance } from './modules/hrms/attendanceMonths.service.js';
 import { logger } from './utils/logger.js';
 
 const REMINDER_SLOT_MINUTES = 5;
@@ -56,10 +57,14 @@ export async function tick({ now = new Date(), manual = false } = {}) {
   const frozen = await runOnce('COMPLIANCE_FREEZE', freezeKey, manual ? now : slot, () => freezeFinishedDays({ now }));
   const day = now.toISOString().slice(0, 10);
   await runOnce('HOUSEKEEPING', `HOUSEKEEPING:${day}`, new Date(`${day}T00:00:00Z`), () => housekeeping(now));
+  // HRMS: once a day, the finished days of attendance (only when switched on; row 99).
+  const attendance = await runOnce('ATTENDANCE_DAILY', `ATTENDANCE_DAILY:${day}`, new Date(`${day}T00:00:00Z`), () =>
+    runNightlyAttendance({ now, log: logger }),
+  );
   // Emails always use the real time (only reminder checks can pretend, with --now).
   const emails = await sendPendingEmails({ now: new Date() });
   await alertAdminsIfEmailFailing({ now: new Date() });
-  return { sent, autoReports, reminders, frozen, emails };
+  return { sent, autoReports, reminders, frozen, emails, attendance };
 }
 
 async function main() {

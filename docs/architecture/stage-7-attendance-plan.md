@@ -35,7 +35,7 @@ Each sub-stage ends with the usual file list, commands and test checklist, and I
 | **7C** Policies & engine ✅ built 2026-11-25 | Attendance status master and attendance policy master (first-IN/last-OUT or IN/OUT pairs, thresholds, break method, grace in/out, overnight window). One **central calculation service**, with automated tests for late, early, short-hours, half-day, missing punches and cross-midnight shifts. | 49–54, 88–94, 96 |
 | **7D** Attendance screens ✅ built 2026-11-25 | Admin manual entry and timing corrections (a reason is required and every change goes to an immutable revision history). Daily attendance register, monthly calendar, My Attendance (read-only for employees), and protection of manual corrections. | 86–87, 90, 97, 100–102, 108, 132–133 |
 | **7E** Excel import ✅ built 2026-11-25 | Download a template, upload it, see a preview (valid / invalid / duplicate / conflict), then submit, approve and view import history with downloadable errors. | 103–107 |
-| **7F** Month lock & reports | Approve, lock and reopen a month (with a reason and an audit entry). Processing history. Reports: daily/monthly attendance; late, early, short-hours and missing punches; correction audit. Excel export. | 98–99, 173–174, 181–182 |
+| **7F** Month lock & reports ✅ built 2026-11-25 | Approve, lock and reopen a month (with a reason and an audit entry). Processing history. Reports: daily/monthly attendance; late, early, short-hours and missing punches; correction audit. Excel export. | 98–99, 173–174, 181–182 |
 
 ## Notes from 7B
 
@@ -70,6 +70,13 @@ Each sub-stage ends with the usual file list, commands and test checklist, and I
 - Approve applies each ready row in its own transaction as IMPORT punches, through the same calculation as manual entry (history entry "Excel import #id: reason", marked corrected).
 - The uploader may approve their own file (one Admin must be able to work alone). Open question to the product owner: should self-approval be blocked when there is a second approver?
 - No go-live date check yet: the go-live watermark comes with the biometric build (row 85).
+
+## Notes from 7F
+
+- Month lifecycle: OPEN → APPROVED (only after the month's last day, with no day to check and no uncalculated workday) → LOCKED; APPROVED or LOCKED → OPEN by Reopen with a reason. Approved and locked months refuse corrections, imports (row FAILED) and recalculation (skipped). The check sits in the one save path (`recalcWithRevision`), so no route can bypass it.
+- Nightly calculation: the worker runs `ATTENDANCE_DAILY` once a day (after 00:00 UTC = 05:30 India) and calculates the last two finished days of every active entity. **Off by default**: without devices, every day without punches would become Absent. Switched on in HRMS → Attendance processing.
+- Reports read the saved day results (never recalculated for a report), only for people in the viewer's scope, at most 62 days, as a table or Excel: attendance, late, early, short hours, missing punches, days to check, corrections and imports.
+- Managers get `attendance_reports.view` (their team); approval, processing and imports stay Admin-only by default.
 
 ## Key design rules
 

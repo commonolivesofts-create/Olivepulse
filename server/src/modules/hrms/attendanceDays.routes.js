@@ -104,7 +104,7 @@ export function createAttendanceDaysRouter() {
       const data = await days.recalculatePeriod(req.auth, v(req).body, req);
       sendSuccess(res, {
         data,
-        message: `${data.calculated} day(s) calculated, ${data.changed} changed${data.failed ? `, ${data.failed} failed` : ''}.`,
+        message: `${data.calculated} day(s) calculated, ${data.changed} changed${data.skipped ? `, ${data.skipped} skipped (approved or locked month)` : ''}${data.failed ? `, ${data.failed} failed` : ''}.`,
       });
     },
   );

@@ -43,6 +43,7 @@ import {
   AttendanceDayRevision,
   AttendanceImportBatch,
   AttendanceImportRow,
+  AttendanceMonthLock,
   initHrmsModels,
 } from './hrms.js';
 
@@ -162,13 +163,18 @@ AttendancePunch.belongsTo(User, { as: 'createdBy', foreignKey: 'createdByUserId'
 AttendancePunch.belongsTo(User, { as: 'voidedBy', foreignKey: 'voidedByUserId' });
 AttendanceDay.hasMany(AttendanceDayRevision, { as: 'revisions', foreignKey: 'attendanceDayId' });
 AttendanceDayRevision.belongsTo(User, { as: 'actor', foreignKey: 'actorUserId' });
+AttendanceDayRevision.belongsTo(AttendanceDay, { as: 'day', foreignKey: 'attendanceDayId' });
 AttendanceImportBatch.hasMany(AttendanceImportRow, { as: 'rows', foreignKey: 'batchId' });
 AttendanceImportBatch.belongsTo(User, { as: 'uploadedBy', foreignKey: 'uploadedByUserId' });
 AttendanceImportBatch.belongsTo(User, { as: 'decidedBy', foreignKey: 'decidedByUserId' });
 AttendanceImportRow.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
+for (const as of ['approvedBy', 'lockedBy', 'reopenedBy']) {
+  AttendanceMonthLock.belongsTo(User, { as, foreignKey: `${as}UserId` });
+}
 
 export {
   sequelize,
+  AttendanceMonthLock,
   AttendanceImportBatch,
   AttendanceImportRow,
   AttendancePunch,

@@ -102,6 +102,12 @@ const AttendanceImportDetailPage = lazyPage(
   () => import('../features/hrms/AttendanceImportDetailPage.jsx'),
   'AttendanceImportDetailPage',
 );
+const MonthApprovalPage = lazyPage(() => import('../features/hrms/MonthApprovalPage.jsx'), 'MonthApprovalPage');
+const ProcessingPage = lazyPage(() => import('../features/hrms/ProcessingPage.jsx'), 'ProcessingPage');
+const AttendanceReportsPage = lazyPage(
+  () => import('../features/hrms/AttendanceReportsPage.jsx'),
+  'AttendanceReportsPage',
+);
 const AuditLogPage = lazyPage(() => import('../features/audit/AuditLogPage.jsx'), 'AuditLogPage');
 const SessionsAdminPage = lazyPage(() => import('../features/admin/SessionsAdminPage.jsx'), 'SessionsAdminPage');
 
@@ -208,6 +214,10 @@ export const router = createBrowserRouter([
             { path: 'hrms/attendance-import', element: <AttendanceImportPage /> },
             { path: 'hrms/attendance-import/:id', element: <AttendanceImportDetailPage /> },
           ]),
+          // Month approval, processing, reports (Stage 7F)
+          guarded('attendance_months.approve', [{ path: 'hrms/attendance/approval', element: <MonthApprovalPage /> }]),
+          guarded('attendance.recalculate', [{ path: 'hrms/attendance/processing', element: <ProcessingPage /> }]),
+          guarded('attendance_reports.view', [{ path: 'hrms/attendance/reports', element: <AttendanceReportsPage /> }]),
           guarded('access.view', [{ path: 'admin/permissions', element: <PermissionMatrixPage /> }]),
           guarded('settings.view', [{ path: 'admin/settings', element: <SettingsPage /> }]),
           guarded('notifications.view_own', [

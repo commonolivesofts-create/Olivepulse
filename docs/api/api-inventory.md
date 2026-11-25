@@ -295,3 +295,19 @@ Flow: template → upload (every row checked, nothing applied: VALIDATED) → su
 | GET | `/attendance-imports/:id/problems` | 🔒 | `attendance_imports.manage` | .xlsx of the rows not applied, in the template layout plus the problem | added (7E, row 106) |
 | POST | `/attendance-imports/:id/submit` | 🔒 | `attendance_imports.manage` | VALIDATED → SUBMITTED; needs at least one valid row; audited | added (7E, row 105) |
 | POST | `/attendance-imports/:id/decide` | 🔒 | `attendance_imports.manage` + `attendance_imports.approve` | `{ decision: APPROVE / REJECT, remark }` (remark required to reject); approving applies valid rows as IMPORT punches through the same calculation as manual entry (history entry, marked corrected); a day that got attendance meanwhile becomes CONFLICT; audited | added (7E, row 105) |
+
+## Month approval, processing and attendance reports — Stage 7F
+
+| Method | Path | Auth | Permission | Notes | Source |
+|---|---|---|---|---|---|
+| GET | `/attendance/months` | 🔒 | `attendance_months.approve` | `entityId`, `year`; the 12 months with their status | added (7F, row 98) |
+| GET | `/attendance/months/status` | 🔒 | `attendance_months.approve` | `entityId`, `month`; status, who/when, and what is unresolved (days to check, workdays not calculated) | added (7F) |
+| POST | `/attendance/months/approve` | 🔒 | `attendance_months.approve` | `{ entityId, month }`; only after the month's last day and with nothing unresolved (409 `UNRESOLVED_DAYS`); audited | added (7F) |
+| POST | `/attendance/months/lock` | 🔒 | `attendance_months.approve` | APPROVED → LOCKED; audited | added (7F) |
+| POST | `/attendance/months/reopen` | 🔒 | `attendance_months.approve` | `{ entityId, month, reason }` → OPEN; audited with the reason | added (7F, row 108) |
+| GET | `/attendance/processing` | 🔒 | `attendance.recalculate` | nightly switch and the last 30 runs (`job_executions`, `ATTENDANCE_DAILY`) | added (7F, row 99) |
+| PUT | `/attendance/processing/settings` | 🔒 | `attendance.recalculate` | `{ nightlyEnabled }` (setting `attendance.nightly_calculation`, off by default); audited `SETTING_CHANGED` | added (7F) |
+| GET | `/attendance/reports/days` | 🔒 | `attendance_reports.view` | `entityId`, `from`, `to` (≤ 62 days), optional `type` late / early / short / missing / review, `format` json / xlsx; people in scope; stored results only | added (7F, rows 173, 174, 182) |
+| GET | `/attendance/reports/corrections` | 🔒 | `attendance_reports.view` | same period and format; manual entries, corrections and imports with who, when, why, before → after | added (7F, row 181) |
+
+Approved and locked months refuse every change to their days (409 `MONTH_LOCKED`): corrections, imports (row → FAILED) and recalculation (counted as skipped).
