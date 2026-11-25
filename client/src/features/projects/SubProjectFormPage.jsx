@@ -107,7 +107,7 @@ function SubProjectForm({ parent }) {
       {formError && <Alert tone="error">{formError}</Alert>}
 
       <Panel title="Sub-project">
-        <div className="op-fields grid grid-cols-1 gap-x-4 gap-y-3 @xl:grid-cols-2 @4xl:grid-cols-3 @6xl:grid-cols-4">
+        <div className="op-fields grid grid-cols-1 gap-x-4 gap-y-3 @lg:grid-cols-2 @3xl:grid-cols-3 @5xl:grid-cols-4">
           <TextField
             label="Name"
             value={values.name}
@@ -156,7 +156,7 @@ function SubProjectForm({ parent }) {
       </Panel>
 
       <Panel title="Status and dates">
-        <div className="op-fields grid grid-cols-1 gap-x-4 gap-y-3 @xl:grid-cols-2 @4xl:grid-cols-3 @6xl:grid-cols-4">
+        <div className="op-fields grid grid-cols-1 gap-x-4 gap-y-3 @lg:grid-cols-2 @3xl:grid-cols-3 @5xl:grid-cols-4">
           <SelectField label="Status" value={values.status} onChange={set('status')} options={PROJECT_STATUSES} />
           <SelectField label="Priority" value={values.priority} onChange={set('priority')} options={PRIORITIES} />
           <TextField

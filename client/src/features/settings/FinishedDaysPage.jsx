@@ -212,7 +212,7 @@ function Recalculate({ status, onDone }) {
           </p>
           {flash && <Alert tone={flash.tone}>{flash.message}</Alert>}
           <form onSubmit={showPreview} noValidate className="flex flex-col gap-4">
-            <div className="op-fields grid grid-cols-1 gap-x-4 gap-y-3 @xl:grid-cols-2 @4xl:grid-cols-3 @6xl:grid-cols-4">
+            <div className="op-fields grid grid-cols-1 gap-x-4 gap-y-3 @lg:grid-cols-2 @3xl:grid-cols-3 @5xl:grid-cols-4">
               <TextField
                 label="First day"
                 type="date"

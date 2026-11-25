@@ -24,7 +24,7 @@ export const inputClassName = `h-control max-sm:h-touch rounded-lg ${fieldClassN
 export const searchInputClassName = `h-control max-sm:h-touch rounded-full ${fieldClassName}`;
 
 /** Multi-line text areas: grow with their rows instead of the fixed control height. */
-const textareaClassName = `${fieldClassName} min-h-20 resize-y rounded-lg py-2 leading-relaxed`;
+const textareaClassName = `${fieldClassName} min-h-16 resize-y rounded-lg py-2 leading-relaxed`;
 
 /** Label above a field (13px, medium). */
 export const labelClassName = 'mb-1 block text-small font-medium text-ink';

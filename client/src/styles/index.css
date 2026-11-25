@@ -963,13 +963,38 @@
     align-items: start;
   }
   @media (min-width: 1280px) {
-    .op-form,
     .op-page {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .op-form > .op-card:first-of-type {
-      grid-column: 1 / -1;
+  }
+  /* Compact forms (26 Nov 2026): from 1024 px the main card (the first) is on the left, two thirds wide, and the
+     smaller cards (dates, files …) stack on the right beside it — so the whole form fits on one screen. Row gap 0
+     with a bottom margin instead: the main card spans many implicit rows, and empty rows then take no space. */
+  @media (min-width: 1024px) {
+    .op-form:has(> .op-card ~ .op-card) {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      row-gap: 0;
     }
+    .op-form:has(> .op-card ~ .op-card) > * {
+      margin-bottom: 12px;
+    }
+    .op-form:has(> .op-card ~ .op-card) > .op-card:first-of-type {
+      grid-column: 1;
+      grid-row: span 30;
+    }
+    .op-form:has(> .op-card ~ .op-card) > .op-card:not(:first-of-type) {
+      grid-column: 2;
+    }
+  }
+  /* Tighter cards inside forms: less padding and less space between fields. */
+  .op-form .op-card > header {
+    padding-block: 10px !important;
+  }
+  .op-form .op-card > div:last-child {
+    padding: 12px 14px !important;
+  }
+  .op-fields {
+    row-gap: 10px !important;
   }
   @media (min-width: 1800px) {
     .op-page {
