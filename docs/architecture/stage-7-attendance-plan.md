@@ -34,7 +34,7 @@ Each sub-stage ends with the usual file list, commands and test checklist, and I
 | **7B** Shifts & calendar ✅ built 2026-11-25 | Shift master with per-weekday timings and week-off days; individual and bulk shift assignment; temporary shift overrides; holiday master per entity; a month calendar that shows shifts, week-offs and holidays. | 39–43, 45, 46, 48 |
 | **7C** Policies & engine ✅ built 2026-11-25 | Attendance status master and attendance policy master (first-IN/last-OUT or IN/OUT pairs, thresholds, break method, grace in/out, overnight window). One **central calculation service**, with automated tests for late, early, short-hours, half-day, missing punches and cross-midnight shifts. | 49–54, 88–94, 96 |
 | **7D** Attendance screens ✅ built 2026-11-25 | Admin manual entry and timing corrections (a reason is required and every change goes to an immutable revision history). Daily attendance register, monthly calendar, My Attendance (read-only for employees), and protection of manual corrections. | 86–87, 90, 97, 100–102, 108, 132–133 |
-| **7E** Excel import | Download a template, upload it, see a preview (valid / invalid / duplicate / conflict), then submit, approve and view import history with downloadable errors. | 103–107 |
+| **7E** Excel import ✅ built 2026-11-25 | Download a template, upload it, see a preview (valid / invalid / duplicate / conflict), then submit, approve and view import history with downloadable errors. | 103–107 |
 | **7F** Month lock & reports | Approve, lock and reopen a month (with a reason and an audit entry). Processing history. Reports: daily/monthly attendance; late, early, short-hours and missing punches; correction audit. Excel export. | 98–99, 173–174, 181–182 |
 
 ## Notes from 7B
@@ -61,6 +61,15 @@ Each sub-stage ends with the usual file list, commands and test checklist, and I
 - **Calculate** (`attendance.recalculate`) calculates everyone of the entity for up to 31 days from their active punches; days without punches become Absent; corrected days keep their mark; a revision is written only when the result changed. A nightly automatic run comes with the processing history in 7F.
 - Status override by hand (row 101 "effective attendance status") is not built: the status always follows the punches and the rules. Leave will set LEAVE days when the leave module comes.
 - Bug fixed in 7D: the 7C model shared one column definition between the minute columns of `attendance_days`; stored days could read the wrong column. No real data was affected (days could not be stored from the app before 7D).
+
+## Notes from 7E
+
+- Package added: `exceljs` 4.4.0 (latest stable on npm; approved in the plan). `npm audit` reports no vulnerabilities.
+- Template: Attendance sheet (code, date, IN, OUT, OUT next day, reason; text columns), "How to fill", and the People of the entity in scope.
+- One row = one person-day with IN and OUT (both required). Checks: code known and in scope, active, in the entity on the date, real date not in the future, valid times, OUT after IN (Y = next day). Same person-day twice → DUPLICATE; a day that already has attendance → CONFLICT (never overwritten; correct it on the day page).
+- Approve applies each ready row in its own transaction as IMPORT punches, through the same calculation as manual entry (history entry "Excel import #id: reason", marked corrected).
+- The uploader may approve their own file (one Admin must be able to work alone). Open question to the product owner: should self-approval be blocked when there is a second approver?
+- No go-live date check yet: the go-live watermark comes with the biometric build (row 85).
 
 ## Key design rules
 

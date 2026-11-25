@@ -94,6 +94,14 @@ const AttendanceRegisterPage = lazyPage(
 const AttendanceDayPage = lazyPage(() => import('../features/hrms/AttendanceDayPage.jsx'), 'AttendanceDayPage');
 const AttendanceMonthPage = lazyPage(() => import('../features/hrms/AttendanceMonthPage.jsx'), 'AttendanceMonthPage');
 const MyAttendancePage = lazyPage(() => import('../features/hrms/MyAttendancePage.jsx'), 'MyAttendancePage');
+const AttendanceImportPage = lazyPage(
+  () => import('../features/hrms/AttendanceImportPage.jsx'),
+  'AttendanceImportPage',
+);
+const AttendanceImportDetailPage = lazyPage(
+  () => import('../features/hrms/AttendanceImportDetailPage.jsx'),
+  'AttendanceImportDetailPage',
+);
 const AuditLogPage = lazyPage(() => import('../features/audit/AuditLogPage.jsx'), 'AuditLogPage');
 const SessionsAdminPage = lazyPage(() => import('../features/admin/SessionsAdminPage.jsx'), 'SessionsAdminPage');
 
@@ -194,6 +202,11 @@ export const router = createBrowserRouter([
           guarded('attendance.view_team', [
             { path: 'hrms/attendance', element: <AttendanceRegisterPage /> },
             { path: 'hrms/attendance/month', element: <AttendanceMonthPage /> },
+          ]),
+          // Excel attendance import (Stage 7E)
+          guarded('attendance_imports.manage', [
+            { path: 'hrms/attendance-import', element: <AttendanceImportPage /> },
+            { path: 'hrms/attendance-import/:id', element: <AttendanceImportDetailPage /> },
           ]),
           guarded('access.view', [{ path: 'admin/permissions', element: <PermissionMatrixPage /> }]),
           guarded('settings.view', [{ path: 'admin/settings', element: <SettingsPage /> }]),

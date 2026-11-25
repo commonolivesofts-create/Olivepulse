@@ -17,6 +17,8 @@ export class AttendancePolicy extends Model {}
 export class AttendanceDay extends Model {}
 export class AttendancePunch extends Model {}
 export class AttendanceDayRevision extends Model {}
+export class AttendanceImportBatch extends Model {}
+export class AttendanceImportRow extends Model {}
 
 export const POLICY_METHODS = ['FIRST_LAST', 'PAIRS'];
 export const BREAK_METHODS = ['FIXED', 'ACTUAL'];
@@ -236,5 +238,44 @@ export function initHrmsModels(sequelize) {
       requestId: { type: DataTypes.STRING(64), allowNull: true },
     },
     { sequelize, tableName: 'attendance_day_revisions', modelName: 'AttendanceDayRevision', updatedAt: false },
+  );
+
+  // Stage 7E (blueprint tables 51, 52).
+  const count = () => ({ type: DataTypes.INTEGER.UNSIGNED, allowNull: false, defaultValue: 0 });
+  AttendanceImportBatch.init(
+    {
+      id: { type: DataTypes.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
+      entityId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+      uploadedByUserId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+      originalName: { type: DataTypes.STRING(255), allowNull: false },
+      status: { type: DataTypes.STRING(20), allowNull: false },
+      uploadReason: { type: DataTypes.STRING(500), allowNull: false },
+      totalRows: count(),
+      validRows: count(),
+      invalidRows: count(),
+      duplicateRows: count(),
+      conflictRows: count(),
+      decidedByUserId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: true },
+      decidedAt: { type: DataTypes.DATE(3), allowNull: true },
+      decisionRemark: { type: DataTypes.STRING(500), allowNull: true },
+    },
+    { sequelize, tableName: 'attendance_import_batches', modelName: 'AttendanceImportBatch' },
+  );
+
+  AttendanceImportRow.init(
+    {
+      id: { type: DataTypes.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
+      batchId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+      rowNo: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false },
+      employeeCode: { type: DataTypes.STRING(30), allowNull: false },
+      employeeId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: true },
+      attendanceDate: { type: DataTypes.DATEONLY, allowNull: true },
+      inAt: { type: DataTypes.DATE(3), allowNull: true },
+      outAt: { type: DataTypes.DATE(3), allowNull: true },
+      reason: { type: DataTypes.STRING(500), allowNull: true },
+      result: { type: DataTypes.STRING(20), allowNull: false },
+      errorMessage: { type: DataTypes.STRING(500), allowNull: true },
+    },
+    { sequelize, tableName: 'attendance_import_rows', modelName: 'AttendanceImportRow', timestamps: false },
   );
 }

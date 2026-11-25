@@ -281,3 +281,17 @@ Punches are never edited: a correction voids the active punches (kept, with the 
 | GET | `/attendance/team-month` | 🔒 | `attendance.view_team` | `entityId`, `month`; people × days | added (7D, row 87) |
 | PUT | `/attendance/day/punches` | 🔒 | `attendance.view_team` + `attendance.manage` | `{ entityId, employeeId, date, punches: [{ time, nextDay, type }], reason }` (reason required; no future dates; the person must be in the entity that day); recalculates, marks the day manually corrected, revision + audit `ATTENDANCE_ENTERED` / `ATTENDANCE_CORRECTED`; 409 `NO_CHANGE` | added (7D, rows 100, 101) |
 | POST | `/attendance/recalculate` | 🔒 | `attendance.view_team` + `attendance.recalculate` | `{ entityId, from, to, employeeId? }`, at most 31 days, not past today; a revision only where the result changed; audited `ATTENDANCE_RECALCULATED` | added (7D, row 96) |
+
+## Excel attendance import — Stage 7E
+
+Flow: template → upload (every row checked, nothing applied: VALIDATED) → submit (SUBMITTED) → approve (valid rows applied one by one: APPLIED) or reject (REJECTED). Rows are kept with their result.
+
+| Method | Path | Auth | Permission | Notes | Source |
+|---|---|---|---|---|---|
+| GET | `/attendance-imports/template` | 🔒 | `attendance_imports.manage` | `entityId`; .xlsx with the Attendance sheet (code, date, in, out, out next day, reason), "How to fill" and the People of the entity in scope | added (7E, row 103) |
+| GET | `/attendance-imports` | 🔒 | `attendance_imports.manage` | `entityId`; import history (newest 200) | added (7E, row 106) |
+| POST | `/attendance-imports` | 🔒 | `attendance_imports.manage` | query `entityId`, `reason` (required); multipart `file` (.xlsx, ≤ 2 MB, ≤ 2000 rows); each row VALID / INVALID / DUPLICATE / CONFLICT (day already has attendance); audited `ATTENDANCE_IMPORT_UPLOADED` | added (7E, row 104) |
+| GET | `/attendance-imports/:id` | 🔒 | `attendance_imports.manage` | the batch with every row | added (7E) |
+| GET | `/attendance-imports/:id/problems` | 🔒 | `attendance_imports.manage` | .xlsx of the rows not applied, in the template layout plus the problem | added (7E, row 106) |
+| POST | `/attendance-imports/:id/submit` | 🔒 | `attendance_imports.manage` | VALIDATED → SUBMITTED; needs at least one valid row; audited | added (7E, row 105) |
+| POST | `/attendance-imports/:id/decide` | 🔒 | `attendance_imports.manage` + `attendance_imports.approve` | `{ decision: APPROVE / REJECT, remark }` (remark required to reject); approving applies valid rows as IMPORT punches through the same calculation as manual entry (history entry, marked corrected); a day that got attendance meanwhile becomes CONFLICT; audited | added (7E, row 105) |

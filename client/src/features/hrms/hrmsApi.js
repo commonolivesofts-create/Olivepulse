@@ -1,4 +1,4 @@
-import { apiRequest } from '../../services/apiClient.js';
+import { apiRequest, downloadFile } from '../../services/apiClient.js';
 
 /** HRMS foundation (Stage 7A). */
 export const fetchHrmsContext = (signal) => apiRequest('/hrms/context', { signal });
@@ -63,3 +63,17 @@ export const fetchAttendanceTeamMonth = (params, signal) =>
   apiRequest(`/attendance/team-month?${q(params)}`, { signal });
 export const saveDayPunches = (body) => apiRequest('/attendance/day/punches', { method: 'PUT', body });
 export const recalculateAttendance = (body) => apiRequest('/attendance/recalculate', { method: 'POST', body });
+
+/* Stage 7E — Excel attendance import. */
+export const downloadImportTemplate = (entityId) => downloadFile(`/attendance-imports/template?${q({ entityId })}`);
+export const listImports = (entityId, signal) => apiRequest(`/attendance-imports?${q({ entityId })}`, { signal });
+export const fetchImport = (id, signal) => apiRequest(`/attendance-imports/${id}`, { signal });
+export const uploadImport = (entityId, reason, file) => {
+  const body = new FormData();
+  body.append('file', file);
+  return apiRequest(`/attendance-imports?${q({ entityId, reason })}`, { method: 'POST', body });
+};
+export const submitImport = (id) => apiRequest(`/attendance-imports/${id}/submit`, { method: 'POST' });
+export const decideImport = (id, decision, remark) =>
+  apiRequest(`/attendance-imports/${id}/decide`, { method: 'POST', body: { decision, remark: remark || undefined } });
+export const downloadImportProblems = (id) => downloadFile(`/attendance-imports/${id}/problems`);

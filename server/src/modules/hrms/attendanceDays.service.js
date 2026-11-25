@@ -58,7 +58,7 @@ const presentPunch = (p) => ({
   voidReason: p.voidReason,
 });
 
-const activePunches = (employeeId, entityId, date, transaction) =>
+export const activePunches = (employeeId, entityId, date, transaction) =>
   AttendancePunch.findAll({
     where: { employeeId, entityId, attendanceDate: date, voidedAt: null },
     order: [['punchAt', 'ASC']],
@@ -74,7 +74,16 @@ const changed = (before, after) => {
  * Recalculates one day from its active punches and writes a revision when something changed (or always for a
  * manual action). The single path for every source (row 96).
  */
-async function recalcWithRevision({ entityId, employeeId, date, action, reason, req, transaction, manualOverride }) {
+export async function recalcWithRevision({
+  entityId,
+  employeeId,
+  date,
+  action,
+  reason,
+  req,
+  transaction,
+  manualOverride,
+}) {
   const punches = await activePunches(employeeId, entityId, date, transaction);
   const { row, before, after } = await recalculateDay({
     entityId,

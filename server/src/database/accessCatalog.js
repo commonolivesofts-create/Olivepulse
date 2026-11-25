@@ -537,6 +537,28 @@ export const STAGE_7D_MODULES = [
   },
 ];
 
+/** Stage 7E — Excel attendance import (rows 103–106). */
+export const STAGE_7E_MODULES = [
+  {
+    code: 'hrms',
+    title: 'HRMS',
+    sortOrder: 60,
+    resources: [
+      {
+        code: 'attendance_imports',
+        type: 'PAGE',
+        label: 'Attendance import',
+        actions: {
+          manage: 'Download the template, upload and submit attendance files, see the import history',
+          approve: 'Approve or reject submitted attendance files (approved rows are applied)',
+        },
+      },
+    ],
+  },
+];
+
+export const STAGE_7E_ROLE_GRANTS = {};
+
 export const STAGE_7D_ROLE_GRANTS = {
   MANAGER: ['attendance.view_own', 'attendance.view_team'],
   EMPLOYEE: ['attendance.view_own'],
