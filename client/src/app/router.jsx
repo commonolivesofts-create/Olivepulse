@@ -108,6 +108,10 @@ const AttendanceReportsPage = lazyPage(
   () => import('../features/hrms/AttendanceReportsPage.jsx'),
   'AttendanceReportsPage',
 );
+const LeaveSetupPage = lazyPage(() => import('../features/leave/LeaveSetupPage.jsx'), 'LeaveSetupPage');
+const LeaveBalancesPage = lazyPage(() => import('../features/leave/LeaveBalancesPage.jsx'), 'LeaveBalancesPage');
+const PersonLeavePage = lazyPage(() => import('../features/leave/PersonLeavePage.jsx'), 'PersonLeavePage');
+const MyLeavePage = lazyPage(() => import('../features/leave/PersonLeavePage.jsx'), 'MyLeavePage');
 const AuditLogPage = lazyPage(() => import('../features/audit/AuditLogPage.jsx'), 'AuditLogPage');
 const SessionsAdminPage = lazyPage(() => import('../features/admin/SessionsAdminPage.jsx'), 'SessionsAdminPage');
 
@@ -218,6 +222,13 @@ export const router = createBrowserRouter([
           guarded('attendance_months.approve', [{ path: 'hrms/attendance/approval', element: <MonthApprovalPage /> }]),
           guarded('attendance.recalculate', [{ path: 'hrms/attendance/processing', element: <ProcessingPage /> }]),
           guarded('attendance_reports.view', [{ path: 'hrms/attendance/reports', element: <AttendanceReportsPage /> }]),
+          // Leave (Stage 8A)
+          guarded('leave_setup.view', [{ path: 'hrms/leave/setup', element: <LeaveSetupPage /> }]),
+          guarded('leave_balances.view_own', [{ path: 'hrms/my-leave', element: <MyLeavePage /> }]),
+          guarded('leave_balances.view_team', [
+            { path: 'hrms/leave/balances', element: <LeaveBalancesPage /> },
+            { path: 'hrms/leave/balances/:employeeId', element: <PersonLeavePage /> },
+          ]),
           guarded('access.view', [{ path: 'admin/permissions', element: <PermissionMatrixPage /> }]),
           guarded('settings.view', [{ path: 'admin/settings', element: <SettingsPage /> }]),
           guarded('notifications.view_own', [

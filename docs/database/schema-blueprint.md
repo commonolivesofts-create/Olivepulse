@@ -125,6 +125,24 @@ Reused, not new: the processing history (row 99) uses the existing `job_executio
 
 MariaDB 10.4 / MySQL 8 notes: `TIME`, `DECIMAL` and `CHECK` work the same on both (CHECK is enforced since MariaDB 10.2). There are no partial or functional indexes (MySQL 8 only), so the "one primary entity" and "no overlapping assignment" rules are checked in a transaction with `SELECT … FOR UPDATE`.
 
+### HRMS Leave — Stage 8
+
+> **Approved by the product owner on 2026-11-25.** Plan and decisions: [stage-8-leave-plan.md](../architecture/stage-8-leave-plan.md).
+>
+> **Built:** 53–55 in 8A (migration `20261125220000-create-leave-setup.js`, seeder `20261125220100-leave-setup-catalog.js`; no leave types seeded). `leave_ledger_entries.leave_request_id` gets its foreign key in 8C with `leave_requests`.
+
+| # | Table | Key columns | Relationships | Sub-stage |
+|---|---|---|---|---|
+| 53 | `leave_types` | `entity_id`, `code`, `name`, `is_paid`, `allows_half_day`, `counts_non_working_days` (weekly offs / holidays inside a leave count as leave), `allow_negative_balance`, `status`, UQ(`entity_id`,`code`) | entity 1–N | 8A |
+| 54 | `leave_policies` | `entity_id`, `leave_type_id`, `employee_id` NULL (override), `entitlement_days` DECIMAL(5,2), `accrual_cycle` (YEARLY/MONTHLY/NONE), `max_balance` NULL, `carry_forward_max` NULL (0 = none), `is_paid_override` NULL (row 112), `min_service_days` NULL, `effective_from`, `effective_to` NULL, `status`, `created_by_user_id` | type 1–N; optional employee 1–N; one active per scope and date | 8A |
+| 55 | `leave_ledger_entries` | `employee_id`, `entity_id`, `leave_type_id`, `entry_type` (OPENING/ACCRUAL/CARRY_FORWARD/EXPIRY/USE/REVERSAL/ADJUSTMENT), `units` DECIMAL(6,2) signed, `effective_date`, `period_key` NULL (e.g. `2026` / `2026-11`), `leave_request_id` NULL, `reason`, `created_by_user_id` NULL, `created_at`; UQ(`employee_id`,`leave_type_id`,`entry_type`,`period_key`) for accrual / carry / expiry postings | append-only; balance = SUM(units) | 8A/8B |
+| 56 | `leave_requests` | `request_no` UQ, `employee_id`, `entity_id`, `leave_type_id`, `from_date`, `to_date`, `from_part` (FULL/SECOND_HALF), `to_part` (FULL/FIRST_HALF), `units` DECIMAL(5,2), `is_paid` (resolved when applied), `reason`, `status` (PENDING/APPROVED/REJECTED/CANCELLED), `approver_user_id` NULL, `decided_at`, `decision_remark`, `cancelled_at`, `cancel_reason`, `row_version` | employee 1–N | 8C |
+| 57 | `leave_request_days` | `leave_request_id`, `employee_id`, `leave_date`, `part` (FULL/FIRST_HALF/SECOND_HALF), `units` (1 / 0.5 / 0 for non-counted days), `active` (false after reject / cancel) | request 1–N; overlap check per person, date and half | 8C |
+| 58 | `leave_request_history` | `leave_request_id`, `from_status` NULL, `to_status`, `actor_user_id`, `remark`, `created_at` | request 1–N (append-only, row 129) | 8C |
+| 59 | `leave_request_attachments` | `leave_request_id`, `uploaded_by_user_id`, `storage_key` UQ, `original_name`, `mime_type`, `byte_size`, `checksum`, `created_at`, `deleted_at` NULL, `deleted_by_user_id` NULL — like table 20 | request 1–N (question 3: yes) | 8C |
+
+Attendance link (8D): no new table. `attendance_days` gets its LEAVE status from `leave_request_days` during the calculation, so recalculating a day always reflects the approved leave.
+
 ## ER diagrams
 
 ### Identity and access (Stage 2)

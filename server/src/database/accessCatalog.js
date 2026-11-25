@@ -584,6 +584,41 @@ export const STAGE_7F_MODULES = [
 
 export const STAGE_7F_ROLE_GRANTS = { MANAGER: ['attendance_reports.view'] };
 
+/** Stage 8A — leave setup and balances (rows 109–116, 120). Same 'hrms' module. */
+export const STAGE_8A_MODULES = [
+  {
+    code: 'hrms',
+    title: 'HRMS',
+    sortOrder: 60,
+    resources: [
+      {
+        code: 'leave_setup',
+        type: 'PAGE',
+        label: 'Leave types and policies',
+        actions: {
+          view: 'View leave types and leave policies',
+          manage: 'Create and edit leave types, policies and employee overrides',
+        },
+      },
+      {
+        code: 'leave_balances',
+        type: 'PAGE',
+        label: 'Leave balances',
+        actions: {
+          view_own: 'View own leave balances and their entries',
+          view_team: 'View the leave balances of people in scope',
+          adjust: 'Enter opening balances and manual credit / debit adjustments (reason required)',
+        },
+      },
+    ],
+  },
+];
+
+export const STAGE_8A_ROLE_GRANTS = {
+  MANAGER: ['leave_balances.view_own', 'leave_balances.view_team'],
+  EMPLOYEE: ['leave_balances.view_own'],
+};
+
 export const STAGE_7D_ROLE_GRANTS = {
   MANAGER: ['attendance.view_own', 'attendance.view_team'],
   EMPLOYEE: ['attendance.view_own'],
@@ -628,6 +663,8 @@ export const GRANTABLE = {
     'attendance_policies.view', // G
     ...STAGE_7D_ROLE_GRANTS.MANAGER,
     ...STAGE_7F_ROLE_GRANTS.MANAGER,
+    ...STAGE_8A_ROLE_GRANTS.MANAGER,
+    'leave_setup.view', // G
   ],
   EMPLOYEE: [
     ...STAGE_2_ROLE_GRANTS.EMPLOYEE,
@@ -642,6 +679,7 @@ export const GRANTABLE = {
     ...STAGE_7A_ROLE_GRANTS.EMPLOYEE,
     ...STAGE_7B_ROLE_GRANTS.EMPLOYEE,
     ...STAGE_7D_ROLE_GRANTS.EMPLOYEE,
+    ...STAGE_8A_ROLE_GRANTS.EMPLOYEE,
   ],
 };
 

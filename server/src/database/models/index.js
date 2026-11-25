@@ -46,6 +46,7 @@ import {
   AttendanceMonthLock,
   initHrmsModels,
 } from './hrms.js';
+import { LeaveType, LeavePolicy, LeaveLedgerEntry, initLeaveModels } from './leave.js';
 
 initEmployee(sequelize);
 initUser(sequelize);
@@ -58,6 +59,7 @@ initDailyReportModels(sequelize);
 initNotificationModels(sequelize);
 initAttachmentModels(sequelize);
 initHrmsModels(sequelize);
+initLeaveModels(sequelize);
 
 // Reporting tree
 Employee.belongsTo(Employee, { as: 'manager', foreignKey: 'managerEmployeeId' });
@@ -172,8 +174,19 @@ for (const as of ['approvedBy', 'lockedBy', 'reopenedBy']) {
   AttendanceMonthLock.belongsTo(User, { as, foreignKey: `${as}UserId` });
 }
 
+// Leave (Stage 8A)
+LeaveType.belongsTo(Entity, { as: 'entity', foreignKey: 'entityId' });
+LeavePolicy.belongsTo(LeaveType, { as: 'leaveType', foreignKey: 'leaveTypeId' });
+LeavePolicy.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
+LeaveLedgerEntry.belongsTo(LeaveType, { as: 'leaveType', foreignKey: 'leaveTypeId' });
+LeaveLedgerEntry.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
+LeaveLedgerEntry.belongsTo(User, { as: 'createdBy', foreignKey: 'createdByUserId' });
+
 export {
   sequelize,
+  LeaveType,
+  LeavePolicy,
+  LeaveLedgerEntry,
   AttendanceMonthLock,
   AttendanceImportBatch,
   AttendanceImportRow,

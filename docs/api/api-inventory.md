@@ -311,3 +311,21 @@ Flow: template → upload (every row checked, nothing applied: VALIDATED) → su
 | GET | `/attendance/reports/corrections` | 🔒 | `attendance_reports.view` | same period and format; manual entries, corrections and imports with who, when, why, before → after | added (7F, row 181) |
 
 Approved and locked months refuse every change to their days (409 `MONTH_LOCKED`): corrections, imports (row → FAILED) and recalculation (counted as skipped).
+
+## Leave setup and balances — Stage 8A
+
+Balances are sums of `leave_ledger_entries` per person, leave type and calendar year; nothing is overwritten.
+
+| Method | Path | Auth | Permission | Notes | Source |
+|---|---|---|---|---|---|
+| GET | `/leave/types` | 🔒 | `leave_setup.view` | `entityId`, optional `status` | added (8A, row 109) |
+| POST | `/leave/types` | 🔒 | `leave_setup.view` + `leave_setup.manage` | code unique per entity; paid, half day allowed, counts weekly offs / holidays, negative allowed; audited `LEAVE_TYPE_CREATED` | added (8A) |
+| PATCH | `/leave/types/:id` | 🔒 | `leave_setup.view` + `leave_setup.manage` | incl. status; audited `LEAVE_TYPE_UPDATED` | added (8A) |
+| GET | `/leave/policies` | 🔒 | `leave_setup.view` | `entityId`; entity policies and employee overrides | added (8A, rows 110–112) |
+| POST | `/leave/policies` | 🔒 | `leave_setup.view` + `leave_setup.manage` | `leaveTypeId`, optional `employeeId` (override), entitlement (half days), cycle YEARLY / MONTHLY / NONE, max balance, carry-forward max, paid override (person only), min service days, dates; one active per type and scope (409 `POLICY_OVERLAP`); audited | added (8A) |
+| PATCH | `/leave/policies/:id` | 🔒 | `leave_setup.view` + `leave_setup.manage` | audited `LEAVE_POLICY_UPDATED` | added (8A) |
+| GET | `/leave/balances` | 🔒 | `leave_balances.view_own` or `leave_balances.view_team` | `entityId`, `year`, optional `employeeId` (others: `view_team` + scope); per type opening, carried, accrued, adjusted, used, expired, balance | added (8A, row 134) |
+| GET | `/leave/balances/team` | 🔒 | `leave_balances.view_team` | people in scope × active types | added (8A, row 121) |
+| GET | `/leave/ledger` | 🔒 | `leave_balances.view_own` or `leave_balances.view_team` | the entries behind one balance | added (8A, row 116) |
+| POST | `/leave/balances/opening` | 🔒 | `leave_balances.view_team` + `leave_balances.adjust` | once per person, type and year (409 `OPENING_EXISTS`); reason required; audited `LEAVE_OPENING_SET` | added (8A, row 114) |
+| POST | `/leave/balances/adjust` | 🔒 | `leave_balances.view_team` + `leave_balances.adjust` | ± half days with a reason; no negative balance unless the type allows it (409 `NEGATIVE_BALANCE`); audited `LEAVE_BALANCE_ADJUSTED` | added (8A, row 120) |

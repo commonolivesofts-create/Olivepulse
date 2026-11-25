@@ -170,6 +170,9 @@ Module access (spreadsheet row 3): each employee has **Tasks**, **HRMS** or both
 | `attendance_imports.manage` / `attendance_imports.approve` | Template, upload, submit, history / approve or reject submitted files (7E) | ✅ | ❌ | ❌ |
 | `attendance_months.approve` | Approve, lock and reopen attendance months (7F) | ✅ | ❌ | ❌ |
 | `attendance_reports.view` | Attendance reports and Excel downloads for people in scope (7F) | ✅ | ✅ | ❌ |
+| `leave_setup.view` / `leave_setup.manage` | Leave types and policies / create and edit them (8A) | ✅ | ❌ (G view) | ❌ |
+| `leave_balances.view_own` / `leave_balances.view_team` | My leave / balances of people in scope (8A) | ✅ | ✅ | own ✅ |
+| `leave_balances.adjust` | Opening balances and manual adjustments with a reason (8A, row 120) | ✅ | ❌ | ❌ |
 
 Entity scope: without `entities.view`, a person works only in the entities they are assigned to today; any other entity id answers 404.
 
@@ -177,6 +180,6 @@ Entity scope: without `entities.view`, a person works only in the entities they 
 
 Every one of these writes an `audit_logs` row with actor, old value, new value, reason (if given) and request ID:
 
-login success/failure, logout, password change/reset, session revocation, employee create/update/deactivate/reactivate, manager change, reporting-policy change, role change, permission change, invite sent/resent, account activated — and from later stages: project/task changes, daily-report submissions/corrections/exceptions, settings changes; HRMS: `ENTITY_CREATED`, `ENTITY_UPDATED`, `MODULE_ACCESS_CHANGED`, `ENTITY_ASSIGNMENT_ADDED`, `ENTITY_ASSIGNMENT_ENDED`, `SHIFT_CREATED`, `SHIFT_UPDATED`, `DEFAULT_SHIFT_CHANGED`, `SHIFT_ASSIGNED`, `SHIFT_ASSIGNMENT_ENDED`, `SHIFT_ASSIGNMENT_CANCELLED`, `HOLIDAY_ADDED`, `HOLIDAY_UPDATED`, `HOLIDAY_REMOVED`, `ATTENDANCE_POLICY_CREATED`, `ATTENDANCE_POLICY_UPDATED`, `ATTENDANCE_ENTERED`, `ATTENDANCE_CORRECTED`, `ATTENDANCE_RECALCULATED` `ATTENDANCE_IMPORT_UPLOADED`, `ATTENDANCE_IMPORT_SUBMITTED`, `ATTENDANCE_IMPORT_APPROVED`, `ATTENDANCE_IMPORT_REJECTED`, `ATTENDANCE_MONTH_APPROVED`, `ATTENDANCE_MONTH_LOCKED`, `ATTENDANCE_MONTH_REOPENED` (plus the per-day history in `attendance_day_revisions`).
+login success/failure, logout, password change/reset, session revocation, employee create/update/deactivate/reactivate, manager change, reporting-policy change, role change, permission change, invite sent/resent, account activated — and from later stages: project/task changes, daily-report submissions/corrections/exceptions, settings changes; HRMS: `ENTITY_CREATED`, `ENTITY_UPDATED`, `MODULE_ACCESS_CHANGED`, `ENTITY_ASSIGNMENT_ADDED`, `ENTITY_ASSIGNMENT_ENDED`, `SHIFT_CREATED`, `SHIFT_UPDATED`, `DEFAULT_SHIFT_CHANGED`, `SHIFT_ASSIGNED`, `SHIFT_ASSIGNMENT_ENDED`, `SHIFT_ASSIGNMENT_CANCELLED`, `HOLIDAY_ADDED`, `HOLIDAY_UPDATED`, `HOLIDAY_REMOVED`, `ATTENDANCE_POLICY_CREATED`, `ATTENDANCE_POLICY_UPDATED`, `ATTENDANCE_ENTERED`, `ATTENDANCE_CORRECTED`, `ATTENDANCE_RECALCULATED` `ATTENDANCE_IMPORT_UPLOADED`, `ATTENDANCE_IMPORT_SUBMITTED`, `ATTENDANCE_IMPORT_APPROVED`, `ATTENDANCE_IMPORT_REJECTED`, `ATTENDANCE_MONTH_APPROVED`, `ATTENDANCE_MONTH_LOCKED`, `ATTENDANCE_MONTH_REOPENED`, `LEAVE_TYPE_CREATED`, `LEAVE_TYPE_UPDATED`, `LEAVE_POLICY_CREATED`, `LEAVE_POLICY_UPDATED`, `LEAVE_OPENING_SET`, `LEAVE_BALANCE_ADJUSTED` (plus the per-day history in `attendance_day_revisions`).
 
 Audit rows are append-only: no update or delete endpoint exists, and FKs never cascade-delete them.
