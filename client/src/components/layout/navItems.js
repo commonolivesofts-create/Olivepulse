@@ -15,6 +15,7 @@ import {
   Palmtree,
   Wallet,
   Settings2,
+  CheckSquare,
   FileBarChart,
   Scale,
   UserCog,
@@ -102,7 +103,23 @@ export const NAV_GROUPS = [
         icon: Cog,
         permission: 'attendance.recalculate',
       },
-      { to: '/hrms/my-leave', label: 'My leave', icon: Palmtree, permission: 'leave_balances.view_own' },
+      {
+        to: '/hrms/my-leave',
+        label: 'My leave',
+        icon: Palmtree,
+        permission: 'leave_balances.view_own',
+        also: ['/hrms/leave/apply'],
+      },
+      {
+        to: '/hrms/leave/approvals',
+        label: 'Leave approvals',
+        icon: CheckSquare,
+        when: (me) =>
+          ['leave_requests.approve', 'leave_requests.approve_all', 'leave_requests.view_team'].some((k) =>
+            (me.permissions ?? []).includes(k),
+          ),
+        also: ['/hrms/leave/requests'],
+      },
       { to: '/hrms/leave/balances', label: 'Leave balances', icon: Wallet, permission: 'leave_balances.view_team' },
       { to: '/hrms/leave/setup', label: 'Leave setup', icon: Settings2, permission: 'leave_setup.view' },
       { to: '/hrms/calendar', label: 'Shift calendar', icon: CalendarDays, permission: 'work_schedule.view_own' },

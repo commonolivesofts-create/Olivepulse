@@ -318,7 +318,7 @@ Balances are sums of `leave_ledger_entries` per person, leave type and calendar 
 
 | Method | Path | Auth | Permission | Notes | Source |
 |---|---|---|---|---|---|
-| GET | `/leave/types` | 🔒 | `leave_setup.view` | `entityId`, optional `status` | added (8A, row 109) |
+| GET | `/leave/types` | 🔒 | `leave_setup.view` or `leave_requests.apply` | `entityId`, optional `status` (applicants need the list to choose a type) | added (8A, row 109) |
 | POST | `/leave/types` | 🔒 | `leave_setup.view` + `leave_setup.manage` | code unique per entity; paid, half day allowed, counts weekly offs / holidays, negative allowed; audited `LEAVE_TYPE_CREATED` | added (8A) |
 | PATCH | `/leave/types/:id` | 🔒 | `leave_setup.view` + `leave_setup.manage` | incl. status; audited `LEAVE_TYPE_UPDATED` | added (8A) |
 | GET | `/leave/policies` | 🔒 | `leave_setup.view` | `entityId`; entity policies and employee overrides | added (8A, rows 110–112) |
@@ -340,3 +340,19 @@ Every posting has a period key and a unique index: running a period twice never 
 | POST | `/leave/credits/year-end` | 🔒 | `leave_balances.view_team` + `leave_balances.adjust` | `{ entityId, year }` after the year ended: carry up to the policy maximum (empty = all), the rest expires; audited `LEAVE_YEAR_END_POSTED` | added (8B, row 115) |
 | GET | `/leave/credits/settings` | 🔒 | `leave_balances.view_team` + `leave_balances.adjust` | automatic switch and the last 30 runs (`LEAVE_CREDITS`) | added (8B) |
 | PUT | `/leave/credits/settings` | 🔒 | `leave_balances.view_team` + `leave_balances.adjust` | `{ autoEnabled }` (setting `leave.auto_credit`, off by default); audited | added (8B) |
+
+## Leave requests — Stage 8C
+
+| Method | Path | Auth | Permission | Notes | Source |
+|---|---|---|---|---|---|
+| POST | `/leave/requests/preview` | 🔒 | `leave_requests.apply` | the days, units, paid / unpaid and balance an application would give; nothing saved | added (8C, row 117) |
+| POST | `/leave/requests` | 🔒 | `leave_requests.apply` | own leave: `{ entityId, leaveTypeId, fromDate, toDate, fromPart FULL / SECOND_HALF, toPart FULL / FIRST_HALF, reason }`; one calendar year, ≤ 62 days; units from the schedule (weekly offs / holidays only if the type counts them); minimum service; no overlap with own pending / approved leave (409 `LEAVE_OVERLAP`); enough available balance (balance − pending) unless the type allows negative (409 `INSUFFICIENT_BALANCE`); request no. `LV-000001`; audited `LEAVE_APPLIED` | added (8C, rows 117, 134) |
+| GET | `/leave/requests/mine` | 🔒 | `leave_requests.apply` | `entityId`, `year` | added (8C, row 134) |
+| GET | `/leave/requests/approvals` | 🔒 | `leave_requests.approve` or `leave_requests.approve_all` | pending requests this person may decide: direct reports, or anyone in scope with `approve_all`; never own | added (8C, row 118) |
+| GET | `/leave/requests` | 🔒 | `leave_requests.view_team` or `leave_requests.approve_all` | `entityId`, `from`, `to`, optional `status`; people in scope | added (8C, row 121) |
+| GET | `/leave/requests/:id` | 🔒 | any leave request permission | own, decidable or in scope (else 404); days, history, files, `can` | added (8C) |
+| POST | `/leave/requests/:id/decide` | 🔒 | `leave_requests.approve` or `leave_requests.approve_all` | `{ decision, remark }` (remark required to reject); approve re-checks the balance and writes a USE entry; audited `LEAVE_APPROVED` / `LEAVE_REJECTED` | added (8C, row 118) |
+| POST | `/leave/requests/:id/cancel` | 🔒 | any leave request permission | `{ reason }`; applicant: pending, or approved and not started; approver / HR: any pending or approved; approved leave gets a REVERSAL entry; audited `LEAVE_CANCELLED` | added (8C, row 119) |
+| POST | `/leave/requests/:id/attachments` | 🔒 | `leave_requests.apply` | applicant, while pending; multipart `file` (10 MB, same types as task files, content checked); audited | added (8C, decision 3) |
+| GET | `/leave/requests/:id/attachments/:fileId` | 🔒 | any leave request permission | download (always as a file) | added (8C) |
+| DELETE | `/leave/requests/:id/attachments/:fileId` | 🔒 | `leave_requests.apply` | own file while pending (hidden, kept); audited | added (8C) |

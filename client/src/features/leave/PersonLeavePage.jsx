@@ -1,6 +1,17 @@
 import { useCallback, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router';
-import { ChevronDown, ChevronUp, PlusCircle, Save, SlidersHorizontal, Wallet } from 'lucide-react';
+import {
+  CalendarPlus,
+  ChevronDown,
+  ChevronUp,
+  ClipboardList,
+  PlusCircle,
+  Save,
+  SlidersHorizontal,
+  Wallet,
+} from 'lucide-react';
+import { LinkButton } from '../../components/ui/LinkButton.jsx';
+import { RequestTable } from './LeaveRequestParts.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { BackLink } from '../../components/ui/BackLink.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
@@ -22,13 +33,19 @@ import { formatDate, formatDateTime } from '../../utils/format.js';
 import { useAuth } from '../auth/authContext.js';
 import { EntitySwitcher } from '../hrms/EntitySwitcher.jsx';
 import { useActiveEntity } from '../hrms/useActiveEntity.js';
-import { adjustLeaveBalance, fetchLeaveBalances, fetchLeaveLedger, setLeaveOpening } from './leaveApi.js';
+import {
+  adjustLeaveBalance,
+  fetchLeaveBalances,
+  fetchLeaveLedger,
+  listMyLeaveRequests,
+  setLeaveOpening,
+} from './leaveApi.js';
 import { ENTRY_TYPES, YEAR_OPTIONS, currentYear, days } from './leaveLabels.js';
 
 /** /hrms/my-leave — my balances (row 134, the "My balances" part). */
 export function MyLeavePage() {
   useDocumentTitle('My leave');
-  const { me } = useAuth();
+  const { me, hasPermission } = useAuth();
   const { context, entityId, setEntityId, error } = useActiveEntity();
   const [year, setYear] = useState(currentYear());
   return (
@@ -36,8 +53,17 @@ export function MyLeavePage() {
       <PageHeader
         eyebrow="HRMS · Leave"
         title="My leave"
-        description="Your days per leave type, and where they come from."
-        actions={<EntitySwitcher context={context} entityId={entityId} onChange={setEntityId} />}
+        description="Your days per leave type, where they come from, and your leave requests."
+        actions={
+          <>
+            <EntitySwitcher context={context} entityId={entityId} onChange={setEntityId} />
+            {hasPermission('leave_requests.apply') && entityId && (
+              <LinkButton to="/hrms/leave/apply" variant="primary" icon={CalendarPlus}>
+                Apply for leave
+              </LinkButton>
+            )}
+          </>
+        }
       />
       {error && <Alert tone="error">{error.message}</Alert>}
       {context && !entityId && <Alert tone="info">You are not assigned to an entity yet.</Alert>}
@@ -49,6 +75,9 @@ export function MyLeavePage() {
           year={year}
           onYear={setYear}
         />
+      )}
+      {entityId && hasPermission('leave_requests.apply') && (
+        <MyRequests key={`r-${entityId}-${year}`} entityId={entityId} year={year} />
       )}
     </>
   );
@@ -335,5 +364,23 @@ function BalanceDialog({ kind, data, year, onClose, onSaved }) {
         />
       </div>
     </Dialog>
+  );
+}
+
+/** My leave requests of the year (row 134). */
+function MyRequests({ entityId, year }) {
+  const load = useCallback((signal) => listMyLeaveRequests({ entityId, year }, signal), [entityId, year]);
+  const { data: rows, error } = useApiData(load);
+  return (
+    <Panel title={`My leave requests ${year}`} icon={ClipboardList} className="mt-4" bodyClassName="">
+      {error && (
+        <Alert tone="error" className="m-3">
+          {error.message}
+        </Alert>
+      )}
+      {!rows && !error && <Spinner className="p-4" />}
+      {rows && rows.length === 0 && <EmptyState icon={ClipboardList} title="No leave requests this year" />}
+      {rows && rows.length > 0 && <RequestTable rows={rows} />}
+    </Panel>
   );
 }

@@ -46,7 +46,16 @@ import {
   AttendanceMonthLock,
   initHrmsModels,
 } from './hrms.js';
-import { LeaveType, LeavePolicy, LeaveLedgerEntry, initLeaveModels } from './leave.js';
+import {
+  LeaveType,
+  LeavePolicy,
+  LeaveLedgerEntry,
+  LeaveRequest,
+  LeaveRequestDay,
+  LeaveRequestHistory,
+  LeaveRequestAttachment,
+  initLeaveModels,
+} from './leave.js';
 
 initEmployee(sequelize);
 initUser(sequelize);
@@ -181,9 +190,22 @@ LeavePolicy.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
 LeaveLedgerEntry.belongsTo(LeaveType, { as: 'leaveType', foreignKey: 'leaveTypeId' });
 LeaveLedgerEntry.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
 LeaveLedgerEntry.belongsTo(User, { as: 'createdBy', foreignKey: 'createdByUserId' });
+LeaveRequest.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
+LeaveRequest.belongsTo(LeaveType, { as: 'leaveType', foreignKey: 'leaveTypeId' });
+LeaveRequest.belongsTo(User, { as: 'approver', foreignKey: 'approverUserId' });
+LeaveRequest.hasMany(LeaveRequestDay, { as: 'days', foreignKey: 'leaveRequestId' });
+LeaveRequestDay.belongsTo(LeaveRequest, { as: 'request', foreignKey: 'leaveRequestId' });
+LeaveRequest.hasMany(LeaveRequestHistory, { as: 'history', foreignKey: 'leaveRequestId' });
+LeaveRequest.hasMany(LeaveRequestAttachment, { as: 'attachments', foreignKey: 'leaveRequestId' });
+LeaveRequestHistory.belongsTo(User, { as: 'actor', foreignKey: 'actorUserId' });
+LeaveRequestAttachment.belongsTo(User, { as: 'uploadedBy', foreignKey: 'uploadedByUserId' });
 
 export {
   sequelize,
+  LeaveRequest,
+  LeaveRequestDay,
+  LeaveRequestHistory,
+  LeaveRequestAttachment,
   LeaveType,
   LeavePolicy,
   LeaveLedgerEntry,

@@ -29,6 +29,7 @@ import { createAttendanceDaysRouter } from './modules/hrms/attendanceDays.routes
 import { createAttendanceImportRouter } from './modules/hrms/attendanceImport.routes.js';
 import { createAttendanceMonthsRouter } from './modules/hrms/attendanceMonths.routes.js';
 import { createLeaveRouter } from './modules/leave/leave.routes.js';
+import { createLeaveRequestsRouter } from './modules/leave/leaveRequests.routes.js';
 
 /**
  * Builds the Express app without starting it, so tests can use it directly.
@@ -83,6 +84,7 @@ export function createApp({
   api.use(createAttendanceImportRouter());
   api.use(createAttendanceMonthsRouter());
   api.use(createLeaveRouter());
+  api.use(createLeaveRequestsRouter());
   app.use('/api/v1', api);
 
   app.use(notFound);

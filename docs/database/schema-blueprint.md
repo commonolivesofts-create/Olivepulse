@@ -130,6 +130,7 @@ MariaDB 10.4 / MySQL 8 notes: `TIME`, `DECIMAL` and `CHECK` work the same on bot
 > **Approved by the product owner on 2026-11-25.** Plan and decisions: [stage-8-leave-plan.md](../architecture/stage-8-leave-plan.md).
 >
 > **Built:** 53–55 in 8A (migration `20261125220000-create-leave-setup.js`, seeder `20261125220100-leave-setup-catalog.js`; no leave types seeded). `leave_ledger_entries.leave_request_id` gets its foreign key in 8C with `leave_requests`.
+> 56–59 built in 8C (migration `20261126090000-create-leave-requests.js`, seeder `20261126090100-leave-requests-catalog.js`). Who cancelled a request is kept in `leave_request_history` (no extra column).
 
 | # | Table | Key columns | Relationships | Sub-stage |
 |---|---|---|---|---|

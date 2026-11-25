@@ -35,7 +35,7 @@ Each sub-stage ends with the usual file list, commands and checklist, and I stop
 |---|---|
 | **8A** Leave setup ✅ built 2026-11-25 | Leave types, entity policies and employee overrides; the leave ledger with opening balances and manual adjustments; balances per person. |
 | **8B** Accrual ✅ built 2026-11-25 | Yearly/monthly credit and year-end carry-forward / expiry, posted once per period (a button for a period, and the worker each night when switched on). |
-| **8C** Requests | Apply (dates, full / first half / second half), working-day count from the schedule, balance and overlap checks, approve / reject / cancel with history, My leave. |
+| **8C** Requests ✅ built 2026-11-26 | Apply (dates, full / first half / second half), working-day count from the schedule, balance and overlap checks, approve / reject / cancel with history, My leave. |
 | **8D** Attendance link | Approved leave turns the days into On leave (paid or unpaid), half leave combines with half a day worked; approving or cancelling recalculates the days; locked months refuse leave changes. |
 | **8E** Calendar & reports | Team leave calendar, leave register, balance and utilisation report with Excel. |
 
@@ -54,6 +54,17 @@ Each sub-stage ends with the usual file list, commands and checklist, and I stop
 - Each posting is unique per person, leave type, kind and period, so manual runs, the worker and repeats never credit twice.
 - Automatic credits (setting `leave.auto_credit`, off by default) run once a day in the worker: this year's yearly credits, this month's monthly credits, and last year's year end.
 - Known limit: leave for last year approved after its year end does not change the carried amount; adjust by hand if that happens.
+
+## Notes from 8C
+
+- Apply: own leave only (HR entering leave for someone else can come with the request centre). "Check days" shows the days from the schedule, the units, paid / unpaid and the balance before sending.
+- Pending requests reserve their days: available = balance − pending. Approving re-checks the balance and writes a USE entry; reject frees the days; cancelling approved leave writes a REVERSAL entry.
+- Approvers: the reporting manager (`leave_requests.approve`, Managers by default) or HR (`leave_requests.approve_all`, Admins); never one's own leave.
+- The applicant may cancel pending leave, or approved leave that has not started; later only the approver or HR can.
+- A leave cannot cross into the next year (apply per year), at most 62 days at once.
+- Leave without pay: create it as an unpaid type that allows a negative balance, so no balance is needed.
+- Files: the applicant attaches while pending (same rules as task files); removed files are hidden, not deleted.
+- Not yet: emails / notifications to the approver (they see the "Waiting for you" list), and the attendance link (8D).
 
 ## Key design rules
 

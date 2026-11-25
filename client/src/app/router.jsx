@@ -112,6 +112,9 @@ const LeaveSetupPage = lazyPage(() => import('../features/leave/LeaveSetupPage.j
 const LeaveBalancesPage = lazyPage(() => import('../features/leave/LeaveBalancesPage.jsx'), 'LeaveBalancesPage');
 const PersonLeavePage = lazyPage(() => import('../features/leave/PersonLeavePage.jsx'), 'PersonLeavePage');
 const MyLeavePage = lazyPage(() => import('../features/leave/PersonLeavePage.jsx'), 'MyLeavePage');
+const ApplyLeavePage = lazyPage(() => import('../features/leave/ApplyLeavePage.jsx'), 'ApplyLeavePage');
+const LeaveRequestPage = lazyPage(() => import('../features/leave/LeaveRequestPage.jsx'), 'LeaveRequestPage');
+const LeaveApprovalsPage = lazyPage(() => import('../features/leave/LeaveApprovalsPage.jsx'), 'LeaveApprovalsPage');
 const AuditLogPage = lazyPage(() => import('../features/audit/AuditLogPage.jsx'), 'AuditLogPage');
 const SessionsAdminPage = lazyPage(() => import('../features/admin/SessionsAdminPage.jsx'), 'SessionsAdminPage');
 
@@ -229,6 +232,10 @@ export const router = createBrowserRouter([
             { path: 'hrms/leave/balances', element: <LeaveBalancesPage /> },
             { path: 'hrms/leave/balances/:employeeId', element: <PersonLeavePage /> },
           ]),
+          // Leave requests (Stage 8C); the API decides who may see each request.
+          guarded('leave_requests.apply', [{ path: 'hrms/leave/apply', element: <ApplyLeavePage /> }]),
+          { path: 'hrms/leave/requests/:id', element: <LeaveRequestPage /> },
+          { path: 'hrms/leave/approvals', element: <LeaveApprovalsPage /> },
           guarded('access.view', [{ path: 'admin/permissions', element: <PermissionMatrixPage /> }]),
           guarded('settings.view', [{ path: 'admin/settings', element: <SettingsPage /> }]),
           guarded('notifications.view_own', [

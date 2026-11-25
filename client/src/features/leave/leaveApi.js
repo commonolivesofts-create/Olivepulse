@@ -1,4 +1,4 @@
-import { apiRequest } from '../../services/apiClient.js';
+import { apiRequest, apiUrl } from '../../services/apiClient.js';
 
 const q = (params) => {
   const search = new URLSearchParams();
@@ -28,3 +28,24 @@ export const runLeaveYearEnd = (body) => apiRequest('/leave/credits/year-end', {
 export const fetchCreditSettings = (signal) => apiRequest('/leave/credits/settings', { signal });
 export const saveCreditSettings = (autoEnabled) =>
   apiRequest('/leave/credits/settings', { method: 'PUT', body: { autoEnabled } });
+
+/* Stage 8C — leave requests. */
+export const previewLeave = (body) => apiRequest('/leave/requests/preview', { method: 'POST', body });
+export const applyLeave = (body) => apiRequest('/leave/requests', { method: 'POST', body });
+export const listMyLeaveRequests = (params, signal) => apiRequest(`/leave/requests/mine?${q(params)}`, { signal });
+export const listLeaveApprovals = (entityId, signal) =>
+  apiRequest(`/leave/requests/approvals?${q({ entityId })}`, { signal });
+export const listTeamLeaveRequests = (params, signal) => apiRequest(`/leave/requests?${q(params)}`, { signal });
+export const fetchLeaveRequest = (id, signal) => apiRequest(`/leave/requests/${id}`, { signal });
+export const decideLeave = (id, decision, remark) =>
+  apiRequest(`/leave/requests/${id}/decide`, { method: 'POST', body: { decision, remark: remark || undefined } });
+export const cancelLeave = (id, reason) =>
+  apiRequest(`/leave/requests/${id}/cancel`, { method: 'POST', body: { reason } });
+export const attachLeaveFile = (id, file) => {
+  const body = new FormData();
+  body.append('file', file);
+  return apiRequest(`/leave/requests/${id}/attachments`, { method: 'POST', body });
+};
+export const removeLeaveFile = (id, fileId) =>
+  apiRequest(`/leave/requests/${id}/attachments/${fileId}`, { method: 'DELETE' });
+export const leaveFileUrl = (id, fileId) => apiUrl(`/leave/requests/${id}/attachments/${fileId}`);

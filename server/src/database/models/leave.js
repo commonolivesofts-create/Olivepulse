@@ -6,6 +6,12 @@ export const ACCRUAL_CYCLES = ['YEARLY', 'MONTHLY', 'NONE'];
 export class LeaveType extends Model {}
 export class LeavePolicy extends Model {}
 export class LeaveLedgerEntry extends Model {}
+export class LeaveRequest extends Model {}
+export class LeaveRequestDay extends Model {}
+export class LeaveRequestHistory extends Model {}
+export class LeaveRequestAttachment extends Model {}
+
+export const REQUEST_STATUSES = ['PENDING', 'APPROVED', 'REJECTED', 'CANCELLED'];
 
 /** DECIMAL comes back from MySQL / MariaDB as a string; read it as a number. */
 const decimal = (name, precision, scale, allowNull) => ({
@@ -70,5 +76,72 @@ export function initLeaveModels(sequelize) {
       createdByUserId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: true },
     },
     { sequelize, tableName: 'leave_ledger_entries', modelName: 'LeaveLedgerEntry', updatedAt: false },
+  );
+
+  // Stage 8C (blueprint tables 56–59).
+  LeaveRequest.init(
+    {
+      id: { type: DataTypes.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
+      requestNo: { type: DataTypes.STRING(20), allowNull: false },
+      employeeId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+      entityId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+      leaveTypeId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+      fromDate: { type: DataTypes.DATEONLY, allowNull: false },
+      toDate: { type: DataTypes.DATEONLY, allowNull: false },
+      fromPart: { type: DataTypes.STRING(15), allowNull: false, defaultValue: 'FULL' },
+      toPart: { type: DataTypes.STRING(15), allowNull: false, defaultValue: 'FULL' },
+      units: decimal('units', 5, 2, false),
+      isPaid: { type: DataTypes.BOOLEAN, allowNull: false },
+      reason: { type: DataTypes.STRING(1000), allowNull: false },
+      status: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'PENDING' },
+      approverUserId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: true },
+      decidedAt: { type: DataTypes.DATE(3), allowNull: true },
+      decisionRemark: { type: DataTypes.STRING(500), allowNull: true },
+      cancelledAt: { type: DataTypes.DATE(3), allowNull: true },
+      cancelReason: { type: DataTypes.STRING(500), allowNull: true },
+      rowVersion: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, defaultValue: 1 },
+    },
+    { sequelize, tableName: 'leave_requests', modelName: 'LeaveRequest' },
+  );
+
+  LeaveRequestDay.init(
+    {
+      id: { type: DataTypes.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
+      leaveRequestId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+      employeeId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+      leaveDate: { type: DataTypes.DATEONLY, allowNull: false },
+      part: { type: DataTypes.STRING(15), allowNull: false },
+      units: decimal('units', 3, 2, false),
+      active: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
+    },
+    { sequelize, tableName: 'leave_request_days', modelName: 'LeaveRequestDay', timestamps: false },
+  );
+
+  LeaveRequestHistory.init(
+    {
+      id: { type: DataTypes.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
+      leaveRequestId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+      fromStatus: { type: DataTypes.STRING(20), allowNull: true },
+      toStatus: { type: DataTypes.STRING(20), allowNull: false },
+      actorUserId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: true },
+      remark: { type: DataTypes.STRING(500), allowNull: true },
+    },
+    { sequelize, tableName: 'leave_request_history', modelName: 'LeaveRequestHistory', updatedAt: false },
+  );
+
+  LeaveRequestAttachment.init(
+    {
+      id: { type: DataTypes.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
+      leaveRequestId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+      uploadedByUserId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+      storageKey: { type: DataTypes.STRING(64), allowNull: false },
+      originalName: { type: DataTypes.STRING(255), allowNull: false },
+      mimeType: { type: DataTypes.STRING(100), allowNull: false },
+      byteSize: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false },
+      checksum: { type: DataTypes.CHAR(64), allowNull: false },
+      deletedAt: { type: DataTypes.DATE(3), allowNull: true },
+      deletedByUserId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: true },
+    },
+    { sequelize, tableName: 'leave_request_attachments', modelName: 'LeaveRequestAttachment', updatedAt: false },
   );
 }

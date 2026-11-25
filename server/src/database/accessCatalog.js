@@ -619,6 +619,33 @@ export const STAGE_8A_ROLE_GRANTS = {
   EMPLOYEE: ['leave_balances.view_own'],
 };
 
+/** Stage 8C — leave requests (rows 117–119, 134). */
+export const STAGE_8C_MODULES = [
+  {
+    code: 'hrms',
+    title: 'HRMS',
+    sortOrder: 60,
+    resources: [
+      {
+        code: 'leave_requests',
+        type: 'PAGE',
+        label: 'Leave requests',
+        actions: {
+          apply: 'Apply for own leave and cancel own requests',
+          view_team: 'View the leave requests of people in scope',
+          approve: 'Approve or reject the leave of people who report to you',
+          approve_all: 'Approve, reject or cancel the leave of anyone in scope (HR)',
+        },
+      },
+    ],
+  },
+];
+
+export const STAGE_8C_ROLE_GRANTS = {
+  MANAGER: ['leave_requests.apply', 'leave_requests.view_team', 'leave_requests.approve'],
+  EMPLOYEE: ['leave_requests.apply'],
+};
+
 export const STAGE_7D_ROLE_GRANTS = {
   MANAGER: ['attendance.view_own', 'attendance.view_team'],
   EMPLOYEE: ['attendance.view_own'],
@@ -665,6 +692,7 @@ export const GRANTABLE = {
     ...STAGE_7F_ROLE_GRANTS.MANAGER,
     ...STAGE_8A_ROLE_GRANTS.MANAGER,
     'leave_setup.view', // G
+    ...STAGE_8C_ROLE_GRANTS.MANAGER,
   ],
   EMPLOYEE: [
     ...STAGE_2_ROLE_GRANTS.EMPLOYEE,
@@ -680,6 +708,7 @@ export const GRANTABLE = {
     ...STAGE_7B_ROLE_GRANTS.EMPLOYEE,
     ...STAGE_7D_ROLE_GRANTS.EMPLOYEE,
     ...STAGE_8A_ROLE_GRANTS.EMPLOYEE,
+    ...STAGE_8C_ROLE_GRANTS.EMPLOYEE,
   ],
 };
 

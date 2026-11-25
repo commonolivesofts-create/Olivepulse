@@ -62,9 +62,14 @@ export function createLeaveRouter() {
   const manage = requirePermission('leave_setup.view', 'leave_setup.manage');
   const adjust = requirePermission('leave_balances.view_team', 'leave_balances.adjust');
 
-  router.get('/leave/types', requirePermission('leave_setup.view'), validate(entityQuery), async (req, res) => {
-    sendSuccess(res, { data: await setup.listTypes(req.auth, v(req).query) });
-  });
+  router.get(
+    '/leave/types',
+    requireAnyPermission('leave_setup.view', 'leave_requests.apply'),
+    validate(entityQuery),
+    async (req, res) => {
+      sendSuccess(res, { data: await setup.listTypes(req.auth, v(req).query) });
+    },
+  );
   router.post(
     '/leave/types',
     manage,
