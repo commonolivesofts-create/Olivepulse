@@ -327,7 +327,15 @@
   /* ---------- Surfaces ---------- */
   .op-card {
     box-shadow: var(--op-elev);
-    animation: op-rise 0.45s var(--op-ease) both;
+    /* backwards, not both: a finished animation that keeps a transform makes every card its own layer, and an open
+       dropdown inside one card was painted under the next card. */
+    animation: op-rise 0.45s var(--op-ease) backwards;
+  }
+  /* Safety net: the card holding the focused control (an open dropdown, a date picker) sits above its neighbours. */
+  .op-card:focus-within,
+  .op-kpi-tile:focus-within {
+    position: relative;
+    z-index: 20;
   }
   .op-card-icon {
     background: var(--color-primary-soft);
@@ -472,7 +480,7 @@
 
   /* ---------- Home: header, pulse line, vitals, timeline ---------- */
   .op-head {
-    animation: op-rise 0.5s var(--op-ease) both;
+    animation: op-rise 0.5s var(--op-ease) backwards;
   }
   .op-name {
     color: transparent;
@@ -542,7 +550,7 @@
   /* Vitals: one surface, modules divided by hairlines */
   .op-vitals {
     box-shadow: var(--op-elev);
-    animation: op-rise 0.5s var(--op-ease) 0.08s both;
+    animation: op-rise 0.5s var(--op-ease) 0.08s backwards;
   }
   .op-vitals > .op-vital {
     box-shadow:
@@ -569,7 +577,7 @@
     background: linear-gradient(var(--color-danger), color-mix(in srgb, var(--color-danger) 10%, transparent));
   }
   .op-timeline-item {
-    animation: op-rise 0.45s var(--op-ease) both;
+    animation: op-rise 0.45s var(--op-ease) backwards;
   }
   .op-timeline-dot {
     position: absolute;
@@ -586,7 +594,7 @@
   }
 
   .op-section {
-    animation: op-rise 0.5s var(--op-ease) 0.12s both;
+    animation: op-rise 0.5s var(--op-ease) 0.12s backwards;
   }
 }
 
@@ -649,7 +657,7 @@
 
   /* Rows: cards come in one after another */
   .op-row > * {
-    animation: op-rise 0.5s var(--op-ease) both;
+    animation: op-rise 0.5s var(--op-ease) backwards;
   }
   .op-row > :nth-child(2) {
     animation-delay: 70ms;
@@ -682,7 +690,7 @@
   .op-today {
     background: var(--color-line);
     box-shadow: var(--op-elev);
-    animation: op-rise 0.5s var(--op-ease) both;
+    animation: op-rise 0.5s var(--op-ease) backwards;
   }
   .op-today-cell {
     background: var(--color-surface);
@@ -819,7 +827,7 @@
       color-mix(in srgb, var(--t1) 10%, transparent),
       transparent 55%
     );
-    animation: op-rise 0.5s var(--op-ease) both;
+    animation: op-rise 0.5s var(--op-ease) backwards;
     transition:
       transform 0.25s var(--op-ease),
       box-shadow 0.25s var(--op-ease);
@@ -991,7 +999,7 @@
       ),
       var(--color-surface);
     box-shadow: var(--op-elev);
-    animation: op-rise 0.55s var(--op-ease) both;
+    animation: op-rise 0.55s var(--op-ease) backwards;
   }
   .op-hero::after {
     content: '';
@@ -1069,7 +1077,7 @@
   }
   .op-hero-side {
     box-shadow: var(--op-float);
-    animation: op-rise 0.6s var(--op-ease) 0.12s both;
+    animation: op-rise 0.6s var(--op-ease) 0.12s backwards;
   }
   .op-hero-side .op-today-cell {
     background-color: transparent;
@@ -1090,7 +1098,7 @@
 
   /* Boards: one surface, panes divided by hairlines */
   .op-board {
-    animation: op-rise 0.5s var(--op-ease) both;
+    animation: op-rise 0.5s var(--op-ease) backwards;
   }
   .op-board-grid {
     background: var(--color-line);
