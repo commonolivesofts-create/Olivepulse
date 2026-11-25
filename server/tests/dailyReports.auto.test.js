@@ -4,6 +4,7 @@ import { runAutoReports } from '../src/jobs/autoReports.js';
 import {
   buildAutoEntries,
   capDay,
+  estimateShare,
   pickTasks,
   splitMinutes,
   taskWorkDays,
@@ -84,8 +85,30 @@ describe('choosing tasks (D-143)', () => {
       calendar: weekdays,
       excused: new Set(),
     });
-    expect(entries[0]).toMatchObject({ minutesSpent: null, progressNote: 'In progress — overdue since 2026-11-19' });
+    // Overdue: no days left for the estimate, no history → a share of what is left of the 8-hour day. The blocked
+    // task takes 12 h of its estimate (24 h over Fri and Mon), so only the 15-minute minimum is left.
+    expect(entries[0]).toMatchObject({
+      minutesSpent: 15,
+      progressNote: 'In progress — overdue since 2026-11-19 — time estimated',
+    });
     expect(blockers).toEqual(['Build login: Waiting for API keys']);
+  });
+
+  it('calculates time: remaining estimate, then the average of earlier days, then a share of the workday', () => {
+    const base = { title: 'T', startOn: '2026-11-19', dueAt: new Date('2026-11-23T17:00:00Z') };
+    // 20 h estimate, 5 h already reported, 2 working days left from Fri (Fri, Mon) → 7.5 h.
+    expect(estimateShare(task({ ...base, estimatedMinutes: 1200 }), date, weekdays, new Set(), { minutes: 300 })).toBe(
+      450,
+    );
+    const { entries } = buildAutoEntries({
+      tasks: [task({ id: 1, ...base, estimatedMinutes: null }), task({ id: 2, ...base, estimatedMinutes: null })],
+      date,
+      calendar: weekdays,
+      excused: new Set(),
+      history: new Map([[1, { minutes: 600, days: 2 }]]), // 10 h over 2 days → 5 h
+      workdayMinutes: 480,
+    });
+    expect(entries.map((e) => e.minutesSpent)).toEqual([300, 180]); // the rest of the 8 h day
   });
 
   it('shortens the time when the day goes over 24 hours', () => {

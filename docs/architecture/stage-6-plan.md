@@ -400,3 +400,11 @@ Audit: `DAILY_REPORT_AUTO_SUBMITTED` (no actor). Still editable in the edit wind
 **D-147 · Missing** — an empty day (no tasks, nothing written), or a draft that fails the submit rules (e.g. time
 required but unknown), is not submitted and becomes Missing as before. The job runs before the reminders and the
 saving of finished days, and looks back two days, so a stopped worker still submits on time.
+
+<a id="d-148"></a>
+**D-148 · Time is always calculated** (replaces the "Unknown" part of D-145, 25 Nov 2026) — each auto line gets a
+time, in this order: (1) estimate minus time reported on earlier days, ÷ working days left to the due date;
+(2) no estimate (or overdue / used up): the average time per day reported on this task before; (3) otherwise a share
+of what is left of a normal workday (`daily_reporting.workday_minutes`, Admin setting, default 480), at least 15
+minutes. At the deadline, auto lines still without a time get rule 3, so "time required" no longer blocks the
+auto-submit. Lines the employee wrote are never changed.

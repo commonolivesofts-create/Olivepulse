@@ -1,3 +1,4 @@
+import { QueryTypes } from 'sequelize';
 import {
   sequelize,
   DailyReport,
@@ -10,7 +11,7 @@ import {
 import { MAX_ENTRIES } from '../database/models/dailyReports.js';
 import { recordAudit } from '../services/audit.service.js';
 import { addDays, zonedToUtc } from '../utils/workTime.js';
-import { buildAutoEntries, capDay } from '../modules/dailyReports/autofill.js';
+import { buildAutoEntries, capDay, fillWorkday } from '../modules/dailyReports/autofill.js';
 import { dayInfo, employeeContext, loadDayRecords } from '../modules/dailyReports/compliance.js';
 import { getCalendar, getPolicy } from '../modules/dailyReports/policy.service.js';
 import { cutoffFor, todayIn } from '../modules/dailyReports/workdays.js';
@@ -55,7 +56,8 @@ export async function runAutoReports({ now = new Date() } = {}) {
       const fillTime =
         policy.autofillTime && policy.autofillTime < policy.cutoffTime ? policy.autofillTime : policy.cutoffTime;
       const fillAt = zonedToUtc(date, fillTime, calendar.timezone);
-      if (now >= fillAt) filled += Number(await autofill({ employee, date, calendar }));
+      if (now >= fillAt)
+        filled += Number(await autofill({ employee, date, calendar, workdayMinutes: policy.workdayMinutes ?? 480 }));
 
       const cutoff = cutoffFor(policy, calendar, date);
       if (policy.autoSubmitEnabled !== false && now >= cutoff) {
@@ -77,8 +79,23 @@ async function blockedReasons(taskIds, transaction) {
   return new Map(rows.filter((r) => r.reason).map((r) => [Number(r.taskId), r.reason]));
 }
 
+/**
+ * Time the employee reported on each task on earlier days: Map<taskId, { minutes, days }> (D-145, rules 1 and 2).
+ */
+async function reportedBefore(employeeId, date, transaction) {
+  const rows = await sequelize.query(
+    `SELECT e.task_id AS taskId, SUM(e.minutes_spent) AS minutes, COUNT(DISTINCT r.work_date) AS days
+     FROM daily_report_entries e JOIN daily_reports r ON r.id = e.daily_report_id
+     WHERE r.employee_id = :employeeId AND r.work_date < :date AND e.task_id IS NOT NULL
+       AND e.minutes_spent IS NOT NULL
+     GROUP BY e.task_id`,
+    { replacements: { employeeId, date }, type: QueryTypes.SELECT, transaction },
+  );
+  return new Map(rows.map((r) => [Number(r.taskId), { minutes: Number(r.minutes), days: Number(r.days) }]));
+}
+
 /** Fills one report once (D-143 … D-146). Returns true when it was filled. */
-async function autofill({ employee, date, calendar }) {
+async function autofill({ employee, date, calendar, workdayMinutes }) {
   return sequelize.transaction(async (transaction) => {
     const report = await DailyReport.findOne({
       where: { employeeId: employee.id, workDate: date },
@@ -100,7 +117,11 @@ async function autofill({ employee, date, calendar }) {
       transaction,
     });
     const existing = report?.entries ?? [];
+    const history = await reportedBefore(employee.id, date, transaction);
     const { entries, blockers } = buildAutoEntries({
+      history,
+      workdayMinutes,
+      alreadyMinutes: existing.reduce((sum, e) => sum + (e.minutesSpent ?? 0), 0),
       tasks: tasks.map((t) => ({ ...t.get({ plain: true }), blockedReason: blocked.get(Number(t.id)) ?? null })),
       date,
       calendar,
@@ -143,7 +164,26 @@ async function autoSubmit({ employee, date, cutoff, policy }) {
       transaction,
       lock: transaction.LOCK.UPDATE,
     });
-    if (!report || !submittable(report, policy)) return false;
+    if (!report) return false;
+    // Auto lines still without a time (e.g. filled before times were calculated) get a share of the workday, so the
+    // "time required" rule does not stop them. Lines the employee wrote are never changed.
+    const blank = report.entries.filter((e) => e.source === 'AUTO' && e.minutesSpent === null);
+    if (blank.length > 0) {
+      const known = report.entries.reduce((sum, e) => sum + (e.minutesSpent ?? 0), 0);
+      const filled = fillWorkday(
+        blank.map((e) => ({ id: e.id, minutesSpent: null, progressNote: e.progressNote ?? '' })),
+        policy.workdayMinutes ?? 480,
+        known,
+      );
+      for (const f of filled) {
+        await DailyReportEntry.update(
+          { minutesSpent: f.minutesSpent, progressNote: f.progressNote },
+          { where: { id: f.id }, transaction },
+        );
+      }
+      await report.reload({ include: [{ model: DailyReportEntry, as: 'entries' }], transaction });
+    }
+    if (!submittable(report, policy)) return false;
     await report.update(
       {
         status: 'SUBMITTED',

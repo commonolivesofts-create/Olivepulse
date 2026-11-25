@@ -114,6 +114,7 @@ const policySchema = {
       requireMinutes: z.boolean(),
       autofillTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use a time such as 19:30.'),
       autoSubmitEnabled: z.boolean(),
+      workdayMinutes: z.coerce.number().int().min(60, 'Use at least 60 minutes.').max(960, 'Use at most 960 minutes.'),
     })
     .partial()
     .strict(),

@@ -19,6 +19,7 @@ const POLICY_KEYS = {
   requireMinutes: 'daily_reporting.require_minutes',
   autofillTime: 'daily_reporting.autofill_time',
   autoSubmitEnabled: 'daily_reporting.auto_submit_enabled',
+  workdayMinutes: 'daily_reporting.workday_minutes',
 };
 const POLICY_DEFAULTS = {
   defaultRequired: true,
@@ -28,6 +29,7 @@ const POLICY_DEFAULTS = {
   requireMinutes: false,
   autofillTime: '19:30',
   autoSubmitEnabled: true,
+  workdayMinutes: 480,
 };
 
 const fieldError = (field, message) =>

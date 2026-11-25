@@ -63,29 +63,68 @@ const STATUS_NOTE = {
  * The AUTO entries and the Blockers text for one employee and date (D-143 … D-146).
  * `skipTaskIds` = tasks already in the report, which are not added again.
  */
-export function buildAutoEntries({ tasks, date, calendar, excused, skipTaskIds = new Set(), room = MAX_ENTRIES }) {
+export function buildAutoEntries({
+  tasks,
+  date,
+  calendar,
+  excused,
+  skipTaskIds = new Set(),
+  room = MAX_ENTRIES,
+  history = new Map(),
+  workdayMinutes = 480,
+  alreadyMinutes = 0,
+}) {
   const entries = [];
   const blockers = [];
   for (const task of pickTasks(tasks, date, calendar.timezone)) {
     if (skipTaskIds.has(Number(task.id))) continue;
-    const workDays = taskWorkDays(task, calendar, excused);
     const due = task.dueAt ? localDate(new Date(task.dueAt), calendar.timezone) : null;
     const overdue = due !== null && due < date && task.status !== 'COMPLETED';
     const notes = [STATUS_NOTE[task.status] ?? task.status];
     if (overdue) notes.push(`overdue since ${due}`);
-    if (task.status === 'TODO') notes.push('planned');
+    const past = history.get(Number(task.id)) ?? { minutes: 0, days: 0 };
     entries.push({
       workType: 'TASK',
       taskId: Number(task.id),
       description: task.title,
-      minutesSpent: task.status === 'TODO' || overdue ? null : splitMinutes(task, date, workDays),
+      minutesSpent: estimateShare(task, date, calendar, excused, past) ?? averageOf(past),
       progressNote: notes.join(' — '),
     });
     if (task.status === 'BLOCKED') {
       blockers.push(task.blockedReason ? `${task.title}: ${task.blockedReason}` : task.title);
     }
   }
-  return { entries: entries.slice(0, Math.max(0, room)), blockers };
+  return { entries: fillWorkday(entries.slice(0, Math.max(0, room)), workdayMinutes, alreadyMinutes), blockers };
+}
+
+/**
+ * Rule 1 (D-145): what is left of the estimate (estimate − time reported on earlier days) ÷ the working days left
+ * from today to the due date. null when there is no estimate or nothing is left of it.
+ */
+export function estimateShare(task, date, calendar, excused, past = { minutes: 0 }) {
+  if (!task.estimatedMinutes) return null;
+  const left = task.estimatedMinutes - past.minutes;
+  if (left <= 0) return null;
+  const daysLeft = taskWorkDays(task, calendar, excused).filter((d) => d >= date);
+  if (daysLeft.length === 0) return null; // overdue: rules 2 and 3 decide
+  return Math.round(left / daysLeft.length);
+}
+
+/** Rule 2: no (remaining) estimate — the average time per day reported on this task before. */
+export const averageOf = (past) => (past.days > 0 ? Math.round(past.minutes / past.days) : null);
+
+/**
+ * Rule 3: lines still without a time share what is left of a normal workday (Admin setting) after the time already
+ * known for the day. Always at least 15 minutes, so every line has a time and the report can be submitted.
+ */
+export function fillWorkday(entries, workdayMinutes, alreadyMinutes = 0) {
+  const unknown = entries.filter((e) => e.minutesSpent == null);
+  if (unknown.length === 0) return entries;
+  const known = alreadyMinutes + entries.reduce((sum, e) => sum + (e.minutesSpent ?? 0), 0);
+  const share = Math.max(15, Math.floor((workdayMinutes - known) / unknown.length / 15) * 15);
+  return entries.map((e) =>
+    e.minutesSpent == null ? { ...e, minutesSpent: share, progressNote: `${e.progressNote} — time estimated` } : e,
+  );
 }
 
 /** More than 24 hours in total: every known time is scaled down to fit, with a note (D-146). */

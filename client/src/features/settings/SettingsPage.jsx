@@ -84,6 +84,7 @@ function PolicyForm({ policy, canEdit, onSaved }) {
       requireMinutes: String(policy.requireMinutes),
       autofillTime: policy.autofillTime ?? '19:30',
       autoSubmitEnabled: String(policy.autoSubmitEnabled ?? true),
+      workdayHours: String((policy.workdayMinutes ?? 480) / 60),
     }),
     [policy],
   );
@@ -107,6 +108,7 @@ function PolicyForm({ policy, canEdit, onSaved }) {
         requireMinutes: values.requireMinutes === 'true',
         autofillTime: values.autofillTime,
         autoSubmitEnabled: values.autoSubmitEnabled === 'true',
+        workdayMinutes: Math.round(Number(values.workdayHours) * 60),
       });
       onSaved(data);
       setFlash({ tone: 'success', message });
@@ -187,6 +189,19 @@ function PolicyForm({ policy, canEdit, onSaved }) {
               options={YES_NO}
               disabled={!canEdit}
               hint="Empty reports are not submitted: the day stays Missing."
+            />
+            <TextField
+              label="Normal workday in hours"
+              type="number"
+              inputMode="decimal"
+              min={1}
+              max={16}
+              step={0.5}
+              value={values.workdayHours}
+              onChange={set('workdayHours')}
+              error={errors.workdayMinutes}
+              disabled={!canEdit}
+              hint="Auto-filled tasks without an estimate or earlier time share these hours."
             />
           </div>
           {canEdit && (

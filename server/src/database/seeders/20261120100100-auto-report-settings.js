@@ -5,6 +5,7 @@
 const DEFAULTS = [
   ['daily_reporting.autofill_time', '19:30'],
   ['daily_reporting.auto_submit_enabled', true],
+  ['daily_reporting.workday_minutes', 480],
 ];
 
 /** @param {import('sequelize').QueryInterface} queryInterface */
