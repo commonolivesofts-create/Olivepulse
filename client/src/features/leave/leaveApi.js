@@ -21,3 +21,10 @@ export const fetchTeamLeaveBalances = (params, signal) => apiRequest(`/leave/bal
 export const fetchLeaveLedger = (params, signal) => apiRequest(`/leave/ledger?${q(params)}`, { signal });
 export const setLeaveOpening = (body) => apiRequest('/leave/balances/opening', { method: 'POST', body });
 export const adjustLeaveBalance = (body) => apiRequest('/leave/balances/adjust', { method: 'POST', body });
+
+/* Stage 8B — credits and year end. */
+export const runLeaveCredits = (body) => apiRequest('/leave/credits/run', { method: 'POST', body });
+export const runLeaveYearEnd = (body) => apiRequest('/leave/credits/year-end', { method: 'POST', body });
+export const fetchCreditSettings = (signal) => apiRequest('/leave/credits/settings', { signal });
+export const saveCreditSettings = (autoEnabled) =>
+  apiRequest('/leave/credits/settings', { method: 'PUT', body: { autoEnabled } });

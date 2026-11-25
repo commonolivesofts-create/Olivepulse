@@ -60,6 +60,8 @@ const ACTION_LABELS = {
   LEAVE_POLICY_UPDATED: 'Leave policy changed',
   LEAVE_OPENING_SET: 'Leave opening balance set',
   LEAVE_BALANCE_ADJUSTED: 'Leave balance adjusted',
+  LEAVE_CREDITS_POSTED: 'Leave credits posted',
+  LEAVE_YEAR_END_POSTED: 'Leave year closed',
   HOLIDAY_UPDATED: 'Holiday changed',
   PROJECT_UPDATED: 'Project updated',
   PROJECT_OWNER_CHANGED: 'Project owner changed',

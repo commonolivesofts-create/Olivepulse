@@ -34,7 +34,7 @@ Each sub-stage ends with the usual file list, commands and checklist, and I stop
 | Sub-stage | What you get |
 |---|---|
 | **8A** Leave setup ✅ built 2026-11-25 | Leave types, entity policies and employee overrides; the leave ledger with opening balances and manual adjustments; balances per person. |
-| **8B** Accrual | Yearly/monthly credit and year-end carry-forward / expiry, posted once per period (a button for a period, and the worker each night when switched on). |
+| **8B** Accrual ✅ built 2026-11-25 | Yearly/monthly credit and year-end carry-forward / expiry, posted once per period (a button for a period, and the worker each night when switched on). |
 | **8C** Requests | Apply (dates, full / first half / second half), working-day count from the schedule, balance and overlap checks, approve / reject / cancel with history, My leave. |
 | **8D** Attendance link | Approved leave turns the days into On leave (paid or unpaid), half leave combines with half a day worked; approving or cancelling recalculates the days; locked months refuse leave changes. |
 | **8E** Calendar & reports | Team leave calendar, leave register, balance and utilisation report with Excel. |
@@ -45,6 +45,15 @@ Each sub-stage ends with the usual file list, commands and checklist, and I stop
 - Opening balance: once per person, leave type and year; later changes are adjustments (row 116: corrections are entries, never edits).
 - An adjustment may not take a balance below zero unless the leave type allows a negative balance.
 - Balances are per calendar year: each year starts from its opening and carried-forward entries (carry-forward arrives in 8B).
+
+## Notes from 8B
+
+- Decisions (2026-11-25): a **yearly** credit is pro-rata for someone joining during the year (months left counting the joining month, rounded down to half days); a **monthly** credit (a twelfth) is earned by being in the entity on any day of the month.
+- The maximum balance cuts a credit to fit; nothing is credited above it.
+- Year end: what is left carries into the next year up to the policy's carry-forward maximum (empty = all); the rest expires on 31 December. A negative balance carries over in full. No policy = everything carries.
+- Each posting is unique per person, leave type, kind and period, so manual runs, the worker and repeats never credit twice.
+- Automatic credits (setting `leave.auto_credit`, off by default) run once a day in the worker: this year's yearly credits, this month's monthly credits, and last year's year end.
+- Known limit: leave for last year approved after its year end does not change the carried amount; adjust by hand if that happens.
 
 ## Key design rules
 

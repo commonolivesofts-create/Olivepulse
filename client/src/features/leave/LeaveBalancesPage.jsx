@@ -10,6 +10,8 @@ import { FilterSelect } from '../../components/ui/SelectField.jsx';
 import { Spinner } from '../../components/ui/Spinner.jsx';
 import { Table, TableBody, TableHead, Td, Th, Tr } from '../../components/ui/Table.jsx';
 import { useApiData } from '../../hooks/useApiData.js';
+import { useAuth } from '../auth/authContext.js';
+import { LeaveCreditsPanel } from './LeaveCreditsPanel.jsx';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { EntitySwitcher } from '../hrms/EntitySwitcher.jsx';
 import { useActiveEntity } from '../hrms/useActiveEntity.js';
@@ -21,6 +23,8 @@ export function LeaveBalancesPage() {
   useDocumentTitle('Leave balances');
   const { context, entityId, setEntityId, error } = useActiveEntity();
   const [year, setYear] = useState(currentYear());
+  const [version, setVersion] = useState(0);
+  const { hasPermission } = useAuth();
   return (
     <>
       <PageHeader
@@ -35,8 +39,11 @@ export function LeaveBalancesPage() {
           <FilterBar>
             <FilterSelect label="Year" value={year} options={YEAR_OPTIONS} onChange={setYear} />
           </FilterBar>
-          <Grid key={`${entityId}-${year}`} entityId={entityId} year={year} />
+          <Grid key={`${entityId}-${year}-${version}`} entityId={entityId} year={year} />
         </Panel>
+      )}
+      {entityId && hasPermission('leave_balances.adjust') && (
+        <LeaveCreditsPanel key={entityId} entityId={entityId} onPosted={() => setVersion((v) => v + 1)} />
       )}
     </>
   );

@@ -7,6 +7,7 @@ import { isValidDate } from '../../utils/workTime.js';
 import { ACCRUAL_CYCLES } from '../../database/models/leave.js';
 import * as setup from './leaveSetup.service.js';
 import * as balances from './leaveBalances.service.js';
+import * as credits from './leaveCredits.service.js';
 
 const id = z.coerce.number().int().positive();
 const date = z
@@ -186,6 +187,54 @@ export function createLeaveRouter() {
     async (req, res) => {
       const data = await balances.adjust(req.auth, v(req).body, req);
       sendSuccess(res, { data, message: 'Balance adjusted.' });
+    },
+  );
+
+  // Credits and year end (8B, rows 114, 115).
+  router.post(
+    '/leave/credits/run',
+    adjust,
+    validate({
+      body: z
+        .object({
+          entityId: id,
+          period: z.string().regex(/^\d{4}(-(0[1-9]|1[0-2]))?$/, 'Use YYYY (yearly credits) or YYYY-MM (monthly).'),
+        })
+        .strict(),
+    }),
+    async (req, res) => {
+      const data = await credits.runCredits(req.auth, v(req).body, req);
+      sendSuccess(res, {
+        data,
+        message: `${data.credited} credit(s) posted (${data.days} days)${data.alreadyDone ? `, ${data.alreadyDone} already done` : ''}.`,
+      });
+    },
+  );
+  router.post(
+    '/leave/credits/year-end',
+    adjust,
+    validate({ body: z.object({ entityId: id, year }).strict() }),
+    async (req, res) => {
+      const data = await credits.runYearEnd(req.auth, v(req).body, req);
+      sendSuccess(res, {
+        data,
+        message: `Year end ${data.year}: ${data.carriedDays} day(s) carried, ${data.expiredDays} expired${data.alreadyDone ? `, ${data.alreadyDone} already done` : ''}.`,
+      });
+    },
+  );
+  router.get('/leave/credits/settings', adjust, async (req, res) => {
+    sendSuccess(res, { data: await credits.getCreditSettings() });
+  });
+  router.put(
+    '/leave/credits/settings',
+    adjust,
+    validate({ body: z.object({ autoEnabled: z.boolean() }).strict() }),
+    async (req, res) => {
+      await credits.setAuto(v(req).body.autoEnabled, req);
+      sendSuccess(res, {
+        data: await credits.getCreditSettings(),
+        message: v(req).body.autoEnabled ? 'Automatic credits switched on.' : 'Automatic credits switched off.',
+      });
     },
   );
 

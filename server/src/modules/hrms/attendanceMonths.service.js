@@ -20,7 +20,7 @@ import { entityEmployees } from './schedule.service.js';
  */
 
 /** Who the system acts as for whole-entity work: every entity, every employee (never used for a person's request). */
-const SYSTEM_AUTH = {
+export const SYSTEM_AUTH = {
   user: { id: null },
   employee: { id: 0 },
   role: { code: 'SYSTEM', dataScope: 'ALL' },

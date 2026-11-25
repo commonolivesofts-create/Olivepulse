@@ -26,6 +26,7 @@ import { runReminders } from './jobs/reminders.js';
 import { runAutoReports } from './jobs/autoReports.js';
 import { housekeeping, runOnce, slotStart } from './jobs/scheduler.js';
 import { runNightlyAttendance } from './modules/hrms/attendanceMonths.service.js';
+import { runAutoCredits } from './modules/leave/leaveCredits.service.js';
 import { logger } from './utils/logger.js';
 
 const REMINDER_SLOT_MINUTES = 5;
@@ -64,7 +65,11 @@ export async function tick({ now = new Date(), manual = false } = {}) {
   // Emails always use the real time (only reminder checks can pretend, with --now).
   const emails = await sendPendingEmails({ now: new Date() });
   await alertAdminsIfEmailFailing({ now: new Date() });
-  return { sent, autoReports, reminders, frozen, emails, attendance };
+  // HRMS: leave credits and year end, once a day (only when switched on; rows 114, 115).
+  const leaveCredits = await runOnce('LEAVE_CREDITS', `LEAVE_CREDITS:${day}`, new Date(`${day}T00:00:00Z`), () =>
+    runAutoCredits({ now }),
+  );
+  return { sent, autoReports, reminders, frozen, emails, attendance, leaveCredits };
 }
 
 async function main() {

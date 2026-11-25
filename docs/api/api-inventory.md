@@ -329,3 +329,14 @@ Balances are sums of `leave_ledger_entries` per person, leave type and calendar 
 | GET | `/leave/ledger` | 🔒 | `leave_balances.view_own` or `leave_balances.view_team` | the entries behind one balance | added (8A, row 116) |
 | POST | `/leave/balances/opening` | 🔒 | `leave_balances.view_team` + `leave_balances.adjust` | once per person, type and year (409 `OPENING_EXISTS`); reason required; audited `LEAVE_OPENING_SET` | added (8A, row 114) |
 | POST | `/leave/balances/adjust` | 🔒 | `leave_balances.view_team` + `leave_balances.adjust` | ± half days with a reason; no negative balance unless the type allows it (409 `NEGATIVE_BALANCE`); audited `LEAVE_BALANCE_ADJUSTED` | added (8A, row 120) |
+
+## Leave credits and year end — Stage 8B
+
+Every posting has a period key and a unique index: running a period twice never credits twice.
+
+| Method | Path | Auth | Permission | Notes | Source |
+|---|---|---|---|---|---|
+| POST | `/leave/credits/run` | 🔒 | `leave_balances.view_team` + `leave_balances.adjust` | `{ entityId, period }`: `YYYY` = yearly policies (pro-rata for joiners by months left, half days down), `YYYY-MM` = monthly (a twelfth; any day in the month counts); capped by the maximum balance; not for a future period; audited `LEAVE_CREDITS_POSTED` | added (8B, rows 114, 115) |
+| POST | `/leave/credits/year-end` | 🔒 | `leave_balances.view_team` + `leave_balances.adjust` | `{ entityId, year }` after the year ended: carry up to the policy maximum (empty = all), the rest expires; audited `LEAVE_YEAR_END_POSTED` | added (8B, row 115) |
+| GET | `/leave/credits/settings` | 🔒 | `leave_balances.view_team` + `leave_balances.adjust` | automatic switch and the last 30 runs (`LEAVE_CREDITS`) | added (8B) |
+| PUT | `/leave/credits/settings` | 🔒 | `leave_balances.view_team` + `leave_balances.adjust` | `{ autoEnabled }` (setting `leave.auto_credit`, off by default); audited | added (8B) |
