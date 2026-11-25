@@ -646,6 +646,28 @@ export const STAGE_8C_ROLE_GRANTS = {
   EMPLOYEE: ['leave_requests.apply'],
 };
 
+/** Stage 9 — biometric devices, collectors and mapping (rows 32, 59–85). Admin-only by default. */
+export const STAGE_9A_MODULES = [
+  {
+    code: 'hrms',
+    title: 'HRMS',
+    sortOrder: 60,
+    resources: [
+      {
+        code: 'biometric',
+        type: 'PAGE',
+        label: 'Biometric devices',
+        actions: {
+          view: 'View devices, collectors, employee device IDs, sync history and raw punches',
+          manage: 'Add and change devices and collectors, create or revoke collector keys, map employees',
+        },
+      },
+    ],
+  },
+];
+
+export const STAGE_9A_ROLE_GRANTS = {};
+
 export const STAGE_7D_ROLE_GRANTS = {
   MANAGER: ['attendance.view_own', 'attendance.view_team'],
   EMPLOYEE: ['attendance.view_own'],

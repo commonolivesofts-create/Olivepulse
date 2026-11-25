@@ -25,6 +25,7 @@ import * as attendanceImportsCatalogSeeder from '../src/database/seeders/2026112
 import * as attendanceMonthsCatalogSeeder from '../src/database/seeders/20261125200100-attendance-months-catalog.js';
 import * as leaveSetupCatalogSeeder from '../src/database/seeders/20261125220100-leave-setup-catalog.js';
 import * as leaveRequestsCatalogSeeder from '../src/database/seeders/20261126090100-leave-requests-catalog.js';
+import * as biometricCatalogSeeder from '../src/database/seeders/20261126120100-biometric-catalog.js';
 import * as policySettingsSeeder from '../src/database/seeders/20261016190200-reporting-policy-settings.js';
 import * as systemSettingsSeeder from '../src/database/seeders/20261015140100-system-settings.js';
 
@@ -35,6 +36,9 @@ export const PASSWORD = 'Correct-Horse-Battery-42';
 
 // Tables holding test data. Reference data from the seeders (roles, permissions, settings) is kept.
 const DATA_TABLES = [
+  'employee_biometric_ids',
+  'biometric_devices',
+  'biometric_collectors',
   'leave_request_attachments',
   'leave_request_history',
   'leave_request_days',
@@ -130,6 +134,7 @@ export async function resetData() {
   await attendanceMonthsCatalogSeeder.up(sequelize.getQueryInterface());
   await leaveSetupCatalogSeeder.up(sequelize.getQueryInterface());
   await leaveRequestsCatalogSeeder.up(sequelize.getQueryInterface());
+  await biometricCatalogSeeder.up(sequelize.getQueryInterface());
 }
 
 export function buildApp(options = {}) {

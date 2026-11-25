@@ -30,6 +30,7 @@ import { createAttendanceImportRouter } from './modules/hrms/attendanceImport.ro
 import { createAttendanceMonthsRouter } from './modules/hrms/attendanceMonths.routes.js';
 import { createLeaveRouter } from './modules/leave/leave.routes.js';
 import { createLeaveRequestsRouter } from './modules/leave/leaveRequests.routes.js';
+import { createBiometricSetupRouter } from './modules/biometric/biometricSetup.routes.js';
 
 /**
  * Builds the Express app without starting it, so tests can use it directly.
@@ -85,6 +86,7 @@ export function createApp({
   api.use(createAttendanceMonthsRouter());
   api.use(createLeaveRouter());
   api.use(createLeaveRequestsRouter());
+  api.use(createBiometricSetupRouter());
   app.use('/api/v1', api);
 
   app.use(notFound);

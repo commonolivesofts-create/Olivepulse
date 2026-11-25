@@ -56,6 +56,7 @@ import {
   LeaveRequestAttachment,
   initLeaveModels,
 } from './leave.js';
+import { BiometricCollector, BiometricDevice, EmployeeBiometricId, initBiometricModels } from './biometric.js';
 
 initEmployee(sequelize);
 initUser(sequelize);
@@ -69,6 +70,7 @@ initNotificationModels(sequelize);
 initAttachmentModels(sequelize);
 initHrmsModels(sequelize);
 initLeaveModels(sequelize);
+initBiometricModels(sequelize);
 
 // Reporting tree
 Employee.belongsTo(Employee, { as: 'manager', foreignKey: 'managerEmployeeId' });
@@ -200,8 +202,18 @@ LeaveRequest.hasMany(LeaveRequestAttachment, { as: 'attachments', foreignKey: 'l
 LeaveRequestHistory.belongsTo(User, { as: 'actor', foreignKey: 'actorUserId' });
 LeaveRequestAttachment.belongsTo(User, { as: 'uploadedBy', foreignKey: 'uploadedByUserId' });
 
+// Biometric (Stage 9A)
+BiometricDevice.belongsTo(BiometricCollector, { as: 'collector', foreignKey: 'collectorId' });
+BiometricDevice.belongsTo(Entity, { as: 'entity', foreignKey: 'entityId' });
+BiometricCollector.hasMany(BiometricDevice, { as: 'devices', foreignKey: 'collectorId' });
+EmployeeBiometricId.belongsTo(BiometricDevice, { as: 'device', foreignKey: 'deviceId' });
+EmployeeBiometricId.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
+
 export {
   sequelize,
+  BiometricCollector,
+  BiometricDevice,
+  EmployeeBiometricId,
   LeaveRequest,
   LeaveRequestDay,
   LeaveRequestHistory,

@@ -144,6 +144,23 @@ MariaDB 10.4 / MySQL 8 notes: `TIME`, `DECIMAL` and `CHECK` work the same on bot
 
 Attendance link (8D): no new table. `attendance_days` gets its LEAVE status from `leave_request_days` during the calculation, so recalculating a day always reflects the approved leave.
 
+### HRMS Biometric — Stage 9
+
+> **Approved by the product owner on 2026-11-26.** Plan and decisions: [stage-9-biometric-plan.md](../architecture/stage-9-biometric-plan.md).
+>
+> **Built:** 60–62 in 9A (migration `20261126120000-create-biometric-setup.js`, seeder `20261126120100-biometric-catalog.js`), with a unique key on `biometric_devices` (`ip_address`, `port`) so one device cannot be registered twice.
+
+| # | Table | Key columns | Relationships | Sub-stage |
+|---|---|---|---|---|
+| 60 | `biometric_collectors` | `code` UQ, `machine_label`, `credential_hash` UQ (SHA-256 of the key; the key is shown once), `credential_hint` (last 4), `credential_rotated_at`, `status` (ACTIVE/REVOKED), `last_heartbeat_at` NULL, `heartbeat_json` NULL (queue size, failed, version, uptime), `created_by_user_id` | — | 9A |
+| 61 | `biometric_devices` | `entity_id`, `collector_id`, `code` UQ, `name`, `model`, `serial_no` NULL, `ip_address`, `port`, `location_label` NULL, `go_live_at` NULL (no ingestion before it, row 85), `status` (ACTIVE/INACTIVE), `last_connected_at`, `last_event_at`, `last_error` NULL, `retained_count` NULL, `clock_offset_seconds` NULL, `clock_checked_at` NULL | entity 1–N; collector 1–N (one owner per device) | 9A |
+| 62 | `employee_biometric_ids` | `employee_id`, `device_id`, `device_user_id` VARCHAR(32), `effective_from`, `effective_to` NULL, `created_by_user_id` | employee 1–N, device 1–N; the same device user ID may repeat on other devices; no overlap per device + ID (row 32) | 9A |
+| 63 | `biometric_upload_batches` | `collector_id`, `batch_key` (the collector's id), `received_at`, `record_count`, `accepted`, `duplicate`, `invalid`, `unmapped`, `skipped_before_go_live`, `failed`, UQ(`collector_id`,`batch_key`) | collector 1–N | 9B |
+| 64 | `biometric_raw_punches` | `device_id`, `collector_id`, `observation_key` (the collector's record id), `device_event_key` NULL, `device_user_id`, `device_time` (the device's own date-time text, unchanged), `punch_at` UTC, `punch_code` NULL, `verify_mode` NULL, `batch_id`, `received_at`, `result` (MAPPED/UNMAPPED/BEFORE_GO_LIVE/INVALID/REPEAT/CONFLICT), `employee_id` NULL, `attendance_punch_id` NULL, `note` NULL; UQ(`collector_id`,`observation_key`); UQ(`device_id`,`device_event_key`) | device 1–N; batch 1–N; append-only except the mapping result | 9B |
+| 65 | `biometric_recovery_requests` | `device_id`, `from_at`, `to_at`, `status` (QUEUED/IN_PROGRESS/DONE/FAILED), `requested_by_user_id` NULL (NULL = automatic), `picked_at`, `finished_at`, `result_json` NULL | device 1–N (row 83: the collector polls the queue) | 9C |
+
+Attendance link: a matched raw punch creates one `attendance_punches` row (`source` BIOMETRIC) and points to it, so the evidence and the punch used for the calculation stay connected.
+
 ## ER diagrams
 
 ### Identity and access (Stage 2)

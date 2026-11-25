@@ -364,3 +364,21 @@ Every posting has a period key and a unique index: running a period twice never 
 | GET | `/leave/calendar` | 🔒 | `leave_requests.view_team` or `leave_requests.approve_all` | `entityId`, `month`; people in scope × days with approved and pending leave (code, part, request) | added (8E, row 121) |
 | GET | `/leave/reports/balances` | 🔒 | `leave_balances.view_team` | `entityId`, `year`, `format` json / xlsx; per person and type: opening, carried, credited, adjusted, taken, expired, balance, waiting, available | added (8E, row 176) |
 | GET | `/leave/reports/register` | 🔒 | `leave_requests.view_team` or `leave_requests.approve_all` | `entityId`, `from`, `to` (≤ a year), optional `status`; Excel of the requests | added (8E, row 121) |
+
+## Biometric setup — Stage 9A
+
+Collector keys: `opc_…`, shown once on create / rotate; only the SHA-256 hash is stored; never in logs or the audit trail.
+
+| Method | Path | Auth | Permission | Notes | Source |
+|---|---|---|---|---|---|
+| GET | `/biometric/collectors` | 🔒 | `biometric.view` | key hint (last 4), status, last heartbeat, device count | added (9A, row 60) |
+| POST | `/biometric/collectors` | 🔒 | `biometric.view` + `biometric.manage` | `{ code, machineLabel }`; returns `{ collector, key }` once; audited `COLLECTOR_CREATED` | added (9A, rows 60, 187) |
+| PATCH | `/biometric/collectors/:id` | 🔒 | `biometric.view` + `biometric.manage` | `{ machineLabel }`; audited | added (9A) |
+| POST | `/biometric/collectors/:id/rotate-key` | 🔒 | `biometric.view` + `biometric.manage` | new key (old one stops working), re-activates a revoked collector; audited `COLLECTOR_KEY_ROTATED` | added (9A, rows 70, 187) |
+| POST | `/biometric/collectors/:id/revoke` | 🔒 | `biometric.view` + `biometric.manage` | audited `COLLECTOR_REVOKED` | added (9A) |
+| GET | `/biometric/devices` | 🔒 | `biometric.view` | `entityId` | added (9A, row 59) |
+| POST | `/biometric/devices` | 🔒 | `biometric.view` + `biometric.manage` | code unique; IP + port unique; collector; optional go-live instant (ISO with offset); audited `DEVICE_CREATED` | added (9A, rows 59, 85) |
+| PATCH | `/biometric/devices/:id` | 🔒 | `biometric.view` + `biometric.manage` | incl. status and go-live; audited `DEVICE_UPDATED` / `DEVICE_GO_LIVE_CHANGED` | added (9A) |
+| GET | `/biometric/mappings` | 🔒 | `biometric.view` | `entityId`, optional `deviceId`, `employeeId`; people in scope | added (9A, row 32) |
+| POST | `/biometric/mappings` | 🔒 | `biometric.view` + `biometric.manage` | `{ deviceId, employeeId, deviceUserId, effectiveFrom, effectiveTo? }`; the person must be in the device's entity; one person per ID and one ID per person on a device at a time (409 `MAPPING_OVERLAP`); audited `BIOMETRIC_ID_MAPPED` | added (9A, row 32) |
+| POST | `/biometric/mappings/:id/end` | 🔒 | `biometric.view` + `biometric.manage` | `{ effectiveTo }`; audited `BIOMETRIC_ID_ENDED` | added (9A) |
