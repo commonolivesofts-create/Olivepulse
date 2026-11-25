@@ -36,7 +36,7 @@ Each sub-stage ends with the usual file list, commands and checklist, and I stop
 | **8A** Leave setup ✅ built 2026-11-25 | Leave types, entity policies and employee overrides; the leave ledger with opening balances and manual adjustments; balances per person. |
 | **8B** Accrual ✅ built 2026-11-25 | Yearly/monthly credit and year-end carry-forward / expiry, posted once per period (a button for a period, and the worker each night when switched on). |
 | **8C** Requests ✅ built 2026-11-26 | Apply (dates, full / first half / second half), working-day count from the schedule, balance and overlap checks, approve / reject / cancel with history, My leave. |
-| **8D** Attendance link | Approved leave turns the days into On leave (paid or unpaid), half leave combines with half a day worked; approving or cancelling recalculates the days; locked months refuse leave changes. |
+| **8D** Attendance link ✅ built 2026-11-26 | Approved leave turns the days into On leave (paid or unpaid), half leave combines with half a day worked; approving or cancelling recalculates the days; locked months refuse leave changes. |
 | **8E** Calendar & reports | Team leave calendar, leave register, balance and utilisation report with Excel. |
 
 ## Notes from 8A
@@ -65,6 +65,15 @@ Each sub-stage ends with the usual file list, commands and checklist, and I stop
 - Leave without pay: create it as an unpaid type that allows a negative balance, so no balance is needed.
 - Files: the applicant attaches while pending (same rules as task files); removed files are hidden, not deleted.
 - Not yet: emails / notifications to the approver (they see the "Waiting for you" list), and the attendance link (8D).
+
+## Notes from 8D
+
+- The attendance calculation reads the person's **approved** leave for the day (two approved halves = a full day); pending, rejected and cancelled leave never count.
+- Full day of leave → **On leave**, payable 1 when paid, 0 when unpaid; no absence, lateness or short hours. Punches on such a day are flagged for checking.
+- Half day of leave → half the expected minutes; the worked half needs the half-day minutes for Present (payable 0.5 + 0.5 if the leave is paid); no punches → Absent for the working half (payable only the paid leave half). Lateness is not counted when the first half is leave, leaving early not when the second half is.
+- Approving leave, and cancelling approved leave, recalculate the leave's days up to today in the same transaction (a history entry "LV-… approved / cancelled"); later days pick the leave up when they are calculated.
+- Applying for, approving or cancelling leave on days of an approved or locked attendance month is refused (409 `MONTH_LOCKED`).
+- The day page shows the leave (full / half, paid / unpaid, request number), stored in the day's rule snapshot.
 
 ## Key design rules
 

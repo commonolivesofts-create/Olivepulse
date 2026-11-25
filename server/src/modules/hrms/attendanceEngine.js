@@ -61,9 +61,17 @@ export function thresholds(policy, timing) {
  *             halfDayMinutes: number|null, maxBreakMinutes: number|null, graceInMinutes: number,
  *             graceOutMinutes: number, overnightWindowMinutes: number },
  *   punches: { at: string|Date, type: 'IN'|'OUT'|'UNKNOWN' }[],
+ *   leave?: null | { units: number, part: 'FULL'|'FIRST_HALF'|'SECOND_HALF', isPaid: boolean, requestNo?: string },
  * }} input
+ *
+ * Approved leave (Stage 8D, row 118): a full day of leave makes the day LEAVE (paid 1 or unpaid 0, no absence or
+ * lateness); half a day of leave halves the work expected of that day, the leave half adds 0.5 when paid, and the
+ * half on leave is not checked for lateness (first half) or leaving early (second half).
  */
-export function calculateDay({ day, policy, punches }) {
+export function calculateDay({ day, policy, punches, leave = null }) {
+  const fullLeave = Boolean(leave && leave.units >= 1);
+  const halfLeave = Boolean(leave && leave.units > 0 && leave.units < 1);
+  const leavePay = leave ? (leave.paidUnits ?? (leave.isPaid ? Math.min(1, leave.units) : 0)) : 0;
   const sorted = punches
     .map((p) => ({ ...p, at: new Date(p.at).toISOString() }))
     .sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
@@ -125,15 +133,22 @@ export function calculateDay({ day, policy, punches }) {
   // Late / early only against a scheduled workday, with both actual and after-grace minutes (row 93).
   let late = 0;
   let early = 0;
-  if (timing && inAt) late = Math.max(0, diffMinutes(timing.startAt, inAt));
-  if (timing && outAt && !missing) early = Math.max(0, diffMinutes(outAt, timing.endAt));
+  const skipLate = fullLeave || (halfLeave && leave.part === 'FIRST_HALF');
+  const skipEarly = fullLeave || (halfLeave && leave.part === 'SECOND_HALF');
+  if (timing && inAt && !skipLate) late = Math.max(0, diffMinutes(timing.startAt, inAt));
+  if (timing && outAt && !missing && !skipEarly) early = Math.max(0, diffMinutes(outAt, timing.endAt));
   const lateApplicable = late > policy.graceInMinutes ? late : 0;
   const earlyApplicable = early > policy.graceOutMinutes ? early : 0;
 
-  const expected = timing?.expectedMinutes ?? 0;
+  const scheduledExpected = timing?.expectedMinutes ?? 0;
+  const expected = fullLeave ? 0 : halfLeave ? Math.round(scheduledExpected / 2) : scheduledExpected;
   let status;
   let payable;
-  if (day.dayType === 'HOLIDAY') {
+  if (fullLeave) {
+    status = 'LEAVE';
+    payable = leavePay;
+    if (sorted.length > 0) reasons.push('There are punches on a day of approved leave.');
+  } else if (day.dayType === 'HOLIDAY') {
     status = 'HOLIDAY';
     payable = day.holiday?.isPaid === false ? 0 : 1;
   } else if (day.dayType === 'WEEK_OFF') {
@@ -144,11 +159,22 @@ export function calculateDay({ day, policy, punches }) {
     payable = 0;
     reasons.unshift('No shift applies to this day.');
   } else if (sorted.length === 0) {
+    // With half a day of leave, the other half was not worked.
     status = 'ABSENT';
-    payable = 0;
+    payable = halfLeave ? leavePay : 0;
   } else if (missing) {
     status = 'MISSING_PUNCH';
     payable = 0;
+  } else if (halfLeave) {
+    // The working half needs the half-day minutes; the leave half is paid by the leave.
+    const { half } = thresholds(policy, timing);
+    if (worked >= half) {
+      status = 'PRESENT';
+      payable = 0.5 + leavePay;
+    } else {
+      status = 'ABSENT';
+      payable = leavePay;
+    }
   } else {
     const { full, half } = thresholds(policy, timing);
     if (worked >= full) {
@@ -173,12 +199,15 @@ export function calculateDay({ day, policy, punches }) {
     effectiveOutAt: outAt,
     breakMinutes: missing ? 0 : Math.max(0, breakMinutes),
     expectedMinutes: workday ? expected : 0,
+    leave: leave
+      ? { units: leave.units, part: leave.part, isPaid: leave.isPaid, requestNo: leave.requestNo ?? null }
+      : null,
     workedMinutes: Math.max(0, worked),
     lateMinutes: late,
     lateApplicableMinutes: lateApplicable,
     earlyMinutes: early,
     earlyApplicableMinutes: earlyApplicable,
-    shortMinutes: workday && !missing && sorted.length > 0 ? Math.max(0, expected - worked) : 0,
+    shortMinutes: workday && !missing && !fullLeave && sorted.length > 0 ? Math.max(0, expected - worked) : 0,
     needsReview: missing || status === 'PENDING' || reasons.length > 0,
     reviewReason: reasons.length > 0 ? reasons.join(' ') : null,
   };

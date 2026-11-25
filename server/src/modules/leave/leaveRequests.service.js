@@ -20,6 +20,8 @@ import { AppError } from '../../utils/AppError.js';
 import { datesBetween, daysBetween, localDate } from '../../utils/workTime.js';
 import { requireEntityAccess } from '../hrms/hrms.service.js';
 import { loadScheduleData, resolveDay } from '../hrms/schedule.service.js';
+import { recalcWithRevision } from '../hrms/attendanceDays.service.js';
+import { assertMonthOpen } from '../hrms/monthLock.js';
 import { yearTotals } from './leaveBalances.service.js';
 import { resolveLeavePolicy } from './leaveSetup.service.js';
 
@@ -78,6 +80,34 @@ async function available(entityId, employeeId, leaveTypeId, year, { transaction,
     transaction,
   });
   return { balance, pending: round2(Number(pending ?? 0)), available: round2(balance - Number(pending ?? 0)) };
+}
+
+/** Row 98 / 8D: leave may not change the days of an approved or locked attendance month. */
+async function assertDaysOpen(entityId, dates, transaction) {
+  for (const month of new Set(dates.map((d) => d.slice(0, 7)))) {
+    await assertMonthOpen(entityId, `${month}-01`, transaction);
+  }
+}
+
+/**
+ * Stage 8D: recalculates the attendance of the leave's days up to today, so approving or cancelling leave shows at
+ * once (later days pick the leave up when they are calculated). Runs inside the decision's transaction.
+ */
+async function syncAttendance(request, note, req, transaction) {
+  const today = await todayOf(request.entityId, transaction);
+  const leaveDays = await LeaveRequestDay.findAll({ where: { leaveRequestId: request.id }, transaction });
+  for (const d of leaveDays) {
+    if (Number(d.units) === 0 || d.leaveDate > today) continue;
+    await recalcWithRevision({
+      entityId: Number(request.entityId),
+      employeeId: Number(request.employeeId),
+      date: d.leaveDate,
+      action: 'RECALCULATE',
+      reason: `${request.requestNo} ${note}`,
+      req,
+      transaction,
+    });
+  }
 }
 
 /** Everything about an application, checked; used by the preview and by apply. */
@@ -183,6 +213,11 @@ export async function applyRequest(auth, body, req) {
         `You already have leave on ${overlap.leaveDate} (${overlap.request.requestNo}).`,
       );
     }
+    await assertDaysOpen(
+      e.entity.id,
+      e.days.filter((d) => d.units > 0).map((d) => d.date),
+      transaction,
+    );
     if (!e.enough) {
       throw new AppError(
         409,
@@ -278,6 +313,7 @@ export async function decideRequest(auth, id, { decision, remark }, req) {
     if (request.status !== 'PENDING') throw new AppError(409, 'WRONG_STATE', 'This request is no longer pending.');
     const type = await LeaveType.findByPk(request.leaveTypeId, { transaction });
     if (decision === 'APPROVE') {
+      await assertDaysOpen(request.entityId, datesBetween(request.fromDate, request.toDate), transaction);
       // The balance may have changed since applying (e.g. an adjustment): check again, without this request.
       const funds = await available(
         request.entityId,
@@ -325,6 +361,7 @@ export async function decideRequest(auth, id, { decision, remark }, req) {
       { transaction },
     );
     await history(request.id, 'PENDING', to, auth.user.id, remark, transaction);
+    if (to === 'APPROVED') await syncAttendance(request, 'approved', req, transaction);
     await recordAudit(
       {
         ...auditContext(req),
@@ -365,6 +402,7 @@ export async function cancelRequest(auth, id, { reason }, req) {
       );
     }
     if (request.status === 'APPROVED') {
+      await assertDaysOpen(request.entityId, datesBetween(request.fromDate, request.toDate), transaction);
       await LeaveLedgerEntry.create(
         {
           employeeId: request.employeeId,
@@ -387,6 +425,7 @@ export async function cancelRequest(auth, id, { reason }, req) {
       { transaction },
     );
     await history(request.id, from, 'CANCELLED', auth.user.id, reason, transaction);
+    if (from === 'APPROVED') await syncAttendance(request, 'cancelled', req, transaction);
     await recordAudit(
       {
         ...auditContext(req),

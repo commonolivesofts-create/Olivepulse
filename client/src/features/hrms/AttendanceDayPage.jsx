@@ -138,6 +138,12 @@ function ResultPanel({ data }) {
           },
           { label: 'Payable', value: day ? `${day.payableUnits} day` : '—' },
           { label: 'Policy', value: day?.ruleSnapshot?.policy?.name ?? '—' },
+          {
+            label: 'Leave',
+            value: day?.ruleSnapshot?.leave
+              ? `${day.ruleSnapshot.leave.units >= 1 ? 'Full day' : day.ruleSnapshot.leave.part === 'FIRST_HALF' ? 'First half' : 'Second half'} · ${day.ruleSnapshot.leave.paidUnits > 0 ? 'paid' : 'unpaid'} · ${day.ruleSnapshot.leave.requestNo}`
+              : '—',
+          },
           { label: 'Calculated', value: day ? formatDateTime(day.calculatedAt) : '—' },
         ]}
       />

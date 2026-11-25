@@ -1,5 +1,5 @@
 import { Op } from 'sequelize';
-import { AttendanceDay, AttendancePolicy, Entity } from '../../database/models/index.js';
+import { AttendanceDay, AttendancePolicy, Entity, LeaveRequest, LeaveRequestDay } from '../../database/models/index.js';
 import { AppError } from '../../utils/AppError.js';
 import { localDate } from '../../utils/workTime.js';
 import { calculateDay, thresholds } from './attendanceEngine.js';
@@ -50,10 +50,47 @@ export const policyValues = (policy) => ({
  * @param {{ entity: object, employeeId: number, date: string, punches: { at: string|Date, type: string }[],
  *           transaction?: object }} input
  */
+/**
+ * Approved leave of a person on a date (Stage 8D): two approved halves make a full day. Pending, rejected and
+ * cancelled leave never counts.
+ */
+export async function approvedLeaveOn(employeeId, entityId, date, { transaction } = {}) {
+  const rows = await LeaveRequestDay.findAll({
+    where: { employeeId, leaveDate: date, active: true, units: { [Op.gt]: 0 } },
+    include: [
+      {
+        model: LeaveRequest,
+        as: 'request',
+        attributes: ['requestNo', 'isPaid', 'entityId'],
+        where: { status: 'APPROVED', entityId },
+      },
+    ],
+    transaction,
+  });
+  if (rows.length === 0) return null;
+  const units = Math.min(
+    1,
+    rows.reduce((sum, r) => sum + r.units, 0),
+  );
+  return {
+    units,
+    part: units >= 1 ? 'FULL' : rows[0].part,
+    // Paid when the leave is paid; two halves of different kinds pay their own half each.
+    isPaid: rows.every((r) => r.request.isPaid),
+    paidUnits: rows.reduce((sum, r) => sum + (r.request.isPaid ? r.units : 0), 0),
+    requestNo: rows.map((r) => r.request.requestNo).join(', '),
+  };
+}
+
 export async function calculateEmployeeDay({ entity, employeeId, date, punches, transaction }) {
   const data = await loadScheduleData(entity, [employeeId], date, date);
   const day = resolveDay(data, employeeId, date);
+  const leave = await approvedLeaveOn(employeeId, entity.id, date, { transaction });
   const policy = await resolvePolicy(entity.id, employeeId, date, { transaction });
+  if (!policy && leave?.units >= 1) {
+    // A full day of leave needs no attendance rules.
+    return { day, policy: null, leave, result: calculateDay({ day, policy: policyValues({}), punches, leave }) };
+  }
   if (!policy) {
     return {
       day,
@@ -67,12 +104,13 @@ export async function calculateEmployeeDay({ entity, employeeId, date, punches, 
       },
     };
   }
-  return { day, policy, result: calculateDay({ day, policy: policyValues(policy), punches }) };
+  return { day, policy, leave, result: calculateDay({ day, policy: policyValues(policy), punches, leave }) };
 }
 
 /** What the day was calculated with, saved on the row so later rule changes never rewrite history (row 96). */
-const snapshotOf = ({ day, policy }) => ({
+const snapshotOf = ({ day, policy, leave }) => ({
   dayType: day.dayType,
+  leave: leave ?? null,
   shiftSource: day.source,
   shift: day.shift,
   timing: day.timing,
@@ -139,6 +177,7 @@ export async function recalculateDay({ entityId, employeeId, date, punches, tran
     scheduledStartAt: calc.day.timing ? new Date(calc.day.timing.startAt) : null,
     scheduledEndAt: calc.day.timing ? new Date(calc.day.timing.endAt) : null,
     ...calc.result,
+    leave: undefined,
     effectiveInAt: calc.result.effectiveInAt ? new Date(calc.result.effectiveInAt) : null,
     effectiveOutAt: calc.result.effectiveOutAt ? new Date(calc.result.effectiveOutAt) : null,
     reviewReason: calc.result.reviewReason ? calc.result.reviewReason.slice(0, 500) : null,
