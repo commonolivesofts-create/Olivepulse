@@ -45,9 +45,10 @@ export function NewTaskPage() {
   return (
     <>
       <BackLink to={projectId ? `/projects/${projectId}` : '/tasks/mine'}>{projectId ? 'Project' : 'Tasks'}</BackLink>
-      <PageHeader title="New task" description="Tasks can stand alone or belong to a project." />
       <TaskForm
         mode="create"
+        title="New task"
+        description="Tasks can stand alone or belong to a project."
         initial={{
           title: '',
           description: '',
@@ -76,7 +77,7 @@ export function EditTaskPage() {
   return (
     <>
       <BackLink to={`/tasks/${id}`}>{task?.taskNo ?? 'Task'}</BackLink>
-      <PageHeader title="Edit task" />
+      {!task?.can.update && <PageHeader title="Edit task" />}
       {loading && !task && <Spinner />}
       {error && <Alert tone="error">{error.message}</Alert>}
       {task && !task.can.update && (
@@ -89,6 +90,7 @@ export function EditTaskPage() {
       {task?.can.update && (
         <TaskForm
           mode="edit"
+          title="Edit task"
           task={task}
           initial={{
             title: task.title,
@@ -138,7 +140,9 @@ const toBody = (values) => ({
  * Shared create/edit form. The assignees are chosen here when creating — several people get one task each (D-115);
  * later each task's assignee changes with "Reassign".
  */
-function TaskForm({ mode, initial, task }) {
+const FORM_ID = 'task-form';
+
+function TaskForm({ mode, initial, task, title, description }) {
   const navigate = useNavigate();
   const { me, hasPermission } = useAuth();
   const [values, setValues] = useState(initial);
@@ -305,173 +309,181 @@ function TaskForm({ mode, initial, task }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="op-form">
-      {formError && <Alert tone="error">{formError}</Alert>}
+    <>
+      {/* The buttons sit in the page header, top right; form={FORM_ID} links Create/Save to the form below. */}
+      <PageHeader
+        title={title}
+        description={description}
+        actions={
+          <>
+            <Button variant="secondary" onClick={() => navigate(-1)} disabled={saving}>
+              Cancel
+            </Button>
+            <Button type="submit" form={FORM_ID} icon={mode === 'create' ? ListPlus : Save} loading={saving}>
+              {mode === 'create' ? 'Create task' : 'Save changes'}
+            </Button>
+          </>
+        }
+      />
+      <form id={FORM_ID} onSubmit={handleSubmit} noValidate className="op-form">
+        {formError && <Alert tone="error">{formError}</Alert>}
 
-      <Panel title="Task">
-        <div className="op-fields grid grid-cols-1 gap-x-4 gap-y-3 @lg:grid-cols-2 @3xl:grid-cols-3 @5xl:grid-cols-4">
-          <TextField
-            label="Title"
-            value={values.title}
-            onChange={set('title')}
-            error={fieldErrors.title}
-            maxLength={200}
-            className="col-span-full"
-            autoFocus={mode === 'create'}
-          />
-          <TextAreaField
-            label="Details (optional)"
-            value={values.description}
-            onChange={set('description')}
-            error={fieldErrors.description}
-            maxLength={10000}
-            className="col-span-full"
-          />
-          <SelectField
-            label="Project"
-            value={values.projectId}
-            onChange={set('projectId')}
-            options={projectOptions}
-            placeholder={projects || projectsError ? 'No project' : 'Loading…'}
-            error={fieldErrors.projectId ?? (projectsError ? 'Could not load projects.' : undefined)}
-            hint="Optional. Only open projects you can see are listed."
-          />
-          {canChooseAssignee ? (
-            <SearchSelect
-              label="Assignees"
-              multiple
-              value={chosenIds}
-              onChange={(next) => {
-                setValues((prev) => ({ ...prev, assigneeIds: next }));
-                // A new choice answers "Choose who will do this task."
-                setFieldErrors(({ assigneeEmployeeIds: _done, ...rest }) => rest);
-              }}
-              groups={assigneeGroups}
-              placeholder={assigneesLoading && !assignees ? 'Loading…' : 'Choose people…'}
-              error={fieldErrors.assigneeEmployeeIds ?? fieldErrors.assigneeEmployeeId}
-              hint={assigneeHint}
-            />
-          ) : (
+        <Panel title="Task">
+          <div className="op-fields grid grid-cols-1 gap-x-4 gap-y-3 @lg:grid-cols-2 @3xl:grid-cols-3 @5xl:grid-cols-4">
             <TextField
-              label="Assignee"
-              value={mode === 'create' ? `${me.employee.displayName} (you)` : task.assignee.displayName}
-              disabled
-              error={fieldErrors.assigneeEmployeeId}
-              hint={
-                mode === 'create'
-                  ? 'You can create tasks for yourself.'
-                  : 'Use “Reassign” on the task page to change it.'
-              }
+              label="Title"
+              value={values.title}
+              onChange={set('title')}
+              error={fieldErrors.title}
+              maxLength={200}
+              className="col-span-full"
+              autoFocus={mode === 'create'}
             />
-          )}
-          {showApprover && (
-            <SearchSelect
-              label="Assigned by"
-              value={approverValue}
-              onChange={(value) => {
-                setValues((prev) => ({ ...prev, approverId: value }));
-                setFieldErrors(({ approverEmployeeId: _done, ...rest }) => rest);
-              }}
-              groups={approverChoices}
-              placeholder="Choose who approves it…"
-              error={fieldErrors.approverEmployeeId}
-              hint={
-                asksApproval
-                  ? 'Your task waits until this person approves it. They are told at once.'
-                  : 'Self: the task starts at once. Did a manager or Lead give it to you? Choose them: it waits for their approval.'
-              }
+            <TextAreaField
+              label="Details (optional)"
+              value={values.description}
+              onChange={set('description')}
+              error={fieldErrors.description}
+              maxLength={10000}
               className="col-span-full"
             />
-          )}
-        </div>
-      </Panel>
-
-      <Panel title="Priority and dates">
-        <div className="op-fields grid grid-cols-1 gap-x-4 gap-y-3 @lg:grid-cols-2 @3xl:grid-cols-3 @5xl:grid-cols-4">
-          <SelectField label="Priority" value={values.priority} onChange={set('priority')} options={PRIORITIES} />
-          <TextField
-            label="Estimated time in minutes (optional)"
-            type="number"
-            inputMode="numeric"
-            min={0}
-            max={MAX_MINUTES}
-            value={values.estimatedMinutes}
-            onChange={set('estimatedMinutes')}
-            error={fieldErrors.estimatedMinutes}
-            hint={
-              values.estimatedMinutes !== ''
-                ? `= ${formatMinutes(values.estimatedMinutes)}`
-                : 'For example 90 for 1 h 30 min.'
-            }
-          />
-          <TextField
-            label="Start date (optional)"
-            type="date"
-            value={values.startOn}
-            onChange={set('startOn')}
-            error={fieldErrors.startOn}
-          />
-          <div className="grid grid-cols-[1fr_8rem] gap-2">
-            <TextField
-              label="Due date (optional)"
-              type="date"
-              value={values.dueDate}
-              onChange={set('dueDate')}
-              error={fieldErrors.dueAt}
+            <SelectField
+              label="Project"
+              value={values.projectId}
+              onChange={set('projectId')}
+              options={projectOptions}
+              placeholder={projects || projectsError ? 'No project' : 'Loading…'}
+              error={fieldErrors.projectId ?? (projectsError ? 'Could not load projects.' : undefined)}
+              hint="Optional. Only open projects you can see are listed."
             />
-            <TextField
-              label="Due time"
-              type="time"
-              value={values.dueTime}
-              onChange={set('dueTime')}
-              hint="Empty = end of day"
-            />
-          </div>
-        </div>
-      </Panel>
-
-      {canAttach && (
-        <Panel title="Files (optional)">
-          <div className="flex flex-col gap-3">
-            {fileErrors.length > 0 && (
-              <Alert tone="error" title="Some files were not added">
-                <ul className="list-disc pl-4">
-                  {fileErrors.map((text) => (
-                    <li key={text}>{text}</li>
-                  ))}
-                </ul>
-              </Alert>
+            {canChooseAssignee ? (
+              <SearchSelect
+                label="Assignees"
+                multiple
+                value={chosenIds}
+                onChange={(next) => {
+                  setValues((prev) => ({ ...prev, assigneeIds: next }));
+                  // A new choice answers "Choose who will do this task."
+                  setFieldErrors(({ assigneeEmployeeIds: _done, ...rest }) => rest);
+                }}
+                groups={assigneeGroups}
+                placeholder={assigneesLoading && !assignees ? 'Loading…' : 'Choose people…'}
+                error={fieldErrors.assigneeEmployeeIds ?? fieldErrors.assigneeEmployeeId}
+                hint={assigneeHint}
+              />
+            ) : (
+              <TextField
+                label="Assignee"
+                value={mode === 'create' ? `${me.employee.displayName} (you)` : task.assignee.displayName}
+                disabled
+                error={fieldErrors.assigneeEmployeeId}
+                hint={
+                  mode === 'create'
+                    ? 'You can create tasks for yourself.'
+                    : 'Use “Reassign” on the task page to change it.'
+                }
+              />
             )}
-            <FileList
-              files={pending.map((file, index) => ({
-                id: `${index}-${file.name}`,
-                name: file.name,
-                byteSize: file.size,
-                mimeType: file.type,
-                canRemove: true,
-                index,
-              }))}
-              onRemove={(file) => setPending((prev) => prev.filter((_, i) => i !== file.index))}
-              emptyText="No files chosen."
+            {showApprover && (
+              <SearchSelect
+                label="Assigned by"
+                value={approverValue}
+                onChange={(value) => {
+                  setValues((prev) => ({ ...prev, approverId: value }));
+                  setFieldErrors(({ approverEmployeeId: _done, ...rest }) => rest);
+                }}
+                groups={approverChoices}
+                placeholder="Choose who approves it…"
+                error={fieldErrors.approverEmployeeId}
+                hint={
+                  asksApproval
+                    ? 'Your task waits until this person approves it. They are told at once.'
+                    : 'Self: the task starts at once. Did a manager or Lead give it to you? Choose them: it waits for their approval.'
+                }
+                className="col-span-full"
+              />
+            )}
+          </div>
+        </Panel>
+
+        <Panel title="Priority and dates">
+          <div className="op-fields grid grid-cols-1 gap-x-4 gap-y-3 @lg:grid-cols-2 @3xl:grid-cols-3 @5xl:grid-cols-4">
+            <SelectField label="Priority" value={values.priority} onChange={set('priority')} options={PRIORITIES} />
+            <TextField
+              label="Estimated time in minutes (optional)"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={MAX_MINUTES}
+              value={values.estimatedMinutes}
+              onChange={set('estimatedMinutes')}
+              error={fieldErrors.estimatedMinutes}
+              hint={
+                values.estimatedMinutes !== ''
+                  ? `= ${formatMinutes(values.estimatedMinutes)}`
+                  : 'For example 90 for 1 h 30 min.'
+              }
             />
-            <div className="flex flex-wrap items-center gap-3">
-              <FilePicker onPick={pick} disabled={saving || pending.length >= MAX_FILES} />
-              <p className="text-small text-ink-muted">
-                Up to {MAX_FILES} files, 10 MB each. They are attached when you create the task.
-              </p>
+            <TextField
+              label="Start date (optional)"
+              type="date"
+              value={values.startOn}
+              onChange={set('startOn')}
+              error={fieldErrors.startOn}
+            />
+            <div className="grid grid-cols-[1fr_8rem] gap-2">
+              <TextField
+                label="Due date (optional)"
+                type="date"
+                value={values.dueDate}
+                onChange={set('dueDate')}
+                error={fieldErrors.dueAt}
+              />
+              <TextField
+                label="Due time"
+                type="time"
+                value={values.dueTime}
+                onChange={set('dueTime')}
+                hint="Empty = end of day"
+              />
             </div>
           </div>
         </Panel>
-      )}
 
-      <div className="flex gap-2">
-        <Button type="submit" icon={mode === 'create' ? ListPlus : Save} loading={saving}>
-          {mode === 'create' ? 'Create task' : 'Save changes'}
-        </Button>
-        <Button variant="secondary" onClick={() => navigate(-1)} disabled={saving}>
-          Cancel
-        </Button>
-      </div>
-    </form>
+        {canAttach && (
+          <Panel title="Files (optional)">
+            <div className="flex flex-col gap-3">
+              {fileErrors.length > 0 && (
+                <Alert tone="error" title="Some files were not added">
+                  <ul className="list-disc pl-4">
+                    {fileErrors.map((text) => (
+                      <li key={text}>{text}</li>
+                    ))}
+                  </ul>
+                </Alert>
+              )}
+              <FileList
+                files={pending.map((file, index) => ({
+                  id: `${index}-${file.name}`,
+                  name: file.name,
+                  byteSize: file.size,
+                  mimeType: file.type,
+                  canRemove: true,
+                  index,
+                }))}
+                onRemove={(file) => setPending((prev) => prev.filter((_, i) => i !== file.index))}
+                emptyText="No files chosen."
+              />
+              <div className="flex flex-wrap items-center gap-3">
+                <FilePicker onPick={pick} disabled={saving || pending.length >= MAX_FILES} />
+                <p className="text-small text-ink-muted">
+                  Up to {MAX_FILES} files, 10 MB each. They are attached when you create the task.
+                </p>
+              </div>
+            </div>
+          </Panel>
+        )}
+      </form>
+    </>
   );
 }
