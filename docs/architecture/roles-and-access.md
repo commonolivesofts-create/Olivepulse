@@ -159,12 +159,17 @@ Module access (spreadsheet row 3): each employee has **Tasks**, **HRMS** or both
 | `entities.manage` | Create/edit entities; assign employees to entities | ✅ | ❌ | ❌ |
 | `module_access.manage` | Turn Tasks / HRMS on or off for an employee | ✅ | ❌ | ❌ |
 
+| `shifts.view` / `shifts.manage` | View / create and edit shifts, weekly offs, the default shift (7B) | ✅ | view ✅ | ❌ |
+| `shift_assignments.view` / `shift_assignments.manage` | View / assign, end, cancel shifts of people in scope (7B) | ✅ | view ✅, manage ❌ (G) | ❌ |
+| `holidays.manage` | Holidays of an entity (7B) | ✅ | ❌ | ❌ |
+| `work_schedule.view_own` / `work_schedule.view_team` | Own shift calendar / calendar of people in scope (7B) | ✅ | ✅ | own ✅ |
+
 Entity scope: without `entities.view`, a person works only in the entities they are assigned to today; any other entity id answers 404.
 
 ## What gets audited
 
 Every one of these writes an `audit_logs` row with actor, old value, new value, reason (if given) and request ID:
 
-login success/failure, logout, password change/reset, session revocation, employee create/update/deactivate/reactivate, manager change, reporting-policy change, role change, permission change, invite sent/resent, account activated — and from later stages: project/task changes, daily-report submissions/corrections/exceptions, settings changes; HRMS: `ENTITY_CREATED`, `ENTITY_UPDATED`, `MODULE_ACCESS_CHANGED`, `ENTITY_ASSIGNMENT_ADDED`, `ENTITY_ASSIGNMENT_ENDED`.
+login success/failure, logout, password change/reset, session revocation, employee create/update/deactivate/reactivate, manager change, reporting-policy change, role change, permission change, invite sent/resent, account activated — and from later stages: project/task changes, daily-report submissions/corrections/exceptions, settings changes; HRMS: `ENTITY_CREATED`, `ENTITY_UPDATED`, `MODULE_ACCESS_CHANGED`, `ENTITY_ASSIGNMENT_ADDED`, `ENTITY_ASSIGNMENT_ENDED`, `SHIFT_CREATED`, `SHIFT_UPDATED`, `DEFAULT_SHIFT_CHANGED`, `SHIFT_ASSIGNED`, `SHIFT_ASSIGNMENT_ENDED`, `SHIFT_ASSIGNMENT_CANCELLED`, `HOLIDAY_ADDED`, `HOLIDAY_UPDATED`, `HOLIDAY_REMOVED`.
 
 Audit rows are append-only: no update or delete endpoint exists, and FKs never cascade-delete them.

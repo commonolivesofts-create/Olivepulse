@@ -75,6 +75,15 @@ const HrmsHomePage = lazyPage(() => import('../features/hrms/HrmsHomePage.jsx'),
 const EntityListPage = lazyPage(() => import('../features/hrms/EntityListPage.jsx'), 'EntityListPage');
 const NewEntityPage = lazyPage(() => import('../features/hrms/EntityFormPage.jsx'), 'NewEntityPage');
 const EditEntityPage = lazyPage(() => import('../features/hrms/EntityFormPage.jsx'), 'EditEntityPage');
+const ShiftListPage = lazyPage(() => import('../features/hrms/ShiftListPage.jsx'), 'ShiftListPage');
+const NewShiftPage = lazyPage(() => import('../features/hrms/ShiftFormPage.jsx'), 'NewShiftPage');
+const EditShiftPage = lazyPage(() => import('../features/hrms/ShiftFormPage.jsx'), 'EditShiftPage');
+const ShiftAssignmentsPage = lazyPage(
+  () => import('../features/hrms/ShiftAssignmentsPage.jsx'),
+  'ShiftAssignmentsPage',
+);
+const HolidaysPage = lazyPage(() => import('../features/hrms/HolidaysPage.jsx'), 'HolidaysPage');
+const SchedulePage = lazyPage(() => import('../features/hrms/SchedulePage.jsx'), 'SchedulePage');
 const AuditLogPage = lazyPage(() => import('../features/audit/AuditLogPage.jsx'), 'AuditLogPage');
 const SessionsAdminPage = lazyPage(() => import('../features/admin/SessionsAdminPage.jsx'), 'SessionsAdminPage');
 
@@ -151,6 +160,15 @@ export const router = createBrowserRouter([
             { path: 'hrms/entities/new', element: <NewEntityPage /> },
             { path: 'hrms/entities/:id/edit', element: <EditEntityPage /> },
           ]),
+          // Shifts and holidays (Stage 7B)
+          guarded('shifts.view', [{ path: 'hrms/shifts', element: <ShiftListPage /> }]),
+          guarded('shifts.manage', [
+            { path: 'hrms/shifts/new', element: <NewShiftPage /> },
+            { path: 'hrms/shifts/:id/edit', element: <EditShiftPage /> },
+          ]),
+          guarded('shift_assignments.view', [{ path: 'hrms/shift-assignments', element: <ShiftAssignmentsPage /> }]),
+          guarded('holidays.manage', [{ path: 'hrms/holidays', element: <HolidaysPage /> }]),
+          guarded('work_schedule.view_own', [{ path: 'hrms/calendar', element: <SchedulePage /> }]),
           guarded('access.view', [{ path: 'admin/permissions', element: <PermissionMatrixPage /> }]),
           guarded('settings.view', [{ path: 'admin/settings', element: <SettingsPage /> }]),
           guarded('notifications.view_own', [

@@ -447,6 +447,52 @@ export const STAGE_7A_ROLE_GRANTS = {
   EMPLOYEE: ['hrms.view'],
 };
 
+/** Stage 7B — shifts, weekly offs, holidays and the work schedule (rows 39–48). Same 'hrms' module. */
+export const STAGE_7B_MODULES = [
+  {
+    code: 'hrms',
+    title: 'HRMS',
+    sortOrder: 60,
+    resources: [
+      {
+        code: 'shifts',
+        type: 'PAGE',
+        label: 'Shifts',
+        actions: { view: 'View the shifts of an entity', manage: 'Create and edit shifts and weekly offs' },
+      },
+      {
+        code: 'shift_assignments',
+        type: 'PAGE',
+        label: 'Shift assignments',
+        actions: {
+          view: 'View shift assignments of people in scope',
+          manage: 'Assign shifts (single, bulk, temporary) and end or cancel assignments',
+        },
+      },
+      {
+        code: 'holidays',
+        type: 'PAGE',
+        label: 'Holidays',
+        actions: { manage: 'Add, edit and remove the holidays of an entity' },
+      },
+      {
+        code: 'work_schedule',
+        type: 'PAGE',
+        label: 'Shift and holiday calendar',
+        actions: {
+          view_own: 'View own shifts, weekly offs and holidays',
+          view_team: 'View the calendar of people in scope',
+        },
+      },
+    ],
+  },
+];
+
+export const STAGE_7B_ROLE_GRANTS = {
+  MANAGER: ['shifts.view', 'shift_assignments.view', 'work_schedule.view_own', 'work_schedule.view_team'],
+  EMPLOYEE: ['work_schedule.view_own'],
+};
+
 /**
  * Module groups an employee can have on or off (spreadsheet row 3: Tasks only, HRMS only, or both). The permissions
  * of these permission modules are dropped when the group is off, so the API refuses them as well as the menu hiding
@@ -481,6 +527,8 @@ export const GRANTABLE = {
     ...STAGE_6_ROLE_GRANTS.MANAGER,
     ...STAGE_7A_ROLE_GRANTS.MANAGER,
     'entities.view', // G: lets a Manager read the entity list
+    ...STAGE_7B_ROLE_GRANTS.MANAGER,
+    'shift_assignments.manage', // G: own team only
   ],
   EMPLOYEE: [
     ...STAGE_2_ROLE_GRANTS.EMPLOYEE,
@@ -493,6 +541,7 @@ export const GRANTABLE = {
     'reports.export', // G: off by default (D-75)
     ...STAGE_6_ROLE_GRANTS.EMPLOYEE,
     ...STAGE_7A_ROLE_GRANTS.EMPLOYEE,
+    ...STAGE_7B_ROLE_GRANTS.EMPLOYEE,
   ],
 };
 

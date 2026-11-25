@@ -97,6 +97,7 @@ Built in 4D (migration `20261016235000-create-email.js`): `email_settings`, `not
 > **Approved by the product owner on 2026-11-25.** Plan and decisions: [stage-7-attendance-plan.md](../architecture/stage-7-attendance-plan.md).
 >
 > **Built:** 38–40 in 7A (migration `20261125100000-create-hrms-foundation.js`, seeder `20261125100100-hrms-foundation-catalog.js` with the entities OES and OSPL). `entities.default_shift_id` / `default_attendance_policy_id` are added in 7B / 7C together with the tables they point to; `logo_storage_key` exists but the logo upload comes with payslips.
+> 41–44 and `entities.default_shift_id` built in 7B (migration `20261125120000-create-shifts-holidays.js`, seeder `20261125120100-shifts-holidays-catalog.js`). Weekly offs live in `shift_weekdays.is_week_off` (plan decision 3). `employee_shift_assignments.ended_at` marks an assignment cancelled before it started.
 
 | # | Table | Key columns | Relationships | Sub-stage |
 |---|---|---|---|---|

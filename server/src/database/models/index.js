@@ -28,7 +28,16 @@ import {
   initNotificationModels,
 } from './notifications.js';
 import { TaskAttachment, DailyReportAttachment, initAttachmentModels } from './attachments.js';
-import { Entity, EmployeeEntityAssignment, EmployeeModuleAccess, initHrmsModels } from './hrms.js';
+import {
+  Entity,
+  EmployeeEntityAssignment,
+  EmployeeModuleAccess,
+  Shift,
+  ShiftWeekday,
+  EmployeeShiftAssignment,
+  EntityHoliday,
+  initHrmsModels,
+} from './hrms.js';
 
 initEmployee(sequelize);
 initUser(sequelize);
@@ -128,8 +137,21 @@ Entity.hasMany(EmployeeEntityAssignment, { as: 'assignments', foreignKey: 'entit
 Employee.hasMany(EmployeeEntityAssignment, { as: 'entityAssignments', foreignKey: 'employeeId' });
 Employee.hasOne(EmployeeModuleAccess, { as: 'moduleAccess', foreignKey: 'employeeId' });
 
+// Shifts and holidays (Stage 7B)
+Shift.belongsTo(Entity, { as: 'entity', foreignKey: 'entityId' });
+Shift.hasMany(ShiftWeekday, { as: 'weekdays', foreignKey: 'shiftId' });
+Entity.belongsTo(Shift, { as: 'defaultShift', foreignKey: 'defaultShiftId', constraints: false });
+EmployeeShiftAssignment.belongsTo(Shift, { as: 'shift', foreignKey: 'shiftId' });
+EmployeeShiftAssignment.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
+EmployeeShiftAssignment.belongsTo(Entity, { as: 'entity', foreignKey: 'entityId' });
+EntityHoliday.belongsTo(Entity, { as: 'entity', foreignKey: 'entityId' });
+
 export {
   sequelize,
+  Shift,
+  ShiftWeekday,
+  EmployeeShiftAssignment,
+  EntityHoliday,
   Entity,
   EmployeeEntityAssignment,
   EmployeeModuleAccess,

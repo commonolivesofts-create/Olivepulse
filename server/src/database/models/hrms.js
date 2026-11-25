@@ -6,6 +6,14 @@ export const ENTITY_STATUSES = ['ACTIVE', 'INACTIVE'];
 export class Entity extends Model {}
 export class EmployeeEntityAssignment extends Model {}
 export class EmployeeModuleAccess extends Model {}
+export class Shift extends Model {}
+export class ShiftWeekday extends Model {}
+export class EmployeeShiftAssignment extends Model {}
+export class EntityHoliday extends Model {}
+
+export const SHIFT_STATUSES = ['ACTIVE', 'INACTIVE'];
+export const ASSIGNMENT_TYPES = ['REGULAR', 'TEMPORARY'];
+export const HOLIDAY_TYPES = ['PUBLIC', 'OPTIONAL', 'COMPULSORY'];
 
 /** Stage 7A models (blueprint tables 38–40). */
 /** @param {import('sequelize').Sequelize} sequelize */
@@ -22,6 +30,7 @@ export function initHrmsModels(sequelize) {
       phone: { type: DataTypes.STRING(30), allowNull: true },
       logoStorageKey: { type: DataTypes.STRING(64), allowNull: true },
       status: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'ACTIVE' },
+      defaultShiftId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: true },
     },
     { sequelize, tableName: 'entities', modelName: 'Entity' },
   );
@@ -48,5 +57,65 @@ export function initHrmsModels(sequelize) {
       updatedByUserId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: true },
     },
     { sequelize, tableName: 'employee_module_access', modelName: 'EmployeeModuleAccess' },
+  );
+
+  // Stage 7B (blueprint tables 41–44). TIME columns come back as 'HH:MM:SS' strings.
+  Shift.init(
+    {
+      id: { type: DataTypes.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
+      entityId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+      code: { type: DataTypes.STRING(20), allowNull: false },
+      name: { type: DataTypes.STRING(100), allowNull: false },
+      startTime: { type: DataTypes.TIME, allowNull: false },
+      endTime: { type: DataTypes.TIME, allowNull: false },
+      breakMinutes: { type: DataTypes.SMALLINT.UNSIGNED, allowNull: false, defaultValue: 0 },
+      expectedMinutes: { type: DataTypes.SMALLINT.UNSIGNED, allowNull: false },
+      minMinutes: { type: DataTypes.SMALLINT.UNSIGNED, allowNull: false },
+      isOvernight: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+      status: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'ACTIVE' },
+    },
+    { sequelize, tableName: 'shifts', modelName: 'Shift' },
+  );
+
+  ShiftWeekday.init(
+    {
+      shiftId: { type: DataTypes.BIGINT.UNSIGNED, primaryKey: true },
+      weekdayIso: { type: DataTypes.TINYINT.UNSIGNED, primaryKey: true },
+      startTime: { type: DataTypes.TIME, allowNull: true },
+      endTime: { type: DataTypes.TIME, allowNull: true },
+      breakMinutes: { type: DataTypes.SMALLINT.UNSIGNED, allowNull: true },
+      isWeekOff: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+    },
+    { sequelize, tableName: 'shift_weekdays', modelName: 'ShiftWeekday', timestamps: false },
+  );
+
+  EmployeeShiftAssignment.init(
+    {
+      id: { type: DataTypes.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
+      employeeId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+      entityId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+      shiftId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+      assignmentType: { type: DataTypes.STRING(20), allowNull: false },
+      effectiveFrom: { type: DataTypes.DATEONLY, allowNull: false },
+      effectiveTo: { type: DataTypes.DATEONLY, allowNull: true },
+      reason: { type: DataTypes.STRING(500), allowNull: true },
+      createdByUserId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: true },
+      endedAt: { type: DataTypes.DATE(3), allowNull: true },
+    },
+    { sequelize, tableName: 'employee_shift_assignments', modelName: 'EmployeeShiftAssignment' },
+  );
+
+  EntityHoliday.init(
+    {
+      id: { type: DataTypes.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
+      entityId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+      holidayDate: { type: DataTypes.DATEONLY, allowNull: false },
+      name: { type: DataTypes.STRING(150), allowNull: false },
+      holidayType: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'PUBLIC' },
+      isPaid: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
+      overridesWeekOff: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+      status: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'ACTIVE' },
+    },
+    { sequelize, tableName: 'entity_holidays', modelName: 'EntityHoliday' },
   );
 }

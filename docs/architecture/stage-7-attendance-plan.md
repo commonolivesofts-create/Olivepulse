@@ -31,11 +31,19 @@ Each sub-stage ends with the usual file list, commands and test checklist, and I
 | Sub-stage | What you get | Spreadsheet rows |
 |---|---|---|
 | **7A** Foundation ✅ built 2026-11-25 | `entities` table and an Entities admin page; per-employee module access (Tasks / HRMS / both); an "HRMS" group in the pill top bar and the Ctrl K palette; an entity selector; new HRMS permissions (`hrms.view`, `entities.*`, `module_access.manage`) in the existing permission matrix (the `attendance.*` permissions come with 7C–7F); a role-based HRMS home with real data only. | 1–5, 8, 11 |
-| **7B** Shifts & calendar | Shift master with per-weekday timings and week-off days; individual and bulk shift assignment; temporary shift overrides; holiday master per entity; a month calendar that shows shifts, week-offs and holidays. | 39–43, 45, 46, 48 |
+| **7B** Shifts & calendar ✅ built 2026-11-25 | Shift master with per-weekday timings and week-off days; individual and bulk shift assignment; temporary shift overrides; holiday master per entity; a month calendar that shows shifts, week-offs and holidays. | 39–43, 45, 46, 48 |
 | **7C** Policies & engine | Attendance status master and attendance policy master (first-IN/last-OUT or IN/OUT pairs, thresholds, break method, grace in/out, overnight window). One **central calculation service**, with automated tests for late, early, short-hours, half-day, missing punches and cross-midnight shifts. | 49–54, 88–94, 96 |
 | **7D** Attendance screens | Admin manual entry and timing corrections (a reason is required and every change goes to an immutable revision history). Daily attendance register, monthly calendar, My Attendance (read-only for employees), and protection of manual corrections. | 86–87, 90, 97, 100–102, 108, 132–133 |
 | **7E** Excel import | Download a template, upload it, see a preview (valid / invalid / duplicate / conflict), then submit, approve and view import history with downloadable errors. | 103–107 |
 | **7F** Month lock & reports | Approve, lock and reopen a month (with a reason and an audit entry). Processing history. Reports: daily/monthly attendance; late, early, short-hours and missing punches; correction audit. Excel export. | 98–99, 173–174, 181–182 |
+
+## Notes from 7B
+
+- One flow assigns a shift to one person or many: **Preview** shows each person's result (nothing saved), **Save** saves each person on its own, so one conflict never blocks the others (row 42).
+- A new *regular* shift automatically ends the open-ended regular shift before it (history kept). Any other overlap is refused.
+- The bulk selection is by person; filtering by department waits for the department master (rows 13–15, later build).
+- Rotating rosters (row 44, add-on) and recurring holidays (row 47, add-on) are not built.
+- The month calendar shows "Not in this entity" for days outside the employee's entity assignment.
 
 ## Key design rules
 

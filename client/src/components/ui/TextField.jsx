@@ -53,8 +53,19 @@ export function FieldError({ id, children }) {
  * @param {{ label: string, error?: string, hint?: string, children?: (props: object) => import('react').ReactNode }
  *   & import('react').InputHTMLAttributes<HTMLInputElement>} props
  *   Pass `children` as a render function to replace the plain input (e.g. PasswordField).
+ *   `hideLabel` keeps the label for screen readers only (inputs inside a table row, where the column names it).
  */
-export function TextField({ label, error, hint, id, className = '', multiline = false, children, ...inputProps }) {
+export function TextField({
+  label,
+  hideLabel = false,
+  error,
+  hint,
+  id,
+  className = '',
+  multiline = false,
+  children,
+  ...inputProps
+}) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const hintId = hint ? `${inputId}-hint` : undefined;
@@ -70,7 +81,7 @@ export function TextField({ label, error, hint, id, className = '', multiline = 
 
   return (
     <div className={className}>
-      <label htmlFor={inputId} className={labelClassName}>
+      <label htmlFor={inputId} className={hideLabel ? 'sr-only' : labelClassName}>
         {label}
       </label>
       {children ? children(controlProps) : <input {...controlProps} />}

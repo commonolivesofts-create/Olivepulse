@@ -16,3 +16,33 @@ export const addEntityAssignment = (employeeId, body) =>
   apiRequest(`/employees/${employeeId}/entity-assignments`, { method: 'POST', body });
 export const endEntityAssignment = (assignmentId, effectiveTo) =>
   apiRequest(`/entity-assignments/${assignmentId}/end`, { method: 'POST', body: { effectiveTo } });
+
+/* Stage 7B — shifts, assignments, holidays, schedule. */
+const q = (params) => {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params))
+    if (value !== undefined && value !== null && value !== '') search.set(key, value);
+  return search.toString();
+};
+export const listShifts = (entityId, signal) => apiRequest(`/shifts?${q({ entityId })}`, { signal });
+export const fetchShift = (id, signal) => apiRequest(`/shifts/${id}`, { signal });
+export const createShift = (body) => apiRequest('/shifts', { method: 'POST', body });
+export const updateShift = (id, body) => apiRequest(`/shifts/${id}`, { method: 'PATCH', body });
+export const makeDefaultShift = (id) => apiRequest(`/shifts/${id}/make-default`, { method: 'POST' });
+
+export const listShiftAssignments = (params, signal) => apiRequest(`/shift-assignments?${q(params)}`, { signal });
+export const assignShift = (body) => apiRequest('/shift-assignments', { method: 'POST', body });
+export const bulkAssignShift = (body) => apiRequest('/shift-assignments/bulk', { method: 'POST', body });
+export const endShiftAssignment = (id, effectiveTo) =>
+  apiRequest(`/shift-assignments/${id}/end`, { method: 'POST', body: { effectiveTo } });
+export const cancelShiftAssignment = (id) => apiRequest(`/shift-assignments/${id}/cancel`, { method: 'POST' });
+
+export const listHolidays = (entityId, year, signal) => apiRequest(`/holidays?${q({ entityId, year })}`, { signal });
+export const createHoliday = (body) => apiRequest('/holidays', { method: 'POST', body });
+export const updateHoliday = (id, body) => apiRequest(`/holidays/${id}`, { method: 'PATCH', body });
+export const removeHoliday = (id) => apiRequest(`/holidays/${id}`, { method: 'DELETE' });
+
+export const fetchSchedule = (params, signal) => apiRequest(`/hrms/schedule?${q(params)}`, { signal });
+export const fetchTeamSchedule = (params, signal) => apiRequest(`/hrms/schedule/team?${q(params)}`, { signal });
+export const fetchEntityEmployees = (entityId, signal) =>
+  apiRequest(`/hrms/entity-employees?${q({ entityId })}`, { signal });

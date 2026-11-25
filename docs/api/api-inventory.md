@@ -233,3 +233,27 @@ All HRMS permissions disappear for a person whose HRMS access is off (`employee_
 | PUT | `/employees/:id/module-access` | 🔒 | `module_access.manage` | `{ tasksEnabled, hrmsEnabled }`, at least one on; Admins fixed (409); audited `MODULE_ACCESS_CHANGED` | added (7A, row 3) |
 | POST | `/employees/:id/entity-assignments` | 🔒 | `entities.view` + `entities.manage` | `{ entityId, isPrimary, effectiveFrom, effectiveTo? }`; no overlap in one entity, one primary at a time (409); audited `ENTITY_ASSIGNMENT_ADDED` | added (7A, row 29) |
 | POST | `/entity-assignments/:id/end` | 🔒 | `entities.view` + `entities.manage` | `{ effectiveTo }`; history kept; audited `ENTITY_ASSIGNMENT_ENDED` | added (7A) |
+
+## Shifts, weekly offs and holidays — Stage 7B
+
+Every request names an `entityId` the person may use (else 404). Times are `HH:MM` in the entity's time zone; an overnight shift ends on the next day.
+
+| Method | Path | Auth | Permission | Notes | Source |
+|---|---|---|---|---|---|
+| GET | `/shifts` | 🔒 | `shifts.view` | `entityId`, optional `status`; each with `weekdays` and `isDefault` | added (7B, rows 39–40) |
+| GET | `/shifts/:id` | 🔒 | `shifts.view` | — | added (7B) |
+| POST | `/shifts` | 🔒 | `shifts.view` + `shifts.manage` | code unique per entity; timing checked (overnight, break); `expectedMinutes` defaults to span − break; `weekdays` = per-day timing and weekly off; the first shift becomes the entity default; audited `SHIFT_CREATED` | added (7B, rows 39, 40, 45) |
+| PATCH | `/shifts/:id` | 🔒 | `shifts.view` + `shifts.manage` | deactivation refused while it is the default or has current/future assignments; audited `SHIFT_UPDATED` | added (7B) |
+| POST | `/shifts/:id/make-default` | 🔒 | `shifts.view` + `shifts.manage` | the entity's default shift (used without an assignment); audited `DEFAULT_SHIFT_CHANGED` | added (7B, row 11) |
+| GET | `/shift-assignments` | 🔒 | `shift_assignments.view` | `entityId`, optional `employeeId`, `current`; people in scope only | added (7B, row 41) |
+| POST | `/shift-assignments` | 🔒 | `shift_assignments.view` + `shift_assignments.manage` | `{ entityId, employeeId, shiftId, assignmentType, effectiveFrom, effectiveTo?, reason? }`; period must lie in an entity assignment; no overlap per type (409 `ASSIGNMENT_CONFLICT`), except that a new REGULAR ends the open-ended earlier one; TEMPORARY needs an end date and a reason; audited `SHIFT_ASSIGNED` | added (7B, rows 41, 43) |
+| POST | `/shift-assignments/bulk` | 🔒 | `shift_assignments.view` + `shift_assignments.manage` | same fields with `employeeIds` (≤ 200) and `preview` (default true: nothing saved); per-person result `OK` / `SAVED` / `CONFLICT` / `FAILED`; each person saved on its own | added (7B, row 42) |
+| POST | `/shift-assignments/:id/end` | 🔒 | `shift_assignments.view` + `shift_assignments.manage` | `{ effectiveTo }`, only earlier; audited `SHIFT_ASSIGNMENT_ENDED` | added (7B) |
+| POST | `/shift-assignments/:id/cancel` | 🔒 | `shift_assignments.view` + `shift_assignments.manage` | only before it starts; kept as cancelled; audited `SHIFT_ASSIGNMENT_CANCELLED` | added (7B) |
+| GET | `/holidays` | 🔒 | `holidays.manage` | `entityId`, `year` | added (7B, row 46) |
+| POST | `/holidays` | 🔒 | `holidays.manage` | one per entity and date (409); audited `HOLIDAY_ADDED` | added (7B) |
+| PATCH | `/holidays/:id` | 🔒 | `holidays.manage` | audited `HOLIDAY_UPDATED` | added (7B) |
+| DELETE | `/holidays/:id` | 🔒 | `holidays.manage` | audited `HOLIDAY_REMOVED` | added (7B) |
+| GET | `/hrms/schedule` | 🔒 | `work_schedule.view_own` or `work_schedule.view_team` | `entityId`, `month` (YYYY-MM), optional `employeeId` (others need `view_team` + scope); each day: `dayType` WORKDAY / WEEK_OFF / HOLIDAY / NO_SHIFT / NOT_ASSIGNED, `source` TEMPORARY / REGULAR / DEFAULT, shift, timing with UTC `startAt` / `endAt` | added (7B, rows 48, 91, 133) |
+| GET | `/hrms/schedule/team` | 🔒 | `work_schedule.view_team` | the month grid of people in scope | added (7B, row 48) |
+| GET | `/hrms/entity-employees` | 🔒 | `shift_assignments.manage` or `work_schedule.view_team` | active people in scope assigned to the entity today or later (pickers) | added (7B) |
