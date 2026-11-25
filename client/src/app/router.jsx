@@ -71,6 +71,10 @@ const ActivityReportPage = lazyPage(() => import('../features/reports/WorkReport
 const ProjectProgressPage = lazyPage(() => import('../features/reports/WorkReportPages.jsx'), 'ProjectProgressPage');
 const TaskPerformancePage = lazyPage(() => import('../features/reports/WorkReportPages.jsx'), 'TaskPerformancePage');
 const TeamCapacityPage = lazyPage(() => import('../features/reports/WorkReportPages.jsx'), 'TeamCapacityPage');
+const HrmsHomePage = lazyPage(() => import('../features/hrms/HrmsHomePage.jsx'), 'HrmsHomePage');
+const EntityListPage = lazyPage(() => import('../features/hrms/EntityListPage.jsx'), 'EntityListPage');
+const NewEntityPage = lazyPage(() => import('../features/hrms/EntityFormPage.jsx'), 'NewEntityPage');
+const EditEntityPage = lazyPage(() => import('../features/hrms/EntityFormPage.jsx'), 'EditEntityPage');
 const AuditLogPage = lazyPage(() => import('../features/audit/AuditLogPage.jsx'), 'AuditLogPage');
 const SessionsAdminPage = lazyPage(() => import('../features/admin/SessionsAdminPage.jsx'), 'SessionsAdminPage');
 
@@ -140,6 +144,13 @@ export const router = createBrowserRouter([
           ]),
           guarded('projects.create', [{ path: 'projects/new', element: <NewProjectPage /> }]),
           guarded('projects.update', [{ path: 'projects/:id/edit', element: <EditProjectPage /> }]),
+          // HRMS (Stage 7A)
+          guarded('hrms.view', [{ path: 'hrms', element: <HrmsHomePage /> }]),
+          guarded('entities.view', [{ path: 'hrms/entities', element: <EntityListPage /> }]),
+          guarded('entities.manage', [
+            { path: 'hrms/entities/new', element: <NewEntityPage /> },
+            { path: 'hrms/entities/:id/edit', element: <EditEntityPage /> },
+          ]),
           guarded('access.view', [{ path: 'admin/permissions', element: <PermissionMatrixPage /> }]),
           guarded('settings.view', [{ path: 'admin/settings', element: <SettingsPage /> }]),
           guarded('notifications.view_own', [

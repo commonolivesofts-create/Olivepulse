@@ -413,6 +413,51 @@ export const STAGE_6_ROLE_GRANTS = {
 };
 
 /**
+ * Stage 7A — HRMS foundation (docs/architecture/stage-7-attendance-plan.md). Every permission of the 'hrms' module
+ * is removed from a user whose HRMS access is off (employee_module_access), see MODULE_GROUPS.
+ */
+export const STAGE_7A_MODULES = [
+  {
+    code: 'hrms',
+    title: 'HRMS',
+    sortOrder: 60,
+    resources: [
+      { code: 'hrms', type: 'PAGE', label: 'HRMS home', actions: { view: 'Open the HRMS module and its home page' } },
+      {
+        code: 'entities',
+        type: 'PAGE',
+        label: 'Entities',
+        actions: {
+          view: 'View all entities and their details',
+          manage: 'Create and edit entities, assign employees to entities',
+        },
+      },
+      {
+        code: 'module_access',
+        type: 'ACTION',
+        label: 'Module access',
+        actions: { manage: 'Turn Tasks and HRMS on or off for an employee' },
+      },
+    ],
+  },
+];
+
+export const STAGE_7A_ROLE_GRANTS = {
+  MANAGER: ['hrms.view'],
+  EMPLOYEE: ['hrms.view'],
+};
+
+/**
+ * Module groups an employee can have on or off (spreadsheet row 3: Tasks only, HRMS only, or both). The permissions
+ * of these permission modules are dropped when the group is off, so the API refuses them as well as the menu hiding
+ * them. Admins always keep both groups, so nobody can lock the company out.
+ */
+export const MODULE_GROUPS = {
+  tasks: ['projects', 'tasks', 'daily_reports'],
+  hrms: ['hrms'],
+};
+
+/**
  * Which permissions the permission matrix may turn on for each non-Admin role
  * (docs/architecture/roles-and-access.md: the defaults plus the ones marked "G" = can be granted).
  * Everything else is Admin-only, so nobody can be given power over security settings by accident.
@@ -434,6 +479,8 @@ export const GRANTABLE = {
     ...STAGE_4C_ROLE_GRANTS.MANAGER,
     ...STAGE_5A_ROLE_GRANTS.MANAGER,
     ...STAGE_6_ROLE_GRANTS.MANAGER,
+    ...STAGE_7A_ROLE_GRANTS.MANAGER,
+    'entities.view', // G: lets a Manager read the entity list
   ],
   EMPLOYEE: [
     ...STAGE_2_ROLE_GRANTS.EMPLOYEE,
@@ -445,6 +492,7 @@ export const GRANTABLE = {
     ...STAGE_5A_ROLE_GRANTS.EMPLOYEE,
     'reports.export', // G: off by default (D-75)
     ...STAGE_6_ROLE_GRANTS.EMPLOYEE,
+    ...STAGE_7A_ROLE_GRANTS.EMPLOYEE,
   ],
 };
 

@@ -136,6 +136,7 @@ describe('PATCH /access/roles/:id/permissions', () => {
       'daily_reports',
       'notifications',
       'reports',
+      'hrms',
       'settings',
       'access',
     ]);

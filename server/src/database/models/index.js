@@ -28,6 +28,7 @@ import {
   initNotificationModels,
 } from './notifications.js';
 import { TaskAttachment, DailyReportAttachment, initAttachmentModels } from './attachments.js';
+import { Entity, EmployeeEntityAssignment, EmployeeModuleAccess, initHrmsModels } from './hrms.js';
 
 initEmployee(sequelize);
 initUser(sequelize);
@@ -39,6 +40,7 @@ initTaskModels(sequelize);
 initDailyReportModels(sequelize);
 initNotificationModels(sequelize);
 initAttachmentModels(sequelize);
+initHrmsModels(sequelize);
 
 // Reporting tree
 Employee.belongsTo(Employee, { as: 'manager', foreignKey: 'managerEmployeeId' });
@@ -119,8 +121,18 @@ Notification.belongsTo(User, { as: 'recipient', foreignKey: 'recipientUserId' })
 Notification.hasMany(NotificationDelivery, { as: 'deliveries', foreignKey: 'notificationId' });
 NotificationDelivery.belongsTo(Notification, { as: 'notification', foreignKey: 'notificationId' });
 
+// HRMS foundation (Stage 7A)
+EmployeeEntityAssignment.belongsTo(Entity, { as: 'entity', foreignKey: 'entityId' });
+EmployeeEntityAssignment.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
+Entity.hasMany(EmployeeEntityAssignment, { as: 'assignments', foreignKey: 'entityId' });
+Employee.hasMany(EmployeeEntityAssignment, { as: 'entityAssignments', foreignKey: 'employeeId' });
+Employee.hasOne(EmployeeModuleAccess, { as: 'moduleAccess', foreignKey: 'employeeId' });
+
 export {
   sequelize,
+  Entity,
+  EmployeeEntityAssignment,
+  EmployeeModuleAccess,
   Project,
   ProjectMember,
   Task,

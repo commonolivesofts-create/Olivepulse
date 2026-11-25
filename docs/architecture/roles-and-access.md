@@ -148,10 +148,23 @@ Rules enforced by the server (built in 2C):
 | `work_calendar.configure` | Workdays, holidays, time zone | ✅ | ❌ | ❌ |
 | `email_settings.configure` | SMTP setup (password confirmation to save) and test email to yourself | ✅ | ❌ | ❌ |
 
+### Module: HRMS (Stage 7A)
+
+Module access (spreadsheet row 3): each employee has **Tasks**, **HRMS** or both (`employee_module_access`). No row = Tasks only. When a group is off, every permission of its permission modules is dropped when the session loads, so the API refuses it, not just the menu. Tasks = the `projects`, `tasks` and `daily_reports` modules; HRMS = the `hrms` module. **Admins always have both.**
+
+| Permission | Meaning | Admin | Manager | Employee |
+|---|---|---|---|---|
+| `hrms.view` | Open HRMS and the HRMS home (only when HRMS is on for the person) | ✅ | ✅ | ✅ |
+| `entities.view` | See all entities; group-wide entity selector | ✅ | ❌ (G) | ❌ |
+| `entities.manage` | Create/edit entities; assign employees to entities | ✅ | ❌ | ❌ |
+| `module_access.manage` | Turn Tasks / HRMS on or off for an employee | ✅ | ❌ | ❌ |
+
+Entity scope: without `entities.view`, a person works only in the entities they are assigned to today; any other entity id answers 404.
+
 ## What gets audited
 
 Every one of these writes an `audit_logs` row with actor, old value, new value, reason (if given) and request ID:
 
-login success/failure, logout, password change/reset, session revocation, employee create/update/deactivate/reactivate, manager change, reporting-policy change, role change, permission change, invite sent/resent, account activated — and from later stages: project/task changes, daily-report submissions/corrections/exceptions, settings changes.
+login success/failure, logout, password change/reset, session revocation, employee create/update/deactivate/reactivate, manager change, reporting-policy change, role change, permission change, invite sent/resent, account activated — and from later stages: project/task changes, daily-report submissions/corrections/exceptions, settings changes; HRMS: `ENTITY_CREATED`, `ENTITY_UPDATED`, `MODULE_ACCESS_CHANGED`, `ENTITY_ASSIGNMENT_ADDED`, `ENTITY_ASSIGNMENT_ENDED`.
 
 Audit rows are append-only: no update or delete endpoint exists, and FKs never cascade-delete them.

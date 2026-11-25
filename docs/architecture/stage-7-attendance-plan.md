@@ -1,0 +1,64 @@
+# Stage 7 plan — HRMS Attendance core
+
+Status: **APPROVED by the product owner on 2026-11-25** (plan and tables #38–#52 in [schema-blueprint.md](../database/schema-blueprint.md#hrms-attendance--stage-7)).
+
+Source: `OlivePulse_HRMS_Functional_Requirements.xlsx` (project root, 193 rows). Decided with the product owner on 2026-11-25:
+
+- **Scope of this build = attendance core.** These spreadsheet rows are in scope:
+  - 1–5: HRMS entry, sidebar, module access, entity selector, role home
+  - 8 and 11: entity master and entity defaults
+  - 39–48: shifts, weekly offs, holidays
+  - 49–54: attendance statuses and policies, grace, overnight
+  - 86–99: daily attendance and the calculation engine
+  - 100–108: manual entry, corrections and Excel import
+  - 132–133: My Attendance and My Shift/Holiday calendar
+  - 173–174 and 181: attendance reports
+- **Entities are added now.** Every shift, holiday, policy and attendance row belongs to one entity (Olive English School, Olivesoft Software Pvt. Ltd.).
+- **Later builds, not part of this plan:**
+  - biometric devices and the collector (rows 59–85)
+  - leave (rows 109–121)
+  - the request and approval centre (rows 122–129)
+  - payroll and payslips (rows 140–169)
+  - overtime and deduction money rules (rows 55–58, 94–95 amounts)
+  - branches, departments, designations and documents (rows 13–38)
+
+  The tables below leave room for all of these. For example, `attendance_days.source` already allows `BIOMETRIC`.
+
+## Sub-stages
+
+Each sub-stage ends with the usual file list, commands and test checklist, and I stop for you to test it.
+
+| Sub-stage | What you get | Spreadsheet rows |
+|---|---|---|
+| **7A** Foundation ✅ built 2026-11-25 | `entities` table and an Entities admin page; per-employee module access (Tasks / HRMS / both); an "HRMS" group in the pill top bar and the Ctrl K palette; an entity selector; new HRMS permissions (`hrms.view`, `entities.*`, `module_access.manage`) in the existing permission matrix (the `attendance.*` permissions come with 7C–7F); a role-based HRMS home with real data only. | 1–5, 8, 11 |
+| **7B** Shifts & calendar | Shift master with per-weekday timings and week-off days; individual and bulk shift assignment; temporary shift overrides; holiday master per entity; a month calendar that shows shifts, week-offs and holidays. | 39–43, 45, 46, 48 |
+| **7C** Policies & engine | Attendance status master and attendance policy master (first-IN/last-OUT or IN/OUT pairs, thresholds, break method, grace in/out, overnight window). One **central calculation service**, with automated tests for late, early, short-hours, half-day, missing punches and cross-midnight shifts. | 49–54, 88–94, 96 |
+| **7D** Attendance screens | Admin manual entry and timing corrections (a reason is required and every change goes to an immutable revision history). Daily attendance register, monthly calendar, My Attendance (read-only for employees), and protection of manual corrections. | 86–87, 90, 97, 100–102, 108, 132–133 |
+| **7E** Excel import | Download a template, upload it, see a preview (valid / invalid / duplicate / conflict), then submit, approve and view import history with downloadable errors. | 103–107 |
+| **7F** Month lock & reports | Approve, lock and reopen a month (with a reason and an audit entry). Processing history. Reports: daily/monthly attendance; late, early, short-hours and missing punches; correction audit. Excel export. | 98–99, 173–174, 181–182 |
+
+## Key design rules
+
+- **One processed row per employee, entity and shift date** (`attendance_days`). The date is the shift's *start* date, so an overnight shift that ends at 06:00 belongs to the previous day.
+- **Full date-times, never "HH:MM" text.** IN/OUT are stored as UTC `DATETIME(3)` and shown in the entity's time zone.
+- **Inputs and results are kept apart.** Punch inputs (manual now, biometric later) are separate from the calculated result. Recalculating *replaces* the derived numbers; it never adds to them. Each day keeps a snapshot of the rules that were used.
+- **Precedence:** a temporary shift beats a regular shift, which beats the entity default. An employee-specific policy beats the entity policy.
+- **Missing punches are never guessed.** A day with only an IN or only an OUT becomes `MISSING_PUNCH` and needs review. It never becomes a full day.
+- **Locked month = read-only.** Changing a locked month needs a reopen with a reason and is audited.
+- **Every list and every API call is filtered by entity on the server.** Out-of-scope records return 404, the same as today.
+- **Design:** built only from the existing shared components in `components/ui` and `components/layout`. Every colour is a token, both themes are supported, and there is no fake data.
+
+## Decisions (answered 2026-11-25)
+
+Answers: 1 → **(a)** separate `entity_holidays`; 2 → **(b)** keep Admin/Manager/Employee, grant `attendance.*` permissions in the matrix; 3 → **yes**, weekly offs on `shift_weekdays`; 4 → **yes**, `exceljs`; 5 → **Asia/Kolkata** for both entities.
+
+Original questions:
+
+1. **Holidays.** Stage 4 already has `work_calendars` and `calendar_holidays` for daily-report compliance. Should attendance (a) use its own per-entity holiday table (proposed: `entity_holidays`), or (b) reuse the existing calendar, with one calendar per entity?
+   *My suggestion: (a), and keep daily reports unchanged.*
+2. **Roles.** The spreadsheet names HR Admin, Payroll Admin, Entity Admin and Group Admin. Should I (a) add these as new roles, or (b) keep Admin, Manager and Employee and give out the new `attendance.*` permissions through the existing permission matrix?
+   *My suggestion: (b) for now. Payroll roles come with payroll.*
+3. **Weekly offs.** Is it OK to set weekly offs per shift and weekday (a "week-off" tick in the shift's weekday table) instead of a separate weekly-off master?
+   *This covers row 45's "by shift" and keeps one source of truth.*
+4. **Excel library.** Is it OK to add the `exceljs` npm package to the server for the template, the import and the exports?
+5. **Entity time zone.** Which time zone does each entity use? The current default work calendar's time zone is UTC unless an Admin has changed it. Each entity stores its own time zone.

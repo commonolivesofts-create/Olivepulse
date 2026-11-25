@@ -216,3 +216,20 @@ Notifications are created only by the **worker** (`npm run worker`), from outbox
 | GET | `/admin/compliance-days` | 🔒 | `daily_reports.recalculate` | — (which finished days are saved, by source, last worker round) | added (4E) |
 | GET | `/admin/compliance-days/recalculate/preview` | 🔒 | `daily_reports.recalculate` | — (`from`, `to`: finished days, at most 366; nothing is saved) | added (4E, D-73) |
 | POST | `/admin/compliance-days/recalculate` | 🔒 | `daily_reports.recalculate` + password confirmation (`X-Reauth-Token`, 15 minutes) | — (`from`, `to`, `reason` required; audited) | added (4E, D-73) |
+
+## HRMS foundation — Stage 7A
+
+All HRMS permissions disappear for a person whose HRMS access is off (`employee_module_access`, Admins always on); the same happens to `projects.*`, `tasks.*` and `daily_reports.*` when Tasks access is off. `GET /auth/me` returns `modules: { tasks, hrms }`.
+
+| Method | Path | Auth | Permission | Notes | Source |
+|---|---|---|---|---|---|
+| GET | `/hrms/context` | 🔒 | `hrms.view` | `{ entities: [{ id, code, name, timezone }], defaultEntityId, groupView }` — the entity selector; all active entities for `entities.view`, otherwise the person's own current assignments | added (7A, rows 1–4) |
+| GET | `/hrms/home` | 🔒 | `hrms.view` | `entityId` required and must be one the person may use (else 404); `summary` (assigned, with HRMS access, unassigned employees) only for `entities.view` | added (7A, row 5) |
+| GET | `/entities` | 🔒 | `entities.view` | optional `status`; each with `assignedCount` | added (7A, row 8) |
+| GET | `/entities/:id` | 🔒 | `entities.view` | — | added (7A) |
+| POST | `/entities` | 🔒 | `entities.view` + `entities.manage` | code unique (stored upper-case); audited `ENTITY_CREATED` | added (7A) |
+| PATCH | `/entities/:id` | 🔒 | `entities.view` + `entities.manage` | deactivation refused (409 `ENTITY_IN_USE`) while employee assignments are active; audited `ENTITY_UPDATED` | added (7A) |
+| GET | `/employees/:id/hrms` | 🔒 | `module_access.manage` or `entities.manage` | module access and entity assignment history; employee scope applies (out of scope = 404) | added (7A, rows 3, 29) |
+| PUT | `/employees/:id/module-access` | 🔒 | `module_access.manage` | `{ tasksEnabled, hrmsEnabled }`, at least one on; Admins fixed (409); audited `MODULE_ACCESS_CHANGED` | added (7A, row 3) |
+| POST | `/employees/:id/entity-assignments` | 🔒 | `entities.view` + `entities.manage` | `{ entityId, isPrimary, effectiveFrom, effectiveTo? }`; no overlap in one entity, one primary at a time (409); audited `ENTITY_ASSIGNMENT_ADDED` | added (7A, row 29) |
+| POST | `/entity-assignments/:id/end` | 🔒 | `entities.view` + `entities.manage` | `{ effectiveTo }`; history kept; audited `ENTITY_ASSIGNMENT_ENDED` | added (7A) |

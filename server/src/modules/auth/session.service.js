@@ -1,6 +1,7 @@
 import { Op, QueryTypes } from 'sequelize';
 import { env } from '../../config/env.js';
-import { sequelize, AuthSession, User, Employee, Role } from '../../database/models/index.js';
+import { sequelize, AuthSession, User, Employee, Role, EmployeeModuleAccess } from '../../database/models/index.js';
+import { MODULE_GROUPS } from '../../database/accessCatalog.js';
 import { generateToken, hashToken, hashPersonalData } from '../../services/token.service.js';
 import { deviceLabel } from '../../utils/deviceLabel.js';
 
@@ -57,8 +58,11 @@ export async function createSession(user, req, transaction) {
   return { token, session };
 }
 
-/** Permission keys ("employees.view", ...) granted to a user through their roles. */
-export async function loadPermissionKeys(userId, { transaction } = {}) {
+/**
+ * Permission keys ("employees.view", ...) granted to a user through their roles, without those of the permission
+ * modules in `disabledModules` (module groups that are off for this employee, Stage 7A).
+ */
+export async function loadPermissionKeys(userId, { transaction, disabledModules = [] } = {}) {
   const rows = await sequelize.query(
     `SELECT DISTINCT CONCAT(res.code, '.', p.action_code) AS permission_key
      FROM user_roles ur
@@ -66,10 +70,21 @@ export async function loadPermissionKeys(userId, { transaction } = {}) {
      JOIN permissions p ON p.id = rp.permission_id
      JOIN resources res ON res.id = p.resource_id AND res.active = 1
      JOIN modules m ON m.id = res.module_id AND m.active = 1
-     WHERE ur.user_id = :userId`,
-    { replacements: { userId }, type: QueryTypes.SELECT, transaction },
+     WHERE ur.user_id = :userId${disabledModules.length > 0 ? ' AND m.code NOT IN (:disabledModules)' : ''}`,
+    { replacements: { userId, disabledModules }, type: QueryTypes.SELECT, transaction },
   );
   return new Set(rows.map((row) => row.permission_key));
+}
+
+/**
+ * Which module groups an employee may use (spreadsheet row 3). No row = Tasks only, today's behaviour.
+ * Admins always have both, so the company can never be locked out of either module.
+ * @returns {Promise<{ tasks: boolean, hrms: boolean }>}
+ */
+export async function loadModuleAccess(employeeId, roleCode, { transaction } = {}) {
+  if (roleCode === 'ADMIN') return { tasks: true, hrms: true };
+  const row = await EmployeeModuleAccess.findByPk(employeeId, { transaction });
+  return row ? { tasks: row.tasksEnabled, hrms: row.hrmsEnabled } : { tasks: true, hrms: false };
 }
 
 /**
@@ -94,11 +109,14 @@ export async function loadAuthContext(userId, { transaction } = {}) {
   const role = user.roles[0];
   if (!role) return null;
 
+  const modules = await loadModuleAccess(user.employee.id, role.code, { transaction });
+  const disabledModules = Object.entries(modules).flatMap(([group, on]) => (on ? [] : MODULE_GROUPS[group]));
   return {
     user,
     employee: user.employee,
     role,
-    permissions: await loadPermissionKeys(user.id, { transaction }),
+    modules,
+    permissions: await loadPermissionKeys(user.id, { transaction, disabledModules }),
   };
 }
 

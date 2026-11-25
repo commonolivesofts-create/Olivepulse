@@ -3,6 +3,8 @@ import {
   BarChart3,
   Bell,
   BellRing,
+  Building2,
+  Blocks,
   CalendarCheck,
   CalendarCog,
   FolderKanban,
@@ -48,6 +50,13 @@ export const NAV_GROUPS = [
     items: [
       { to: '/employees', label: 'Employees', icon: Users, permission: 'employees.view', when: seesOthers },
       { to: '/employees/tree', label: 'Reporting tree', icon: Network, permission: 'employees.view_tree' },
+    ],
+  },
+  {
+    label: 'HRMS',
+    items: [
+      { to: '/hrms', label: 'HRMS home', icon: Blocks, permission: 'hrms.view' },
+      { to: '/hrms/entities', label: 'Entities', icon: Building2, permission: 'entities.view' },
     ],
   },
   { label: 'Reports', items: [{ to: '/reports', label: 'Reports', icon: BarChart3, permission: 'reports.view' }] },

@@ -92,6 +92,34 @@ Built in 4D (migration `20261016235000-create-email.js`): `email_settings`, `not
 - `daily_compliance_days` (table 35) — risk R-21: without it, past compliance is re-judged with today's rules; approved by the product owner on 2026-10-16 (Stage 4E).
 - `daily_reports.is_late`, `daily_reports.cutoff_at` — DAY-006 says "store lateness"; saving the cutoff that applied at submission keeps old reports correct if the Admin later changes the cutoff time.
 
+### HRMS Attendance — Stage 7
+
+> **Approved by the product owner on 2026-11-25.** Plan and decisions: [stage-7-attendance-plan.md](../architecture/stage-7-attendance-plan.md).
+>
+> **Built:** 38–40 in 7A (migration `20261125100000-create-hrms-foundation.js`, seeder `20261125100100-hrms-foundation-catalog.js` with the entities OES and OSPL). `entities.default_shift_id` / `default_attendance_policy_id` are added in 7B / 7C together with the tables they point to; `logo_storage_key` exists but the logo upload comes with payslips.
+
+| # | Table | Key columns | Relationships | Sub-stage |
+|---|---|---|---|---|
+| 38 | `entities` | `code` UQ, `name`, `entity_type` (SCHOOL/COMPANY/OTHER), `timezone`, `address` NULL, `email` NULL, `phone` NULL, `logo_storage_key` NULL, `status` (ACTIVE/INACTIVE), `default_attendance_policy_id` NULL, `default_shift_id` NULL | — | 7A |
+| 39 | `employee_entity_assignments` | `employee_id`, `entity_id`, `is_primary`, `effective_from` DATE, `effective_to` DATE NULL, `created_by_user_id` | employee 1–N, entity 1–N; one primary assignment at a time (checked in the service; there is no portable partial unique index) | 7A |
+| 40 | `employee_module_access` | PK `employee_id`, `tasks_enabled`, `hrms_enabled`, `effective_from`, `updated_by_user_id`, `updated_at` | 1–0..1 with `employees`; no row = Tasks only (today's behaviour) | 7A |
+| 41 | `shifts` | `entity_id`, `code`, `name`, `start_time` TIME, `end_time` TIME, `break_minutes`, `expected_minutes`, `min_minutes`, `is_overnight`, `status`, UQ(`entity_id`,`code`) | entity 1–N | 7B |
+| 42 | `shift_weekdays` | PK(`shift_id`,`weekday_iso` 1–7), `start_time` NULL, `end_time` NULL, `break_minutes` NULL, `is_week_off` | shift 1–7; NULL time = use the shift default; this table also holds the weekly offs (question 3) | 7B |
+| 43 | `employee_shift_assignments` | `employee_id`, `entity_id`, `shift_id`, `assignment_type` (REGULAR/TEMPORARY), `effective_from`, `effective_to` NULL, `reason` NULL, `created_by_user_id`, `ended_at` NULL | employee 1–N; no overlapping assignments of the same type (checked in the service); TEMPORARY beats REGULAR | 7B |
+| 44 | `entity_holidays` | `entity_id`, `holiday_date`, `name`, `holiday_type` (PUBLIC/OPTIONAL/COMPULSORY), `is_paid`, `overrides_week_off`, `status`, UQ(`entity_id`,`holiday_date`) | entity 1–N (question 1) | 7B |
+| 45 | `attendance_statuses` | `code` UQ (PRESENT/ABSENT/HALF_DAY/LEAVE/HOLIDAY/WEEK_OFF/MISSING_PUNCH/PENDING), `label`, `pay_category` (PAID/UNPAID/NONE), `active` | seeded; the codes the engine uses cannot be deactivated | 7C |
+| 46 | `attendance_policies` | `entity_id`, `employee_id` NULL (employee override), `name`, `method` (FIRST_LAST/PAIRS), `full_day_minutes`, `half_day_minutes`, `absent_below_minutes`, `break_method` (FIXED/ACTUAL), `max_break_minutes` NULL, `grace_in_minutes`, `grace_out_minutes`, `overnight_window_minutes`, `effective_from`, `effective_to` NULL, `status` | entity 1–N; optional employee 1–N; validation: absent < half-day ≤ full-day | 7C |
+| 47 | `attendance_punches` | `employee_id`, `entity_id`, `attendance_date`, `punch_at` DATETIME(3) UTC, `punch_type` (IN/OUT/UNKNOWN), `source` (MANUAL/IMPORT/BIOMETRIC), `import_row_id` NULL, `created_by_user_id` NULL, `voided_at` NULL, `voided_by_user_id` NULL, `void_reason` NULL, `created_at` | employee 1–N; never edited — a correction voids a punch and adds a new one; biometric raw evidence gets its own table in the later biometric build | 7D |
+| 48 | `attendance_days` | `employee_id`, `entity_id`, `attendance_date`, `shift_id` NULL, `policy_id` NULL, `scheduled_start_at` NULL, `scheduled_end_at` NULL, `effective_in_at` NULL, `effective_out_at` NULL, `break_minutes`, `expected_minutes`, `worked_minutes`, `late_minutes`, `late_applicable_minutes`, `early_minutes`, `early_applicable_minutes`, `short_minutes`, `payable_units` DECIMAL(4,2), `status_code`, `needs_review`, `review_reason` NULL, `has_manual_override`, `rule_snapshot_json`, `calculated_at`, `row_version`, UQ(`employee_id`,`entity_id`,`attendance_date`) | employee 1–N; status → `attendance_statuses.code`; replaced (not added to) on each recalculation | 7C/7D |
+| 49 | `attendance_day_revisions` | `attendance_day_id`, `actor_user_id` NULL (NULL = system recalculation), `action` (CREATE/CORRECT/RECALCULATE/LOCK/REOPEN), `before_json`, `after_json`, `reason`, `request_id`, `created_at` | day 1–N (append-only) | 7D |
+| 50 | `attendance_month_locks` | `entity_id`, `period_month` CHAR(7) 'YYYY-MM', `status` (OPEN/APPROVED/LOCKED), `unresolved_count`, `approved_by_user_id` NULL, `approved_at` NULL, `locked_by_user_id` NULL, `locked_at` NULL, `reopen_reason` NULL, `reopened_by_user_id` NULL, `reopened_at` NULL, UQ(`entity_id`,`period_month`) | entity 1–N | 7F |
+| 51 | `attendance_import_batches` | `entity_id`, `uploaded_by_user_id`, `original_name`, `status` (VALIDATED/SUBMITTED/APPROVED/REJECTED/APPLIED), `upload_reason`, `total_rows`, `valid_rows`, `invalid_rows`, `duplicate_rows`, `conflict_rows`, `decided_by_user_id` NULL, `decided_at` NULL, `decision_remark` NULL, `created_at` | entity 1–N | 7E |
+| 52 | `attendance_import_rows` | `batch_id`, `row_no`, `employee_code`, `employee_id` NULL, `attendance_date` NULL, `in_at` NULL, `out_at` NULL, `reason` NULL, `result` (VALID/INVALID/DUPLICATE/CONFLICT/APPLIED/FAILED), `error_message` NULL | batch 1–N | 7E |
+
+Reused, not new: the processing history (row 99) uses the existing `job_executions` table; the audit (row 190) uses `audit_logs`; the new permissions are rows in `modules`/`resources`/`permissions`.
+
+MariaDB 10.4 / MySQL 8 notes: `TIME`, `DECIMAL` and `CHECK` work the same on both (CHECK is enforced since MariaDB 10.2). There are no partial or functional indexes (MySQL 8 only), so the "one primary entity" and "no overlapping assignment" rules are checked in a transaction with `SELECT … FOR UPDATE`.
+
 ## ER diagrams
 
 ### Identity and access (Stage 2)

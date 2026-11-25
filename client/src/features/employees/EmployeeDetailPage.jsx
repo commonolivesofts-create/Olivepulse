@@ -35,6 +35,7 @@ import { ReportingPolicyField } from './ReportingPolicyField.jsx';
 import { EmployeeMfa } from './EmployeeMfa.jsx';
 import { effectiveText } from './reportingPolicy.js';
 import { fetchEmployee, resendInvite, setReportsPolicy } from './employeesApi.js';
+import { EmployeeHrmsPanel } from '../hrms/EmployeeHrmsPanel.jsx';
 
 const ACCOUNT_LABELS = {
   INVITED: 'Invited — has not activated yet',
@@ -254,6 +255,10 @@ function EmployeeDetail({ id }) {
             />
           )}
         </Panel>
+
+        {(hasPermission('module_access.manage') || hasPermission('entities.manage')) && (
+          <EmployeeHrmsPanel employee={employee} className="lg:col-span-2" />
+        )}
 
         {hasPermission('audit.view') && <EmployeeHistory employeeId={employee.id} className="lg:col-span-2" />}
       </div>

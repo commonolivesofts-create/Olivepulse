@@ -22,6 +22,7 @@ import { createAuditRouter } from './modules/audit/audit.module.js';
 import { createAdminSessionsRouter } from './modules/admin/sessions.module.js';
 import { createReportsRouter } from './modules/reports/reports.routes.js';
 import { createAttachmentsRouter } from './modules/attachments/attachments.routes.js';
+import { createHrmsRouter } from './modules/hrms/hrms.routes.js';
 
 /**
  * Builds the Express app without starting it, so tests can use it directly.
@@ -69,6 +70,7 @@ export function createApp({
   api.use(createEmailRouter());
   api.use(createReportsRouter({ exportLimiter: rateLimiters.exports }));
   api.use(createAttachmentsRouter({ uploadLimiter: rateLimiters.uploads }));
+  api.use(createHrmsRouter());
   app.use('/api/v1', api);
 
   app.use(notFound);
