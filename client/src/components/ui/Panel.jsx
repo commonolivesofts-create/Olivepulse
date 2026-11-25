@@ -25,24 +25,28 @@ export function Panel({ title, description, icon: Icon, actions, children, class
           {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
         </header>
       )}
-      <div className={bodyClassName}>{children}</div>
+      <div className={`@container ${bodyClassName}`}>{children}</div>
     </section>
   );
 }
 
 /**
- * Label/value rows, e.g. on profile pages. Labels are smaller and muted so the values stand out.
- * @param {{ items: { label: string, value: import('react').ReactNode }[] }} props
+ * Label/value tiles on view pages (redesign 25 Nov 2026): the label sits small and muted above its value, and the
+ * tiles flow into 1–4 columns depending on the card's width (container queries), so details use the space of a wide
+ * screen instead of one long list. `wide: true` lets a long value (a description) take the whole row.
+ * @param {{ items: { label: string, value: import('react').ReactNode, wide?: boolean }[] }} props
  */
 export function DetailList({ items }) {
   return (
-    <dl className="divide-y divide-line">
-      {items.map(({ label, value }) => (
-        <div key={label} className="grid gap-1 py-2.5 first:pt-0 last:pb-0 sm:grid-cols-3 sm:gap-4">
-          <dt className="text-small text-ink-muted sm:pt-px">{label}</dt>
-          <dd className="text-ink sm:col-span-2">{value}</dd>
-        </div>
-      ))}
-    </dl>
+    <div className="@container">
+      <dl className="grid grid-cols-1 gap-x-6 gap-y-4 @md:grid-cols-2 @3xl:grid-cols-3 @5xl:grid-cols-4">
+        {items.map(({ label, value, wide }) => (
+          <div key={label} className={`min-w-0 ${wide ? 'col-span-full' : ''}`}>
+            <dt className="text-small text-ink-muted">{label}</dt>
+            <dd className="mt-0.5 break-words text-ink">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   );
 }

@@ -153,7 +153,7 @@ function EntryEditor({
           <Tag>Auto-filled from your tasks</Tag>
         </div>
       )}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[12rem_1fr_auto]">
+      <div className="grid grid-cols-1 gap-3 @xl:grid-cols-[12rem_1fr_auto] @4xl:grid-flow-row-dense @4xl:grid-cols-[11rem_minmax(0,2fr)_10rem_minmax(0,1.5fr)_auto]">
         <SelectField
           label="Type"
           value={entry.workType}
@@ -179,7 +179,7 @@ function EntryEditor({
             error={error('projectId')}
           />
         )}
-        <div className="flex items-end">
+        <div className="flex items-end @4xl:order-last">
           <Button variant="ghost" icon={Trash2} iconOnly label={`Remove entry ${index + 1}`} onClick={onRemove} />
         </div>
         <TextAreaField
@@ -189,7 +189,7 @@ function EntryEditor({
           error={error('description')}
           maxLength={5000}
           rows={2}
-          className="sm:col-span-3"
+          className="@xl:col-span-3 @4xl:col-span-full"
         />
         <TextField
           label={requireMinutes ? 'Time spent (minutes)' : 'Time spent in minutes (optional)'}
@@ -208,7 +208,7 @@ function EntryEditor({
           onChange={(e) => onChange({ progressNote: e.target.value })}
           error={error('progressNote')}
           maxLength={2000}
-          className="sm:col-span-2"
+          className="@xl:col-span-2 @4xl:col-span-1"
         />
       </div>
     </Panel>

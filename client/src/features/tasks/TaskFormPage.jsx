@@ -309,14 +309,14 @@ function TaskForm({ mode, initial, task }) {
       {formError && <Alert tone="error">{formError}</Alert>}
 
       <Panel title="Task">
-        <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
+        <div className="op-fields grid grid-cols-1 gap-x-4 gap-y-3 @xl:grid-cols-2 @4xl:grid-cols-3 @6xl:grid-cols-4">
           <TextField
             label="Title"
             value={values.title}
             onChange={set('title')}
             error={fieldErrors.title}
             maxLength={200}
-            className="sm:col-span-2"
+            className="col-span-full"
             autoFocus={mode === 'create'}
           />
           <TextAreaField
@@ -325,7 +325,7 @@ function TaskForm({ mode, initial, task }) {
             onChange={set('description')}
             error={fieldErrors.description}
             maxLength={10000}
-            className="sm:col-span-2"
+            className="col-span-full"
           />
           <SelectField
             label="Project"
@@ -380,14 +380,14 @@ function TaskForm({ mode, initial, task }) {
                   ? 'Your task waits until this person approves it. They are told at once.'
                   : 'Self: the task starts at once. Did a manager or Lead give it to you? Choose them: it waits for their approval.'
               }
-              className="sm:col-span-2"
+              className="col-span-full"
             />
           )}
         </div>
       </Panel>
 
       <Panel title="Priority and dates">
-        <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
+        <div className="op-fields grid grid-cols-1 gap-x-4 gap-y-3 @xl:grid-cols-2 @4xl:grid-cols-3 @6xl:grid-cols-4">
           <SelectField label="Priority" value={values.priority} onChange={set('priority')} options={PRIORITIES} />
           <TextField
             label="Estimated time in minutes (optional)"

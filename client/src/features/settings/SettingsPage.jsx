@@ -50,7 +50,7 @@ export function SettingsPage() {
       {loading && !policy && <Spinner />}
       {error && <Alert tone="error">{error.message}</Alert>}
       {policy && (
-        <div className="flex w-full max-w-5xl flex-col gap-3">
+        <div className="op-page">
           <PolicyForm
             policy={policy}
             canEdit={hasPermission('settings.configure')}
@@ -124,7 +124,7 @@ function PolicyForm({ policy, canEdit, onSaved }) {
       <Panel title="Daily reporting policy" icon={SlidersHorizontal}>
         <div className="flex flex-col gap-4">
           {flash && <Alert tone={flash.tone}>{flash.message}</Alert>}
-          <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
+          <div className="op-fields grid grid-cols-1 gap-x-4 gap-y-3 @xl:grid-cols-2 @4xl:grid-cols-3 @6xl:grid-cols-4">
             <SelectField
               label="Employees must report by default"
               value={values.defaultRequired}

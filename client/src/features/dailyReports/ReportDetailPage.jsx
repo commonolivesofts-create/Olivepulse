@@ -103,7 +103,7 @@ export function ReportDetailPage() {
           </>
         }
       />
-      <div className="flex max-w-4xl flex-col gap-4">
+      <div className="flex flex-col gap-4">
         {flash && <Alert tone={flash.tone}>{flash.message}</Alert>}
         {correction && (
           <Alert tone="warning" title="Corrected by an Admin">

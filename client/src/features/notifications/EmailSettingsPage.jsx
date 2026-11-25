@@ -192,7 +192,7 @@ function SettingsForm({ data, onSaved }) {
               onChange={set('tlsMode')}
               options={TLS_OPTIONS}
             />
-            <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
+            <div className="op-fields grid grid-cols-1 gap-x-4 gap-y-3 @xl:grid-cols-2 @4xl:grid-cols-3 @6xl:grid-cols-4">
               <TextField
                 label="User name (optional)"
                 value={values.username}
@@ -210,7 +210,7 @@ function SettingsForm({ data, onSaved }) {
                 hint="Stored encrypted and never shown again."
               />
             </div>
-            <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
+            <div className="op-fields grid grid-cols-1 gap-x-4 gap-y-3 @xl:grid-cols-2 @4xl:grid-cols-3 @6xl:grid-cols-4">
               <TextField
                 label="Sender name"
                 value={values.fromName}

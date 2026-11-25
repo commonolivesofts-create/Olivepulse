@@ -48,7 +48,7 @@ export function WorkCalendarPage() {
       {loading && calendar === null && !error && <Spinner />}
       {error && <Alert tone="error">{error.message}</Alert>}
       {!loading && !error && (
-        <div className="flex w-full max-w-5xl flex-col gap-3">
+        <div className="op-page">
           {!calendar && (
             <Alert tone="info" title="Set up the calendar to start daily reporting">
               Choose the company time zone, the working days and the date from which reports are expected.
@@ -106,7 +106,7 @@ function CalendarForm({ calendar, onSaved }) {
       <Panel title="Time zone and working days" icon={CalendarCog}>
         <div className="flex flex-col gap-4">
           {flash && <Alert tone={flash.tone}>{flash.message}</Alert>}
-          <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
+          <div className="op-fields grid grid-cols-1 gap-x-4 gap-y-3 @xl:grid-cols-2 @4xl:grid-cols-3 @6xl:grid-cols-4">
             <SelectField
               label="Company time zone"
               value={timezone}
@@ -224,14 +224,14 @@ function Holidays({ calendar, onSaved }) {
             error={errors.name}
             maxLength={100}
           />
-          <div className="sm:col-span-2">
+          <div className="col-span-full">
             <Checkbox
               label="This is a working day (for example a make-up Saturday)"
               checked={values.isWorkingOverride}
               onChange={(isWorkingOverride) => setValues((prev) => ({ ...prev, isWorkingOverride }))}
             />
           </div>
-          <div className="sm:col-span-2">
+          <div className="col-span-full">
             <Button type="submit" variant="secondary" icon={CalendarPlus} loading={busy === 'add'}>
               Add to the list
             </Button>

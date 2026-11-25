@@ -952,23 +952,40 @@
    * fields never stretch across the whole screen. Messages and the button row span both columns; the buttons
    * stay in view at the bottom of the screen. A form with a single section stays one narrower column.
    */
-  .op-form {
+  /* Forms and settings pages use the whole width (redesign 25 Nov 2026): cards sit side by side on wide screens,
+     and the fields inside each card spread over 1–4 columns (FormGrid). The first card of a form — its main
+     content — always takes the full row. */
+  .op-form,
+  .op-page {
     display: grid;
     gap: 12px;
     width: 100%;
-    max-width: 1200px;
     align-items: start;
   }
   @media (min-width: 1280px) {
-    .op-form {
+    .op-form,
+    .op-page {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+    .op-form > .op-card:first-of-type {
+      grid-column: 1 / -1;
+    }
   }
-  .op-form:not(:has(> .op-card ~ .op-card)) {
-    grid-template-columns: minmax(0, 1fr);
-    max-width: 760px;
+  @media (min-width: 1800px) {
+    .op-page {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
-  .op-form > :not(.op-card) {
+  .op-form > :not(.op-card),
+  .op-page > :not(.op-card):not(form),
+  .op-page > .op-wide {
+    grid-column: 1 / -1;
+  }
+  /* Long inputs never squeeze into one narrow column. */
+  .op-fields > :has(textarea),
+  .op-fields > :has(input[type='checkbox']),
+  .op-fields > :has(input[type='radio']),
+  .op-fields > :has(input[type='file']) {
     grid-column: 1 / -1;
   }
   .op-form > div:last-child:not(.op-card) {

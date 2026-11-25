@@ -154,3 +154,16 @@ Placement: icons sit **before** the label in buttons and links, always with `ari
 - Motion: no essential animation; `prefers-reduced-motion` disables transitions and the pressed nudge.
 - Text contrast ≥ 4.5:1; control borders ≥ 3:1 — use the tokens above.
 - Errors use `role="alert"`; loading uses `role="status"` / `aria-busy`.
+
+## Page and form layout (redesign, 25 Nov 2026)
+
+- **Forms** (`<form className="op-form">`): full width. From 1280 px the cards sit two per row; the first card (the
+  main content) always takes the whole row. The Save bar stays at the bottom of the screen.
+- **Fields** inside a card: `FormGrid` (components/ui/FormGrid.jsx), or the class string
+  `op-fields grid grid-cols-1 gap-x-4 gap-y-3 @xl:grid-cols-2 @4xl:grid-cols-3 @6xl:grid-cols-4`. Columns follow the
+  **card's** width (every Panel body is a CSS container): 1 → 2 → 3 → 4. Text areas, checkboxes and file pickers are
+  always full width; give other wide fields `col-span-full`.
+- **Settings-style pages** (`op-page`): cards 1 per row on small screens, 2 from 1280 px, 3 from 1800 px. Alerts
+  and anything that is not a card or a form take the whole row (or add `op-wide`).
+- **View pages**: `DetailList` shows label-over-value tiles in 1–4 columns by card width; `wide: true` for long text.
+- Never cap a page with `max-w-*`; let the grid use the space. Tables scroll sideways inside their card on phones.

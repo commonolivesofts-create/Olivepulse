@@ -162,7 +162,7 @@ function DayEditor({ day, flash, setFlash, onSaved, onReload, onFilesChanged }) 
   const title = day.date === day.today ? `Today · ${formatDate(day.date)}` : formatDate(day.date);
 
   return (
-    <div className="flex w-full max-w-5xl flex-col gap-3">
+    <div className="flex w-full flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="font-heading text-headline font-semibold text-ink">{title}</h2>
         <DayStateBadge state={day.state} />
