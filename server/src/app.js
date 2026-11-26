@@ -47,6 +47,7 @@ import { createOrgImportRouter } from './modules/org/orgImport.routes.js';
 import { createRequestSetupRouter } from './modules/requests/requestSetup.routes.js';
 import { createHrRequestsRouter } from './modules/requests/hrRequests.routes.js';
 import { createAlertsRouter } from './modules/alerts/alerts.routes.js';
+import { createHrmsReportsRouter } from './modules/hrms/hrmsReports.routes.js';
 
 /**
  * Builds the Express app without starting it, so tests can use it directly.
@@ -120,6 +121,7 @@ export function createApp({
   api.use(createRequestSetupRouter());
   api.use(createHrRequestsRouter());
   api.use(createAlertsRouter());
+  api.use(createHrmsReportsRouter());
   app.use('/api/v1', api);
 
   app.use(notFound);

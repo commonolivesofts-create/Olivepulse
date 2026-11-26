@@ -12,6 +12,7 @@ import { useApiData } from '../../hooks/useApiData.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { formatDate } from '../../utils/format.js';
 import { useAuth } from '../auth/authContext.js';
+import { EntityDashboard } from './EntityDashboard.jsx';
 import { EntitySwitcher } from './EntitySwitcher.jsx';
 import { fetchHrmsHome } from './hrmsApi.js';
 import { entityTypeLabel } from './hrmsLabels.js';
@@ -28,7 +29,7 @@ export function HrmsHomePage() {
       <PageHeader
         eyebrow="HRMS"
         title="HRMS home"
-        description="Your entity, its people and, as they are built, attendance and leave."
+        description="Your entity today: people, attendance, waiting requests, holidays and, for payroll users, the latest payroll."
         actions={<EntitySwitcher context={context} entityId={entityId} onChange={setEntityId} />}
       />
       {loading && !context && <Spinner />}
@@ -57,6 +58,7 @@ export function HrmsHomePage() {
 }
 
 function EntityHome({ entityId }) {
+  const { hasPermission } = useAuth();
   const load = useCallback((signal) => fetchHrmsHome(entityId, signal), [entityId]);
   const { data: home, error, loading } = useApiData(load);
 
@@ -77,6 +79,8 @@ function EntityHome({ entityId }) {
           ]}
         />
       </Panel>
+
+      {hasPermission('attendance.view_team') && <EntityDashboard entityId={entityId} />}
 
       {summary && (
         <Panel title="People in this entity" description="Today, active employees only" icon={Users}>
