@@ -11,6 +11,9 @@ export const ROLES = [
   { code: 'ADMIN', name: 'Admin', dataScope: 'ALL' },
   { code: 'MANAGER', name: 'Manager', dataScope: 'SELF_AND_DESCENDANTS' },
   { code: 'EMPLOYEE', name: 'Employee', dataScope: 'SELF' },
+  // Stage 15A (row 184): HRMS staff roles — company-wide data, HRMS permissions only.
+  { code: 'HR_ADMIN', name: 'HR Admin', dataScope: 'ALL' },
+  { code: 'PAYROLL_ADMIN', name: 'Payroll Admin', dataScope: 'ALL' },
 ];
 
 export const STAGE_2_MODULES = [
@@ -956,7 +959,7 @@ export const STAGE_12A_MODULES = [
         label: 'Request setup',
         actions: {
           view: 'See the request types and approval steps',
-          manage: 'Change request types and approval steps; manage everyone\'s delegations',
+          manage: "Change request types and approval steps; manage everyone's delegations",
         },
       },
       {
@@ -987,7 +990,8 @@ export const STAGE_12B_MODULES = [
         type: 'PAGE',
         label: 'HR requests',
         actions: {
-          submit_own: 'Make my own requests (regularization, shift change, overtime, compensatory off…) and follow them',
+          submit_own:
+            'Make my own requests (regularization, shift change, overtime, compensatory off…) and follow them',
           approve: 'Decide the requests waiting for me as an approver (or for someone who delegated to me)',
           view_all: 'See the requests of people in scope',
         },
@@ -1141,3 +1145,152 @@ export function permissionKeys(modules) {
     module.resources.flatMap((resource) => Object.keys(resource.actions).map((action) => `${resource.code}.${action}`)),
   );
 }
+
+/** Stage 15A (row 186) — two rights split out of broader ones. Whoever had the old one keeps the new one. */
+export const STAGE_15A_MODULES = [
+  {
+    code: 'hrms',
+    title: 'HRMS',
+    sortOrder: 60,
+    resources: [
+      {
+        code: 'attendance_months',
+        type: 'ACTION',
+        label: 'Attendance month approval',
+        actions: { reopen: 'Reopen an approved or locked attendance month (with a reason)' },
+      },
+      {
+        code: 'biometric',
+        type: 'PAGE',
+        label: 'Biometric devices',
+        actions: { view_raw: 'See raw biometric punches (the original device records) and reprocess them' },
+      },
+    ],
+  },
+];
+
+/** Every permission module defined so far (used to work out the HRMS staff roles and what may be granted to them). */
+export const ALL_MODULES = [
+  ...STAGE_2_MODULES,
+  ...STAGE_3A_MODULES,
+  ...STAGE_3B_MODULES,
+  ...STAGE_3C_MODULES,
+  ...STAGE_4A_MODULES,
+  ...STAGE_4B_MODULES,
+  ...STAGE_4C_MODULES,
+  ...STAGE_4D_MODULES,
+  ...STAGE_4E_MODULES,
+  ...STAGE_5A_MODULES,
+  ...STAGE_5D_MODULES,
+  ...STAGE_6_MODULES,
+  ...STAGE_7A_MODULES,
+  ...STAGE_7B_MODULES,
+  ...STAGE_7C_MODULES,
+  ...STAGE_7D_MODULES,
+  ...STAGE_7E_MODULES,
+  ...STAGE_7F_MODULES,
+  ...STAGE_8A_MODULES,
+  ...STAGE_8C_MODULES,
+  ...STAGE_9A_MODULES,
+  ...STAGE_10A_MODULES,
+  ...STAGE_10C_MODULES,
+  ...STAGE_10D_MODULES,
+  ...STAGE_10E_MODULES,
+  ...STAGE_10F_MODULES,
+  ...STAGE_10G_MODULES,
+  ...STAGE_11A_MODULES,
+  ...STAGE_11B_MODULES,
+  ...STAGE_11C_MODULES,
+  ...STAGE_11D_MODULES,
+  ...STAGE_12A_MODULES,
+  ...STAGE_12B_MODULES,
+  ...STAGE_13B_MODULES,
+  ...STAGE_15A_MODULES,
+];
+
+/** Roles whose HRMS is always on (they cannot be locked out of it): Admins and the HRMS staff roles. */
+export const HRMS_ALWAYS_ON_ROLES = ['ADMIN', 'HR_ADMIN', 'PAYROLL_ADMIN'];
+export const HRMS_STAFF_ROLES = ['HR_ADMIN', 'PAYROLL_ADMIN'];
+
+/** Modules the HRMS staff roles never get: with company-wide data they would otherwise see everyone's work. */
+const NOT_FOR_HRMS_STAFF = ['projects', 'tasks', 'daily_reports', 'reports', 'work_calendar', 'work_schedule'];
+
+/**
+ * What each HRMS staff role gets on top of an employee's own HRMS rights (row 184): per resource, '*' (every
+ * action) or the list of actions. Security and system settings (access, users, settings, system, audit, email)
+ * are never included.
+ */
+export const HRMS_STAFF_GRANTS = {
+  HR_ADMIN: {
+    entities: '*',
+    module_access: '*',
+    employees: '*',
+    org_masters: '*',
+    employee_hr: '*',
+    employee_documents: '*',
+    shifts: '*',
+    shift_assignments: '*',
+    holidays: '*',
+    attendance: '*',
+    attendance_policies: '*',
+    attendance_months: '*',
+    attendance_imports: '*',
+    attendance_reports: '*',
+    leave_setup: '*',
+    leave_balances: '*',
+    leave_requests: '*',
+    hr_requests: '*',
+    request_setup: '*',
+    approval_delegations: '*',
+    alerts: ['view'],
+    group_overview: '*',
+    entity_statutory: ['view'],
+    biometric: ['view', 'view_raw'],
+  },
+  PAYROLL_ADMIN: {
+    entities: ['view'],
+    employees: ['view'],
+    employee_hr: ['view'],
+    attendance: ['view_team'],
+    attendance_reports: '*',
+    leave_balances: ['view_team'],
+    leave_requests: ['view_team'],
+    payroll_setup: '*',
+    salaries: '*',
+    payroll_runs: '*',
+    payroll_entries: '*',
+    payslips: '*',
+    payroll_payments: '*',
+    payroll_queries: '*',
+    final_settlements: '*',
+    entity_statutory: '*',
+    alerts: ['view'],
+    group_overview: '*',
+  },
+};
+
+/**
+ * The permission keys of an HRMS staff role: an employee's own rights (minus the work modules) plus its HRMS grants.
+ * @param {'HR_ADMIN'|'PAYROLL_ADMIN'} roleCode @param {string[]} allKeys @param {string[]} employeeKeys
+ */
+export function hrmsStaffKeys(roleCode, allKeys, employeeKeys) {
+  const spec = HRMS_STAFF_GRANTS[roleCode];
+  const resourceOf = (key) => key.split('.')[0];
+  const own = employeeKeys.filter((key) => !NOT_FOR_HRMS_STAFF.includes(resourceOf(key)));
+  const granted = allKeys.filter((key) => {
+    const [resource, action] = key.split('.');
+    const rule = spec[resource];
+    return rule === '*' || (Array.isArray(rule) && rule.includes(action));
+  });
+  return [...new Set([...own, ...granted])];
+}
+
+// The permission matrix may change any HRMS key for the staff roles (never security or system ones).
+const HRMS_STAFF_EDITABLE = permissionKeys(ALL_MODULES).filter((key) => {
+  const resource = key.split('.')[0];
+  return Object.keys(HRMS_STAFF_GRANTS.HR_ADMIN)
+    .concat(Object.keys(HRMS_STAFF_GRANTS.PAYROLL_ADMIN), ['hrms', 'profile', 'sessions', 'notifications'])
+    .includes(resource);
+});
+GRANTABLE.HR_ADMIN = HRMS_STAFF_EDITABLE;
+GRANTABLE.PAYROLL_ADMIN = HRMS_STAFF_EDITABLE;

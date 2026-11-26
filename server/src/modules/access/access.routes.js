@@ -17,7 +17,11 @@ const rolePermissionsSchema = {
 
 const roleChangeSchema = {
   params: z.object({ id }),
-  body: z.object({ roleCode: z.enum(['ADMIN', 'MANAGER', 'EMPLOYEE'], { message: 'Choose a role.' }) }).strict(),
+  body: z
+    .object({
+      roleCode: z.enum(['ADMIN', 'MANAGER', 'EMPLOYEE', 'HR_ADMIN', 'PAYROLL_ADMIN'], { message: 'Choose a role.' }),
+    })
+    .strict(),
 };
 
 /** Roles, resources and the permission matrix (Section 3.2), plus role changes. */

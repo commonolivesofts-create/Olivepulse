@@ -574,6 +574,8 @@ The person sees their own profile (`employee_hr.view_own`); HR sees people in sc
 | POST | `/alerts/check` | 🔒 | `alerts.view` + `alerts.configure` | runs the checks now (the worker runs them every 15 minutes); answers `{ opened, stillOpen, resolved }` | added (13B) |
 | POST | `/alerts/:id/acknowledge` | 🔒 | `alerts.view` | records who is handling an open alert (once); audited `ALERT_ACKNOWLEDGED` | added (13B) |
 
+> Stage 15A: `POST /attendance/months/reopen` now needs `attendance_months.reopen`; `GET /biometric/raw-punches` needs `biometric.view` + `biometric.view_raw`, and its reprocessing also `biometric.manage`. Roles accepted by `/access/users/:id/role`, employee create / list filters and the employee import: ADMIN, MANAGER, EMPLOYEE, HR_ADMIN, PAYROLL_ADMIN.
+
 > Stage 13A: no new routes. `/notifications/settings/rules` now also lists the HRMS rules (HR_REQUEST_WAITING, HR_REQUEST_DECIDED, HR_REQUEST_REMINDER, DOCUMENT_REVIEW_WAITING, DOCUMENT_EXPIRING); `leadMinutes` / `escalationMinutes` accept up to 129600 (90 days); `/notifications/preferences` takes up to 60 events.
 
 | GET | `/request-types` | 🔒 | `request_setup.view` or `approval_delegations.manage_own` | `?status=`; all request types | added (12A, row 21) |

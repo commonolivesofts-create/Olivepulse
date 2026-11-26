@@ -626,7 +626,7 @@ export async function listApprovals(auth, { entityId, kind } = {}) {
       if (kind && r.requestType.kind !== kind) continue;
       const can = await decision(auth, r);
       // Admins may decide anywhere; others only see entities they may open, except as a delegate.
-      if (can && (can.onBehalfOf || auth.role.code === 'ADMIN' || scopeEntities.includes(Number(r.entityId)))) {
+      if (can && (can.onBehalfOf || auth.role.dataScope === 'ALL' || scopeEntities.includes(Number(r.entityId)))) {
         items.push({ ...presentListItem(r), onBehalfOf: can.onBehalfOf });
       }
     }

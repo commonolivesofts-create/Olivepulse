@@ -70,9 +70,14 @@ export function createAttendanceMonthsRouter() {
   router.post('/attendance/months/lock', approve, validate(monthBody), async (req, res) => {
     sendSuccess(res, { data: await months.lockMonth(req.auth, v(req).body, req), message: 'Month locked.' });
   });
-  router.post('/attendance/months/reopen', approve, validate(reopenBody), async (req, res) => {
-    sendSuccess(res, { data: await months.reopenMonth(req.auth, v(req).body, req), message: 'Month reopened.' });
-  });
+  router.post(
+    '/attendance/months/reopen',
+    requirePermission('attendance_months.reopen'),
+    validate(reopenBody),
+    async (req, res) => {
+      sendSuccess(res, { data: await months.reopenMonth(req.auth, v(req).body, req), message: 'Month reopened.' });
+    },
+  );
 
   router.get('/attendance/processing', requirePermission('attendance.recalculate'), async (req, res) => {
     sendSuccess(res, { data: await months.getProcessing(req.auth) });

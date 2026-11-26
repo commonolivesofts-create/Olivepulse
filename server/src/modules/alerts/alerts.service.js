@@ -306,7 +306,7 @@ const present = (a) => ({
 
 /** Alerts of the entities the user may open (and alerts without an entity); Admins see all. */
 async function visibleWhere(auth) {
-  if (auth.role.code === 'ADMIN') return {};
+  if (auth.role.dataScope === 'ALL') return {};
   const ids = (await permittedEntities(auth)).map((e) => Number(e.id));
   return { [Op.or]: [{ entityId: null }, { entityId: ids }] };
 }

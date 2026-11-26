@@ -42,7 +42,7 @@ export const listSchema = {
     limit: z.coerce.number().int().min(1).max(100).default(20),
     q: z.string().trim().max(100).optional(),
     status: z.enum(['ACTIVE', 'INACTIVE', 'ALL']).default('ACTIVE'),
-    role: z.enum(['ADMIN', 'MANAGER', 'EMPLOYEE']).optional(),
+    role: z.enum(['ADMIN', 'MANAGER', 'EMPLOYEE', 'HR_ADMIN', 'PAYROLL_ADMIN']).optional(),
     managerId: id.optional(),
     account: z.enum(['INVITED', 'ACTIVE', 'DISABLED']).optional(),
     noManager: z.stringbool().optional(),
@@ -70,7 +70,7 @@ export const createSchema = {
       jobTitle: optionalText(150),
       hiredOn: date,
       managerEmployeeId: id.nullable().optional(),
-      roleCode: z.enum(['ADMIN', 'MANAGER', 'EMPLOYEE']).default('EMPLOYEE'),
+      roleCode: z.enum(['ADMIN', 'MANAGER', 'EMPLOYEE', 'HR_ADMIN', 'PAYROLL_ADMIN']).default('EMPLOYEE'),
       dailyRequirementOverride: override.default('INHERIT'),
     })
     .strict(),

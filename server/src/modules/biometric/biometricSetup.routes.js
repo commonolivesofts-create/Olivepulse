@@ -188,7 +188,7 @@ export function createBiometricSetupRouter() {
 
   router.get(
     '/biometric/raw-punches',
-    view,
+    requirePermission('biometric.view', 'biometric.view_raw'),
     validate({
       query: z.object({
         entityId: id,
@@ -208,7 +208,7 @@ export function createBiometricSetupRouter() {
   );
   router.post(
     '/biometric/raw-punches/reprocess',
-    manage,
+    requirePermission('biometric.view', 'biometric.view_raw', 'biometric.manage'),
     validate({ body: z.object({ entityId: id, deviceId: id.optional() }).strict() }),
     async (req, res) => {
       const { entityId, deviceId } = v(req).body;

@@ -1,7 +1,7 @@
 import { Op, QueryTypes } from 'sequelize';
 import { env } from '../../config/env.js';
 import { sequelize, AuthSession, User, Employee, Role, EmployeeModuleAccess } from '../../database/models/index.js';
-import { MODULE_GROUPS } from '../../database/accessCatalog.js';
+import { HRMS_STAFF_ROLES, MODULE_GROUPS } from '../../database/accessCatalog.js';
 import { generateToken, hashToken, hashPersonalData } from '../../services/token.service.js';
 import { deviceLabel } from '../../utils/deviceLabel.js';
 
@@ -83,6 +83,8 @@ export async function loadPermissionKeys(userId, { transaction, disabledModules 
  */
 export async function loadModuleAccess(employeeId, roleCode, { transaction } = {}) {
   if (roleCode === 'ADMIN') return { tasks: true, hrms: true };
+  // Stage 15A: the HRMS staff roles always have HRMS and never Tasks (their data is company-wide).
+  if (HRMS_STAFF_ROLES.includes(roleCode)) return { tasks: false, hrms: true };
   const row = await EmployeeModuleAccess.findByPk(employeeId, { transaction });
   return row ? { tasks: row.tasksEnabled, hrms: row.hrmsEnabled } : { tasks: true, hrms: false };
 }

@@ -120,7 +120,7 @@ describe('POST /api/v1/employees (AC-01)', () => {
     const res = await adminSession.agent.get('/api/v1/employees/form-options');
     expect(res.status).toBe(200);
     expect(res.body.data.nextEmployeeCode).toMatch(/^EMP-\d{4}$/);
-    expect(res.body.data.roles.map((r) => r.code)).toEqual(['ADMIN', 'MANAGER', 'EMPLOYEE']);
+    expect(res.body.data.roles.map((r) => r.code)).toEqual(['ADMIN', 'MANAGER', 'EMPLOYEE', 'HR_ADMIN', 'PAYROLL_ADMIN']);
   });
 });
 

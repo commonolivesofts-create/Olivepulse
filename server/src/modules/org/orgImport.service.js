@@ -45,7 +45,7 @@ export const IMPORT_TYPES = {
       { key: 'email', header: 'Work email', required: true },
       { key: 'phone', header: 'Phone' },
       { key: 'jobTitle', header: 'Job title' },
-      { key: 'roleCode', header: 'Role (EMPLOYEE / MANAGER / ADMIN)' },
+      { key: 'roleCode', header: 'Role (EMPLOYEE / MANAGER / ADMIN / HR_ADMIN / PAYROLL_ADMIN)' },
       { key: 'managerCode', header: 'Manager employee code' },
       { key: 'joiningDate', header: 'Joining date (YYYY-MM-DD)', required: true },
     ],
@@ -196,7 +196,11 @@ const employeeRow = z.object({
   roleCode: z
     .string()
     .transform((v) => v.toUpperCase() || 'EMPLOYEE')
-    .pipe(z.enum(['EMPLOYEE', 'MANAGER', 'ADMIN'], { message: 'Role must be EMPLOYEE, MANAGER or ADMIN.' })),
+    .pipe(
+      z.enum(['EMPLOYEE', 'MANAGER', 'ADMIN', 'HR_ADMIN', 'PAYROLL_ADMIN'], {
+        message: 'Role must be EMPLOYEE, MANAGER, ADMIN, HR_ADMIN or PAYROLL_ADMIN.',
+      }),
+    ),
   managerCode: z.string(),
   joiningDate: z
     .string()

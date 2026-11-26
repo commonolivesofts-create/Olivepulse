@@ -102,7 +102,7 @@ export async function usersWithPermission(permissionKey, employeeId = null) {
        JOIN permissions p ON p.id = rp.permission_id AND p.action_code = :action
        JOIN resources res ON res.id = p.resource_id AND res.code = :resource
        LEFT JOIN employee_module_access m ON m.employee_id = u.employee_id
-      WHERE u.status = 'ACTIVE' AND (r.code = 'ADMIN' OR m.hrms_enabled = TRUE)`,
+      WHERE u.status = 'ACTIVE' AND (r.code IN ('ADMIN', 'HR_ADMIN', 'PAYROLL_ADMIN') OR m.hrms_enabled = TRUE)`,
     { replacements: { resource, action }, type: QueryTypes.SELECT },
   );
   const out = [];

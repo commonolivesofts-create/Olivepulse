@@ -214,3 +214,23 @@ Every one of these writes an `audit_logs` row with actor, old value, new value, 
 login success/failure, logout, password change/reset, session revocation, employee create/update/deactivate/reactivate, manager change, reporting-policy change, role change, permission change, invite sent/resent, account activated — and from later stages: project/task changes, daily-report submissions/corrections/exceptions, settings changes; HRMS: `ENTITY_CREATED`, `ENTITY_UPDATED`, `MODULE_ACCESS_CHANGED`, `ENTITY_ASSIGNMENT_ADDED`, `ENTITY_ASSIGNMENT_ENDED`, `SHIFT_CREATED`, `SHIFT_UPDATED`, `DEFAULT_SHIFT_CHANGED`, `SHIFT_ASSIGNED`, `SHIFT_ASSIGNMENT_ENDED`, `SHIFT_ASSIGNMENT_CANCELLED`, `HOLIDAY_ADDED`, `HOLIDAY_UPDATED`, `HOLIDAY_REMOVED`, `ATTENDANCE_POLICY_CREATED`, `ATTENDANCE_POLICY_UPDATED`, `ATTENDANCE_ENTERED`, `ATTENDANCE_CORRECTED`, `ATTENDANCE_RECALCULATED` `ATTENDANCE_IMPORT_UPLOADED`, `ATTENDANCE_IMPORT_SUBMITTED`, `ATTENDANCE_IMPORT_APPROVED`, `ATTENDANCE_IMPORT_REJECTED`, `ATTENDANCE_MONTH_APPROVED`, `ATTENDANCE_MONTH_LOCKED`, `ATTENDANCE_MONTH_REOPENED`, `LEAVE_TYPE_CREATED`, `LEAVE_TYPE_UPDATED`, `LEAVE_POLICY_CREATED`, `LEAVE_POLICY_UPDATED`, `LEAVE_OPENING_SET`, `LEAVE_BALANCE_ADJUSTED`, `LEAVE_CREDITS_POSTED`, `LEAVE_YEAR_END_POSTED`, `LEAVE_APPLIED`, `LEAVE_APPROVED`, `LEAVE_REJECTED`, `LEAVE_CANCELLED`, `LEAVE_FILE_ADDED`, `LEAVE_FILE_REMOVED`, `COLLECTOR_CREATED`, `COLLECTOR_UPDATED`, `COLLECTOR_KEY_ROTATED`, `COLLECTOR_REVOKED`, `DEVICE_CREATED`, `DEVICE_UPDATED`, `DEVICE_GO_LIVE_CHANGED`, `BIOMETRIC_ID_MAPPED`, `BIOMETRIC_ID_ENDED`, `RECOVERY_REQUESTED` (plus the per-day history in `attendance_day_revisions`).
 
 Audit rows are append-only: no update or delete endpoint exists, and FKs never cascade-delete them.
+
+## HRMS staff roles (Stage 15A, row 184)
+
+Two more roles, set by an Admin (Access → a person's role) like the others:
+
+| Role | Data | What they get | Never |
+|---|---|---|---|
+| **HR Admin** | everyone (company-wide) | an employee's own rights plus: employees, entities and module access, organisation masters, HR profiles and documents, shifts, holidays, attendance (including corrections, months, imports, reports, raw punches), leave, requests and request setup, alerts (view), group overview, statutory profile (view) | payroll and salaries; Tasks, Projects, Daily updates, task reports; access, users' roles, settings, system, audit log, email |
+| **Payroll Admin** | everyone (company-wide) | an employee's own rights plus: payroll setup, salaries, payroll months, entries, payslips, payments, queries, final settlements, statutory profile; reading employees, HR profiles, attendance and leave; alerts (view), group overview | HR masters and attendance changes; Tasks, Projects, Daily updates; security and system settings |
+
+- Their HRMS is always on and Tasks always off (their data is company-wide, so Tasks would show everyone's work).
+- The permission matrix may add or remove any HRMS permission for them, never a security or system one.
+- They are not reporting managers and are not in the "any Admin" approval step; give them approval work through a named approval step or a delegation.
+
+## Split rights (Stage 15A, row 186)
+
+| Permission | Before | Now |
+|---|---|---|
+| `attendance_months.reopen` | part of `attendance_months.approve` | its own right; everyone who could approve could reopen and still can |
+| `biometric.view_raw` | part of `biometric.view` | its own right for raw punches and their reprocessing; everyone who had `biometric.view` keeps it |

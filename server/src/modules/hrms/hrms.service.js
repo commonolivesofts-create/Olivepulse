@@ -1,3 +1,4 @@
+import { HRMS_ALWAYS_ON_ROLES, HRMS_STAFF_ROLES } from '../../database/accessCatalog.js';
 import {
   sequelize,
   Employee,
@@ -136,7 +137,9 @@ const roleOf = (employee) => employee.user?.roles?.[0]?.code ?? null;
 export async function getEmployeeHrms(auth, employeeId) {
   const employee = await loadEmployeeInScope(auth, employeeId);
   const access = await EmployeeModuleAccess.findByPk(employee.id);
-  const isAdmin = roleOf(employee) === 'ADMIN';
+  const role = roleOf(employee);
+  const isAdmin = role === 'ADMIN';
+  const staff = HRMS_STAFF_ROLES.includes(role);
   const assignments = await EmployeeEntityAssignment.findAll({
     where: { employeeId: employee.id },
     include: [{ model: Entity, as: 'entity' }],
@@ -148,10 +151,10 @@ export async function getEmployeeHrms(auth, employeeId) {
   return {
     employeeId: Number(employee.id),
     modules: {
-      tasks: isAdmin || (access ? access.tasksEnabled : true),
-      hrms: isAdmin || (access ? access.hrmsEnabled : false),
-      // Admins always have both (session.service.js loadModuleAccess).
-      fixed: isAdmin,
+      tasks: isAdmin || (!staff && (access ? access.tasksEnabled : true)),
+      hrms: isAdmin || staff || (access ? access.hrmsEnabled : false),
+      // Admins always have both; HR and Payroll Admins always HRMS only (session.service.js loadModuleAccess).
+      fixed: isAdmin || staff,
       effectiveFrom: access?.effectiveFrom ?? null,
     },
     assignments: assignments.map((row) => presentAssignment(row)),
@@ -166,8 +169,14 @@ export async function setModuleAccess(auth, employeeId, { tasksEnabled, hrmsEnab
   }
   await sequelize.transaction(async (transaction) => {
     const employee = await loadEmployeeInScope(auth, employeeId, transaction);
-    if (roleOf(employee) === 'ADMIN') {
-      throw new AppError(409, 'ADMIN_MODULES_FIXED', 'Admins always have both Tasks and HRMS.');
+    if (HRMS_ALWAYS_ON_ROLES.includes(roleOf(employee))) {
+      throw new AppError(
+        409,
+        'ADMIN_MODULES_FIXED',
+        roleOf(employee) === 'ADMIN'
+          ? 'Admins always have both Tasks and HRMS.'
+          : 'HR and Payroll Admins always have HRMS only.',
+      );
     }
     const existing = await EmployeeModuleAccess.findByPk(employee.id, { transaction, lock: transaction.LOCK.UPDATE });
     const before = existing

@@ -7,7 +7,13 @@ export function EmployeeStatusBadge({ status, accountStatus }) {
   return <Badge tone="success">Active</Badge>;
 }
 
-const ROLE_TONES = { ADMIN: 'primary', MANAGER: 'info', EMPLOYEE: 'neutral' };
+const ROLE_TONES = {
+  ADMIN: 'primary',
+  MANAGER: 'info',
+  EMPLOYEE: 'neutral',
+  HR_ADMIN: 'success',
+  PAYROLL_ADMIN: 'warning',
+};
 
 export function RoleBadge({ role }) {
   if (!role) return <span className="text-ink-muted">—</span>;

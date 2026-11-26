@@ -28,6 +28,8 @@ const STATUS_OPTIONS = [
 const ROLE_OPTIONS = [
   { value: '', label: 'All roles' },
   { value: 'ADMIN', label: 'Admin' },
+  { value: 'HR_ADMIN', label: 'HR Admin' },
+  { value: 'PAYROLL_ADMIN', label: 'Payroll Admin' },
   { value: 'MANAGER', label: 'Manager' },
   { value: 'EMPLOYEE', label: 'Employee' },
 ];

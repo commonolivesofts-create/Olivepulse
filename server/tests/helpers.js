@@ -39,6 +39,7 @@ import * as requestSetupCatalogSeeder from '../src/database/seeders/202611290901
 import * as hrRequestsCatalogSeeder from '../src/database/seeders/20261129110100-hr-requests-catalog.js';
 import * as hrmsNotificationRulesSeeder from '../src/database/seeders/20261129130100-hrms-notification-rules.js';
 import * as alertsCatalogSeeder from '../src/database/seeders/20261129150100-alerts-catalog.js';
+import * as hrmsRolesCatalogSeeder from '../src/database/seeders/20261129170100-hrms-roles-catalog.js';
 import * as employeeHrCatalogSeeder from '../src/database/seeders/20261128110100-employee-hr-catalog.js';
 import * as policySettingsSeeder from '../src/database/seeders/20261016190200-reporting-policy-settings.js';
 import * as systemSettingsSeeder from '../src/database/seeders/20261015140100-system-settings.js';
@@ -211,6 +212,7 @@ export async function resetData() {
   await hrRequestsCatalogSeeder.up(sequelize.getQueryInterface());
   await hrmsNotificationRulesSeeder.up(sequelize.getQueryInterface());
   await alertsCatalogSeeder.up(sequelize.getQueryInterface());
+  await hrmsRolesCatalogSeeder.up(sequelize.getQueryInterface());
 }
 
 export function buildApp(options = {}) {
