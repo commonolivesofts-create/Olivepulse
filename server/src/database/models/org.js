@@ -11,6 +11,9 @@ export class DocumentType extends Model {}
 export class EmployeePersonalProfile extends Model {}
 export class EmployeeEmploymentRecord extends Model {}
 export class EmployeeDocument extends Model {}
+export class GroupProfile extends Model {}
+export class EntityStatutoryProfile extends Model {}
+export class EntityFinancialYear extends Model {}
 
 export const CHANGE_KINDS = ['JOINING', 'CONFIRMATION', 'PROMOTION', 'DEMOTION', 'TRANSFER', 'CHANGE', 'SEPARATION'];
 
@@ -139,5 +142,47 @@ export function initOrgModels(sequelize) {
       deletedByUserId: ref(true),
     },
     { sequelize, tableName: 'employee_documents', modelName: 'EmployeeDocument', updatedAt: false },
+  );
+
+  /* Stage 11D (blueprint tables 101–103). */
+  GroupProfile.init(
+    {
+      id: pk(),
+      code: { type: DataTypes.STRING(20), allowNull: false },
+      name: { type: DataTypes.STRING(150), allowNull: false },
+      address: text(500),
+      email: text(254),
+      phone: text(30),
+      status: status(),
+      updatedByUserId: ref(true),
+    },
+    { sequelize, tableName: 'group_profile', modelName: 'GroupProfile', createdAt: false },
+  );
+  EntityStatutoryProfile.init(
+    {
+      entityId: { type: DataTypes.BIGINT.UNSIGNED, primaryKey: true },
+      legalName: text(200),
+      registeredAddress: text(500),
+      jurisdiction: text(100),
+      registrationNo: text(50),
+      pan: text(10),
+      tan: text(10),
+      gstin: text(15),
+      pfCode: text(30),
+      esiCode: text(30),
+      ptRegistration: text(30),
+      updatedByUserId: ref(true),
+    },
+    { sequelize, tableName: 'entity_statutory_profiles', modelName: 'EntityStatutoryProfile', createdAt: false },
+  );
+  EntityFinancialYear.init(
+    {
+      id: pk(),
+      entityId: ref(),
+      startMonth: { type: DataTypes.TINYINT.UNSIGNED, allowNull: false },
+      effectiveFrom: { type: DataTypes.DATEONLY, allowNull: false },
+      createdByUserId: ref(true),
+    },
+    { sequelize, tableName: 'entity_financial_years', modelName: 'EntityFinancialYear', updatedAt: false },
   );
 }

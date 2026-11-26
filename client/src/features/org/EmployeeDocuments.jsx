@@ -74,7 +74,9 @@ export function EmployeeDocuments({ employeeId, className = '' }) {
         {(error || actionError) && <Alert tone="error">{error?.message ?? actionError}</Alert>}
         {loading && !data && <Spinner className="p-4" />}
         {data?.missingRequired.length > 0 && (
-          <Alert tone="warning">Missing required documents: {data.missingRequired.map((t) => t.name).join(', ')}.</Alert>
+          <Alert tone="warning">
+            Missing required documents: {data.missingRequired.map((t) => t.name).join(', ')}.
+          </Alert>
         )}
         {data && data.groups.length === 0 && <p className="text-small text-ink-muted">No documents yet.</p>}
       </div>
@@ -264,7 +266,13 @@ function UploadDialog({ data, replaces, fixedType, onClose, onDone }) {
             disabled={Boolean(replaces)}
             error={errors.documentTypeId}
           />
-          <TextField label="Title (optional)" value={v.title} onChange={set('title')} maxLength={150} error={errors.title} />
+          <TextField
+            label="Title (optional)"
+            value={v.title}
+            onChange={set('title')}
+            maxLength={150}
+            error={errors.title}
+          />
           <TextField
             label="Issue date (optional)"
             type="date"

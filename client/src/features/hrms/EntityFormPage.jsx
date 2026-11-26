@@ -5,6 +5,7 @@ import { Alert } from '../../components/ui/Alert.jsx';
 import { BackLink } from '../../components/ui/BackLink.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { FormGrid } from '../../components/ui/FormGrid.jsx';
+import { FinancialYearPanel, StatutoryPanel } from '../org/EntityProfilePanels.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
 import { Panel } from '../../components/ui/Panel.jsx';
 import { SelectField } from '../../components/ui/SelectField.jsx';
@@ -49,6 +50,7 @@ export function EditEntityPage() {
   const { id } = useParams();
   const load = useCallback((signal) => fetchEntity(id, signal), [id]);
   const { data: entity, error, loading } = useApiData(load);
+  const { hasPermission } = useAuth();
   useDocumentTitle(entity ? `Edit ${entity.name}` : 'Edit entity');
 
   return (
@@ -64,6 +66,10 @@ export function EditEntityPage() {
         />
       )}
       {entity && <LogoPanel entity={entity} />}
+      {entity && hasPermission('entity_statutory.view') && (
+        <StatutoryPanel entityId={entity.id} canEdit={hasPermission('entity_statutory.manage')} />
+      )}
+      {entity && <FinancialYearPanel entityId={entity.id} canEdit={hasPermission('entities.manage')} />}
     </>
   );
 }

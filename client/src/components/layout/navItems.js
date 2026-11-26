@@ -94,6 +94,7 @@ export const NAV_GROUPS = [
         permission: 'shift_assignments.view',
       },
       { to: '/hrms/holidays', label: 'Holidays', icon: CalendarHeart, permission: 'holidays.manage' },
+      { to: '/hrms/group', label: 'Group', icon: Network, permission: 'entities.view' },
       { to: '/hrms/entities', label: 'Entities', icon: Building2, permission: 'entities.view' },
       {
         to: '/hrms/organisation/locations',
@@ -102,6 +103,7 @@ export const NAV_GROUPS = [
         permission: 'org_masters.view',
         also: ['/hrms/organisation'],
       },
+      { to: '/hrms/import', label: 'Import', icon: FileSpreadsheet, permission: 'org_masters.manage' },
       {
         to: '/hrms/expiring-documents',
         label: 'Expiring documents',

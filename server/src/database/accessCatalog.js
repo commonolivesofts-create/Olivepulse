@@ -910,6 +910,39 @@ export const STAGE_11C_ROLE_GRANTS = {
   EMPLOYEE: ['employee_documents.view_own'],
 };
 
+/**
+ * Stage 11D — entity statutory profile (row 9) and the group overview (row 12). The group profile and the financial
+ * year use the existing entities.view / entities.manage; imports use org_masters.manage or employees.create.
+ */
+export const STAGE_11D_MODULES = [
+  {
+    code: 'hrms',
+    title: 'HRMS',
+    sortOrder: 60,
+    resources: [
+      {
+        code: 'entity_statutory',
+        type: 'PAGE',
+        label: 'Entity statutory profile',
+        actions: {
+          view: 'See the registration and tax references of the entities',
+          manage: 'Edit the registration and tax references of the entities',
+        },
+      },
+      {
+        code: 'group_overview',
+        type: 'PAGE',
+        label: 'Group overview',
+        actions: {
+          view: 'See headcount, attendance and leave per entity (payroll totals need payroll access too)',
+        },
+      },
+    ],
+  },
+];
+
+export const STAGE_11D_ROLE_GRANTS = {};
+
 export const STAGE_10G_ROLE_GRANTS = {
   MANAGER: ['payroll_queries.raise_own'],
   EMPLOYEE: ['payroll_queries.raise_own'],
@@ -988,6 +1021,8 @@ export const GRANTABLE = {
     'employee_hr.view', // G: people in scope
     ...STAGE_11C_ROLE_GRANTS.MANAGER,
     'employee_documents.view', // G: people in scope
+    'entity_statutory.view', // G
+    'group_overview.view', // G
   ],
   EMPLOYEE: [
     ...STAGE_2_ROLE_GRANTS.EMPLOYEE,

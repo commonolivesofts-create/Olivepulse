@@ -1,11 +1,5 @@
 import { Op } from 'sequelize';
-import {
-  sequelize,
-  DocumentType,
-  Employee,
-  EmployeeDocument,
-  User,
-} from '../../database/models/index.js';
+import { sequelize, DocumentType, Employee, EmployeeDocument, User } from '../../database/models/index.js';
 import { auditContext, recordAudit } from '../../services/audit.service.js';
 import { getEmployeeScope, isInScope } from '../../services/scope.service.js';
 import { checkFile } from '../../services/attachments/fileTypes.js';
@@ -39,8 +33,7 @@ async function canSee(auth, employeeId) {
 const canManage = (auth, view) => view === 'HR' && auth.permissions.has('employee_documents.manage');
 
 /** What the person themselves may see: documents shared with them, and their own uploads. */
-const visibleToSelf = (auth, d) =>
-  d.visibility === 'EMPLOYEE' || Number(d.uploadedByUserId) === Number(auth.user.id);
+const visibleToSelf = (auth, d) => d.visibility === 'EMPLOYEE' || Number(d.uploadedByUserId) === Number(auth.user.id);
 
 function expiryState(expiryDate, on = today()) {
   if (!expiryDate) return null;
@@ -62,7 +55,9 @@ function presentDocument(auth, d, view, supersededIds) {
   const own = Number(d.uploadedByUserId) === Number(auth.user.id);
   return {
     id: Number(d.id),
-    documentType: d.documentType ? { id: Number(d.documentType.id), code: d.documentType.code, name: d.documentType.name } : null,
+    documentType: d.documentType
+      ? { id: Number(d.documentType.id), code: d.documentType.code, name: d.documentType.name }
+      : null,
     title: d.title,
     issueDate: d.issueDate,
     expiryDate: d.expiryDate,
@@ -105,7 +100,10 @@ export async function listDocuments(auth, employeeId) {
     EmployeeDocument.findAll({
       where: { employeeId, deletedAt: null },
       include: [{ model: DocumentType, as: 'documentType' }, uploadedByInclude()],
-      order: [['createdAt', 'DESC'], ['id', 'DESC']],
+      order: [
+        ['createdAt', 'DESC'],
+        ['id', 'DESC'],
+      ],
     }),
     DocumentType.findAll({ order: [['name', 'ASC']] }),
   ]);
@@ -242,7 +240,8 @@ export async function findDocument(auth, documentId) {
 export async function reviewDocument(auth, documentId, { decision, reason }, req) {
   const { doc, view } = await findForUser(auth, documentId);
   if (!canManage(auth, view)) throw new AppError(403, 'FORBIDDEN', 'You cannot review documents for this person.');
-  if (doc.reviewStatus !== 'PENDING') throw new AppError(409, 'WRONG_STATE', 'This document is not waiting for review.');
+  if (doc.reviewStatus !== 'PENDING')
+    throw new AppError(409, 'WRONG_STATE', 'This document is not waiting for review.');
   if (decision === 'REJECT' && !reason) throw invalid('reason', 'Give the reason for rejecting.');
   const reviewStatus = decision === 'APPROVE' ? 'APPROVED' : 'REJECTED';
   await sequelize.transaction(async (transaction) => {
@@ -305,7 +304,10 @@ export async function listExpiring(auth, { days = EXPIRY_WARNING_DAYS } = {}) {
         where: { status: 'ACTIVE' },
       },
     ],
-    order: [['expiryDate', 'ASC'], ['id', 'ASC']],
+    order: [
+      ['expiryDate', 'ASC'],
+      ['id', 'ASC'],
+    ],
     limit: 1000,
   });
   // Leave out documents already replaced by an approved newer version.
@@ -320,7 +322,11 @@ export async function listExpiring(auth, { days = EXPIRY_WARNING_DAYS } = {}) {
     .filter((d) => !gone.has(Number(d.id)))
     .map((d) => ({
       id: Number(d.id),
-      employee: { id: Number(d.employee.id), displayName: d.employee.displayName, employeeCode: d.employee.employeeCode },
+      employee: {
+        id: Number(d.employee.id),
+        displayName: d.employee.displayName,
+        employeeCode: d.employee.employeeCode,
+      },
       documentType: { id: Number(d.documentType.id), code: d.documentType.code, name: d.documentType.name },
       title: d.title,
       expiryDate: d.expiryDate,

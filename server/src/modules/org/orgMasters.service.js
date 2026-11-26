@@ -179,17 +179,20 @@ async function audit(req, action, kind, row, oldValue, newValue, transaction) {
   );
 }
 
-export async function createMaster(auth, kind, body, req) {
+/** Creates a record; the import passes its own transaction (then only the new id is returned). */
+export async function createMaster(auth, kind, body, req, { transaction: outer } = {}) {
   const k = kindOf(kind);
   const entityId = k.perEntity ? Number((await requireEntityAccess(auth, body.entityId)).id) : null;
-  const id = await sequelize.transaction(async (transaction) => {
+  const work = async (transaction) => {
     await ensureCodeFree(kind, entityId, body.code, null, transaction);
     const values = { ...body, ...(k.perEntity ? { entityId } : {}), status: 'ACTIVE' };
     await checkRules(kind, values, null, transaction);
     const row = await k.model.create(values, { transaction });
     await audit(req, 'ORG_MASTER_CREATED', kind, row, null, snapshot(kind, row), transaction);
     return row.id;
-  });
+  };
+  if (outer) return { id: Number(await work(outer)) };
+  const id = await sequelize.transaction(work);
   return present(kind, await k.model.findByPk(id, { include: k.include?.() }));
 }
 

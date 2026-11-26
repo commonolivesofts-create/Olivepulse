@@ -104,6 +104,9 @@ import {
   EmployeePersonalProfile,
   EmployeeEmploymentRecord,
   EmployeeDocument,
+  GroupProfile,
+  EntityStatutoryProfile,
+  EntityFinancialYear,
   initOrgModels,
 } from './org.js';
 
@@ -332,6 +335,10 @@ EmployeeEmploymentRecord.belongsTo(Grade, { as: 'grade', foreignKey: 'gradeId' }
 EmployeeEmploymentRecord.belongsTo(CostCenter, { as: 'costCenter', foreignKey: 'costCenterId' });
 EmployeeEmploymentRecord.belongsTo(EmploymentStatus, { as: 'employmentStatus', foreignKey: 'employmentStatusId' });
 EmployeeEmploymentRecord.belongsTo(User, { as: 'createdBy', foreignKey: 'createdByUserId' });
+// Group and entity profile (Stage 11D)
+GroupProfile.belongsTo(User, { as: 'updatedBy', foreignKey: 'updatedByUserId' });
+EntityStatutoryProfile.belongsTo(User, { as: 'updatedBy', foreignKey: 'updatedByUserId' });
+EntityFinancialYear.belongsTo(User, { as: 'createdBy', foreignKey: 'createdByUserId' });
 // Employee documents (Stage 11C)
 EmployeeDocument.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
 EmployeeDocument.belongsTo(DocumentType, { as: 'documentType', foreignKey: 'documentTypeId' });
@@ -340,6 +347,9 @@ EmployeeDocument.belongsTo(User, { as: 'uploadedBy', foreignKey: 'uploadedByUser
 
 export {
   sequelize,
+  GroupProfile,
+  EntityStatutoryProfile,
+  EntityFinancialYear,
   EmployeeDocument,
   EmployeePersonalProfile,
   EmployeeEmploymentRecord,

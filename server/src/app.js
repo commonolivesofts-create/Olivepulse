@@ -42,6 +42,8 @@ import { createPayrollAddonsRouter } from './modules/payroll/payrollAddons.route
 import { createOrgMastersRouter } from './modules/org/orgMasters.routes.js';
 import { createHrProfileRouter } from './modules/org/hrProfile.routes.js';
 import { createEmployeeDocumentsRouter } from './modules/org/employeeDocuments.routes.js';
+import { createGroupRouter } from './modules/org/group.routes.js';
+import { createOrgImportRouter } from './modules/org/orgImport.routes.js';
 
 /**
  * Builds the Express app without starting it, so tests can use it directly.
@@ -110,6 +112,8 @@ export function createApp({
   api.use(createOrgMastersRouter());
   api.use(createHrProfileRouter());
   api.use(createEmployeeDocumentsRouter());
+  api.use(createGroupRouter());
+  api.use(createOrgImportRouter());
   app.use('/api/v1', api);
 
   app.use(notFound);

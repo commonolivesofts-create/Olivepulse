@@ -187,6 +187,8 @@ Module access (spreadsheet row 3): each employee has **Tasks**, **HRMS** or both
 | `employee_hr.view` / `employee_hr.manage` | HR profiles of people in scope / edit personal details, add employment records (11B) | ✅ | ❌ (G view) | ❌ |
 | `employee_documents.view_own` | My documents; upload the types employees may upload (reviewed by HR) (11C) | ✅ | ✅ | ✅ |
 | `employee_documents.view` / `employee_documents.manage` | Documents of people in scope and the expiring list / upload, replace, review, remove (11C) | ✅ | ❌ (G view) | ❌ |
+| `entity_statutory.view` / `entity_statutory.manage` | Registration and tax references of the entities (private) (11D) | ✅ | ❌ (G view) | ❌ |
+| `group_overview.view` | Headcount, present and on leave per entity; payroll totals also need `payroll_runs.view` (11D) | ✅ | ❌ (G) | ❌ |
 | `org_masters.view` / `org_masters.manage` | Organisation lists: locations, departments, designations, employee types, grades, cost centres, employment statuses, document types / create, edit, switch on and off (11A) | ✅ | ❌ (G view) | ❌ |
 | `payroll_queries.raise_own` / `payroll_queries.respond` | Ask payroll about my own published month / answer queries of people in scope, never one's own (10G) | ✅ | ✅ / ❌ (G) | ✅ / ❌ |
 | `payroll_payments.export_bank` | Make and download the bank payment file (holds account numbers) (10G) | ✅ | ❌ (G) | ❌ |

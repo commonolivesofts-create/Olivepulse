@@ -17,7 +17,7 @@ The existing employee master stays the only employee record (row 24): no second 
 | **11A** Organisation masters ✅ built 2026-11-26 | One **Organisation** page per entity with tabs: locations / branches, departments (tree with a parent and an optional manager; loops refused), designations, employee types, grades, cost centres, document types; plus the company-wide employment statuses. Search, filter, edit, activate / deactivate; records in use are never deleted. | 13–20, 22 |
 | **11B** Employee HR profile ✅ built 2026-11-26 | On the employee page, an **HR profile** tab: personal and contact details with emergency contact (private), and the **employment record** per entity — joining date, location, department, designation, employee type, grade, cost centre, employment status, probation end, notice period, relieving date — kept as dated history (confirmation, promotion, transfer, separation each a new dated entry with a reason). Shown in employee lists, attendance and payroll filters. | 25–27, 29, 30 |
 | **11C** Employee documents ✅ built 2026-11-26 | Document centre per employee: upload by document type, issue / expiry dates, HR-only or employee-visible, version history; employees see and (where allowed) upload their own; expiring documents listed for HR. | 35, 36 |
-| **11D** Group, entity profile, import | Group profile; entity statutory profile (registration and tax numbers, private); financial year; group overview with headcount per entity; Excel import of masters and employees with a preview and error report. | 7, 9, 10, 12, 23 |
+| **11D** Group, entity profile, import ✅ built 2026-11-26 | Group profile; entity statutory profile (registration and tax numbers, private); financial year; group overview with headcount per entity; Excel import of masters and employees with a preview and error report. | 7, 9, 10, 12, 23 |
 
 ## Proposed new tables (90–101)
 
@@ -34,7 +34,9 @@ The existing employee master stays the only employee record (row 24): no second 
 | 98 | `employee_personal_profiles` | PK `employee_id`, `date_of_birth` NULL, `gender` NULL, `personal_email` NULL, `personal_phone` NULL, `address` NULL, `emergency_name` NULL, `emergency_relation` NULL, `emergency_phone` NULL, `updated_by_user_id`, `updated_at` | private (row 25) | 11B |
 | 99 | `employee_employment_records` | `employee_id`, `entity_id`, `effective_from`, `effective_to` NULL, `change_type` (JOINING/CONFIRMATION/PROMOTION/DEMOTION/TRANSFER/CHANGE/SEPARATION), `location_id` NULL, `department_id` NULL, `designation_id` NULL, `employee_type_id` NULL, `grade_id` NULL, `cost_center_id` NULL, `employment_status_id`, `probation_end` NULL, `notice_days` NULL, `relieving_date` NULL, `reason`, `created_by_user_id`, `created_at` | dated history, never rewritten; one record in force per person, entity and date (rows 26, 27, 29, 30) | 11B |
 | 100 | `employee_documents` | `employee_id`, `document_type_id`, `title` NULL, `issue_date` NULL, `expiry_date` NULL, `visibility` (HR_ONLY/EMPLOYEE), `review_status` (APPROVED/PENDING/REJECTED), `replaces_document_id` NULL, `storage_key` UQ, `original_name`, `mime_type`, `byte_size`, `checksum`, `uploaded_by_user_id`, `created_at`, `deleted_at` NULL, `deleted_by_user_id` NULL | versions point to the one they replace (rows 35, 36) | 11C |
-| 101 | `group_profile` + entity statutory columns | drafted with 11D | | 11D |
+| 101 | `group_profile` | `code`, `name`, `address`, `email`, `phone`, `status` | one group (row 7) | 11D |
+| 102 | `entity_statutory_profiles` | PK `entity_id`, legal name, registered address, jurisdiction, registration no, PAN, TAN, GSTIN, PF code, ESI code, PT registration | private (row 9) | 11D |
+| 103 | `entity_financial_years` | `entity_id`, `start_month`, `effective_from` | dated (row 10) | 11D |
 
 ## Decisions (answered 2026-11-26)
 
@@ -67,3 +69,17 @@ The existing employee master stays the only employee record (row 24): no second 
 - HR uploads are approved straight away; the person's uploads wait for HR to approve or reject (a rejection needs a reason, kept in the audit log). The person can remove their own upload until it is approved.
 - Versions: "Replace" uploads a new version of an approved document of the same type; once the new version is approved, the old one moves to the history. Removing hides a document and keeps the file for the record.
 - Expiring documents: approved, current documents of active people that have expired or expire within 30 days (the number of days can be changed on the page). Required types without a current document are listed as missing on the person's documents.
+
+## Decisions for 11D (answered 2026-11-26)
+
+5. **Tables 101–103** approved as drafted (group profile; statutory profile with PAN, TAN, GSTIN, PF, ESI and PT references; dated financial-year start month).
+6. **Import** covers the organisation lists (locations, departments, designations, employee types, grades, cost centres) and employees.
+7. **Group overview** is a new permission `group_overview.view` (Admin; can be granted to Managers); payroll totals also need `payroll_runs.view`.
+
+## Notes from 11D
+
+- Group profile (row 7): HRMS → Group, one group, edited with `entities.manage`.
+- Statutory profile (row 9): on each entity, `entity_statutory.view` / `manage`; references saved in capitals; PAN, TAN and GSTIN checked against their format; the audit log names the changed fields, never the numbers.
+- Financial year (row 10): a dated start month per entity (e.g. April = April–March); a new setting starts on the first of a later month and never changes the earlier ones. Payroll frequency and cut-off stay in Payroll setup (10B); the time zone stays on the entity.
+- Group overview (row 12): headcount, present today, on leave today per entity the user may open; with payroll access also the people, gross and net of the last locked payroll month.
+- Import (row 23): download the template, upload an .xlsx or UTF-8 CSV, read the preview (one result per row), then import. Each row runs through the same checks as the screens inside one transaction; the preview always rolls back and the import saves only when every row is valid. Rows may refer to rows earlier in the same file (a parent department, a manager). Employees are created with an INVITED login and a primary assignment to the entity from the joining date; invitations are sent from each employee page.

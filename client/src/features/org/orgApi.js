@@ -38,3 +38,21 @@ export const removeEmployeeDocument = (id, reason) =>
 export const downloadEmployeeDocument = (id) => downloadFile(`/employee-documents/${id}/file`);
 export const fetchExpiringDocuments = (params, signal) =>
   apiRequest(`/employee-documents/expiring?${q(params)}`, { signal });
+
+/** Stage 11D — group, entity statutory profile and financial year, import. */
+export const fetchGroupProfile = (signal) => apiRequest('/group/profile', { signal });
+export const saveGroupProfile = (body) => apiRequest('/group/profile', { method: 'PUT', body });
+export const fetchGroupOverview = (signal) => apiRequest('/group/overview', { signal });
+export const fetchStatutory = (entityId, signal) => apiRequest(`/entities/${entityId}/statutory`, { signal });
+export const saveStatutory = (entityId, body) => apiRequest(`/entities/${entityId}/statutory`, { method: 'PUT', body });
+export const fetchFinancialYears = (entityId, signal) =>
+  apiRequest(`/entities/${entityId}/financial-years`, { signal });
+export const addFinancialYear = (entityId, body) =>
+  apiRequest(`/entities/${entityId}/financial-years`, { method: 'POST', body });
+export const downloadImportTemplate = (type) => downloadFile(`/org-imports/template?${q({ type })}`);
+export const runOrgImport = (file, fields) => {
+  const body = new FormData();
+  for (const [key, value] of Object.entries(fields)) body.append(key, String(value));
+  body.append('file', file);
+  return apiRequest('/org-imports', { method: 'POST', body });
+};

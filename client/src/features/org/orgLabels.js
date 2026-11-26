@@ -137,3 +137,40 @@ export const REVIEW_LABELS = { APPROVED: 'Current', PENDING: 'Waiting for review
 export const REVIEW_TONES = { APPROVED: 'success', PENDING: 'warning', REJECTED: 'danger' };
 export const EXPIRY_LABELS = { EXPIRED: 'Expired', EXPIRING: 'Expiring soon', VALID: 'Valid' };
 export const EXPIRY_TONES = { EXPIRED: 'danger', EXPIRING: 'warning', VALID: 'success' };
+
+/* Stage 11D */
+export const MONTH_NAMES = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+export const STATUTORY_FIELDS = [
+  { name: 'legalName', label: 'Legal name', max: 200 },
+  { name: 'registeredAddress', label: 'Registered address', max: 500 },
+  { name: 'jurisdiction', label: 'Jurisdiction (state / country)', max: 100 },
+  { name: 'registrationNo', label: 'Registration number', max: 50 },
+  { name: 'pan', label: 'PAN', max: 10, hint: 'e.g. ABCDE1234F' },
+  { name: 'tan', label: 'TAN', max: 10, hint: 'e.g. ABCD12345E' },
+  { name: 'gstin', label: 'GSTIN', max: 15, hint: 'e.g. 27ABCDE1234F1Z5' },
+  { name: 'pfCode', label: 'PF establishment code', max: 30 },
+  { name: 'esiCode', label: 'ESI code', max: 30 },
+  { name: 'ptRegistration', label: 'Professional tax registration', max: 30 },
+];
+export const IMPORT_KINDS = [
+  { type: 'locations', label: 'Locations' },
+  { type: 'departments', label: 'Departments' },
+  { type: 'designations', label: 'Designations' },
+  { type: 'employee-types', label: 'Employee types' },
+  { type: 'grades', label: 'Grades' },
+  { type: 'cost-centers', label: 'Cost centres' },
+  { type: 'employees', label: 'Employees' },
+];

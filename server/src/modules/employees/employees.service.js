@@ -139,71 +139,10 @@ export async function getFormOptions(auth) {
  * then emails the activation link. No password is ever set or sent.
  */
 export async function createEmployee(auth, input, req) {
-  const roleCode = input.roleCode ?? 'EMPLOYEE';
-  if (roleCode !== 'EMPLOYEE' && !auth.permissions.has('users.change_role')) {
-    throw new AppError(403, 'FORBIDDEN', 'You do not have permission to give this role.');
-  }
-  if (roleCode === 'ADMIN' && !isAdmin(auth)) {
-    throw new AppError(403, 'FORBIDDEN', 'Only an Admin can create another Admin.');
-  }
-  const role = await Role.findOne({ where: { code: roleCode } });
-  if (!role) throw fieldError('roleCode', 'Choose a valid role.');
-
-  const managerId = input.managerEmployeeId ?? null;
-  if (managerId == null && !isAdmin(auth)) throw fieldError('managerEmployeeId', 'Choose a reporting manager.');
-  if (managerId != null) {
-    await assertValidManager(managerId, null);
-    if (!isAdmin(auth)) {
-      const scope = await getEmployeeScope(auth);
-      if (!isInScope(scope, managerId)) throw fieldError('managerEmployeeId', 'Choose a manager from your team.');
-    }
-  }
-
-  const email = input.email.toLowerCase();
-  if (await User.findOne({ where: { email } }))
-    throw fieldError('email', 'This email is already used.', 409, 'CONFLICT');
-
   const { employee, user, token, expiresAt } = await sequelize.transaction(async (transaction) => {
-    const employeeCode = input.employeeCode ?? (await nextEmployeeCode({ transaction }));
-    if (await Employee.findOne({ where: { employeeCode }, transaction })) {
-      throw fieldError('employeeCode', 'This employee code is already used.', 409, 'CONFLICT');
-    }
-
-    const created = await Employee.create(
-      {
-        employeeCode,
-        firstName: input.firstName,
-        lastName: input.lastName,
-        displayName: input.displayName || `${input.firstName} ${input.lastName}`,
-        phone: input.phone ?? null,
-        jobTitle: input.jobTitle ?? null,
-        hiredOn: input.hiredOn ?? null,
-        status: 'ACTIVE',
-        managerEmployeeId: managerId,
-        dailyRequirementOverride: input.dailyRequirementOverride ?? 'INHERIT',
-      },
-      { transaction },
-    );
-    const createdUser = await User.create({ employeeId: created.id, email, status: 'INVITED' }, { transaction });
-    await UserRole.create({ userId: createdUser.id, roleId: role.id }, { transaction });
-    const invitation = await issueInvitationToken(createdUser.id, { transaction });
-
-    await audit(
-      req,
-      {
-        action: 'EMPLOYEE_CREATED',
-        resourceId: created.id,
-        newValue: {
-          employeeCode,
-          email,
-          role: roleCode,
-          managerEmployeeId: managerId,
-          dailyRequirementOverride: created.dailyRequirementOverride,
-        },
-      },
-      transaction,
-    );
-    return { employee: created, user: createdUser, ...invitation };
+    const created = await insertEmployee(auth, input, req, transaction);
+    const invitation = await issueInvitationToken(created.user.id, { transaction });
+    return { ...created, ...invitation };
   });
 
   const invitation = await sendInvitation({
@@ -215,6 +154,76 @@ export async function createEmployee(auth, input, req) {
     requestId: req.id,
   });
   return { employee: await buildDetail(await loadEmployee(employee.id)), invitation };
+}
+
+/**
+ * Checks and creates employee + login (INVITED) + role inside the caller's transaction, without an invitation.
+ * Used by createEmployee and by the Stage 11D import (the Admin sends the invitations afterwards).
+ */
+export async function insertEmployee(auth, input, req, transaction) {
+  const roleCode = input.roleCode ?? 'EMPLOYEE';
+  if (roleCode !== 'EMPLOYEE' && !auth.permissions.has('users.change_role')) {
+    throw new AppError(403, 'FORBIDDEN', 'You do not have permission to give this role.');
+  }
+  if (roleCode === 'ADMIN' && !isAdmin(auth)) {
+    throw new AppError(403, 'FORBIDDEN', 'Only an Admin can create another Admin.');
+  }
+  const role = await Role.findOne({ where: { code: roleCode }, transaction });
+  if (!role) throw fieldError('roleCode', 'Choose a valid role.');
+
+  const managerId = input.managerEmployeeId ?? null;
+  if (managerId == null && !isAdmin(auth)) throw fieldError('managerEmployeeId', 'Choose a reporting manager.');
+  if (managerId != null) {
+    await assertValidManager(managerId, null, { transaction });
+    if (!isAdmin(auth)) {
+      const scope = await getEmployeeScope(auth);
+      if (!isInScope(scope, managerId)) throw fieldError('managerEmployeeId', 'Choose a manager from your team.');
+    }
+  }
+
+  const email = input.email.toLowerCase();
+  if (await User.findOne({ where: { email }, transaction }))
+    throw fieldError('email', 'This email is already used.', 409, 'CONFLICT');
+
+  const employeeCode = input.employeeCode ?? (await nextEmployeeCode({ transaction }));
+  if (await Employee.findOne({ where: { employeeCode }, transaction })) {
+    throw fieldError('employeeCode', 'This employee code is already used.', 409, 'CONFLICT');
+  }
+
+  const created = await Employee.create(
+    {
+      employeeCode,
+      firstName: input.firstName,
+      lastName: input.lastName,
+      displayName: input.displayName || `${input.firstName} ${input.lastName}`,
+      phone: input.phone ?? null,
+      jobTitle: input.jobTitle ?? null,
+      hiredOn: input.hiredOn ?? null,
+      status: 'ACTIVE',
+      managerEmployeeId: managerId,
+      dailyRequirementOverride: input.dailyRequirementOverride ?? 'INHERIT',
+    },
+    { transaction },
+  );
+  const createdUser = await User.create({ employeeId: created.id, email, status: 'INVITED' }, { transaction });
+  await UserRole.create({ userId: createdUser.id, roleId: role.id }, { transaction });
+
+  await audit(
+    req,
+    {
+      action: 'EMPLOYEE_CREATED',
+      resourceId: created.id,
+      newValue: {
+        employeeCode,
+        email,
+        role: roleCode,
+        managerEmployeeId: managerId,
+        dailyRequirementOverride: created.dailyRequirementOverride,
+      },
+    },
+    transaction,
+  );
+  return { employee: created, user: createdUser };
 }
 
 // ---------- Updating ----------

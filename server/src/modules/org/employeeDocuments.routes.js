@@ -47,11 +47,16 @@ export function createEmployeeDocumentsRouter() {
   const anyView = requireAnyPermission('employee_documents.view', 'employee_documents.view_own');
   const docParams = { params: z.object({ id }) };
 
-  router.get('/employee-documents/expiring', requirePermission('employee_documents.view'), validate({
-    query: z.object({ days: z.coerce.number().int().min(0).max(365).optional() }).strict(),
-  }), async (req, res) => {
-    sendSuccess(res, { data: await docs.listExpiring(req.auth, v(req).query) });
-  });
+  router.get(
+    '/employee-documents/expiring',
+    requirePermission('employee_documents.view'),
+    validate({
+      query: z.object({ days: z.coerce.number().int().min(0).max(365).optional() }).strict(),
+    }),
+    async (req, res) => {
+      sendSuccess(res, { data: await docs.listExpiring(req.auth, v(req).query) });
+    },
+  );
   router.get('/employees/:id/documents', anyView, validate(docParams), async (req, res) => {
     sendSuccess(res, { data: await docs.listDocuments(req.auth, v(req).params.id) });
   });
@@ -109,7 +114,10 @@ export function createEmployeeDocumentsRouter() {
     }),
     async (req, res) => {
       const data = await docs.reviewDocument(req.auth, v(req).params.id, v(req).body, req);
-      sendSuccess(res, { data, message: v(req).body.decision === 'APPROVE' ? 'Document approved.' : 'Document rejected.' });
+      sendSuccess(res, {
+        data,
+        message: v(req).body.decision === 'APPROVE' ? 'Document approved.' : 'Document rejected.',
+      });
     },
   );
   router.delete(
