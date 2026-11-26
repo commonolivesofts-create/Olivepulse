@@ -22,7 +22,7 @@ recalculates on export (row 174), and respects entity and people scope (row 185)
 |---|---|---|
 | **14A** Dashboard and people ✅ built 2026-11-26 | Entity HRMS dashboard on HRMS home: today's headcount (active / inactive), present, absent, on leave, late, missing punches; requests and leave waiting; holidays of the next 30 days; for payroll users the last payroll month (status, people, net). Employee and organisation report: people of an entity with location, department, designation, type, grade, employment status, joining date, manager; filters; Excel. No private fields (personal details, statutory numbers, salary). | 170, 172 |
 | **14B** Attendance and pay reports ✅ built 2026-11-26 | Monthly attendance summary per person (present, half days, absent, leave, holidays, week-offs, late / early / short minutes, payable days); weekly-off and holiday work (days worked on a week-off or holiday, with approved overtime beside it); deduction report across months by type (loss of pay, attendance penalties, manual penalties, adjustments, loans, statutory) with the source of each; statutory contribution report per month and rule (employee and employer share). Excel for all. Payroll reports only for payroll users. | 173, 175, 178, 179 |
-| **14C** Report centre | One page listing every HRMS report the user may open, grouped (people, attendance, leave, requests, payroll, biometric), each with its filters and Excel / PDF download. | 182 (183 per decision) |
+| **14C** Report centre ✅ built 2026-11-26 | One page listing every HRMS report the user may open, grouped (people, attendance, leave, requests, payroll, biometric), each with its filters and Excel / PDF download. | 182 (183 per decision) |
 
 ## Decisions
 
@@ -43,3 +43,8 @@ Answered 2026-11-26:
 - **Weekly-off and holiday work** (row 175): calculated days with status WEEK_OFF or HOLIDAY that still have worked minutes, with the approved overtime request of that day beside them, so approved (payable) overtime is told apart from extra work that was only recorded. Excel.
 - **Deduction report** (row 178) and **statutory contribution report** (row 179): read the payroll lines of APPROVED and LOCKED payroll months only (never a draft); people in scope; files need `payroll_runs.export`. Each deduction keeps its type and source reference (detail sheet in Excel). Statutory: base, employee share and employer share per rule. Excel and PDF.
 - PDFs (decision 2): landscape A4 tables with headings repeated on each page, page numbers and totals (`services/tablePdf.js`); amounts as plain numbers, like the payslip.
+
+## Notes from 14C
+
+- **HRMS → HRMS reports** (`/hrms/reports`, everyone with HRMS): one page listing every HRMS report the user may open, grouped (people and organisation, attendance, leave, requests, payroll, biometric), each with what it shows, the formats it downloads in and a link to its page and filters. A report the user may not open is not listed; the server checks the same permissions on every report.
+- Client only: no new routes or tables. Emailing reports (row 183) is not built (decision 3).

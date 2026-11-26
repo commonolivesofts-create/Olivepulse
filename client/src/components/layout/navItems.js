@@ -126,6 +126,7 @@ export const NAV_GROUPS = [
         permission: 'approval_delegations.manage_own',
         also: ['/hrms/request-setup'],
       },
+      { to: '/hrms/reports', label: 'HRMS reports', icon: FileSpreadsheet, permission: 'hrms.view' },
       {
         to: '/hrms/summary-reports',
         label: 'Summary reports',
