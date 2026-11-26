@@ -118,6 +118,7 @@ const LeaveApprovalsPage = lazyPage(() => import('../features/leave/LeaveApprova
 const LeaveCalendarPage = lazyPage(() => import('../features/leave/LeaveCalendarPage.jsx'), 'LeaveCalendarPage');
 const LeaveReportsPage = lazyPage(() => import('../features/leave/LeaveReportsPage.jsx'), 'LeaveReportsPage');
 const PayrollSetupPage = lazyPage(() => import('../features/payroll/PayrollSetupPage.jsx'), 'PayrollSetupPage');
+const PayrollRulesPage = lazyPage(() => import('../features/payroll/PayrollRulesPage.jsx'), 'PayrollRulesPage');
 const SalariesPage = lazyPage(() => import('../features/payroll/SalariesPage.jsx'), 'SalariesPage');
 const EmployeeSalaryPage = lazyPage(() => import('../features/payroll/EmployeeSalaryPage.jsx'), 'EmployeeSalaryPage');
 const BiometricPage = lazyPage(() => import('../features/biometric/BiometricPage.jsx'), 'BiometricPage');
@@ -250,7 +251,10 @@ export const router = createBrowserRouter([
           { path: 'hrms/leave/calendar', element: <LeaveCalendarPage /> },
           { path: 'hrms/leave/reports', element: <LeaveReportsPage /> },
           // Payroll (Stage 10A)
-          guarded('payroll_setup.view', [{ path: 'hrms/payroll/setup', element: <PayrollSetupPage /> }]),
+          guarded('payroll_setup.view', [
+            { path: 'hrms/payroll/setup', element: <PayrollSetupPage /> },
+            { path: 'hrms/payroll/rules', element: <PayrollRulesPage /> },
+          ]),
           guarded('salaries.view', [
             { path: 'hrms/payroll/salaries', element: <SalariesPage /> },
             { path: 'hrms/payroll/salaries/:employeeId', element: <EmployeeSalaryPage /> },

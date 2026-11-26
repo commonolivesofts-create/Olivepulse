@@ -168,6 +168,7 @@ Attendance link: a matched raw punch creates one `attendance_punches` row (`sour
 > **Approved by the product owner on 2026-11-26.** Plan and decisions: [stage-10-payroll-plan.md](../architecture/stage-10-payroll-plan.md). The add-on tables of 10G (payroll queries, full and final settlements) are drafted separately later.
 >
 > **Built:** 66–71 in 10A (migration `20261127090000-create-salary-setup.js`, seeder `20261127090100-salary-setup-catalog.js`; no components or rates seeded). The approval remark of a salary change is kept in the audit log (no extra column). Amounts never reach the audit log; the bank account number is AES-256-GCM encrypted with `PAYROLL_SECRET_KEY`.
+> 72–76 built in 10B (migration `20261127110000-create-payroll-rules.js`; no new permissions — they use `payroll_setup.*`; nothing seeded). `statutory_rules.base_component_ids` is a JSON column read through the shared JSON getter (MariaDB returns JSON as text).
 
 | # | Table | Key columns | Notes | Sub-stage |
 |---|---|---|---|---|

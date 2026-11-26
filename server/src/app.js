@@ -34,6 +34,7 @@ import { createBiometricSetupRouter } from './modules/biometric/biometricSetup.r
 import { createCollectorRouter } from './modules/biometric/collector.routes.js';
 import { createBiometricMonitorRouter } from './modules/biometric/biometricMonitor.routes.js';
 import { createPayrollRouter } from './modules/payroll/payroll.routes.js';
+import { createPayrollRulesRouter } from './modules/payroll/payrollRules.routes.js';
 
 /**
  * Builds the Express app without starting it, so tests can use it directly.
@@ -94,6 +95,7 @@ export function createApp({
   api.use(createBiometricSetupRouter());
   api.use(createBiometricMonitorRouter());
   api.use(createPayrollRouter());
+  api.use(createPayrollRulesRouter());
   app.use('/api/v1', api);
 
   app.use(notFound);

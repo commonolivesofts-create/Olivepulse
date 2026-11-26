@@ -429,3 +429,19 @@ Salaries are confidential: `salaries.*` routes answer 404 for employees outside 
 | POST | `/payroll/holds` | 🔒 | `salaries.view` + `salaries.manage` | `{ entityId, employeeId, fromMonth YYYY-MM, reason }`; one active hold per person; audited `SALARY_HELD` | added (10A, row 143) |
 | POST | `/payroll/holds/:id/release` | 🔒 | `salaries.view` + `salaries.manage` | `{ reason }`; audited `SALARY_RELEASED` | added (10A, row 143) |
 | PUT | `/payroll/profiles/:employeeId` | 🔒 | `salaries.view` + `salaries.manage` | `{ entityId, pan?, uan?, esicNo?, pfApplicable, esicApplicable, ptApplicable, bankName?, bankAccount? (write-only; null removes), ifsc?, accountHolder? }`; audited `PAYROLL_PROFILE_UPDATED` (last 4 digits only) | added (10A) |
+
+## Payroll rules — Stage 10B
+
+All four lists take `entityId` (and `status?`); create needs `payroll_setup.view` + `payroll_setup.manage`, reading `payroll_setup.view`. Every change is audited. Nothing is pre-filled: rates are entered by the user (row 146).
+
+| Method | Path | Auth | Permission | Notes | Source |
+|---|---|---|---|---|---|
+| GET / POST | `/payroll/settings` | 🔒 | `payroll_setup.view` / + `payroll_setup.manage` | `{ entityId, periodStartDay 1–28, attendanceCutoffDay?, paymentDay?, divisorMethod CALENDAR_DAYS / FIXED_DAYS / WORKING_DAYS, fixedDivisor? (required for FIXED_DAYS), rounding NONE / NEAREST_RUPEE, effectiveFrom, effectiveTo? }`; one setting per entity and date; audited `PAYROLL_SETTING_CREATED` | added (10B, rows 144, 145) |
+| PATCH | `/payroll/settings/:id` | 🔒 | `payroll_setup.view` + `payroll_setup.manage` | same fields, partial; audited `PAYROLL_SETTING_UPDATED` | added (10B) |
+| GET / POST | `/payroll/statutory-rules` | 🔒 | `payroll_setup.view` / + `payroll_setup.manage` | `{ entityId, ruleType PF / ESIC / PT / LWF / OTHER, name, employeeRate?, employerRate?, baseComponentIds (earnings), baseCeiling?, eligibilityMaxGross?, deductionComponentId (a deduction), employerComponentId? (an employer contribution; required with an employer rate), slabs? [{ fromAmount, toAmount?, amount, month? }] (PT / LWF), effectiveFrom, effectiveTo? }`; one active rule per type and date (OTHER per name); overlapping slabs refused; audited | added (10B, row 146) |
+| PATCH | `/payroll/statutory-rules/:id` | 🔒 | `payroll_setup.view` + `payroll_setup.manage` | same fields and `status`, partial; the type never changes; `slabs` replaces all slabs; audited | added (10B) |
+| GET / POST | `/payroll/penalty-rules` | 🔒 | `payroll_setup.view` / + `payroll_setup.manage` | `{ entityId, employeeId? (override), penaltyType LATE / EARLY / SHORT_HOURS, method NONE / PER_MINUTE / FIXED_PER_DAY / HALF_DAY_AFTER_N / FULL_DAY_AFTER_N, value?, freeOccurrences?, afterN?, effectiveFrom, effectiveTo? }`; PER_MINUTE without a value = the person's own pay per minute; one active rule per type, scope and date; audited | added (10B, row 147) |
+| PATCH | `/payroll/penalty-rules/:id` | 🔒 | `payroll_setup.view` + `payroll_setup.manage` | same fields and `status`, partial; audited | added (10B) |
+| GET / POST | `/payroll/adjustment-types` | 🔒 | `payroll_setup.view` / + `payroll_setup.manage` | `{ entityId, code, name, kind EARNING / DEDUCTION, componentId? (same kind), reasonRequired? }`; code unique per entity; e.g. TDS (decision 3); audited | added (10B, row 149) |
+| PATCH | `/payroll/adjustment-types/:id` | 🔒 | `payroll_setup.view` + `payroll_setup.manage` | same fields and `status`, partial; audited | added (10B) |
+

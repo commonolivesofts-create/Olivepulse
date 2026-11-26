@@ -37,6 +37,11 @@ export const PASSWORD = 'Correct-Horse-Battery-42';
 
 // Tables holding test data. Reference data from the seeders (roles, permissions, settings) is kept.
 const DATA_TABLES = [
+  'payroll_adjustment_types',
+  'payroll_penalty_rules',
+  'statutory_slabs',
+  'statutory_rules',
+  'payroll_settings',
   'employee_payroll_profiles',
   'salary_holds',
   'employee_salary_assignments',

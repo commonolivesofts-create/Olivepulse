@@ -32,3 +32,14 @@ export const holdSalary = (body) => apiRequest('/payroll/holds', { method: 'POST
 export const releaseSalaryHold = (id, body) => apiRequest(`/payroll/holds/${id}/release`, { method: 'POST', body });
 export const savePayrollProfile = (employeeId, body) =>
   apiRequest(`/payroll/profiles/${employeeId}`, { method: 'PUT', body });
+
+/** Stage 10B — payroll rules: settings, statutory rules, penalty rules, adjustment types. */
+const rules = (path) => ({
+  list: (entityId, signal) => apiRequest(`/payroll/${path}?${q({ entityId })}`, { signal }),
+  create: (body) => apiRequest(`/payroll/${path}`, { method: 'POST', body }),
+  update: (id, body) => apiRequest(`/payroll/${path}/${id}`, { method: 'PATCH', body }),
+});
+export const payrollSettingsApi = rules('settings');
+export const statutoryRulesApi = rules('statutory-rules');
+export const penaltyRulesApi = rules('penalty-rules');
+export const adjustmentTypesApi = rules('adjustment-types');

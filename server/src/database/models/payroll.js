@@ -1,4 +1,5 @@
 import { DataTypes, Model } from 'sequelize';
+import { jsonColumn } from './jsonColumn.js';
 
 export const COMPONENT_KINDS = ['EARNING', 'DEDUCTION', 'EMPLOYER_CONTRIBUTION'];
 export const COMPONENT_NATURES = ['FIXED', 'VARIABLE'];
@@ -12,6 +13,17 @@ export class SalaryStructureComponent extends Model {}
 export class EmployeeSalaryAssignment extends Model {}
 export class SalaryHold extends Model {}
 export class EmployeePayrollProfile extends Model {}
+export class PayrollSetting extends Model {}
+export class StatutoryRule extends Model {}
+export class StatutorySlab extends Model {}
+export class PayrollPenaltyRule extends Model {}
+export class PayrollAdjustmentType extends Model {}
+
+export const DIVISOR_METHODS = ['CALENDAR_DAYS', 'FIXED_DAYS', 'WORKING_DAYS'];
+export const ROUNDING = ['NONE', 'NEAREST_RUPEE'];
+export const STATUTORY_TYPES = ['PF', 'ESIC', 'PT', 'LWF', 'OTHER'];
+export const PENALTY_TYPES = ['LATE', 'EARLY', 'SHORT_HOURS'];
+export const PENALTY_METHODS = ['NONE', 'PER_MINUTE', 'FIXED_PER_DAY', 'HALF_DAY_AFTER_N', 'FULL_DAY_AFTER_N'];
 
 /** DECIMAL comes back from MySQL / MariaDB as a string; read it as a number. */
 const decimal = (name, precision, scale, allowNull) => ({
@@ -125,5 +137,85 @@ export function initPayrollModels(sequelize) {
       updatedByUserId: ref(true),
     },
     { sequelize, tableName: 'employee_payroll_profiles', modelName: 'EmployeePayrollProfile', createdAt: false },
+  );
+
+  /* Stage 10B (blueprint tables 72–76). */
+  PayrollSetting.init(
+    {
+      id: pk(),
+      entityId: ref(),
+      periodStartDay: { type: DataTypes.TINYINT.UNSIGNED, allowNull: false, defaultValue: 1 },
+      attendanceCutoffDay: { type: DataTypes.TINYINT.UNSIGNED, allowNull: true },
+      paymentDay: { type: DataTypes.TINYINT.UNSIGNED, allowNull: true },
+      divisorMethod: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'CALENDAR_DAYS' },
+      fixedDivisor: { type: DataTypes.TINYINT.UNSIGNED, allowNull: true },
+      rounding: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'NONE' },
+      effectiveFrom: { type: DataTypes.DATEONLY, allowNull: false },
+      effectiveTo: { type: DataTypes.DATEONLY, allowNull: true },
+    },
+    { sequelize, tableName: 'payroll_settings', modelName: 'PayrollSetting' },
+  );
+
+  StatutoryRule.init(
+    {
+      id: pk(),
+      entityId: ref(),
+      ruleType: { type: DataTypes.STRING(10), allowNull: false },
+      name: { type: DataTypes.STRING(100), allowNull: false },
+      employeeRate: decimal('employeeRate', 7, 4, true),
+      employerRate: decimal('employerRate', 7, 4, true),
+      baseComponentIds: jsonColumn('baseComponentIds'),
+      baseCeiling: decimal('baseCeiling', 12, 2, true),
+      eligibilityMaxGross: decimal('eligibilityMaxGross', 12, 2, true),
+      deductionComponentId: ref(),
+      employerComponentId: ref(true),
+      effectiveFrom: { type: DataTypes.DATEONLY, allowNull: false },
+      effectiveTo: { type: DataTypes.DATEONLY, allowNull: true },
+      status: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'ACTIVE' },
+    },
+    { sequelize, tableName: 'statutory_rules', modelName: 'StatutoryRule' },
+  );
+
+  StatutorySlab.init(
+    {
+      id: pk(),
+      ruleId: ref(),
+      fromAmount: decimal('fromAmount', 12, 2, false),
+      toAmount: decimal('toAmount', 12, 2, true),
+      amount: decimal('amount', 12, 2, false),
+      month: { type: DataTypes.TINYINT.UNSIGNED, allowNull: true },
+    },
+    { sequelize, tableName: 'statutory_slabs', modelName: 'StatutorySlab', updatedAt: false },
+  );
+
+  PayrollPenaltyRule.init(
+    {
+      id: pk(),
+      entityId: ref(),
+      employeeId: ref(true),
+      penaltyType: { type: DataTypes.STRING(20), allowNull: false },
+      method: { type: DataTypes.STRING(20), allowNull: false },
+      value: decimal('value', 12, 2, true),
+      freeOccurrences: { type: DataTypes.TINYINT.UNSIGNED, allowNull: true },
+      afterN: { type: DataTypes.TINYINT.UNSIGNED, allowNull: true },
+      effectiveFrom: { type: DataTypes.DATEONLY, allowNull: false },
+      effectiveTo: { type: DataTypes.DATEONLY, allowNull: true },
+      status: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'ACTIVE' },
+    },
+    { sequelize, tableName: 'payroll_penalty_rules', modelName: 'PayrollPenaltyRule' },
+  );
+
+  PayrollAdjustmentType.init(
+    {
+      id: pk(),
+      entityId: ref(),
+      code: { type: DataTypes.STRING(20), allowNull: false },
+      name: { type: DataTypes.STRING(100), allowNull: false },
+      kind: { type: DataTypes.STRING(10), allowNull: false },
+      componentId: ref(true),
+      reasonRequired: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
+      status: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'ACTIVE' },
+    },
+    { sequelize, tableName: 'payroll_adjustment_types', modelName: 'PayrollAdjustmentType' },
   );
 }

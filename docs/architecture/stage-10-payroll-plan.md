@@ -42,7 +42,7 @@ Each one ends with the usual file list, commands and checklist, and I stop for y
 | Sub-stage | What you get | Rows |
 |---|---|---|
 | **10A** Salary setup ✅ built 2026-11-26 | Salary components; salary structures with their component rules (fixed amount, % of another component, formula); employee salary assignment and revisions with approval; salary hold / release; employee payroll profile (PAN, UAN, ESIC number, bank account, statutory applicability). | 140–143 |
-| **10B** Payroll rules | Payroll settings per entity (period, cut-off, payment day, salary divisor, rounding); statutory rules (PF, ESIC, Professional Tax slabs, LWF, other) entered by you with effective dates; attendance penalty rules (entity default + employee override); adjustment types. | 144–147, 149 |
+| **10B** Payroll rules ✅ built 2026-11-26 | Payroll settings per entity (period, cut-off, payment day, salary divisor, rounding); statutory rules (PF, ESIC, Professional Tax slabs, LWF, other) entered by you with effective dates; attendance penalty rules (entity default + employee override); adjustment types. | 144–147, 149 |
 | **10C** Payroll run | Create the payroll month; readiness check; calculation from the locked attendance month: earnings, loss of pay for absent days and unpaid leave, attendance penalties, statutory deductions and employer contributions; recalculation of the draft. | 150–154, 161 |
 | **10D** Penalties, adjustments, loans | Manual penalty with reason, file and approval; amend / reverse as separate entries; one-time earnings and deductions; loans and salary advances with instalments (balance reduced only when the payroll is locked). | 148, 155–157 |
 | **10E** Review, approve, lock | Preview per employee with the reasons for each deduction and the difference from last month; approve; lock; reopen with a reason; payroll and deduction register with Excel. | 158–160, 162 |
@@ -98,3 +98,12 @@ Reused, not new: entity logo (`entities.logo_storage_key`, upload added in 10F),
 - Salary changes: one pending change per person; a revision must start after the current salary started (approved history is never rewritten); INCREASE / DECREASE are checked against the current amount; approving ends the previous salary the day before. Nobody approves their own salary (403 `SELF_APPROVAL`) — with a single Admin, that Admin's own salary needs a second person with `salaries.approve`.
 - Confidentiality: `salaries.view` plus the data scope (404 outside it); salary amounts are never written to the audit log; the bank account number is write-only, stored encrypted with `PAYROLL_SECRET_KEY`, and only its last 4 digits are shown or audited.
 - Holds: one active hold per person; held salaries will still be calculated in 10C but not paid or exported.
+
+## Notes from 10B
+
+- One page, **Payroll → Payroll rules**, with four parts; all use the `payroll_setup.*` permissions (no new permissions).
+- Payroll settings: one per entity and date. Period start day 1–28 (1 = calendar month), optional attendance cut-off and payment day, daily rate = monthly ÷ days in the month (default, decision 2) / a fixed number of days / working days, rounding none or net pay to the nearest rupee.
+- Statutory rules: PF / ESIC / OTHER use an employee and/or employer rate on the earned amounts of chosen earnings, with an optional base ceiling; PT / LWF use slabs by monthly gross, optionally a different amount for one month. ESIC-style "only when gross ≤" limit on any rule. One active rule per type and date (OTHER per name). The deduction must be a deduction component and the employer share an employer-contribution component. Nothing is pre-filled.
+- Penalty rules (late / early / short hours): none, per minute (a fixed amount, or empty = the person's own pay per minute), a fixed amount per day, or half / full day for every N times; optional free times per month. Employee rule wins over the entity rule.
+- Adjustment types: earning or deduction, optionally shown as a salary component of the same kind; e.g. TDS (decision 3), Bonus, Recovery.
+- Lookups for 10C: `resolvePayrollSetting`, `activeStatutoryRules`, `resolvePenaltyRule`.

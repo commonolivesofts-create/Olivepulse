@@ -72,6 +72,11 @@ import {
   EmployeeSalaryAssignment,
   SalaryHold,
   EmployeePayrollProfile,
+  PayrollSetting,
+  StatutoryRule,
+  StatutorySlab,
+  PayrollPenaltyRule,
+  PayrollAdjustmentType,
   initPayrollModels,
 } from './payroll.js';
 
@@ -245,9 +250,20 @@ EmployeeSalaryAssignment.belongsTo(User, { as: 'approvedBy', foreignKey: 'approv
 EmployeeSalaryAssignment.belongsTo(User, { as: 'createdBy', foreignKey: 'createdByUserId' });
 SalaryHold.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
 EmployeePayrollProfile.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
+// Payroll rules (Stage 10B)
+StatutoryRule.hasMany(StatutorySlab, { as: 'slabs', foreignKey: 'ruleId' });
+StatutoryRule.belongsTo(SalaryComponent, { as: 'deductionComponent', foreignKey: 'deductionComponentId' });
+StatutoryRule.belongsTo(SalaryComponent, { as: 'employerComponent', foreignKey: 'employerComponentId' });
+PayrollPenaltyRule.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
+PayrollAdjustmentType.belongsTo(SalaryComponent, { as: 'component', foreignKey: 'componentId' });
 
 export {
   sequelize,
+  PayrollSetting,
+  StatutoryRule,
+  StatutorySlab,
+  PayrollPenaltyRule,
+  PayrollAdjustmentType,
   SalaryComponent,
   SalaryStructure,
   SalaryStructureComponent,
