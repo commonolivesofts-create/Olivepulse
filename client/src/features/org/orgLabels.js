@@ -110,3 +110,24 @@ export const ORG_KINDS = [
     ],
   },
 ];
+
+/* Stage 11B */
+export const CHANGE_LABELS = {
+  JOINING: 'Joining',
+  CONFIRMATION: 'Confirmation',
+  PROMOTION: 'Promotion',
+  DEMOTION: 'Demotion',
+  TRANSFER: 'Transfer',
+  CHANGE: 'Other change',
+  SEPARATION: 'Separation',
+};
+export const PERSONAL_FIELDS = [
+  { name: 'dateOfBirth', label: 'Date of birth', type: 'date' },
+  { name: 'gender', label: 'Gender', max: 20 },
+  { name: 'personalEmail', label: 'Personal email', type: 'email', max: 254 },
+  { name: 'personalPhone', label: 'Personal phone', type: 'tel', max: 30 },
+  { name: 'address', label: 'Address', max: 500 },
+  { name: 'emergencyName', label: 'Emergency contact', max: 150 },
+  { name: 'emergencyRelation', label: 'Relation', max: 50 },
+  { name: 'emergencyPhone', label: 'Emergency phone', type: 'tel', max: 30 },
+];

@@ -183,6 +183,8 @@ Module access (spreadsheet row 3): each employee has **Tasks**, **HRMS** or both
 | `salaries.manage` | Propose salaries and revisions, hold / release salary, edit payroll profiles and bank details (10A) | ✅ | ❌ (G) | ❌ |
 | `salaries.approve` | Approve or reject proposed salaries — never one's own (10A) | ✅ | ❌ (G) | ❌ |
 | `payroll_entries.view` / `payroll_entries.manage` / `payroll_entries.approve` | Penalties, adjustments (incl. TDS import) and loans of people in scope / propose and enter them / approve, reject, reverse — never about oneself (10D) | ✅ | ❌ (G) | ❌ |
+| `employee_hr.view_own` | My HR profile; edit my contact and emergency details (11B) | ✅ | ✅ | ✅ |
+| `employee_hr.view` / `employee_hr.manage` | HR profiles of people in scope / edit personal details, add employment records (11B) | ✅ | ❌ (G view) | ❌ |
 | `org_masters.view` / `org_masters.manage` | Organisation lists: locations, departments, designations, employee types, grades, cost centres, employment statuses, document types / create, edit, switch on and off (11A) | ✅ | ❌ (G view) | ❌ |
 | `payroll_queries.raise_own` / `payroll_queries.respond` | Ask payroll about my own published month / answer queries of people in scope, never one's own (10G) | ✅ | ✅ / ❌ (G) | ✅ / ❌ |
 | `payroll_payments.export_bank` | Make and download the bank payment file (holds account numbers) (10G) | ✅ | ❌ (G) | ❌ |

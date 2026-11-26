@@ -133,6 +133,8 @@ const ACTION_LABELS = {
   SETTLEMENT_CANCELLED: 'Full and final settlement cancelled',
   ORG_MASTER_CREATED: 'Organisation record created',
   ORG_MASTER_UPDATED: 'Organisation record changed',
+  PERSONAL_PROFILE_UPDATED: 'Personal details changed',
+  EMPLOYMENT_RECORD_ADDED: 'Employment record added',
   HOLIDAY_UPDATED: 'Holiday changed',
   PROJECT_UPDATED: 'Project updated',
   PROJECT_OWNER_CHANGED: 'Project owner changed',

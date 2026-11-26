@@ -538,3 +538,13 @@ Payslips are PDFs (pdfkit 0.20.2) built only from an APPROVED or LOCKED payroll 
 | POST | `/org/:kind` | 🔒 | `org_masters.view` + `org_masters.manage` | fields of the list: `code`, `name` (statuses: `label`, `countsAsActive`), `address?` (locations), `parentDepartmentId?` / `managerEmployeeId?` (departments: same entity, active parent, no loop, manager assigned to the entity), `departmentId?` (designations), `description?` (grades), `hrOnly` / `required` / `hasExpiry` / `employeeCanUpload` (document types); code unique per entity (or company-wide) | added (11A) |
 | PATCH | `/org/:kind/:id` | 🔒 | `org_masters.view` + `org_masters.manage` | same fields and `status`, partial; a department with active sub-departments cannot be switched off; built-in statuses keep their code; the Active status stays on | added (11A) |
 
+## Employee HR profile — Stage 11B
+
+The person sees their own profile (`employee_hr.view_own`); HR sees people in scope (`employee_hr.view`), anyone else gets 404. Private values never reach the audit log.
+
+| Method | Path | Auth | Permission | Notes | Source |
+|---|---|---|---|---|---|
+| GET | `/employees/:id/hr-profile` | 🔒 | `employee_hr.view` or `employee_hr.view_own` (self) | personal details (with the fields the caller may edit), employment record per entity: the one in force and the history | added (11B, rows 25–27, 29) |
+| PUT | `/employees/:id/personal-profile` | 🔒 | `employee_hr.manage` (HR) or `employee_hr.view_own` (self) | `{ dateOfBirth?, gender?, personalEmail?, personalPhone?, address?, emergencyName?, emergencyRelation?, emergencyPhone? }`; the person may change only contact and emergency details; audited `PERSONAL_PROFILE_UPDATED` (field names only) | added (11B, row 25) |
+| POST | `/employees/:id/employment-records` | 🔒 | `employee_hr.view` + `employee_hr.manage` | `{ entityId, effectiveFrom, changeType JOINING / CONFIRMATION / PROMOTION / DEMOTION / TRANSFER / CHANGE / SEPARATION, locationId?, departmentId?, designationId?, employeeTypeId?, gradeId?, costCenterId?, employmentStatusId?, probationEnd?, noticeDays?, relievingDate?, reason }`; the first record is the joining; later ones start after the current one, carry unchanged fields over and end the previous one the day before; masters of the same entity and active; an inactive status needs a relieving date; answers with what was applied (job title, deactivation or the reason it could not be done); audited `EMPLOYMENT_RECORD_ADDED` | added (11B, rows 26, 27, 29, 30) |
+

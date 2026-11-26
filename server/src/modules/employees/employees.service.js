@@ -460,3 +460,18 @@ export async function resendInvitation(auth, id, req) {
     requestId: req.id,
   });
 }
+
+/**
+ * Stage 11B decision 2: the system deactivates someone on their relieving date. Same rules as a manual
+ * deactivation (direct reports must be moved first, never the last Admin); the error is returned to the caller,
+ * which reports it for HR instead of failing the whole run.
+ */
+export async function deactivateBySystem(employeeId, reason) {
+  const req = { auth: { user: { id: null } }, id: null };
+  return withHierarchyLock(async (transaction) => {
+    const employee = await loadEmployee(employeeId, { transaction, lock: transaction.LOCK.UPDATE });
+    if (!employee || employee.status === 'INACTIVE') return false;
+    await deactivate(employee, null, { auth: { employee: { id: 0 } }, req, transaction, reason });
+    return true;
+  });
+}

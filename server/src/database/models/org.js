@@ -8,6 +8,10 @@ export class Grade extends Model {}
 export class CostCenter extends Model {}
 export class EmploymentStatus extends Model {}
 export class DocumentType extends Model {}
+export class EmployeePersonalProfile extends Model {}
+export class EmployeeEmploymentRecord extends Model {}
+
+export const CHANGE_KINDS = ['JOINING', 'CONFIRMATION', 'PROMOTION', 'DEMOTION', 'TRANSFER', 'CHANGE', 'SEPARATION'];
 
 const pk = () => ({ type: DataTypes.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true });
 const ref = (allowNull = false) => ({ type: DataTypes.BIGINT.UNSIGNED, allowNull });
@@ -69,5 +73,46 @@ export function initOrgModels(sequelize) {
       status: status(),
     },
     { sequelize, tableName: 'document_types', modelName: 'DocumentType' },
+  );
+
+  /* Stage 11B (blueprint tables 98, 99). */
+  const text = (n) => ({ type: DataTypes.STRING(n), allowNull: true });
+  EmployeePersonalProfile.init(
+    {
+      employeeId: { type: DataTypes.BIGINT.UNSIGNED, primaryKey: true },
+      dateOfBirth: { type: DataTypes.DATEONLY, allowNull: true },
+      gender: text(20),
+      personalEmail: text(254),
+      personalPhone: text(30),
+      address: text(500),
+      emergencyName: text(150),
+      emergencyRelation: text(50),
+      emergencyPhone: text(30),
+      updatedByUserId: ref(true),
+    },
+    { sequelize, tableName: 'employee_personal_profiles', modelName: 'EmployeePersonalProfile', createdAt: false },
+  );
+  EmployeeEmploymentRecord.init(
+    {
+      id: pk(),
+      employeeId: ref(),
+      entityId: ref(),
+      effectiveFrom: { type: DataTypes.DATEONLY, allowNull: false },
+      effectiveTo: { type: DataTypes.DATEONLY, allowNull: true },
+      changeType: { type: DataTypes.STRING(20), allowNull: false },
+      locationId: ref(true),
+      departmentId: ref(true),
+      designationId: ref(true),
+      employeeTypeId: ref(true),
+      gradeId: ref(true),
+      costCenterId: ref(true),
+      employmentStatusId: ref(),
+      probationEnd: { type: DataTypes.DATEONLY, allowNull: true },
+      noticeDays: { type: DataTypes.SMALLINT.UNSIGNED, allowNull: true },
+      relievingDate: { type: DataTypes.DATEONLY, allowNull: true },
+      reason: { type: DataTypes.STRING(500), allowNull: false },
+      createdByUserId: ref(true),
+    },
+    { sequelize, tableName: 'employee_employment_records', modelName: 'EmployeeEmploymentRecord', updatedAt: false },
   );
 }

@@ -33,6 +33,7 @@ import { revokeEmployeeSessions } from '../admin/adminApi.js';
 import { EmployeeStatusBadge, RoleBadge } from './EmployeeBadges.jsx';
 import { ReportingPolicyField } from './ReportingPolicyField.jsx';
 import { EmployeeMfa } from './EmployeeMfa.jsx';
+import { EmployeeHrProfile } from '../org/EmployeeHrProfile.jsx';
 import { effectiveText } from './reportingPolicy.js';
 import { fetchEmployee, resendInvite, setReportsPolicy } from './employeesApi.js';
 import { EmployeeHrmsPanel } from '../hrms/EmployeeHrmsPanel.jsx';
@@ -259,6 +260,8 @@ function EmployeeDetail({ id }) {
         {(hasPermission('module_access.manage') || hasPermission('entities.manage')) && (
           <EmployeeHrmsPanel employee={employee} className="lg:col-span-2" />
         )}
+
+        {hasPermission('employee_hr.view') && <EmployeeHrProfile employeeId={employee.id} className="lg:col-span-2" />}
 
         {hasPermission('audit.view') && <EmployeeHistory employeeId={employee.id} className="lg:col-span-2" />}
       </div>

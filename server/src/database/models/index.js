@@ -101,6 +101,8 @@ import {
   CostCenter,
   EmploymentStatus,
   DocumentType,
+  EmployeePersonalProfile,
+  EmployeeEmploymentRecord,
   initOrgModels,
 } from './org.js';
 
@@ -317,9 +319,23 @@ FinalSettlement.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' }
 Department.belongsTo(Department, { as: 'parent', foreignKey: 'parentDepartmentId' });
 Department.belongsTo(Employee, { as: 'manager', foreignKey: 'managerEmployeeId' });
 Designation.belongsTo(Department, { as: 'department', foreignKey: 'departmentId' });
+// Employee HR profile (Stage 11B)
+EmployeePersonalProfile.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
+EmployeeEmploymentRecord.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
+EmployeeEmploymentRecord.belongsTo(Entity, { as: 'entity', foreignKey: 'entityId' });
+EmployeeEmploymentRecord.belongsTo(OrgLocation, { as: 'location', foreignKey: 'locationId' });
+EmployeeEmploymentRecord.belongsTo(Department, { as: 'department', foreignKey: 'departmentId' });
+EmployeeEmploymentRecord.belongsTo(Designation, { as: 'designation', foreignKey: 'designationId' });
+EmployeeEmploymentRecord.belongsTo(EmployeeType, { as: 'employeeType', foreignKey: 'employeeTypeId' });
+EmployeeEmploymentRecord.belongsTo(Grade, { as: 'grade', foreignKey: 'gradeId' });
+EmployeeEmploymentRecord.belongsTo(CostCenter, { as: 'costCenter', foreignKey: 'costCenterId' });
+EmployeeEmploymentRecord.belongsTo(EmploymentStatus, { as: 'employmentStatus', foreignKey: 'employmentStatusId' });
+EmployeeEmploymentRecord.belongsTo(User, { as: 'createdBy', foreignKey: 'createdByUserId' });
 
 export {
   sequelize,
+  EmployeePersonalProfile,
+  EmployeeEmploymentRecord,
   OrgLocation,
   Department,
   Designation,

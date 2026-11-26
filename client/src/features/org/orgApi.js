@@ -12,3 +12,10 @@ const q = (params) => {
 export const listOrgMaster = (kind, params, signal) => apiRequest(`/org/${kind}?${q(params)}`, { signal });
 export const createOrgMaster = (kind, body) => apiRequest(`/org/${kind}`, { method: 'POST', body });
 export const updateOrgMaster = (kind, id, body) => apiRequest(`/org/${kind}/${id}`, { method: 'PATCH', body });
+
+/** Stage 11B — the employee HR profile. */
+export const fetchHrProfile = (employeeId, signal) => apiRequest(`/employees/${employeeId}/hr-profile`, { signal });
+export const savePersonalProfile = (employeeId, body) =>
+  apiRequest(`/employees/${employeeId}/personal-profile`, { method: 'PUT', body });
+export const addEmploymentRecord = (employeeId, body) =>
+  apiRequest(`/employees/${employeeId}/employment-records`, { method: 'POST', body });

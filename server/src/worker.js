@@ -27,6 +27,7 @@ import { runAutoReports } from './jobs/autoReports.js';
 import { housekeeping, runOnce, slotStart } from './jobs/scheduler.js';
 import { runNightlyAttendance } from './modules/hrms/attendanceMonths.service.js';
 import { runAutoCredits } from './modules/leave/leaveCredits.service.js';
+import { applyDueChanges } from './modules/org/hrProfile.service.js';
 import { logger } from './utils/logger.js';
 
 const REMINDER_SLOT_MINUTES = 5;
@@ -69,7 +70,14 @@ export async function tick({ now = new Date(), manual = false } = {}) {
   const leaveCredits = await runOnce('LEAVE_CREDITS', `LEAVE_CREDITS:${day}`, new Date(`${day}T00:00:00Z`), () =>
     runAutoCredits({ now }),
   );
-  return { sent, autoReports, reminders, frozen, emails, attendance, leaveCredits };
+  // HRMS: employment records that became due — job titles and separations (Stage 11B, decisions 2 and 3).
+  const hrChanges = await runOnce(
+    'HR_EFFECTIVE_CHANGES',
+    `HR_EFFECTIVE_CHANGES:${day}`,
+    new Date(`${day}T00:00:00Z`),
+    () => applyDueChanges({ log: logger }),
+  );
+  return { sent, autoReports, reminders, frozen, emails, attendance, leaveCredits, hrChanges };
 }
 
 async function main() {

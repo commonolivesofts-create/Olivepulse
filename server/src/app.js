@@ -40,6 +40,7 @@ import { createPayrollEntriesRouter } from './modules/payroll/payrollEntries.rou
 import { createPayslipsRouter } from './modules/payroll/payslips.routes.js';
 import { createPayrollAddonsRouter } from './modules/payroll/payrollAddons.routes.js';
 import { createOrgMastersRouter } from './modules/org/orgMasters.routes.js';
+import { createHrProfileRouter } from './modules/org/hrProfile.routes.js';
 
 /**
  * Builds the Express app without starting it, so tests can use it directly.
@@ -106,6 +107,7 @@ export function createApp({
   api.use(createPayslipsRouter());
   api.use(createPayrollAddonsRouter());
   api.use(createOrgMastersRouter());
+  api.use(createHrProfileRouter());
   app.use('/api/v1', api);
 
   app.use(notFound);

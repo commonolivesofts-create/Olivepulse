@@ -858,6 +858,32 @@ export const STAGE_11A_MODULES = [
 
 export const STAGE_11A_ROLE_GRANTS = {};
 
+/** Stage 11B — the employee HR profile (rows 25–27, 29, 30). Everyone sees their own; HR sees people in scope. */
+export const STAGE_11B_MODULES = [
+  {
+    code: 'hrms',
+    title: 'HRMS',
+    sortOrder: 60,
+    resources: [
+      {
+        code: 'employee_hr',
+        type: 'PAGE',
+        label: 'Employee HR profile',
+        actions: {
+          view_own: 'See my own HR profile and edit my contact and emergency details',
+          view: 'See the HR profile (personal details, employment history) of people in scope',
+          manage: 'Edit personal details and add employment records (joining, promotion, transfer, separation)',
+        },
+      },
+    ],
+  },
+];
+
+export const STAGE_11B_ROLE_GRANTS = {
+  MANAGER: ['employee_hr.view_own'],
+  EMPLOYEE: ['employee_hr.view_own'],
+};
+
 export const STAGE_10G_ROLE_GRANTS = {
   MANAGER: ['payroll_queries.raise_own'],
   EMPLOYEE: ['payroll_queries.raise_own'],
@@ -932,6 +958,8 @@ export const GRANTABLE = {
     'final_settlements.manage', // G
     'final_settlements.approve', // G
     'org_masters.view', // G
+    ...STAGE_11B_ROLE_GRANTS.MANAGER,
+    'employee_hr.view', // G: people in scope
   ],
   EMPLOYEE: [
     ...STAGE_2_ROLE_GRANTS.EMPLOYEE,
@@ -950,6 +978,7 @@ export const GRANTABLE = {
     ...STAGE_8C_ROLE_GRANTS.EMPLOYEE,
     ...STAGE_10F_ROLE_GRANTS.EMPLOYEE,
     ...STAGE_10G_ROLE_GRANTS.EMPLOYEE,
+    ...STAGE_11B_ROLE_GRANTS.EMPLOYEE,
   ],
 };
 

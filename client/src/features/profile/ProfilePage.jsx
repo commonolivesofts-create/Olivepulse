@@ -10,11 +10,13 @@ import { useApiData } from '../../hooks/useApiData.js';
 import { formatDate } from '../../utils/format.js';
 import { useAuth } from '../auth/authContext.js';
 import { fetchProfile, updateProfile } from './profileApi.js';
+import { EmployeeHrProfile } from '../org/EmployeeHrProfile.jsx';
 
 const loadProfile = () => fetchProfile();
 
 export function ProfilePage() {
   const { data: profile, error, loading, setData } = useApiData(loadProfile);
+  const { me, hasPermission } = useAuth();
 
   return (
     <>
@@ -40,6 +42,9 @@ export function ProfilePage() {
             />
           </Panel>
           <EditableFields profile={profile} onSaved={setData} />
+          {hasPermission('employee_hr.view_own') && (
+            <EmployeeHrProfile employeeId={me.employee.id} className="lg:col-span-2" />
+          )}
         </div>
       )}
     </>
