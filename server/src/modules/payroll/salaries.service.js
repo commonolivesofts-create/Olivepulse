@@ -28,7 +28,7 @@ const invalid = (field, message) =>
 const notFound = () => new AppError(404, 'NOT_FOUND', 'Employee not found.');
 const round2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
 
-async function requireEmployee(auth, entityId, employeeId, transaction) {
+export async function requireEmployee(auth, entityId, employeeId, transaction) {
   const entity = await requireEntityAccess(auth, entityId);
   const scope = await getEmployeeScope(auth);
   if (!isInScope(scope, employeeId)) throw notFound();

@@ -722,6 +722,51 @@ export const STAGE_10C_MODULES = [
 
 export const STAGE_10C_ROLE_GRANTS = {};
 
+/** Stage 10D — manual penalties, adjustments (incl. TDS) and loans (rows 148, 155–157). Admin-only by default. */
+export const STAGE_10D_MODULES = [
+  {
+    code: 'hrms',
+    title: 'HRMS',
+    sortOrder: 60,
+    resources: [
+      {
+        code: 'payroll_entries',
+        type: 'PAGE',
+        label: 'Penalties, adjustments and loans',
+        actions: {
+          view: 'View penalties, one-time adjustments and loans of people in scope (confidential)',
+          manage: 'Propose penalties and amendments, enter or import adjustments, set up loans',
+          approve: 'Approve, reject or reverse penalties; approve adjustments and loans',
+        },
+      },
+    ],
+  },
+];
+
+export const STAGE_10D_ROLE_GRANTS = {};
+
+/** Stage 10E — approve, lock and reopen payroll; the payroll register (rows 158–160, 162). Admin-only by default. */
+export const STAGE_10E_MODULES = [
+  {
+    code: 'hrms',
+    title: 'HRMS',
+    sortOrder: 60,
+    resources: [
+      {
+        code: 'payroll_runs',
+        type: 'PAGE',
+        label: 'Payroll processing',
+        actions: {
+          approve: 'Approve, lock and reopen payroll months',
+          export: 'Download the payroll and deduction register (Excel)',
+        },
+      },
+    ],
+  },
+];
+
+export const STAGE_10E_ROLE_GRANTS = {};
+
 export const STAGE_7D_ROLE_GRANTS = {
   MANAGER: ['attendance.view_own', 'attendance.view_team'],
   EMPLOYEE: ['attendance.view_own'],
@@ -776,6 +821,11 @@ export const GRANTABLE = {
     'salaries.approve', // G
     'payroll_runs.view', // G
     'payroll_runs.process', // G
+    'payroll_entries.view', // G
+    'payroll_entries.manage', // G
+    'payroll_entries.approve', // G
+    'payroll_runs.approve', // G
+    'payroll_runs.export', // G
   ],
   EMPLOYEE: [
     ...STAGE_2_ROLE_GRANTS.EMPLOYEE,

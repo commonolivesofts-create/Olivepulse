@@ -44,8 +44,8 @@ Each one ends with the usual file list, commands and checklist, and I stop for y
 | **10A** Salary setup ✅ built 2026-11-26 | Salary components; salary structures with their component rules (fixed amount, % of another component, formula); employee salary assignment and revisions with approval; salary hold / release; employee payroll profile (PAN, UAN, ESIC number, bank account, statutory applicability). | 140–143 |
 | **10B** Payroll rules ✅ built 2026-11-26 | Payroll settings per entity (period, cut-off, payment day, salary divisor, rounding); statutory rules (PF, ESIC, Professional Tax slabs, LWF, other) entered by you with effective dates; attendance penalty rules (entity default + employee override); adjustment types. | 144–147, 149 |
 | **10C** Payroll run ✅ built 2026-11-26 | Create the payroll month; readiness check; calculation from the locked attendance month: earnings, loss of pay for absent days and unpaid leave, attendance penalties, statutory deductions and employer contributions; recalculation of the draft. | 150–154, 161 |
-| **10D** Penalties, adjustments, loans | Manual penalty with reason, file and approval; amend / reverse as separate entries; one-time earnings and deductions; loans and salary advances with instalments (balance reduced only when the payroll is locked). | 148, 155–157 |
-| **10E** Review, approve, lock | Preview per employee with the reasons for each deduction and the difference from last month; approve; lock; reopen with a reason; payroll and deduction register with Excel. | 158–160, 162 |
+| **10D** Penalties, adjustments, loans ✅ built 2026-11-26 | Manual penalty with reason, file and approval; amend / reverse as separate entries; one-time earnings and deductions; loans and salary advances with instalments (balance reduced only when the payroll is locked). | 148, 155–157 |
+| **10E** Review, approve, lock ✅ built 2026-11-26 | Preview per employee with the reasons for each deduction and the difference from last month; approve; lock; reopen with a reason; payroll and deduction register with Excel. | 158–160, 162 |
 | **10F** Payslips and self-service | Entity-branded PDF payslip (with the entity logo); publish / withdraw with versions; **My payroll**, **My deductions**, **My payslips** for employees; payment status (paid / pending, date, reference). | 136–138, 163–165 |
 | **10G** Add-ons | Payroll query from the employee; bank payment export; payment reconciliation; full and final settlement with leave encashment. | 139, 166–168 |
 
@@ -118,3 +118,22 @@ Reused, not new: entity logo (`entities.logo_storage_key`, upload added in 10F),
 - Exceptions: blocking — no salary, attendance days missing (not deducted), days needing review, structure error, negative net; warnings — pending leave, no payroll profile, salary on hold. Month checks: no payroll setting; attendance months not LOCKED (calculation is allowed as a preview; approval in 10E will require locked attendance).
 - Recalculating a draft deletes and rebuilds all its results in one transaction (never adds). Approved / locked runs cannot be recalculated. Amounts are never written to the audit log.
 - Adjustments, manual penalties and loans (10D) are not in the calculation yet.
+
+## Notes from 10D
+
+- New permissions `payroll_entries.view` / `manage` / `approve` (Admin; grantable). Page **Payroll → Penalties, adjustments, loans**.
+- Penalties: proposed with date, category, amount, reason, policy basis and an optional file; approved or rejected (reason required to reject). The same person, date, category and amount twice is refused. Amend = a new proposal with the old amount; on approval the old penalty becomes REVERSED. Reverse = its own REVERSAL entry. Neither is allowed once the penalty was deducted in a locked payroll (correct it with an earning adjustment instead). Charged in the first payroll whose period ends on or after the penalty date.
+- Adjustments: one per person, type and month, PENDING until approved (one by one or all at once); cancelled while not charged; refused for a month whose payroll is approved or locked. Excel import (A code, B amount, C explanation) checks every row first and saves nothing if any row is wrong. Charged in that month, shown as the type's component (e.g. TDS).
+- Loans / advances: PENDING → ACTIVE on approval; the instalment is deducted from the start month, never more than the balance; the balance counts only instalments in LOCKED payrolls; cancel only before any recovery. Closing a fully recovered loan happens when the payroll is locked (10E).
+- Nobody decides a penalty, adjustment or loan about themselves (403 `SELF_APPROVAL`).
+- Not built: a check against the wage-law limit on total deductions — the dialogs remind users; the limit depends on the entity and must be confirmed (open question for 10E).
+
+## Notes from 10E
+
+- No new tables. New permissions `payroll_runs.approve` / `payroll_runs.export` (Admin; grantable).
+- Compare: each person's gross and net against the entity's previous payroll month, with the difference in ₹ and %, people new or missing, biggest differences first.
+- Approve (DRAFT → APPROVED): only after a calculation, with every attendance month of the period LOCKED and no blocking exception; the approver sends the version they reviewed, so a payroll recalculated in the meantime is refused (`STALE`). An approved payroll cannot be recalculated.
+- Lock (APPROVED → LOCKED): the penalties and adjustments in it get `charged_run_id` (never charged again; refused if another locked payroll already charged one), fully recovered loans are closed; new adjustments for that month are refused.
+- Reopen (APPROVED / LOCKED → DRAFT) with a reason: a locked payroll releases its charged entries and reopens the loans it closed; refused while a later month is locked. It must then be recalculated and approved again (row 160: controlled adjustment, no silent rewrite).
+- Register (Excel): one row per person, one column per earning (e.g. BASIC), deduction ("Ded. TDS", "Ded. ABSENT" for loss of pay) and employer contribution ("Empr. …"), then gross, deductions, net, employer total, hold and status.
+- Still open: the wage-law limit on total deductions (not enforced; the entity's limit must be confirmed); late punches after locking are already blocked by the attendance month lock.

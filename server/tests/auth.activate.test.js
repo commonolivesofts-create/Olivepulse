@@ -25,6 +25,8 @@ import {
   STAGE_9A_MODULES,
   STAGE_10A_MODULES,
   STAGE_10C_MODULES,
+  STAGE_10D_MODULES,
+  STAGE_10E_MODULES,
   permissionKeys,
 } from '../src/database/accessCatalog.js';
 import { ORIGIN, buildApp, newAgent, resetData, signIn } from './helpers.js';
@@ -121,6 +123,8 @@ describe('POST /api/v1/auth/activate', () => {
         ...STAGE_9A_MODULES,
         ...STAGE_10A_MODULES,
         ...STAGE_10C_MODULES,
+        ...STAGE_10D_MODULES,
+        ...STAGE_10E_MODULES,
       ]).length,
     );
 

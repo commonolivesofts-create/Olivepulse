@@ -23,6 +23,7 @@ import { requireEntityAccess } from '../hrms/hrms.service.js';
 import { calculatePayroll, datesBetween } from './payrollEngine.js';
 import { activeStatutoryRules, resolvePayrollSetting, resolvePenaltyRule } from './payrollRules.service.js';
 import { FormulaError } from './salaryFormula.js';
+import { entryLines } from './payrollEntries.service.js';
 
 /** Stage 10C — payroll months (row 150), readiness (row 151), calculation and draft refresh (rows 152–154, 161). */
 
@@ -261,6 +262,7 @@ async function calculatePerson(run, ctx, employeeId, transaction) {
   const unpaidLeave = new Map();
   for (const d of leaveDays) unpaidLeave.set(d.leaveDate, (unpaidLeave.get(d.leaveDate) ?? 0) + Number(d.units));
 
+  const extraLines = await entryLines(run, employeeId, transaction);
   const ruleCache = new Map();
   const penaltyRules = new Map();
   for (const type of ['LATE', 'EARLY', 'SHORT_HOURS']) {
@@ -309,6 +311,7 @@ async function calculatePerson(run, ctx, employeeId, transaction) {
       statutory: ctx.statutory,
       profile: profile ? profile.get({ plain: true }) : null,
       components: ctx.components,
+      extraLines,
     });
   } catch (error) {
     if (!(error instanceof FormulaError)) throw error;

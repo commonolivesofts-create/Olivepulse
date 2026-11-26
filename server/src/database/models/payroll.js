@@ -21,6 +21,15 @@ export class PayrollAdjustmentType extends Model {}
 export class PayrollRun extends Model {}
 export class PayrollEmployee extends Model {}
 export class PayrollLine extends Model {}
+export class EmployeePenalty extends Model {}
+export class EmployeePenaltyAttachment extends Model {}
+export class PayrollAdjustment extends Model {}
+export class EmployeeLoan extends Model {}
+
+export const PENALTY_STATUSES = ['PROPOSED', 'APPROVED', 'REJECTED', 'REVERSED'];
+export const ADJUSTMENT_STATUSES = ['PENDING', 'APPROVED', 'REJECTED', 'CANCELLED'];
+export const LOAN_TYPES = ['LOAN', 'ADVANCE'];
+export const LOAN_STATUSES = ['PENDING', 'ACTIVE', 'CLOSED', 'CANCELLED'];
 
 export const RUN_STATUSES = ['DRAFT', 'APPROVED', 'LOCKED'];
 export const LINE_TYPES = ['EARNING', 'DEDUCTION', 'EMPLOYER'];
@@ -281,5 +290,80 @@ export function initPayrollModels(sequelize) {
       basisJson: jsonColumn('basisJson'),
     },
     { sequelize, tableName: 'payroll_lines', modelName: 'PayrollLine', timestamps: false },
+  );
+
+  /* Stage 10D (blueprint tables 80–83). */
+  EmployeePenalty.init(
+    {
+      id: pk(),
+      employeeId: ref(),
+      entityId: ref(),
+      penaltyDate: { type: DataTypes.DATEONLY, allowNull: false },
+      category: { type: DataTypes.STRING(50), allowNull: false },
+      amount: decimal('amount', 12, 2, false),
+      reason: { type: DataTypes.STRING(500), allowNull: false },
+      policyBasis: { type: DataTypes.STRING(500), allowNull: false },
+      status: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'PROPOSED' },
+      proposedByUserId: ref(),
+      decidedByUserId: ref(true),
+      decidedAt: { type: DataTypes.DATE(3), allowNull: true },
+      decisionRemark: { type: DataTypes.STRING(500), allowNull: true },
+      reversesPenaltyId: ref(true),
+      previousAmount: decimal('previousAmount', 12, 2, true),
+      chargedRunId: ref(true),
+    },
+    { sequelize, tableName: 'employee_penalties', modelName: 'EmployeePenalty' },
+  );
+
+  EmployeePenaltyAttachment.init(
+    {
+      id: pk(),
+      penaltyId: ref(),
+      uploadedByUserId: ref(),
+      storageKey: { type: DataTypes.STRING(64), allowNull: false },
+      originalName: { type: DataTypes.STRING(255), allowNull: false },
+      mimeType: { type: DataTypes.STRING(100), allowNull: false },
+      byteSize: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false },
+      checksum: { type: DataTypes.CHAR(64), allowNull: false },
+      deletedAt: { type: DataTypes.DATE(3), allowNull: true },
+      deletedByUserId: ref(true),
+    },
+    { sequelize, tableName: 'employee_penalty_attachments', modelName: 'EmployeePenaltyAttachment', updatedAt: false },
+  );
+
+  PayrollAdjustment.init(
+    {
+      id: pk(),
+      employeeId: ref(),
+      entityId: ref(),
+      periodMonth: { type: DataTypes.CHAR(7), allowNull: false },
+      adjustmentTypeId: ref(),
+      amount: decimal('amount', 12, 2, false),
+      explanation: { type: DataTypes.STRING(500), allowNull: true },
+      status: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'PENDING' },
+      createdByUserId: ref(),
+      approvedByUserId: ref(true),
+      approvedAt: { type: DataTypes.DATE(3), allowNull: true },
+      chargedRunId: ref(true),
+    },
+    { sequelize, tableName: 'payroll_adjustments', modelName: 'PayrollAdjustment' },
+  );
+
+  EmployeeLoan.init(
+    {
+      id: pk(),
+      employeeId: ref(),
+      entityId: ref(),
+      loanType: { type: DataTypes.STRING(10), allowNull: false },
+      principal: decimal('principal', 12, 2, false),
+      instalment: decimal('instalment', 12, 2, false),
+      startMonth: { type: DataTypes.CHAR(7), allowNull: false },
+      status: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'PENDING' },
+      reason: { type: DataTypes.STRING(500), allowNull: false },
+      approvedByUserId: ref(true),
+      approvedAt: { type: DataTypes.DATE(3), allowNull: true },
+      createdByUserId: ref(),
+    },
+    { sequelize, tableName: 'employee_loans', modelName: 'EmployeeLoan' },
   );
 }

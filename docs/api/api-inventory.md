@@ -458,3 +458,37 @@ Payroll reads the stored attendance results (payable units, late / early / short
 | POST | `/payroll/runs/:id/calculate` | 🔒 | `payroll_runs.view` + `payroll_runs.process` | DRAFT only; replaces all previous draft results (never adds to them); earnings at full monthly amount (weighted by days for a mid-month revision), loss of pay for absent days / unpaid leave / unpaid holidays / days not employed, attendance penalties, statutory deductions and employer contributions; audited `PAYROLL_CALCULATED` (counts only) | added (10C, rows 152–154, 161) |
 | GET | `/payroll/runs/:id/employees/:employeeId` | 🔒 | `payroll_runs.view` | one person's lines with their source and basis (dates, minutes, rule, base, rate), daily rate and exceptions | added (10C, rows 152, 153) |
 
+## Penalties, adjustments and loans — Stage 10D
+
+Entries are charged by the payroll calculation once approved, each by its own source (`P:id`, `A:id`, `L:id`), and marked as charged when the payroll is locked (10E). Nobody decides an entry about themselves (403 `SELF_APPROVAL`). People outside the data scope answer 404.
+
+| Method | Path | Auth | Permission | Notes | Source |
+|---|---|---|---|---|---|
+| GET | `/payroll/penalties` | 🔒 | `payroll_entries.view` | `entityId`, `status?`, `from?`, `to?`; with kind PENALTY / AMENDMENT / REVERSAL, files | added (10D, row 155) |
+| POST | `/payroll/penalties` | 🔒 | `payroll_entries.view` + `payroll_entries.manage` | `{ entityId, employeeId, penaltyDate, category, amount, reason, policyBasis }` → PROPOSED; the same person, date, category and amount twice → 409 `DUPLICATE`; audited | added (10D, row 155) |
+| POST | `/payroll/penalties/:id/decision` | 🔒 | `payroll_entries.view` + `payroll_entries.approve` | `{ decision APPROVE / REJECT, remark? }` (remark to reject); approving an amendment reverses the penalty it replaces; audited | added (10D, row 156) |
+| POST | `/payroll/penalties/:id/amend` | 🔒 | `payroll_entries.view` + `payroll_entries.manage` | `{ amount, reason }`; a new PROPOSED entry with the old amount; refused once the penalty was charged in a locked payroll | added (10D, row 156) |
+| POST | `/payroll/penalties/:id/reverse` | 🔒 | `payroll_entries.view` + `payroll_entries.approve` | `{ reason }`; a separate REVERSAL entry, the penalty is no longer charged; refused once charged in a locked payroll | added (10D, row 156) |
+| POST | `/payroll/penalties/:id/attachments` | 🔒 | `payroll_entries.view` + `payroll_entries.manage` | multipart `file` (10 MB, checked by content) while PROPOSED; audited | added (10D, row 155) |
+| GET | `/payroll/penalties/:id/attachments/:fileId` | 🔒 | `payroll_entries.view` | download, `no-store`, sandboxed | added (10D) |
+| GET | `/payroll/adjustments` | 🔒 | `payroll_entries.view` | `entityId`, `periodMonth?`, `status?` | added (10D, row 157) |
+| POST | `/payroll/adjustments` | 🔒 | `payroll_entries.view` + `payroll_entries.manage` | `{ entityId, employeeId, periodMonth, adjustmentTypeId, amount, explanation? }` (required when the type says so) → PENDING; refused for a month whose payroll is approved or locked (409 `PAYROLL_CLOSED`); audited | added (10D, row 157) |
+| POST | `/payroll/adjustments/decision` | 🔒 | `payroll_entries.view` + `payroll_entries.approve` | `{ ids, decision APPROVE / REJECT }` (e.g. a month's imported TDS); audited per entry | added (10D, row 157) |
+| POST | `/payroll/adjustments/:id/cancel` | 🔒 | `payroll_entries.view` + `payroll_entries.manage` | `{ reason }`; pending or approved and not yet charged | added (10D) |
+| POST | `/payroll/adjustments/import` | 🔒 | `payroll_entries.view` + `payroll_entries.manage` | multipart `file` (.xlsx: Employee code, Amount, Explanation) + `entityId`, `adjustmentTypeId`, `periodMonth`; all rows checked first, nothing saved when a row is wrong (`{ saved, errors[] }`); audited `ADJUSTMENTS_IMPORTED` | added (10D, decision 3) |
+| GET | `/payroll/loans` | 🔒 | `payroll_entries.view` | `entityId`, `status?`; with recovered amount and balance (from locked payrolls) | added (10D, row 148) |
+| POST | `/payroll/loans` | 🔒 | `payroll_entries.view` + `payroll_entries.manage` | `{ entityId, employeeId, loanType LOAN / ADVANCE, principal, instalment (≤ principal), startMonth, reason }` → PENDING; audited | added (10D, row 148) |
+| POST | `/payroll/loans/:id/decision` | 🔒 | `payroll_entries.view` + `payroll_entries.approve` | `{ decision APPROVE / REJECT / CANCEL, remark? }`; cancel only before any instalment was recovered; audited | added (10D, row 148) |
+
+## Payroll review, approval and register — Stage 10E
+
+No new tables. Audited: `PAYROLL_APPROVED`, `PAYROLL_LOCKED`, `PAYROLL_REOPENED` (no amounts).
+
+| Method | Path | Auth | Permission | Notes | Source |
+|---|---|---|---|---|---|
+| GET | `/payroll/runs/:id/compare` | 🔒 | `payroll_runs.view` | each person's gross and net against the previous payroll month of the entity, difference and %, new / missing people; sorted by the biggest difference | added (10E, row 158) |
+| POST | `/payroll/runs/:id/approve` | 🔒 | `payroll_runs.view` + `payroll_runs.approve` | `{ rowVersion, remark? }`; DRAFT → APPROVED only when calculated, every attendance month of the period is LOCKED and nobody has a blocking exception (409 `NOT_READY` with the list); 409 `STALE` when it was recalculated after the approver opened it | added (10E, row 159) |
+| POST | `/payroll/runs/:id/lock` | 🔒 | `payroll_runs.view` + `payroll_runs.approve` | `{ remark? }`; APPROVED → LOCKED; the penalties and adjustments it charged get `charged_run_id`, fully recovered loans are CLOSED | added (10E, row 160) |
+| POST | `/payroll/runs/:id/reopen` | 🔒 | `payroll_runs.view` + `payroll_runs.approve` | `{ reason }`; APPROVED / LOCKED → DRAFT; a locked one releases its charged entries and reopens the loans it closed; refused while a later month is locked | added (10E, row 160) |
+| GET | `/payroll/runs/:id/register` | 🔒 | `payroll_runs.view` + `payroll_runs.export` | `format` json / xlsx; one row per person in scope, one column per earning, deduction and employer contribution of the month, plus totals | added (10E, row 162) |
+

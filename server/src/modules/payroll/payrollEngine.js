@@ -46,6 +46,7 @@ const fmtDays = (n) => `${units(n)} day${units(n) === 1 ? '' : 's'}`;
  * @param {object[]} input.statutory  active statutory rules (with slabs)
  * @param {object|null} input.profile  payroll profile (applicability flags)
  * @param {Map<number, { code: string, name: string }>} input.components  all components of the entity by id
+ * @param {object[]} [input.extraLines]  penalty, adjustment and loan lines of the month (Stage 10D)
  */
 export function calculatePayroll(input) {
   const { period, setting, segments, employedDates, days, unpaidLeave, penaltyRule, statutory, profile, components } =
@@ -267,7 +268,10 @@ export function calculatePayroll(input) {
     warning('NO_PAYROLL_PROFILE', 'No payroll profile: PF, ESIC and Professional tax are not applied.');
   }
 
-  // 7. Totals and rounding.
+  // 7. Approved penalties, adjustments and loan instalments (Stage 10D), each once by its source.
+  for (const extra of input.extraLines ?? []) lines.push(extra);
+
+  // 8. Totals and rounding.
   const sum = (type) => round2(lines.filter((l) => l.lineType === type).reduce((s, l) => s + l.amount, 0));
   const gross = sum('EARNING');
   const deductions = sum('DEDUCTION');

@@ -182,6 +182,8 @@ Module access (spreadsheet row 3): each employee has **Tasks**, **HRMS** or both
 | `salaries.view` | Employees' salaries, revisions, holds and payroll profiles — confidential, people in scope only (10A) | ✅ | ❌ (G) | ❌ |
 | `salaries.manage` | Propose salaries and revisions, hold / release salary, edit payroll profiles and bank details (10A) | ✅ | ❌ (G) | ❌ |
 | `salaries.approve` | Approve or reject proposed salaries — never one's own (10A) | ✅ | ❌ (G) | ❌ |
+| `payroll_entries.view` / `payroll_entries.manage` / `payroll_entries.approve` | Penalties, adjustments (incl. TDS import) and loans of people in scope / propose and enter them / approve, reject, reverse — never about oneself (10D) | ✅ | ❌ (G) | ❌ |
+| `payroll_runs.approve` / `payroll_runs.export` | Approve, lock and reopen payroll months / download the payroll and deduction register (10E) | ✅ | ❌ (G) | ❌ |
 | `payroll_runs.view` / `payroll_runs.process` | Payroll months, readiness and calculated pay of people in scope / create months and calculate or recalculate drafts (10C) | ✅ | ❌ (G) | ❌ |
 
 Entity scope: without `entities.view`, a person works only in the entities they are assigned to today; any other entity id answers 404.

@@ -80,6 +80,10 @@ import {
   PayrollRun,
   PayrollEmployee,
   PayrollLine,
+  EmployeePenalty,
+  EmployeePenaltyAttachment,
+  PayrollAdjustment,
+  EmployeeLoan,
   initPayrollModels,
 } from './payroll.js';
 
@@ -266,9 +270,24 @@ PayrollEmployee.belongsTo(PayrollRun, { as: 'run', foreignKey: 'runId' });
 PayrollEmployee.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
 PayrollEmployee.hasMany(PayrollLine, { as: 'lines', foreignKey: 'payrollEmployeeId' });
 PayrollLine.belongsTo(SalaryComponent, { as: 'component', foreignKey: 'componentId' });
+PayrollLine.belongsTo(PayrollEmployee, { as: 'payrollEmployee', foreignKey: 'payrollEmployeeId' });
+// Penalties, adjustments, loans (Stage 10D)
+EmployeePenalty.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
+EmployeePenalty.belongsTo(User, { as: 'proposedBy', foreignKey: 'proposedByUserId' });
+EmployeePenalty.belongsTo(User, { as: 'decidedBy', foreignKey: 'decidedByUserId' });
+EmployeePenalty.belongsTo(EmployeePenalty, { as: 'replaces', foreignKey: 'reversesPenaltyId' });
+EmployeePenalty.hasMany(EmployeePenaltyAttachment, { as: 'attachments', foreignKey: 'penaltyId' });
+PayrollAdjustment.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
+PayrollAdjustment.belongsTo(PayrollAdjustmentType, { as: 'adjustmentType', foreignKey: 'adjustmentTypeId' });
+PayrollAdjustment.belongsTo(User, { as: 'createdBy', foreignKey: 'createdByUserId' });
+EmployeeLoan.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
 
 export {
   sequelize,
+  EmployeePenalty,
+  EmployeePenaltyAttachment,
+  PayrollAdjustment,
+  EmployeeLoan,
   PayrollRun,
   PayrollEmployee,
   PayrollLine,
