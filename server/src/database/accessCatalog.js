@@ -943,6 +943,38 @@ export const STAGE_11D_MODULES = [
 
 export const STAGE_11D_ROLE_GRANTS = {};
 
+/** Stage 12A — request setup (rows 21, 126) and delegation of approvals (row 128). */
+export const STAGE_12A_MODULES = [
+  {
+    code: 'hrms',
+    title: 'HRMS',
+    sortOrder: 60,
+    resources: [
+      {
+        code: 'request_setup',
+        type: 'PAGE',
+        label: 'Request setup',
+        actions: {
+          view: 'See the request types and approval steps',
+          manage: 'Change request types and approval steps; manage everyone\'s delegations',
+        },
+      },
+      {
+        code: 'approval_delegations',
+        type: 'PAGE',
+        label: 'Approval delegation',
+        actions: {
+          manage_own: 'Let someone else decide my approvals for a period',
+        },
+      },
+    ],
+  },
+];
+
+export const STAGE_12A_ROLE_GRANTS = {
+  MANAGER: ['approval_delegations.manage_own'],
+};
+
 export const STAGE_10G_ROLE_GRANTS = {
   MANAGER: ['payroll_queries.raise_own'],
   EMPLOYEE: ['payroll_queries.raise_own'],
@@ -1023,6 +1055,8 @@ export const GRANTABLE = {
     'employee_documents.view', // G: people in scope
     'entity_statutory.view', // G
     'group_overview.view', // G
+    ...STAGE_12A_ROLE_GRANTS.MANAGER,
+    'request_setup.view', // G
   ],
   EMPLOYEE: [
     ...STAGE_2_ROLE_GRANTS.EMPLOYEE,

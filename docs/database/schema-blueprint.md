@@ -227,6 +227,19 @@ Attendance link: a matched raw punch creates one `attendance_punches` row (`sour
 | 102 | `entity_statutory_profiles` | PK `entity_id`, `legal_name` NULL, `registered_address` NULL, `jurisdiction` NULL, `registration_no` NULL, `pan` NULL, `tan` NULL, `gstin` NULL, `pf_code` NULL, `esi_code` NULL, `pt_registration` NULL, `updated_by_user_id`, `updated_at` | private (row 9) | 11D |
 | 103 | `entity_financial_years` | `entity_id`, `start_month` (1–12), `effective_from`, `created_by_user_id`, `created_at`, UQ(`entity_id`,`effective_from`) | dated, never rewritten (row 10); payroll cycle and cut-off stay in `payroll_settings` | 11D |
 
+### Employee requests and approvals — Stage 12 (approved 2026-11-26, plan `docs/architecture/stage-12-requests-plan.md`)
+
+> 104–106 built in 12A (migration `20261129090000-create-request-setup.js`, seeder `20261129090100-request-setup-catalog.js` with the four built-in request types and `request_setup.view` / `manage`, `approval_delegations.manage_own`).
+
+| # | Table | Key columns | Relationships / notes | Sub-stage |
+|---|---|---|---|---|
+| 104 | `request_types` | `code` UQ, `name`, `kind` (REGULARIZATION/SHIFT_CHANGE/OVERTIME/COMP_OFF/GENERAL), `needs_attachment`, `is_system`, `status` | company-wide (row 21); the four built-in kinds seeded | 12A |
+| 105 | `approval_steps` | `entity_id`, `request_type_id`, `step_order`, `approver_kind` (REPORTING_MANAGER/ROLE/EMPLOYEE), `approver_role_code` NULL, `approver_employee_id` NULL, `status`, UQ(`entity_id`,`request_type_id`,`step_order`) | row 126; no steps = reporting manager | 12A |
+| 106 | `approval_delegations` | `delegator_employee_id`, `delegate_employee_id`, `from_date`, `to_date`, `request_type_id` NULL (all), `reason`, `created_by_user_id`, `revoked_at` NULL, `created_at` | row 128 | 12A |
+| 107 | `hr_requests` | `request_no` UQ, `entity_id`, `employee_id`, `request_type_id`, `from_date`, `to_date`, `details_json`, `reason`, `status` (PENDING/APPROVED/REJECTED/CANCELLED), `current_step`, `applied_at` NULL, `apply_result_json` NULL, `submitted_by_user_id`, `created_at`, `updated_at` | row 122 | 12B |
+| 108 | `hr_request_actions` | `request_id`, `step_order` NULL, `action` (SUBMITTED/APPROVED/REJECTED/CANCELLED/APPLIED/APPLY_FAILED), `actor_user_id` NULL, `on_behalf_of_employee_id` NULL, `remark` NULL, `created_at` | append-only (row 129) | 12B |
+| 109 | `hr_request_attachments` | `request_id`, `uploaded_by_user_id`, `storage_key` UQ, `original_name`, `mime_type`, `byte_size`, `checksum`, `created_at`, `deleted_at` NULL, `deleted_by_user_id` NULL — like table 59 | request 1–N | 12B |
+
 ## ER diagrams
 
 ### Identity and access (Stage 2)

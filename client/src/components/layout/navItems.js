@@ -6,6 +6,7 @@ import {
   MessageCircleQuestion,
   FileText,
   FileClock,
+  Workflow,
   HandCoins,
   Calculator,
   Gavel,
@@ -102,6 +103,13 @@ export const NAV_GROUPS = [
         icon: Building,
         permission: 'org_masters.view',
         also: ['/hrms/organisation'],
+      },
+      {
+        to: '/hrms/request-setup/types',
+        label: 'Request setup',
+        icon: Workflow,
+        permission: 'approval_delegations.manage_own',
+        also: ['/hrms/request-setup'],
       },
       { to: '/hrms/import', label: 'Import', icon: FileSpreadsheet, permission: 'org_masters.manage' },
       {

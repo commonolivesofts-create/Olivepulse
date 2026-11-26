@@ -109,6 +109,7 @@ import {
   EntityFinancialYear,
   initOrgModels,
 } from './org.js';
+import { RequestType, ApprovalStep, ApprovalDelegation, initRequestModels } from './requests.js';
 
 initEmployee(sequelize);
 initUser(sequelize);
@@ -125,6 +126,7 @@ initLeaveModels(sequelize);
 initBiometricModels(sequelize);
 initPayrollModels(sequelize);
 initOrgModels(sequelize);
+initRequestModels(sequelize);
 
 // Reporting tree
 Employee.belongsTo(Employee, { as: 'manager', foreignKey: 'managerEmployeeId' });
@@ -335,6 +337,13 @@ EmployeeEmploymentRecord.belongsTo(Grade, { as: 'grade', foreignKey: 'gradeId' }
 EmployeeEmploymentRecord.belongsTo(CostCenter, { as: 'costCenter', foreignKey: 'costCenterId' });
 EmployeeEmploymentRecord.belongsTo(EmploymentStatus, { as: 'employmentStatus', foreignKey: 'employmentStatusId' });
 EmployeeEmploymentRecord.belongsTo(User, { as: 'createdBy', foreignKey: 'createdByUserId' });
+// Requests and approvals (Stage 12)
+ApprovalStep.belongsTo(Entity, { as: 'entity', foreignKey: 'entityId' });
+ApprovalStep.belongsTo(RequestType, { as: 'requestType', foreignKey: 'requestTypeId' });
+ApprovalStep.belongsTo(Employee, { as: 'approverEmployee', foreignKey: 'approverEmployeeId' });
+ApprovalDelegation.belongsTo(Employee, { as: 'delegator', foreignKey: 'delegatorEmployeeId' });
+ApprovalDelegation.belongsTo(Employee, { as: 'delegate', foreignKey: 'delegateEmployeeId' });
+ApprovalDelegation.belongsTo(RequestType, { as: 'requestType', foreignKey: 'requestTypeId' });
 // Group and entity profile (Stage 11D)
 GroupProfile.belongsTo(User, { as: 'updatedBy', foreignKey: 'updatedByUserId' });
 EntityStatutoryProfile.belongsTo(User, { as: 'updatedBy', foreignKey: 'updatedByUserId' });
@@ -347,6 +356,9 @@ EmployeeDocument.belongsTo(User, { as: 'uploadedBy', foreignKey: 'uploadedByUser
 
 export {
   sequelize,
+  RequestType,
+  ApprovalStep,
+  ApprovalDelegation,
   GroupProfile,
   EntityStatutoryProfile,
   EntityFinancialYear,
