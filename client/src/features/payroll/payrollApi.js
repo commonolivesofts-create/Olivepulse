@@ -88,3 +88,14 @@ export const approvePayrollRun = (id, body) => apiRequest(`/payroll/runs/${id}/a
 export const lockPayrollRun = (id, body) => apiRequest(`/payroll/runs/${id}/lock`, { method: 'POST', body });
 export const reopenPayrollRun = (id, body) => apiRequest(`/payroll/runs/${id}/reopen`, { method: 'POST', body });
 export const downloadPayrollRegister = (id) => downloadFile(`/payroll/runs/${id}/register?format=xlsx`);
+
+/** Stage 10F — payslips, payments, my payroll. */
+export const fetchRunPayslips = (id, signal) => apiRequest(`/payroll/runs/${id}/payslips`, { signal });
+export const publishPayslips = (id, body = {}) =>
+  apiRequest(`/payroll/runs/${id}/payslips/publish`, { method: 'POST', body });
+export const withdrawPayslip = (id, body) => apiRequest(`/payroll/payslips/${id}/withdraw`, { method: 'POST', body });
+export const downloadPayslip = (id) => downloadFile(`/payroll/payslips/${id}/file`);
+export const setPayments = (id, body) => apiRequest(`/payroll/runs/${id}/payments`, { method: 'PUT', body });
+export const fetchMyPayroll = (signal) => apiRequest('/me/payroll', { signal });
+export const fetchMyPayrollMonth = (id, signal) => apiRequest(`/me/payroll/${id}`, { signal });
+export const downloadMyPayslip = (id) => downloadFile(`/me/payslips/${id}/file`);

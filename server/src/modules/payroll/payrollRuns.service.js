@@ -12,7 +12,9 @@ import {
   PayrollEmployee,
   PayrollLine,
   PayrollRun,
+  Payslip,
   SalaryComponent,
+  SalaryPayment,
   SalaryHold,
   SalaryStructureComponent,
 } from '../../database/models/index.js';
@@ -407,33 +409,55 @@ export async function calculateRun(auth, runId, req) {
     if (locked.status !== 'DRAFT') throw new AppError(409, 'WRONG_STATE', 'Only a draft payroll can be calculated.');
     const ctx = await loadContext(locked, transaction);
     if (!ctx.setting) throw new AppError(409, 'NO_PAYROLL_SETTING', 'No payroll setting covers this month.');
-    const old = await PayrollEmployee.findAll({ where: { runId: locked.id }, attributes: ['id'], transaction });
+    // Each person keeps their row (payslips and payments point to it); only its results and lines are replaced.
+    const old = await PayrollEmployee.findAll({ where: { runId: locked.id }, transaction });
+    const oldBy = new Map(old.map((o) => [Number(o.employeeId), o]));
     await PayrollLine.destroy({ where: { payrollEmployeeId: old.map((o) => o.id) }, transaction });
-    await PayrollEmployee.destroy({ where: { runId: locked.id }, transaction });
+    const gone = old.filter((o) => !ctx.people.has(Number(o.employeeId))).map((o) => o.id);
+    if (gone.length) {
+      await SalaryPayment.destroy({ where: { payrollEmployeeId: gone }, transaction });
+      const kept = new Set(
+        (
+          await Payslip.findAll({ where: { payrollEmployeeId: gone }, attributes: ['payrollEmployeeId'], transaction })
+        ).map((p) => Number(p.payrollEmployeeId)),
+      );
+      await PayrollEmployee.destroy({ where: { id: gone.filter((id) => !kept.has(Number(id))) }, transaction });
+      await PayrollEmployee.update(
+        {
+          gross: 0,
+          totalDeductions: 0,
+          employerContributions: 0,
+          netPay: 0,
+          exceptionsJson: [{ code: 'NOT_IN_PAYROLL', blocking: true, message: 'No longer in this payroll.' }],
+        },
+        { where: { id: [...kept] }, transaction },
+      );
+    }
     const now = new Date();
     let people = 0;
     let blocked = 0;
     for (const employeeId of ctx.people.keys()) {
       const r = await calculatePerson(locked, ctx, employeeId, transaction);
-      const row = await PayrollEmployee.create(
-        {
-          runId: locked.id,
-          employeeId,
-          salaryAssignmentId: r.salaryAssignmentId,
-          periodDays: r.periodDays,
-          payableDays: r.payableDays,
-          lopDays: r.lopDays,
-          gross: r.totals.gross,
-          totalDeductions: r.totals.deductions,
-          employerContributions: r.totals.employer,
-          netPay: r.totals.net,
-          onHold: r.onHold,
-          exceptionsJson: r.exceptions.length ? r.exceptions : null,
-          snapshotJson: r.snapshot,
-          calculatedAt: now,
-        },
-        { transaction },
-      );
+      const values = {
+        runId: locked.id,
+        employeeId,
+        salaryAssignmentId: r.salaryAssignmentId,
+        periodDays: r.periodDays,
+        payableDays: r.payableDays,
+        lopDays: r.lopDays,
+        gross: r.totals.gross,
+        totalDeductions: r.totals.deductions,
+        employerContributions: r.totals.employer,
+        netPay: r.totals.net,
+        onHold: r.onHold,
+        exceptionsJson: r.exceptions.length ? r.exceptions : null,
+        snapshotJson: r.snapshot,
+        calculatedAt: now,
+      };
+      const existing = oldBy.get(Number(employeeId));
+      const row = existing
+        ? await existing.update(values, { transaction })
+        : await PayrollEmployee.create(values, { transaction });
       if (r.lines.length) {
         await PayrollLine.bulkCreate(
           r.lines.map((l) => ({

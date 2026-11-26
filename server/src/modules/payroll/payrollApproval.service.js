@@ -9,6 +9,7 @@ import {
   PayrollEmployee,
   PayrollLine,
   PayrollRun,
+  Payslip,
   SalaryComponent,
 } from '../../database/models/index.js';
 import { auditContext, recordAudit } from '../../services/audit.service.js';
@@ -112,7 +113,10 @@ async function blockers(run, transaction) {
   const problems = [];
   if (!run.calculatedAt) problems.push('Calculate the payroll first.');
   const months = monthsIn(run.fromDate, run.toDate);
-  const locks = await AttendanceMonthLock.findAll({ where: { entityId: run.entityId, periodMonth: months }, transaction });
+  const locks = await AttendanceMonthLock.findAll({
+    where: { entityId: run.entityId, periodMonth: months },
+    transaction,
+  });
   for (const month of months) {
     if (locks.find((l) => l.periodMonth === month)?.status !== 'LOCKED') {
       problems.push(`Attendance for ${month} is not locked.`);
@@ -125,7 +129,10 @@ async function blockers(run, transaction) {
   });
   const blocked = rows.filter((r) => (r.exceptionsJson ?? []).some((e) => e.blocking));
   if (blocked.length) {
-    const names = blocked.slice(0, 5).map((r) => r.employee.displayName).join(', ');
+    const names = blocked
+      .slice(0, 5)
+      .map((r) => r.employee.displayName)
+      .join(', ');
     problems.push(
       `${blocked.length} ${blocked.length === 1 ? 'person has' : 'people have'} unresolved exceptions: ${names}${blocked.length > 5 ? ' …' : ''}.`,
     );
@@ -143,7 +150,12 @@ export async function approveRun(auth, runId, { rowVersion, remark }, req) {
     }
     const problems = await blockers(run, transaction);
     if (problems.length) {
-      throw new AppError(409, 'NOT_READY', `This payroll cannot be approved yet: ${problems.join(' ')}`, problems.map((m) => ({ field: 'run', message: m })));
+      throw new AppError(
+        409,
+        'NOT_READY',
+        `This payroll cannot be approved yet: ${problems.join(' ')}`,
+        problems.map((m) => ({ field: 'run', message: m })),
+      );
     }
     await run.update(
       { status: 'APPROVED', approvedByUserId: auth.user.id, approvedAt: new Date(), rowVersion: run.rowVersion + 1 },
@@ -219,7 +231,10 @@ export async function lockRun(auth, runId, { remark }, req) {
       { transaction },
     );
     const loans = await EmployeeLoan.findAll({ where: { id: sources.loans, status: 'ACTIVE' }, transaction });
-    const recovered = await recoveredByLoan(loans.map((l) => Number(l.id)), transaction);
+    const recovered = await recoveredByLoan(
+      loans.map((l) => Number(l.id)),
+      transaction,
+    );
     const closed = [];
     for (const loan of loans) {
       if ((recovered.get(Number(loan.id)) ?? 0) >= loan.principal - 0.005) {
@@ -256,6 +271,17 @@ export async function reopenRun(auth, runId, { reason }, req) {
       throw new AppError(409, 'LATER_LOCKED', `The payroll for ${later.periodMonth} is locked; reopen that one first.`);
     }
     const before = run.status;
+    // Published payslips no longer match a payroll that will change: withdraw them (row 164, audited here).
+    const rows = await PayrollEmployee.findAll({ where: { runId: run.id }, attributes: ['id'], transaction });
+    const [withdrawn] = await Payslip.update(
+      {
+        status: 'WITHDRAWN',
+        withdrawnByUserId: auth.user.id,
+        withdrawnAt: new Date(),
+        withdrawReason: `Payroll reopened: ${reason}`.slice(0, 500),
+      },
+      { where: { payrollEmployeeId: rows.map((r) => r.id), status: 'PUBLISHED' }, transaction },
+    );
     if (before === 'LOCKED') {
       const sources = await chargedSources(run.id, transaction);
       await EmployeePenalty.update({ chargedRunId: null }, { where: { chargedRunId: run.id }, transaction });
@@ -276,7 +302,15 @@ export async function reopenRun(auth, runId, { reason }, req) {
       },
       { transaction },
     );
-    await audit(req, 'PAYROLL_REOPENED', run, entity, { from: before }, reason, transaction);
+    await audit(
+      req,
+      'PAYROLL_REOPENED',
+      run,
+      entity,
+      { from: before, payslipsWithdrawn: withdrawn },
+      reason,
+      transaction,
+    );
     return { id: Number(run.id), status: run.status };
   });
 }
@@ -313,7 +347,8 @@ export async function register(auth, runId) {
   const visible = rows.filter((r) => isInScope(scope, r.employeeId));
   const columns = new Map();
   const keyOf = (l) => {
-    const name = l.component?.code ?? (l.sourceType === 'LOP' || l.sourceType === 'ATTENDANCE_PENALTY' ? l.sourceRef : l.label);
+    const name =
+      l.component?.code ?? (l.sourceType === 'LOP' || l.sourceType === 'ATTENDANCE_PENALTY' ? l.sourceRef : l.label);
     return `${l.lineType}:${name}`;
   };
   const prefix = { EARNING: '', DEDUCTION: 'Ded. ', EMPLOYER: 'Empr. ' };

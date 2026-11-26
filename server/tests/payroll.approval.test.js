@@ -17,8 +17,7 @@ let admin;
 let oes;
 let tdsType;
 
-const post = (path, body) =>
-  send(admin, 'post', `/api/v1/payroll/${path}`).send({ entityId: Number(oes.id), ...body });
+const post = (path, body) => send(admin, 'post', `/api/v1/payroll/${path}`).send({ entityId: Number(oes.id), ...body });
 const reportId = () => Number(c.report.employee.id);
 const lockAttendance = (month) =>
   AttendanceMonthLock.create({ entityId: oes.id, periodMonth: month, status: 'LOCKED' });
@@ -105,7 +104,10 @@ describe('approve and lock (rows 159, 160)', () => {
       amount: 1000,
       explanation: 'Nov',
     });
-    await send(admin, 'post', '/api/v1/payroll/adjustments/decision').send({ ids: [tds.body.data.id], decision: 'APPROVE' });
+    await send(admin, 'post', '/api/v1/payroll/adjustments/decision').send({
+      ids: [tds.body.data.id],
+      decision: 'APPROVE',
+    });
     const loan = await post('loans', {
       employeeId: reportId(),
       loanType: 'ADVANCE',
@@ -133,7 +135,9 @@ describe('approve and lock (rows 159, 160)', () => {
     expect(late.body.error.code).toBe('PAYROLL_CLOSED');
 
     expect((await send(admin, 'post', `/api/v1/payroll/runs/${run.id}/reopen`).send({})).status).toBe(400);
-    const reopened = await send(admin, 'post', `/api/v1/payroll/runs/${run.id}/reopen`).send({ reason: 'TDS correction' });
+    const reopened = await send(admin, 'post', `/api/v1/payroll/runs/${run.id}/reopen`).send({
+      reason: 'TDS correction',
+    });
     expect(reopened.body.data.status).toBe('DRAFT');
     expect((await PayrollAdjustment.findByPk(tds.body.data.id)).chargedRunId).toBeNull();
     expect((await EmployeeLoan.findByPk(loan.body.data.id)).status).toBe('ACTIVE');
@@ -152,11 +156,19 @@ describe('comparison and register (rows 158, 162)', () => {
       amount: 1500,
       explanation: 'Nov',
     });
-    await send(admin, 'post', '/api/v1/payroll/adjustments/decision').send({ ids: [tds.body.data.id], decision: 'APPROVE' });
+    await send(admin, 'post', '/api/v1/payroll/adjustments/decision').send({
+      ids: [tds.body.data.id],
+      decision: 'APPROVE',
+    });
     const nov = await calculated('2026-11');
     const compare = await admin.agent.get(`/api/v1/payroll/runs/${nov.id}/compare`);
     expect(compare.body.data.previousMonth).toBe('2026-10');
-    expect(compare.body.data.rows[0]).toMatchObject({ netPay: 28500, previousNet: 30000, netDifference: -1500, netChangePercent: -5 });
+    expect(compare.body.data.rows[0]).toMatchObject({
+      netPay: 28500,
+      previousNet: 30000,
+      netDifference: -1500,
+      netChangePercent: -5,
+    });
 
     const reg = await admin.agent.get(`/api/v1/payroll/runs/${nov.id}/register`);
     const headers = reg.body.data.columns.map(([, h]) => h);

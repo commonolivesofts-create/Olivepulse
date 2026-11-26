@@ -767,6 +767,39 @@ export const STAGE_10E_MODULES = [
 
 export const STAGE_10E_ROLE_GRANTS = {};
 
+/** Stage 10F — payslips, payment status and the employee's own payroll (rows 136–138, 163–165). */
+export const STAGE_10F_MODULES = [
+  {
+    code: 'hrms',
+    title: 'HRMS',
+    sortOrder: 60,
+    resources: [
+      {
+        code: 'payslips',
+        type: 'PAGE',
+        label: 'Payslips',
+        actions: {
+          publish: 'Publish and withdraw payslips of approved payroll',
+          view_own: 'See my own published payroll months, deductions and payslips',
+        },
+      },
+      {
+        code: 'payroll_payments',
+        type: 'PAGE',
+        label: 'Salary payments',
+        actions: {
+          manage: 'Record salary as paid, pending or on hold, with date and reference',
+        },
+      },
+    ],
+  },
+];
+
+export const STAGE_10F_ROLE_GRANTS = {
+  MANAGER: ['payslips.view_own'],
+  EMPLOYEE: ['payslips.view_own'],
+};
+
 export const STAGE_7D_ROLE_GRANTS = {
   MANAGER: ['attendance.view_own', 'attendance.view_team'],
   EMPLOYEE: ['attendance.view_own'],
@@ -826,6 +859,9 @@ export const GRANTABLE = {
     'payroll_entries.approve', // G
     'payroll_runs.approve', // G
     'payroll_runs.export', // G
+    ...STAGE_10F_ROLE_GRANTS.MANAGER,
+    'payslips.publish', // G
+    'payroll_payments.manage', // G
   ],
   EMPLOYEE: [
     ...STAGE_2_ROLE_GRANTS.EMPLOYEE,
@@ -842,6 +878,7 @@ export const GRANTABLE = {
     ...STAGE_7D_ROLE_GRANTS.EMPLOYEE,
     ...STAGE_8A_ROLE_GRANTS.EMPLOYEE,
     ...STAGE_8C_ROLE_GRANTS.EMPLOYEE,
+    ...STAGE_10F_ROLE_GRANTS.EMPLOYEE,
   ],
 };
 

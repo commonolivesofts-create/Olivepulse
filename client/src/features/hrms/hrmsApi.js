@@ -1,4 +1,4 @@
-import { apiRequest, downloadFile } from '../../services/apiClient.js';
+import { apiRequest, apiUrl, downloadFile } from '../../services/apiClient.js';
 
 /** HRMS foundation (Stage 7A). */
 export const fetchHrmsContext = (signal) => apiRequest('/hrms/context', { signal });
@@ -91,3 +91,11 @@ export const fetchAttendanceReport = (kind, params, signal) =>
   apiRequest(`/attendance/reports/${kind}?${q(params)}`, { signal });
 export const downloadAttendanceReport = (kind, params) =>
   downloadFile(`/attendance/reports/${kind}?${q({ ...params, format: 'xlsx' })}`);
+
+/** Stage 10F — the entity logo printed on payslips. */
+export const uploadEntityLogo = (id, file) => {
+  const body = new FormData();
+  body.append('file', file);
+  return apiRequest(`/entities/${id}/logo`, { method: 'PUT', body });
+};
+export const entityLogoUrl = (id, version = '') => apiUrl(`/entities/${id}/logo${version ? `?v=${version}` : ''}`);

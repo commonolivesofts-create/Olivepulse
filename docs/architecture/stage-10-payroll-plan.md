@@ -46,7 +46,7 @@ Each one ends with the usual file list, commands and checklist, and I stop for y
 | **10C** Payroll run ✅ built 2026-11-26 | Create the payroll month; readiness check; calculation from the locked attendance month: earnings, loss of pay for absent days and unpaid leave, attendance penalties, statutory deductions and employer contributions; recalculation of the draft. | 150–154, 161 |
 | **10D** Penalties, adjustments, loans ✅ built 2026-11-26 | Manual penalty with reason, file and approval; amend / reverse as separate entries; one-time earnings and deductions; loans and salary advances with instalments (balance reduced only when the payroll is locked). | 148, 155–157 |
 | **10E** Review, approve, lock ✅ built 2026-11-26 | Preview per employee with the reasons for each deduction and the difference from last month; approve; lock; reopen with a reason; payroll and deduction register with Excel. | 158–160, 162 |
-| **10F** Payslips and self-service | Entity-branded PDF payslip (with the entity logo); publish / withdraw with versions; **My payroll**, **My deductions**, **My payslips** for employees; payment status (paid / pending, date, reference). | 136–138, 163–165 |
+| **10F** Payslips and self-service ✅ built 2026-11-26 | Entity-branded PDF payslip (with the entity logo); publish / withdraw with versions; **My payroll**, **My deductions**, **My payslips** for employees; payment status (paid / pending, date, reference). | 136–138, 163–165 |
 | **10G** Add-ons | Payroll query from the employee; bank payment export; payment reconciliation; full and final settlement with leave encashment. | 139, 166–168 |
 
 ## Tables (66–85, approved)
@@ -137,3 +137,12 @@ Reused, not new: entity logo (`entities.logo_storage_key`, upload added in 10F),
 - Reopen (APPROVED / LOCKED → DRAFT) with a reason: a locked payroll releases its charged entries and reopens the loans it closed; refused while a later month is locked. It must then be recalculated and approved again (row 160: controlled adjustment, no silent rewrite).
 - Register (Excel): one row per person, one column per earning (e.g. BASIC), deduction ("Ded. TDS", "Ded. ABSENT" for loss of pay) and employer contribution ("Empr. …"), then gross, deductions, net, employer total, hold and status.
 - Still open: the wage-law limit on total deductions (not enforced; the entity's limit must be confirmed); late punches after locking are already blocked by the attendance month lock.
+
+## Notes from 10F
+
+- PDF library: **pdfkit 0.20.2** (0.21.0 was only 6 days old). The PDF uses the built-in Helvetica font, which has no ₹ sign, so amounts read "Rs. 1,23,456.00".
+- Entity logo: PNG or JPEG up to 1 MB on Edit entity (`entities.manage`), printed at the top of the payslip.
+- Payslips: only from an APPROVED or LOCKED payroll; Publish makes a PDF for everyone without a published one (salaries on hold are left out); Withdraw (with reason) and publish again = a new version; all versions are kept. Reopening a payroll withdraws its published payslips automatically.
+- Recalculation change: a draft recalculation now updates each person's payroll row in place instead of deleting it, because payslips and payments point to it.
+- My payroll (`payslips.view_own`, all roles; HRMS must be on for the person): only months with a published payslip — never drafts; each month shows every earning and deduction with why (dates, minutes, rule, base and rate), totals by deduction type, payment status and the PDF.
+- Payment status: paid / pending / on hold for selected people, with date (required for paid), reference and remarks; paid amount = net pay; a salary on hold cannot be marked paid; it never changes the calculated salary.

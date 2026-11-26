@@ -113,3 +113,10 @@ export const monthLabel = (month) => {
   const [y, m] = month.split('-').map(Number);
   return new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
 };
+
+/* Stage 10F */
+export const PAYMENT = {
+  PENDING: { label: 'Payment pending', tone: 'warning' },
+  PAID: { label: 'Paid', tone: 'success' },
+  ON_HOLD: { label: 'On hold', tone: 'danger' },
+};

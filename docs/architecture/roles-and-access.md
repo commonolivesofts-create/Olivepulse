@@ -183,6 +183,9 @@ Module access (spreadsheet row 3): each employee has **Tasks**, **HRMS** or both
 | `salaries.manage` | Propose salaries and revisions, hold / release salary, edit payroll profiles and bank details (10A) | ✅ | ❌ (G) | ❌ |
 | `salaries.approve` | Approve or reject proposed salaries — never one's own (10A) | ✅ | ❌ (G) | ❌ |
 | `payroll_entries.view` / `payroll_entries.manage` / `payroll_entries.approve` | Penalties, adjustments (incl. TDS import) and loans of people in scope / propose and enter them / approve, reject, reverse — never about oneself (10D) | ✅ | ❌ (G) | ❌ |
+| `payslips.view_own` | My payroll: my own published months, deductions and payslip PDFs (10F) | ✅ | ✅ | ✅ |
+| `payslips.publish` | Publish and withdraw payslips of approved payroll (10F) | ✅ | ❌ (G) | ❌ |
+| `payroll_payments.manage` | Record salary as paid / pending / on hold with date and reference (10F) | ✅ | ❌ (G) | ❌ |
 | `payroll_runs.approve` / `payroll_runs.export` | Approve, lock and reopen payroll months / download the payroll and deduction register (10E) | ✅ | ❌ (G) | ❌ |
 | `payroll_runs.view` / `payroll_runs.process` | Payroll months, readiness and calculated pay of people in scope / create months and calculate or recalculate drafts (10C) | ✅ | ❌ (G) | ❌ |
 

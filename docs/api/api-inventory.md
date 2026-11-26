@@ -492,3 +492,20 @@ No new tables. Audited: `PAYROLL_APPROVED`, `PAYROLL_LOCKED`, `PAYROLL_REOPENED`
 | POST | `/payroll/runs/:id/reopen` | 🔒 | `payroll_runs.view` + `payroll_runs.approve` | `{ reason }`; APPROVED / LOCKED → DRAFT; a locked one releases its charged entries and reopens the loans it closed; refused while a later month is locked | added (10E, row 160) |
 | GET | `/payroll/runs/:id/register` | 🔒 | `payroll_runs.view` + `payroll_runs.export` | `format` json / xlsx; one row per person in scope, one column per earning, deduction and employer contribution of the month, plus totals | added (10E, row 162) |
 
+## Payslips, payments and my payroll — Stage 10F
+
+Payslips are PDFs (pdfkit 0.20.2) built only from an APPROVED or LOCKED payroll and kept in the file storage. Employees see only their own PUBLISHED versions; drafts and withdrawn versions are never shown (rows 136–138). Reopening a payroll withdraws its published payslips.
+
+| Method | Path | Auth | Permission | Notes | Source |
+|---|---|---|---|---|---|
+| PUT | `/entities/:id/logo` | 🔒 | `entities.manage` | multipart `file`: PNG or JPEG, at most 1 MB, checked by content; replaces the old logo; audited `ENTITY_LOGO_CHANGED` | added (10F, row 163) |
+| GET | `/entities/:id/logo` | 🔒 | `entities.view` or `payslips.publish` | the logo picture | added (10F) |
+| GET | `/payroll/runs/:id/payslips` | 🔒 | `payroll_runs.view` | everyone in the month (in scope) with net pay, hold, payslip versions and payment status | added (10F, rows 164, 165) |
+| POST | `/payroll/runs/:id/payslips/publish` | 🔒 | `payroll_runs.view` + `payslips.publish` | `{ employeeIds? }`; approved / locked payroll only; a new PDF version for each person without a published one; salaries on hold left out; audited `PAYSLIP_PUBLISHED` per payslip | added (10F, rows 163, 164) |
+| POST | `/payroll/payslips/:id/withdraw` | 🔒 | `payroll_runs.view` + `payslips.publish` | `{ reason }`; audited `PAYSLIP_WITHDRAWN`; publish again for a new version | added (10F, row 164) |
+| GET | `/payroll/payslips/:id/file` | 🔒 | `payroll_runs.view` | the PDF (any version, people in scope) | added (10F) |
+| PUT | `/payroll/runs/:id/payments` | 🔒 | `payroll_runs.view` + `payroll_payments.manage` | `{ employeeIds, status PENDING / PAID / ON_HOLD, paidOn? (required for PAID), paidAmount? (default net pay), reference?, remarks? }`; approved / locked payroll only; a salary on hold cannot be marked paid; never changes the calculated salary; audited `SALARY_PAYMENT_UPDATED` | added (10F, row 165) |
+| GET | `/me/payroll` | 🔒 | `payslips.view_own` | my months with a published payslip: gross, deductions, net, days, payslip, payment status | added (10F, row 136) |
+| GET | `/me/payroll/:id` | 🔒 | `payslips.view_own` | one of my months: every earning and deduction with its basis (dates, minutes, rule), totals by deduction type; 404 for anyone else's or an unpublished month | added (10F, rows 136, 137) |
+| GET | `/me/payslips/:id/file` | 🔒 | `payslips.view_own` | my published payslip PDF; 404 otherwise | added (10F, row 138) |
+

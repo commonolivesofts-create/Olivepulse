@@ -25,6 +25,10 @@ export class EmployeePenalty extends Model {}
 export class EmployeePenaltyAttachment extends Model {}
 export class PayrollAdjustment extends Model {}
 export class EmployeeLoan extends Model {}
+export class Payslip extends Model {}
+export class SalaryPayment extends Model {}
+
+export const PAYMENT_STATUSES = ['PENDING', 'PAID', 'ON_HOLD'];
 
 export const PENALTY_STATUSES = ['PROPOSED', 'APPROVED', 'REJECTED', 'REVERSED'];
 export const ADJUSTMENT_STATUSES = ['PENDING', 'APPROVED', 'REJECTED', 'CANCELLED'];
@@ -365,5 +369,36 @@ export function initPayrollModels(sequelize) {
       createdByUserId: ref(),
     },
     { sequelize, tableName: 'employee_loans', modelName: 'EmployeeLoan' },
+  );
+
+  /* Stage 10F (blueprint tables 84, 85). */
+  Payslip.init(
+    {
+      id: pk(),
+      payrollEmployeeId: ref(),
+      version: { type: DataTypes.SMALLINT.UNSIGNED, allowNull: false },
+      status: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'PUBLISHED' },
+      storageKey: { type: DataTypes.STRING(64), allowNull: false },
+      publishedByUserId: ref(),
+      publishedAt: { type: DataTypes.DATE(3), allowNull: false },
+      withdrawnByUserId: ref(true),
+      withdrawnAt: { type: DataTypes.DATE(3), allowNull: true },
+      withdrawReason: { type: DataTypes.STRING(500), allowNull: true },
+    },
+    { sequelize, tableName: 'payslips', modelName: 'Payslip', timestamps: false },
+  );
+
+  SalaryPayment.init(
+    {
+      id: pk(),
+      payrollEmployeeId: ref(),
+      status: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'PENDING' },
+      paidAmount: decimal('paidAmount', 12, 2, true),
+      paidOn: { type: DataTypes.DATEONLY, allowNull: true },
+      reference: { type: DataTypes.STRING(100), allowNull: true },
+      remarks: { type: DataTypes.STRING(500), allowNull: true },
+      updatedByUserId: ref(),
+    },
+    { sequelize, tableName: 'salary_payments', modelName: 'SalaryPayment', createdAt: false },
   );
 }

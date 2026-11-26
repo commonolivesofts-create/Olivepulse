@@ -38,6 +38,7 @@ import {
   reopenPayrollRun,
 } from './payrollApi.js';
 import { RUN_STATUS, monthLabel } from './payrollLabels.js';
+import { PayslipsPanel } from './PayslipsPanel.jsx';
 
 /** /hrms/payroll/runs/:id — one payroll month: readiness, calculation and everyone's pay (rows 151–154, 161). */
 export function PayrollRunPage() {
@@ -140,6 +141,7 @@ export function PayrollRunPage() {
           <div className="op-page">
             {showReadiness && <Readiness runId={id} />}
             {showCompare && <Compare runId={id} />}
+            {status !== 'DRAFT' && <PayslipsPanel key={`${id}-${data.run.rowVersion}`} runId={id} />}
             {data.employees.length > 0 && (
               <StatGrid
                 columns={4}

@@ -1,6 +1,7 @@
 import {
   Activity,
   Banknote,
+  FileText,
   HandCoins,
   Calculator,
   Gavel,
@@ -182,6 +183,7 @@ export const NAV_GROUPS = [
   {
     label: 'Payroll',
     items: [
+      { to: '/hrms/my-payroll', label: 'My payroll', icon: FileText, permission: 'payslips.view_own' },
       { to: '/hrms/payroll/runs', label: 'Payroll', icon: Calculator, permission: 'payroll_runs.view' },
       { to: '/hrms/payroll/salaries', label: 'Employee salaries', icon: Banknote, permission: 'salaries.view' },
       {

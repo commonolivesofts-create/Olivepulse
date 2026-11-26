@@ -16,6 +16,7 @@ export const presentEntity = (entity, extra = {}) => ({
   email: entity.email,
   phone: entity.phone,
   status: entity.status,
+  hasLogo: Boolean(entity.logoStorageKey),
   createdAt: entity.createdAt,
   updatedAt: entity.updatedAt,
   ...extra,

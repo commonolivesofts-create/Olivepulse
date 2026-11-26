@@ -84,6 +84,8 @@ import {
   EmployeePenaltyAttachment,
   PayrollAdjustment,
   EmployeeLoan,
+  Payslip,
+  SalaryPayment,
   initPayrollModels,
 } from './payroll.js';
 
@@ -281,9 +283,16 @@ PayrollAdjustment.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId'
 PayrollAdjustment.belongsTo(PayrollAdjustmentType, { as: 'adjustmentType', foreignKey: 'adjustmentTypeId' });
 PayrollAdjustment.belongsTo(User, { as: 'createdBy', foreignKey: 'createdByUserId' });
 EmployeeLoan.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
+// Payslips and payments (Stage 10F)
+PayrollEmployee.hasMany(Payslip, { as: 'payslips', foreignKey: 'payrollEmployeeId' });
+Payslip.belongsTo(PayrollEmployee, { as: 'payrollEmployee', foreignKey: 'payrollEmployeeId' });
+PayrollEmployee.hasOne(SalaryPayment, { as: 'payment', foreignKey: 'payrollEmployeeId' });
+SalaryPayment.belongsTo(PayrollEmployee, { as: 'payrollEmployee', foreignKey: 'payrollEmployeeId' });
 
 export {
   sequelize,
+  Payslip,
+  SalaryPayment,
   EmployeePenalty,
   EmployeePenaltyAttachment,
   PayrollAdjustment,

@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { Save } from 'lucide-react';
+import { ImageUp, Save } from 'lucide-react';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { BackLink } from '../../components/ui/BackLink.jsx';
 import { Button } from '../../components/ui/Button.jsx';
@@ -12,7 +12,8 @@ import { Spinner } from '../../components/ui/Spinner.jsx';
 import { TextField } from '../../components/ui/TextField.jsx';
 import { useApiData } from '../../hooks/useApiData.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
-import { createEntity, fetchEntity, updateEntity } from './hrmsApi.js';
+import { useAuth } from '../auth/authContext.js';
+import { createEntity, entityLogoUrl, fetchEntity, updateEntity, uploadEntityLogo } from './hrmsApi.js';
 import { ENTITY_STATUSES, ENTITY_TYPES } from './hrmsLabels.js';
 
 const ZONES = (() => {
@@ -62,7 +63,60 @@ export function EditEntityPage() {
           initial={Object.fromEntries(Object.keys(EMPTY).map((key) => [key, entity[key] ?? '']))}
         />
       )}
+      {entity && <LogoPanel entity={entity} />}
     </>
+  );
+}
+
+/** The logo printed on payslips (Stage 10F, row 163): PNG or JPEG, at most 1 MB. */
+function LogoPanel({ entity }) {
+  const { hasPermission } = useAuth();
+  const [version, setVersion] = useState(entity.hasLogo ? String(Date.parse(entity.updatedAt) || 1) : '');
+  const [file, setFile] = useState(null);
+  const [error, setError] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const save = async () => {
+    if (!file) return setError('Choose a picture.');
+    setSaving(true);
+    setError(null);
+    try {
+      await uploadEntityLogo(entity.id, file);
+      setVersion(String(Date.now()));
+      setFile(null);
+    } catch (err) {
+      setError(err.message);
+    }
+    setSaving(false);
+    return undefined;
+  };
+  return (
+    <Panel title="Logo" description="Printed at the top of the payslips of this entity.">
+      <div className="flex flex-col gap-3">
+        {error && <Alert tone="error">{error}</Alert>}
+        {version ? (
+          <img
+            src={entityLogoUrl(entity.id, version)}
+            alt={`${entity.name} logo`}
+            className="h-16 w-auto self-start rounded-lg border border-line bg-surface p-2"
+          />
+        ) : (
+          <p className="text-small text-ink-muted">No logo yet.</p>
+        )}
+        {hasPermission('entities.manage') && (
+          <div className="flex flex-wrap items-end gap-2">
+            <TextField
+              label="New logo (PNG or JPEG, at most 1 MB)"
+              type="file"
+              accept="image/png,image/jpeg"
+              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+            />
+            <Button variant="secondary" icon={ImageUp} onClick={save} loading={saving}>
+              Upload logo
+            </Button>
+          </div>
+        )}
+      </div>
+    </Panel>
   );
 }
 
