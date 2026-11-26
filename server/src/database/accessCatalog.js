@@ -884,6 +884,32 @@ export const STAGE_11B_ROLE_GRANTS = {
   EMPLOYEE: ['employee_hr.view_own'],
 };
 
+/** Stage 11C — employee documents (rows 35, 36). Everyone sees their own; HR sees and manages people in scope. */
+export const STAGE_11C_MODULES = [
+  {
+    code: 'hrms',
+    title: 'HRMS',
+    sortOrder: 60,
+    resources: [
+      {
+        code: 'employee_documents',
+        type: 'PAGE',
+        label: 'Employee documents',
+        actions: {
+          view_own: 'See my own documents and upload the document types employees may upload',
+          view: 'See the documents of people in scope and the list of expiring documents',
+          manage: 'Upload, replace, review and remove employee documents',
+        },
+      },
+    ],
+  },
+];
+
+export const STAGE_11C_ROLE_GRANTS = {
+  MANAGER: ['employee_documents.view_own'],
+  EMPLOYEE: ['employee_documents.view_own'],
+};
+
 export const STAGE_10G_ROLE_GRANTS = {
   MANAGER: ['payroll_queries.raise_own'],
   EMPLOYEE: ['payroll_queries.raise_own'],
@@ -960,6 +986,8 @@ export const GRANTABLE = {
     'org_masters.view', // G
     ...STAGE_11B_ROLE_GRANTS.MANAGER,
     'employee_hr.view', // G: people in scope
+    ...STAGE_11C_ROLE_GRANTS.MANAGER,
+    'employee_documents.view', // G: people in scope
   ],
   EMPLOYEE: [
     ...STAGE_2_ROLE_GRANTS.EMPLOYEE,
@@ -979,6 +1007,7 @@ export const GRANTABLE = {
     ...STAGE_10F_ROLE_GRANTS.EMPLOYEE,
     ...STAGE_10G_ROLE_GRANTS.EMPLOYEE,
     ...STAGE_11B_ROLE_GRANTS.EMPLOYEE,
+    ...STAGE_11C_ROLE_GRANTS.EMPLOYEE,
   ],
 };
 

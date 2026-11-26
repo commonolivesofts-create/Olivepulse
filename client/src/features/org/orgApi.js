@@ -1,4 +1,4 @@
-import { apiRequest } from '../../services/apiClient.js';
+import { apiRequest, downloadFile } from '../../services/apiClient.js';
 
 const q = (params) => {
   const search = new URLSearchParams();
@@ -19,3 +19,22 @@ export const savePersonalProfile = (employeeId, body) =>
   apiRequest(`/employees/${employeeId}/personal-profile`, { method: 'PUT', body });
 export const addEmploymentRecord = (employeeId, body) =>
   apiRequest(`/employees/${employeeId}/employment-records`, { method: 'POST', body });
+
+/** Stage 11C — employee documents. */
+export const fetchEmployeeDocuments = (employeeId, signal) =>
+  apiRequest(`/employees/${employeeId}/documents`, { signal });
+export const uploadEmployeeDocument = (employeeId, file, fields) => {
+  const body = new FormData();
+  for (const [key, value] of Object.entries(fields)) {
+    if (value !== undefined && value !== null && value !== '') body.append(key, String(value));
+  }
+  body.append('file', file);
+  return apiRequest(`/employees/${employeeId}/documents`, { method: 'POST', body });
+};
+export const reviewEmployeeDocument = (id, decision, reason) =>
+  apiRequest(`/employee-documents/${id}/review`, { method: 'POST', body: { decision, reason: reason || undefined } });
+export const removeEmployeeDocument = (id, reason) =>
+  apiRequest(`/employee-documents/${id}`, { method: 'DELETE', body: { reason } });
+export const downloadEmployeeDocument = (id) => downloadFile(`/employee-documents/${id}/file`);
+export const fetchExpiringDocuments = (params, signal) =>
+  apiRequest(`/employee-documents/expiring?${q(params)}`, { signal });

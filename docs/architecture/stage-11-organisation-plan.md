@@ -16,7 +16,7 @@ The existing employee master stays the only employee record (row 24): no second 
 |---|---|---|
 | **11A** Organisation masters ✅ built 2026-11-26 | One **Organisation** page per entity with tabs: locations / branches, departments (tree with a parent and an optional manager; loops refused), designations, employee types, grades, cost centres, document types; plus the company-wide employment statuses. Search, filter, edit, activate / deactivate; records in use are never deleted. | 13–20, 22 |
 | **11B** Employee HR profile ✅ built 2026-11-26 | On the employee page, an **HR profile** tab: personal and contact details with emergency contact (private), and the **employment record** per entity — joining date, location, department, designation, employee type, grade, cost centre, employment status, probation end, notice period, relieving date — kept as dated history (confirmation, promotion, transfer, separation each a new dated entry with a reason). Shown in employee lists, attendance and payroll filters. | 25–27, 29, 30 |
-| **11C** Employee documents | Document centre per employee: upload by document type, issue / expiry dates, HR-only or employee-visible, version history; employees see and (where allowed) upload their own; expiring documents listed for HR. | 35, 36 |
+| **11C** Employee documents ✅ built 2026-11-26 | Document centre per employee: upload by document type, issue / expiry dates, HR-only or employee-visible, version history; employees see and (where allowed) upload their own; expiring documents listed for HR. | 35, 36 |
 | **11D** Group, entity profile, import | Group profile; entity statutory profile (registration and tax numbers, private); financial year; group overview with headcount per entity; Excel import of masters and employees with a preview and error report. | 7, 9, 10, 12, 23 |
 
 ## Proposed new tables (90–101)
@@ -59,3 +59,11 @@ The existing employee master stays the only employee record (row 24): no second 
 - Employment record per entity: the first is the joining; each later record starts after the current one, ends the current one the day before and carries over everything not changed (a promotion only needs the new designation). Masters must belong to that entity and be active. A probation that ended before the new record is not carried over.
 - Job title (decision 3): the designation of the record in force (primary entity first) becomes the employee's job title.
 - Separation (decision 2): a status that does not count as active needs a relieving date; from that date the person becomes inactive (account disabled, sessions ended) — applied straight away when the date has come, otherwise by the daily worker job. Same rules as a manual deactivation: someone with direct reports, or the last Admin, is not deactivated automatically; the answer (and the worker log) says why.
+
+## Notes from 11C
+
+- New permissions `employee_documents.view_own` (all roles), `employee_documents.view` (Admin; grantable to Managers for their scope) and `employee_documents.manage` (Admin). Shown on the employee page (HR) and on My profile (the person); the expiring list is on HRMS → Organisation → Expiring documents.
+- Document types decide the rules: an HR-only type is never shown to the person; a type with an expiry needs an expiry date; only types marked "employee can upload" (and not HR-only) can be uploaded by the person.
+- HR uploads are approved straight away; the person's uploads wait for HR to approve or reject (a rejection needs a reason, kept in the audit log). The person can remove their own upload until it is approved.
+- Versions: "Replace" uploads a new version of an approved document of the same type; once the new version is approved, the old one moves to the history. Removing hides a document and keeps the file for the record.
+- Expiring documents: approved, current documents of active people that have expired or expire within 30 days (the number of days can be changed on the page). Required types without a current document are listed as missing on the person's documents.

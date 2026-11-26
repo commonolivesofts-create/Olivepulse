@@ -127,6 +127,10 @@ const MyPayrollPage = lazyPage(() => import('../features/payroll/MyPayrollPage.j
 const MyPayrollMonthPage = lazyPage(() => import('../features/payroll/MyPayrollPage.jsx'), 'MyPayrollMonthPage');
 const PayrollQueriesPage = lazyPage(() => import('../features/payroll/PayrollQueriesPage.jsx'), 'PayrollQueriesPage');
 const SettlementsPage = lazyPage(() => import('../features/payroll/SettlementsPage.jsx'), 'SettlementsPage');
+const ExpiringDocumentsPage = lazyPage(
+  () => import('../features/org/ExpiringDocumentsPage.jsx'),
+  'ExpiringDocumentsPage',
+);
 const OrganisationPage = lazyPage(() => import('../features/org/OrganisationPage.jsx'), 'OrganisationPage');
 const SalariesPage = lazyPage(() => import('../features/payroll/SalariesPage.jsx'), 'SalariesPage');
 const EmployeeSalaryPage = lazyPage(() => import('../features/payroll/EmployeeSalaryPage.jsx'), 'EmployeeSalaryPage');
@@ -280,6 +284,7 @@ export const router = createBrowserRouter([
           guarded('org_masters.view', [
             { path: 'hrms/organisation', element: <Navigate to="/hrms/organisation/locations" replace /> },
             { path: 'hrms/organisation/:kind', element: <OrganisationPage /> },
+            { path: 'hrms/expiring-documents', element: <ExpiringDocumentsPage /> },
           ]),
           guarded('salaries.view', [
             { path: 'hrms/payroll/salaries', element: <SalariesPage /> },

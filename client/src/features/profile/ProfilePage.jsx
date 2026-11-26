@@ -11,6 +11,7 @@ import { formatDate } from '../../utils/format.js';
 import { useAuth } from '../auth/authContext.js';
 import { fetchProfile, updateProfile } from './profileApi.js';
 import { EmployeeHrProfile } from '../org/EmployeeHrProfile.jsx';
+import { EmployeeDocuments } from '../org/EmployeeDocuments.jsx';
 
 const loadProfile = () => fetchProfile();
 
@@ -44,6 +45,9 @@ export function ProfilePage() {
           <EditableFields profile={profile} onSaved={setData} />
           {hasPermission('employee_hr.view_own') && (
             <EmployeeHrProfile employeeId={me.employee.id} className="lg:col-span-2" />
+          )}
+          {hasPermission('employee_documents.view_own') && (
+            <EmployeeDocuments employeeId={me.employee.id} className="lg:col-span-2" />
           )}
         </div>
       )}

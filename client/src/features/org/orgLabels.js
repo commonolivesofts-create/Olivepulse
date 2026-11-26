@@ -131,3 +131,9 @@ export const PERSONAL_FIELDS = [
   { name: 'emergencyRelation', label: 'Relation', max: 50 },
   { name: 'emergencyPhone', label: 'Emergency phone', type: 'tel', max: 30 },
 ];
+
+/* Stage 11C */
+export const REVIEW_LABELS = { APPROVED: 'Current', PENDING: 'Waiting for review', REJECTED: 'Rejected' };
+export const REVIEW_TONES = { APPROVED: 'success', PENDING: 'warning', REJECTED: 'danger' };
+export const EXPIRY_LABELS = { EXPIRED: 'Expired', EXPIRING: 'Expiring soon', VALID: 'Valid' };
+export const EXPIRY_TONES = { EXPIRED: 'danger', EXPIRING: 'warning', VALID: 'success' };

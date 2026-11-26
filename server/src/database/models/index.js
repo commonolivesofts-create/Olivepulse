@@ -103,6 +103,7 @@ import {
   DocumentType,
   EmployeePersonalProfile,
   EmployeeEmploymentRecord,
+  EmployeeDocument,
   initOrgModels,
 } from './org.js';
 
@@ -331,9 +332,15 @@ EmployeeEmploymentRecord.belongsTo(Grade, { as: 'grade', foreignKey: 'gradeId' }
 EmployeeEmploymentRecord.belongsTo(CostCenter, { as: 'costCenter', foreignKey: 'costCenterId' });
 EmployeeEmploymentRecord.belongsTo(EmploymentStatus, { as: 'employmentStatus', foreignKey: 'employmentStatusId' });
 EmployeeEmploymentRecord.belongsTo(User, { as: 'createdBy', foreignKey: 'createdByUserId' });
+// Employee documents (Stage 11C)
+EmployeeDocument.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
+EmployeeDocument.belongsTo(DocumentType, { as: 'documentType', foreignKey: 'documentTypeId' });
+EmployeeDocument.belongsTo(EmployeeDocument, { as: 'replaces', foreignKey: 'replacesDocumentId' });
+EmployeeDocument.belongsTo(User, { as: 'uploadedBy', foreignKey: 'uploadedByUserId' });
 
 export {
   sequelize,
+  EmployeeDocument,
   EmployeePersonalProfile,
   EmployeeEmploymentRecord,
   OrgLocation,

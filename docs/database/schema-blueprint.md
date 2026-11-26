@@ -206,6 +206,7 @@ Attendance link: a matched raw punch creates one `attendance_punches` row (`sour
 > **Approved by the product owner on 2026-11-26.** Plan and decisions: [stage-11-organisation-plan.md](../architecture/stage-11-organisation-plan.md). The few columns of 11D (group profile, entity statutory profile) are drafted separately.
 >
 > **Built:** 90–97 in 11A (migration `20261128090000-create-org-masters.js`, seeder `20261128090100-org-masters-catalog.js` with `org_masters.view` / `org_masters.manage`, the 6 starter employment statuses and 5 starter employee types per entity; a new entity gets the starter types too).
+> 100 built in 11C (migration `20261128130000-create-employee-documents.js`, seeder `20261128130100-employee-documents-catalog.js` with `employee_documents.view_own` / `view` / `manage`). Files are stored like task attachments (random key under UPLOAD_DIR, checked by content).
 > 98, 99 built in 11B (migration `20261128110000-create-employee-hr-profile.js`, seeder `20261128110100-employee-hr-catalog.js` with `employee_hr.view_own` / `view` / `manage`). The daily worker job `HR_EFFECTIVE_CHANGES` applies records that became due (job title, separation).
 
 | # | Table | Key columns | Notes | Sub-stage |

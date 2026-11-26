@@ -10,6 +10,7 @@ export class EmploymentStatus extends Model {}
 export class DocumentType extends Model {}
 export class EmployeePersonalProfile extends Model {}
 export class EmployeeEmploymentRecord extends Model {}
+export class EmployeeDocument extends Model {}
 
 export const CHANGE_KINDS = ['JOINING', 'CONFIRMATION', 'PROMOTION', 'DEMOTION', 'TRANSFER', 'CHANGE', 'SEPARATION'];
 
@@ -114,5 +115,29 @@ export function initOrgModels(sequelize) {
       createdByUserId: ref(true),
     },
     { sequelize, tableName: 'employee_employment_records', modelName: 'EmployeeEmploymentRecord', updatedAt: false },
+  );
+
+  /* Stage 11C (blueprint table 100). */
+  EmployeeDocument.init(
+    {
+      id: pk(),
+      employeeId: ref(),
+      documentTypeId: ref(),
+      title: text(150),
+      issueDate: { type: DataTypes.DATEONLY, allowNull: true },
+      expiryDate: { type: DataTypes.DATEONLY, allowNull: true },
+      visibility: { type: DataTypes.STRING(10), allowNull: false },
+      reviewStatus: { type: DataTypes.STRING(10), allowNull: false },
+      replacesDocumentId: ref(true),
+      storageKey: { type: DataTypes.STRING(100), allowNull: false },
+      originalName: { type: DataTypes.STRING(255), allowNull: false },
+      mimeType: { type: DataTypes.STRING(100), allowNull: false },
+      byteSize: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false },
+      checksum: { type: DataTypes.CHAR(64), allowNull: false },
+      uploadedByUserId: ref(),
+      deletedAt: { type: DataTypes.DATE(3), allowNull: true },
+      deletedByUserId: ref(true),
+    },
+    { sequelize, tableName: 'employee_documents', modelName: 'EmployeeDocument', updatedAt: false },
   );
 }
