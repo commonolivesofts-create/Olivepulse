@@ -1,5 +1,6 @@
 import { QueryTypes } from 'sequelize';
 import { sequelize, NotificationRule } from '../database/models/index.js';
+import { getSelfAndDescendantIds } from './scope.service.js';
 
 /**
  * Creates one in-app notification unless one with the same idempotency key already exists (AC-07, AC-09).
@@ -57,7 +58,58 @@ export function notificationLink(entityType, entityId) {
       return '/admin/email';
     case 'hr_request':
       return `/hrms/requests/${entityId}`;
+    case 'employee_documents':
+      return `/employees/${entityId}`;
+    case 'my_documents':
+      return '/me/profile';
     default:
       return null;
   }
+}
+
+/** Whether a notification rule is switched on (an unknown rule counts as on, so nothing is lost silently). */
+export async function isRuleEnabled(eventCode) {
+  const rule = await NotificationRule.findOne({ where: { eventCode } });
+  return rule ? Boolean(rule.enabled) : true;
+}
+
+/** A rule's timings: { enabled, leadMinutes, escalationMinutes }. */
+export async function ruleTimings(eventCode) {
+  const rule = await NotificationRule.findOne({ where: { eventCode } });
+  return {
+    enabled: rule ? Boolean(rule.enabled) : true,
+    leadMinutes: rule?.leadMinutes ?? null,
+    escalationMinutes: rule?.escalationMinutes ?? null,
+  };
+}
+
+/**
+ * The active users who hold a permission (by their role) and may use it for the given employee (Stage 13): Admins
+ * and roles with company-wide data, or a Manager with the employee in their team. HRMS permissions count only when
+ * HRMS is on for that person (Admins always). `employeeId` null = anyone with the permission.
+ */
+export async function usersWithPermission(permissionKey, employeeId = null) {
+  const [resource, action] = permissionKey.split('.');
+  const rows = await sequelize.query(
+    `SELECT DISTINCT u.id AS userId, u.employee_id AS employeeId, r.code AS roleCode, r.data_scope AS dataScope
+       FROM users u
+       JOIN employees e ON e.id = u.employee_id AND e.status = 'ACTIVE'
+       JOIN user_roles ur ON ur.user_id = u.id
+       JOIN roles r ON r.id = ur.role_id
+       JOIN role_permissions rp ON rp.role_id = r.id
+       JOIN permissions p ON p.id = rp.permission_id AND p.action_code = :action
+       JOIN resources res ON res.id = p.resource_id AND res.code = :resource
+       LEFT JOIN employee_module_access m ON m.employee_id = u.employee_id
+      WHERE u.status = 'ACTIVE' AND (r.code = 'ADMIN' OR m.hrms_enabled = TRUE)`,
+    { replacements: { resource, action }, type: QueryTypes.SELECT },
+  );
+  const out = [];
+  for (const row of rows) {
+    if (employeeId == null || row.dataScope === 'ALL') out.push(Number(row.userId));
+    else if (row.dataScope === 'SELF_AND_DESCENDANTS') {
+      const team = await getSelfAndDescendantIds(row.employeeId);
+      if (team.includes(Number(employeeId))) out.push(Number(row.userId));
+    }
+  }
+  return [...new Set(out)];
 }

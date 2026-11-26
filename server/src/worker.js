@@ -29,6 +29,7 @@ import { runNightlyAttendance } from './modules/hrms/attendanceMonths.service.js
 import { runAutoCredits } from './modules/leave/leaveCredits.service.js';
 import { applyDueChanges } from './modules/org/hrProfile.service.js';
 import { remindPending } from './modules/requests/hrRequests.service.js';
+import { remindExpiringDocuments } from './modules/org/employeeDocuments.service.js';
 import { logger } from './utils/logger.js';
 
 const REMINDER_SLOT_MINUTES = 5;
@@ -85,7 +86,25 @@ export async function tick({ now = new Date(), manual = false } = {}) {
     new Date(`${day}T00:00:00Z`),
     () => remindPending({ now }),
   );
-  return { sent, autoReports, reminders, frozen, emails, attendance, leaveCredits, hrChanges, requestReminders };
+  // Documents: expiring reminders to HR and the person (Stage 13A, row 36).
+  const documentReminders = await runOnce(
+    'DOCUMENT_EXPIRY_REMINDERS',
+    `DOCUMENT_EXPIRY_REMINDERS:${day}`,
+    new Date(`${day}T00:00:00Z`),
+    () => remindExpiringDocuments({ now }),
+  );
+  return {
+    sent,
+    autoReports,
+    reminders,
+    frozen,
+    emails,
+    attendance,
+    leaveCredits,
+    hrChanges,
+    requestReminders,
+    documentReminders,
+  };
 }
 
 async function main() {

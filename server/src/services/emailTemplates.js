@@ -81,6 +81,31 @@ export const DEFAULT_EMAILS = {
     subject: '{{appName}}: a task is still waiting for your approval',
     body: `${greeting}A task has been waiting for your approval for two working days.\n\nApprove or reject it here: {{link}}`,
   },
+  HR_REQUEST_WAITING: {
+    email: true,
+    subject: '{{appName}}: a request is waiting for your approval',
+    body: `${greeting}An HR request is waiting for your decision.\n\nOpen it here: {{link}}`,
+  },
+  HR_REQUEST_DECIDED: {
+    email: true,
+    subject: '{{appName}}: your request was decided',
+    body: `${greeting}Your HR request was approved or rejected.\n\nSee the outcome here: {{link}}`,
+  },
+  HR_REQUEST_REMINDER: {
+    email: true,
+    subject: '{{appName}}: reminder — a request is still waiting for you',
+    body: `${greeting}An HR request is still waiting for your decision.\n\nOpen it here: {{link}}`,
+  },
+  DOCUMENT_REVIEW_WAITING: {
+    email: true,
+    subject: '{{appName}}: a document is waiting for review',
+    body: `${greeting}An employee uploaded a document that needs your review.\n\nOpen it here: {{link}}`,
+  },
+  DOCUMENT_EXPIRING: {
+    email: true,
+    subject: '{{appName}}: a document is expiring',
+    body: `${greeting}A document is about to expire or has expired today.\n\nSee it here: {{link}}`,
+  },
 };
 
 const PLACEHOLDER = /\{\{\s*([a-zA-Z]+)\s*\}\}/g;

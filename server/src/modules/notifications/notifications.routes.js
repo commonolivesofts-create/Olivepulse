@@ -30,7 +30,7 @@ const minutes = z.coerce
   .number()
   .int()
   .min(5, 'Use at least 5 minutes.')
-  .max(20160, 'Use at most 14 days (20160 minutes).');
+  .max(129600, 'Use at most 90 days (129600 minutes).');
 const ruleSchema = {
   params: z.object({ eventCode: z.enum(EVENT_CODES) }),
   body: z
@@ -51,7 +51,7 @@ const ruleSchema = {
 const preferencesSchema = {
   body: z
     .object({
-      preferences: z.array(z.object({ eventCode: z.enum(EVENT_CODES), emailEnabled: z.boolean() }).strict()).max(20),
+      preferences: z.array(z.object({ eventCode: z.enum(EVENT_CODES), emailEnabled: z.boolean() }).strict()).max(60),
     })
     .strict(),
 };

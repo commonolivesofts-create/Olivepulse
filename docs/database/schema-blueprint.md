@@ -241,6 +241,12 @@ Attendance link: a matched raw punch creates one `attendance_punches` row (`sour
 | 108 | `hr_request_actions` | `request_id`, `step_order` NULL, `action` (SUBMITTED/APPROVED/REJECTED/CANCELLED/APPLIED/APPLY_FAILED), `actor_user_id` NULL, `on_behalf_of_employee_id` NULL, `remark` NULL, `created_at` | append-only (row 129) | 12B |
 | 109 | `hr_request_attachments` | `request_id`, `uploaded_by_user_id`, `storage_key` UQ, `original_name`, `mime_type`, `byte_size`, `checksum`, `created_at`, `deleted_at` NULL, `deleted_by_user_id` NULL — like table 59 | request 1–N | 12B |
 
+### Notifications and operational alerts — Stage 13 (approved 2026-11-26, plan `docs/architecture/stage-13-alerts-plan.md`)
+
+| # | Table | Key columns | Relationships / notes | Sub-stage |
+|---|---|---|---|---|
+| 110 | `operational_alerts` | `alert_type` (COLLECTOR_OFFLINE/UPLOAD_FAILED/RECOVERY_FAILED/APPROVAL_BACKLOG/ATTENDANCE_NOT_LOCKED/PAYROLL_NOT_LOCKED), `entity_id` NULL, `subject_key`, `severity` (INFO/WARNING/CRITICAL), `status` (OPEN/RESOLVED), `title`, `details_json`, `first_seen_at`, `last_seen_at`, `resolved_at` NULL, `acknowledged_by_user_id` NULL, `acknowledged_at` NULL, `open_key` NULL UQ | one open alert per problem (row 191); thresholds in `system_settings` | 13B |
+
 ## ER diagrams
 
 ### Identity and access (Stage 2)

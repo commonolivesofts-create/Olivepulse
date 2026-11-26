@@ -115,7 +115,7 @@ function RuleForm({ rule, onSaved }) {
           />
           {text.lead && (
             <TextField
-              label="How long before the due time (minutes)"
+              label={text.leadLabel ?? 'How long before the due time (minutes)'}
               type="number"
               inputMode="numeric"
               min={5}
@@ -128,7 +128,7 @@ function RuleForm({ rule, onSaved }) {
           )}
           {text.escalation && (
             <TextField
-              label="How long after the deadline (minutes)"
+              label={text.escalationLabel ?? 'How long after the deadline (minutes)'}
               type="number"
               inputMode="numeric"
               min={5}

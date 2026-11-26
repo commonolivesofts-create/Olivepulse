@@ -2,6 +2,7 @@ import { Op } from 'sequelize';
 import { sequelize, DocumentType, Employee, EmployeeDocument, User } from '../../database/models/index.js';
 import { auditContext, recordAudit } from '../../services/audit.service.js';
 import { getEmployeeScope, isInScope } from '../../services/scope.service.js';
+import { isRuleEnabled, notifyOnce, ruleTimings, usersWithPermission } from '../../services/notifications.service.js';
 import { checkFile } from '../../services/attachments/fileTypes.js';
 import { removeFile, saveFile } from '../../services/attachments/storage.js';
 import { AppError } from '../../utils/AppError.js';
@@ -216,6 +217,7 @@ export async function uploadDocument(auth, employeeId, upload, body, req) {
       );
       return created;
     });
+    if (reviewStatus === 'PENDING') await notifyReviewers(doc, type, auth);
     return { id: Number(doc.id), reviewStatus, ...(await listDocuments(auth, employeeId)) };
   } catch (error) {
     await removeFile(stored.storageKey).catch(() => {});
@@ -333,4 +335,89 @@ export async function listExpiring(auth, { days = EXPIRY_WARNING_DAYS } = {}) {
       expiryState: expiryState(d.expiryDate, on),
       originalName: d.originalName,
     }));
+}
+
+/* ---------------- Notifications (Stage 13A, row 36) ---------------- */
+
+/** HR (who may manage this person's documents) is told that an upload waits for review. */
+async function notifyReviewers(doc, type, auth) {
+  if (!(await isRuleEnabled('DOCUMENT_REVIEW_WAITING'))) return;
+  const users = (await usersWithPermission('employee_documents.manage', doc.employeeId)).filter(
+    (id) => id !== Number(auth.user.id),
+  );
+  for (const recipientUserId of users) {
+    await notifyOnce({
+      recipientUserId,
+      eventCode: 'DOCUMENT_REVIEW_WAITING',
+      entityType: 'employee_documents',
+      entityId: doc.employeeId,
+      title: `${auth.employee.displayName} uploaded a ${type.name} for review`,
+      body: doc.originalName,
+      key: `document:${doc.id}:review:${recipientUserId}`,
+    });
+  }
+}
+
+/**
+ * Daily (row 36): current, approved documents of active people that expire in exactly the rule's lead time
+ * (default 30 days) or today. HR and — for documents they may see — the person are told, once per milestone.
+ */
+export async function remindExpiringDocuments({ now = new Date() } = {}) {
+  const rule = await ruleTimings('DOCUMENT_EXPIRING');
+  if (!rule.enabled) return { reminded: 0 };
+  const on = localDate(now, 'Asia/Kolkata');
+  const leadDays = Math.max(1, Math.round((rule.leadMinutes ?? 43200) / 1440));
+  const soon = addDays(on, leadDays);
+  const docs = await EmployeeDocument.findAll({
+    where: { deletedAt: null, reviewStatus: 'APPROVED', expiryDate: [on, soon] },
+    include: [
+      { model: DocumentType, as: 'documentType', attributes: ['id', 'name'] },
+      { model: Employee, as: 'employee', attributes: ['id', 'displayName', 'status'], where: { status: 'ACTIVE' } },
+    ],
+  });
+  const replaced = docs.length
+    ? new Set(
+        (
+          await EmployeeDocument.findAll({
+            attributes: ['replacesDocumentId'],
+            where: { replacesDocumentId: docs.map((d) => d.id), reviewStatus: 'APPROVED', deletedAt: null },
+          })
+        ).map((r) => Number(r.replacesDocumentId)),
+      )
+    : new Set();
+  let reminded = 0;
+  for (const doc of docs) {
+    if (replaced.has(Number(doc.id))) continue;
+    const today = doc.expiryDate === on;
+    const when = today ? 'expires today' : `expires on ${doc.expiryDate}`;
+    const milestone = today ? 'today' : `lead${leadDays}`;
+    const hr = await usersWithPermission('employee_documents.manage', doc.employeeId);
+    for (const recipientUserId of hr) {
+      await notifyOnce({
+        recipientUserId,
+        eventCode: 'DOCUMENT_EXPIRING',
+        entityType: 'employee_documents',
+        entityId: doc.employeeId,
+        title: `${doc.employee.displayName}: ${doc.documentType.name} ${when}`,
+        body: doc.title ?? doc.originalName,
+        key: `document:${doc.id}:expiring:${doc.expiryDate}:${milestone}:${recipientUserId}`,
+      });
+    }
+    if (doc.visibility === 'EMPLOYEE') {
+      const self = await User.findOne({ where: { employeeId: doc.employeeId, status: 'ACTIVE' } });
+      if (self && !hr.includes(Number(self.id))) {
+        await notifyOnce({
+          recipientUserId: self.id,
+          eventCode: 'DOCUMENT_EXPIRING',
+          entityType: 'my_documents',
+          entityId: doc.employeeId,
+          title: `Your ${doc.documentType.name} ${when}`,
+          body: 'Upload the renewed document on My profile, or give it to HR.',
+          key: `document:${doc.id}:expiring:${doc.expiryDate}:${milestone}:${self.id}`,
+        });
+      }
+    }
+    reminded += 1;
+  }
+  return { reminded };
 }

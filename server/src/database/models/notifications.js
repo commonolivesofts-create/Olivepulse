@@ -22,7 +22,28 @@ export const NOTIFICATION_EVENTS = [
   { eventCode: 'TASK_APPROVED', enabled: true },
   { eventCode: 'TASK_REJECTED', enabled: true },
   { eventCode: 'TASK_APPROVAL_REMINDER', enabled: true },
+  // Stage 13A (rows 36, 188): HRMS requests and documents, in-app and email by default.
+  { eventCode: 'HR_REQUEST_WAITING', enabled: true, channelConfig: { inApp: true, email: true } },
+  { eventCode: 'HR_REQUEST_DECIDED', enabled: true, channelConfig: { inApp: true, email: true } },
+  {
+    eventCode: 'HR_REQUEST_REMINDER',
+    enabled: true,
+    escalationMinutes: 1440,
+    channelConfig: { inApp: true, email: true },
+  },
+  { eventCode: 'DOCUMENT_REVIEW_WAITING', enabled: true, channelConfig: { inApp: true, email: true } },
+  { eventCode: 'DOCUMENT_EXPIRING', enabled: true, leadMinutes: 43200, channelConfig: { inApp: true, email: true } },
 ];
+/** The HRMS events added in Stage 13A (seeded by their own seeder on databases that already have the others). */
+export const HRMS_NOTIFICATION_EVENTS = NOTIFICATION_EVENTS.filter((e) =>
+  [
+    'HR_REQUEST_WAITING',
+    'HR_REQUEST_DECIDED',
+    'HR_REQUEST_REMINDER',
+    'DOCUMENT_REVIEW_WAITING',
+    'DOCUMENT_EXPIRING',
+  ].includes(e.eventCode),
+);
 export const EVENT_CODES = NOTIFICATION_EVENTS.map((e) => e.eventCode);
 export const JOB_STATUSES = ['RUNNING', 'SUCCEEDED', 'FAILED'];
 

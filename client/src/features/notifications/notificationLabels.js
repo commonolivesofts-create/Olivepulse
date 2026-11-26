@@ -68,6 +68,35 @@ export const RULE_TEXT = {
     who: 'To the person chosen in “Assigned by”',
     when: 'Once, when a task has been waiting for 2 working days (the company’s working days and holidays).',
   },
+  HR_REQUEST_WAITING: {
+    title: 'HR request waiting for approval',
+    who: 'To the approvers of the current step (and their delegates)',
+    when: 'When a request is sent, and again when it moves to the next approval step.',
+  },
+  HR_REQUEST_DECIDED: {
+    title: 'HR request decided',
+    who: 'To the person who made the request',
+    when: 'When the request is approved (and applied) or rejected, with the remark.',
+  },
+  HR_REQUEST_REMINDER: {
+    title: 'HR request still waiting',
+    who: 'To the approvers of the current step (and their delegates)',
+    when: 'Again every interval while a request waits at the same step.',
+    escalation: true,
+    escalationLabel: 'Remind every (minutes)',
+  },
+  DOCUMENT_REVIEW_WAITING: {
+    title: 'Document waiting for review',
+    who: 'To HR who manage the person’s documents',
+    when: 'When an employee uploads a document that HR must check.',
+  },
+  DOCUMENT_EXPIRING: {
+    title: 'Document expiring',
+    who: 'To HR, and to the person for documents they can see',
+    when: 'Once before the expiry date (the lead time) and once on the day it expires.',
+    lead: true,
+    leadLabel: 'Remind before expiry (minutes; 43200 = 30 days)',
+  },
 };
 
 /** Email attempt results in the email log (NOT-003). */

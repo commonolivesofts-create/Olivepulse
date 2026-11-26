@@ -18,7 +18,7 @@ import {
 import { auditContext, recordAudit } from '../../services/audit.service.js';
 import { checkFile } from '../../services/attachments/fileTypes.js';
 import { removeFile, saveFile } from '../../services/attachments/storage.js';
-import { notifyOnce } from '../../services/notifications.service.js';
+import { isRuleEnabled, notifyOnce, ruleTimings } from '../../services/notifications.service.js';
 import { getEmployeeScope, isInScope } from '../../services/scope.service.js';
 import { AppError } from '../../utils/AppError.js';
 import { daysBetween, localDate } from '../../utils/workTime.js';
@@ -186,6 +186,8 @@ async function adminUserIds() {
 
 /** Tells the approvers of the current step (and their active delegates) that a request is waiting. */
 async function notifyApprovers(request, type, employee, keySuffix = null) {
+  const eventCode = keySuffix ? 'HR_REQUEST_REMINDER' : 'HR_REQUEST_WAITING';
+  if (!(await isRuleEnabled(eventCode))) return;
   const { step, stepNo } = await currentStep(request);
   const set = await approversOf(request, step);
   const today = await todayIn(request.entityId);
@@ -206,7 +208,7 @@ async function notifyApprovers(request, type, employee, keySuffix = null) {
   for (const recipientUserId of userIds) {
     await notifyOnce({
       recipientUserId,
-      eventCode: 'HR_REQUEST_WAITING',
+      eventCode,
       entityType: 'hr_request',
       entityId: request.id,
       title: `${keySuffix ? 'Reminder: ' : ''}${type.name} from ${employee.displayName} is waiting for you`,
@@ -217,6 +219,7 @@ async function notifyApprovers(request, type, employee, keySuffix = null) {
 }
 
 async function notifyEmployee(request, type, outcome, remark) {
+  if (!(await isRuleEnabled('HR_REQUEST_DECIDED'))) return;
   for (const recipientUserId of await usersOf([Number(request.employeeId)])) {
     await notifyOnce({
       recipientUserId,
@@ -529,8 +532,12 @@ export async function bulkDecide(auth, { items, decision: choice, remark }, req)
  * at most once a day per request.
  */
 export async function remindPending({ now = new Date() } = {}) {
-  const cutoff = new Date(now.getTime() - 24 * 3600 * 1000);
-  const day = now.toISOString().slice(0, 10);
+  // Row 188: the reminder rule decides whether and how often (its interval; default one day).
+  const rule = await ruleTimings('HR_REQUEST_REMINDER');
+  if (!rule.enabled) return { reminded: 0 };
+  const intervalMs = (rule.escalationMinutes ?? 1440) * 60000;
+  const cutoff = new Date(now.getTime() - intervalMs);
+  const day = `p${Math.floor(now.getTime() / intervalMs)}`;
   const waiting = await HrRequest.findAll({
     where: { status: 'PENDING', updatedAt: { [Op.lte]: cutoff } },
     limit: 2000,

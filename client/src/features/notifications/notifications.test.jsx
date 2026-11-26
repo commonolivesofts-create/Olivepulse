@@ -38,10 +38,17 @@ describe('reminder rule texts', () => {
       'TASK_APPROVED',
       'TASK_REJECTED',
       'TASK_APPROVAL_REMINDER',
+      'HR_REQUEST_WAITING',
+      'HR_REQUEST_DECIDED',
+      'HR_REQUEST_REMINDER',
+      'DOCUMENT_REVIEW_WAITING',
+      'DOCUMENT_EXPIRING',
     ]);
     expect(RULE_TEXT.TASK_DUE_SOON.lead).toBe(true);
     expect(RULE_TEXT.DAILY_REPORT_ESCALATION.escalation).toBe(true);
     expect(RULE_TEXT.TASK_OVERDUE.manager).toBe(true);
+    expect(RULE_TEXT.HR_REQUEST_REMINDER.escalation).toBe(true);
+    expect(RULE_TEXT.DOCUMENT_EXPIRING.lead).toBe(true);
   });
 });
 
