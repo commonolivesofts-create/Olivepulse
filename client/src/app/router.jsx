@@ -130,6 +130,10 @@ const SettlementsPage = lazyPage(() => import('../features/payroll/SettlementsPa
 const MyRequestsPage = lazyPage(() => import('../features/requests/MyRequestsPage.jsx'), 'MyRequestsPage');
 const HrRequestPage = lazyPage(() => import('../features/requests/HrRequestPage.jsx'), 'HrRequestPage');
 const MyApprovalsPage = lazyPage(() => import('../features/requests/MyApprovalsPage.jsx'), 'MyApprovalsPage');
+const HrmsSummaryReportsPage = lazyPage(
+  () => import('../features/reports/HrmsSummaryReportsPage.jsx'),
+  'HrmsSummaryReportsPage',
+);
 const PeopleReportPage = lazyPage(() => import('../features/org/PeopleReportPage.jsx'), 'PeopleReportPage');
 const AlertsPage = lazyPage(() => import('../features/alerts/AlertsPage.jsx'), 'AlertsPage');
 const RequestRegisterPage = lazyPage(
@@ -304,6 +308,8 @@ export const router = createBrowserRouter([
             { path: 'hrms/request-register', element: <RequestRegisterPage /> },
             { path: 'hrms/alerts', element: <AlertsPage /> },
             { path: 'hrms/people-report', element: <PeopleReportPage /> },
+            { path: 'hrms/summary-reports', element: <HrmsSummaryReportsPage /> },
+            { path: 'hrms/summary-reports/:tab', element: <HrmsSummaryReportsPage /> },
             { path: 'hrms/request-setup', element: <RequestSetupPage /> },
             { path: 'hrms/request-setup/:tab', element: <RequestSetupPage /> },
             { path: 'hrms/import', element: <ImportPage /> },
