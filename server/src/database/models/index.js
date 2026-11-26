@@ -109,7 +109,15 @@ import {
   EntityFinancialYear,
   initOrgModels,
 } from './org.js';
-import { RequestType, ApprovalStep, ApprovalDelegation, initRequestModels } from './requests.js';
+import {
+  RequestType,
+  ApprovalStep,
+  ApprovalDelegation,
+  HrRequest,
+  HrRequestAction,
+  HrRequestAttachment,
+  initRequestModels,
+} from './requests.js';
 
 initEmployee(sequelize);
 initUser(sequelize);
@@ -250,6 +258,7 @@ LeaveLedgerEntry.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' 
 LeaveLedgerEntry.belongsTo(User, { as: 'createdBy', foreignKey: 'createdByUserId' });
 LeaveRequest.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
 LeaveRequest.belongsTo(LeaveType, { as: 'leaveType', foreignKey: 'leaveTypeId' });
+LeaveRequest.belongsTo(Entity, { as: 'entity', foreignKey: 'entityId' });
 LeaveRequest.belongsTo(User, { as: 'approver', foreignKey: 'approverUserId' });
 LeaveRequest.hasMany(LeaveRequestDay, { as: 'days', foreignKey: 'leaveRequestId' });
 LeaveRequestDay.belongsTo(LeaveRequest, { as: 'request', foreignKey: 'leaveRequestId' });
@@ -344,6 +353,14 @@ ApprovalStep.belongsTo(Employee, { as: 'approverEmployee', foreignKey: 'approver
 ApprovalDelegation.belongsTo(Employee, { as: 'delegator', foreignKey: 'delegatorEmployeeId' });
 ApprovalDelegation.belongsTo(Employee, { as: 'delegate', foreignKey: 'delegateEmployeeId' });
 ApprovalDelegation.belongsTo(RequestType, { as: 'requestType', foreignKey: 'requestTypeId' });
+HrRequest.belongsTo(Entity, { as: 'entity', foreignKey: 'entityId' });
+HrRequest.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
+HrRequest.belongsTo(RequestType, { as: 'requestType', foreignKey: 'requestTypeId' });
+HrRequest.hasMany(HrRequestAction, { as: 'actions', foreignKey: 'requestId' });
+HrRequest.hasMany(HrRequestAttachment, { as: 'attachments', foreignKey: 'requestId' });
+HrRequestAction.belongsTo(User, { as: 'actor', foreignKey: 'actorUserId' });
+HrRequestAction.belongsTo(Employee, { as: 'onBehalfOf', foreignKey: 'onBehalfOfEmployeeId' });
+HrRequestAttachment.belongsTo(User, { as: 'uploadedBy', foreignKey: 'uploadedByUserId' });
 // Group and entity profile (Stage 11D)
 GroupProfile.belongsTo(User, { as: 'updatedBy', foreignKey: 'updatedByUserId' });
 EntityStatutoryProfile.belongsTo(User, { as: 'updatedBy', foreignKey: 'updatedByUserId' });
@@ -356,6 +373,9 @@ EmployeeDocument.belongsTo(User, { as: 'uploadedBy', foreignKey: 'uploadedByUser
 
 export {
   sequelize,
+  HrRequest,
+  HrRequestAction,
+  HrRequestAttachment,
   RequestType,
   ApprovalStep,
   ApprovalDelegation,

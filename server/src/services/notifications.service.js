@@ -55,6 +55,8 @@ export function notificationLink(entityType, entityId) {
       return `/daily-updates/people/${entityId}`;
     case 'email_settings':
       return '/admin/email';
+    case 'hr_request':
+      return `/hrms/requests/${entityId}`;
     default:
       return null;
   }

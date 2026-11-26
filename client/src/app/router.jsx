@@ -127,6 +127,9 @@ const MyPayrollPage = lazyPage(() => import('../features/payroll/MyPayrollPage.j
 const MyPayrollMonthPage = lazyPage(() => import('../features/payroll/MyPayrollPage.jsx'), 'MyPayrollMonthPage');
 const PayrollQueriesPage = lazyPage(() => import('../features/payroll/PayrollQueriesPage.jsx'), 'PayrollQueriesPage');
 const SettlementsPage = lazyPage(() => import('../features/payroll/SettlementsPage.jsx'), 'SettlementsPage');
+const MyRequestsPage = lazyPage(() => import('../features/requests/MyRequestsPage.jsx'), 'MyRequestsPage');
+const HrRequestPage = lazyPage(() => import('../features/requests/HrRequestPage.jsx'), 'HrRequestPage');
+const MyApprovalsPage = lazyPage(() => import('../features/requests/MyApprovalsPage.jsx'), 'MyApprovalsPage');
 const RequestSetupPage = lazyPage(() => import('../features/requests/RequestSetupPage.jsx'), 'RequestSetupPage');
 const GroupPage = lazyPage(() => import('../features/org/GroupPage.jsx'), 'GroupPage');
 const ImportPage = lazyPage(() => import('../features/org/ImportPage.jsx'), 'ImportPage');
@@ -289,6 +292,9 @@ export const router = createBrowserRouter([
             { path: 'hrms/organisation/:kind', element: <OrganisationPage /> },
             { path: 'hrms/expiring-documents', element: <ExpiringDocumentsPage /> },
             { path: 'hrms/group', element: <GroupPage /> },
+            { path: 'hrms/requests', element: <MyRequestsPage /> },
+            { path: 'hrms/requests/:id', element: <HrRequestPage /> },
+            { path: 'hrms/approvals', element: <MyApprovalsPage /> },
             { path: 'hrms/request-setup', element: <RequestSetupPage /> },
             { path: 'hrms/request-setup/:tab', element: <RequestSetupPage /> },
             { path: 'hrms/import', element: <ImportPage /> },

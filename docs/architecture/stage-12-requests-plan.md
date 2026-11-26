@@ -19,7 +19,7 @@ approval engine (row 21: "use shared workflow logic; avoid separate approval eng
 | Sub-stage | What | Rows |
 |---|---|---|
 | **12A** Setup ✅ built 2026-11-26 | Request types (built-in: attendance regularisation, shift change, overtime, compensatory off; more can be added); approval steps per entity and request type (reporting manager, a role, or a named person; step order; self-approval refused); delegation of approvals for a period. | 21, 126, 128 |
-| **12B** Requests and approvals | My requests (new request with dates, details, reason, attachment; reference number; full history; cancel while pending); My approvals inbox (all pending requests the user may decide, leave included); approve / reject with remark, step by step; notifications. | 122, 123, 124, 125, 129, 135 |
+| **12B** Requests and approvals ✅ built 2026-11-26 | My requests (new request with dates, details, reason, attachment; reference number; full history; cancel while pending); My approvals inbox (all pending requests the user may decide, leave included); approve / reject with remark, step by step; notifications. | 122, 123, 124, 125, 129, 135 |
 | **12C** Applying and bulk | On final approval: regularisation → manual punches and recalculation; shift change → temporary shift; compensatory off → leave credit; overtime → approved minutes recorded (report). Bulk approve / reject with a result per request; daily reminder of waiting approvals. | 123, 124, 127, 128 |
 
 ## Proposed new tables (104–109)
@@ -48,3 +48,12 @@ Answered 2026-11-26:
 - Request types: Attendance regularization, Shift change, Overtime and Compensatory off are built in (code and kind fixed; they can be renamed or switched off). New types are general requests: approved and recorded, nothing applied automatically.
 - Approval steps per entity and request type, in order (at most 5): the reporting manager, anyone with a role (Manager or Admin, within their scope), or a named person (an active Manager or Admin). No steps = the reporting manager (decision 3). Saving replaces the list; requests already submitted keep the step they are on.
 - Delegation: a Manager or Admin lets another active Manager or Admin decide their approvals from-to (both days included), for one request type or all; it can be revoked until it ends. Admins with `request_setup.manage` can set delegations for anyone. Nobody ever decides their own request, delegation or not (checked in 12B).
+
+## Notes from 12B
+
+- Permissions: `hr_requests.submit_own` (everyone), `hr_requests.approve` (Managers, Admins), `hr_requests.view_all` (Admin; grantable to Managers for their scope). Pages: **HRMS → My requests** (new request, list, detail with history and files) and **HRMS → My approvals** (inbox).
+- A request is for one entity the person is assigned to on its start date. Regularization (IN and / or OUT time), overtime (15–720 minutes) and compensatory off (half or full day worked) are one past day; a shift change is up to 31 days with a shift of that entity; general requests take a date range. The same type cannot overlap a pending or approved request. Reference number `RQ-000001`.
+- Approval: the steps of the entity and type as set up now (12A) — a changed setup applies from the request's next step. Who fits a step: the reporting manager; anyone with the role (Manager = a Manager or Admin above the person; Admin = any Admin); or the named person. If nobody fits (no manager, inactive approver) the step goes to the Admins, so nothing is stuck. A delegate decides for the delegator (recorded as "on behalf of"). Nobody ever decides their own request. A rejection needs a reason; a type that needs an attachment cannot be approved without one.
+- History (row 129): submitted, each approval or rejection with step, actor, on-behalf-of and remark, cancelled. Notifications: the approvers of each step (and their active delegates) when it reaches them; the person when it is approved or rejected.
+- Leave (decision 1) is listed in My requests and My approvals; opening it goes to the existing leave screens.
+- Approved requests are recorded only in 12B; 12C applies them (punches, temporary shift, leave credit, overtime report).

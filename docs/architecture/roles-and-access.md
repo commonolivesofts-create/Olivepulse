@@ -189,6 +189,9 @@ Module access (spreadsheet row 3): each employee has **Tasks**, **HRMS** or both
 | `employee_documents.view` / `employee_documents.manage` | Documents of people in scope and the expiring list / upload, replace, review, remove (11C) | ✅ | ❌ (G view) | ❌ |
 | `entity_statutory.view` / `entity_statutory.manage` | Registration and tax references of the entities (private) (11D) | ✅ | ❌ (G view) | ❌ |
 | `group_overview.view` | Headcount, present and on leave per entity; payroll totals also need `payroll_runs.view` (11D) | ✅ | ❌ (G) | ❌ |
+| `hr_requests.submit_own` | Make my own requests and follow them in My requests (12B) | ✅ | ✅ | ✅ |
+| `hr_requests.approve` | Decide the requests waiting for me as an approver or delegate (12B) | ✅ | ✅ | ❌ |
+| `hr_requests.view_all` | See the requests of people in scope (12B) | ✅ | ❌ (G) | ❌ |
 | `request_setup.view` / `request_setup.manage` | Request types and approval steps; manage everyone's delegations (12A) | ✅ | ❌ (G view) | ❌ |
 | `approval_delegations.manage_own` | Let someone else decide my approvals for a period (12A) | ✅ | ✅ | ❌ |
 | `org_masters.view` / `org_masters.manage` | Organisation lists: locations, departments, designations, employee types, grades, cost centres, employment statuses, document types / create, edit, switch on and off (11A) | ✅ | ❌ (G view) | ❌ |

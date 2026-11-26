@@ -7,6 +7,8 @@ import {
   FileText,
   FileClock,
   Workflow,
+  Send,
+  CheckCheck,
   HandCoins,
   Calculator,
   Gavel,
@@ -104,6 +106,13 @@ export const NAV_GROUPS = [
         permission: 'org_masters.view',
         also: ['/hrms/organisation'],
       },
+      {
+        to: '/hrms/requests',
+        label: 'My requests',
+        icon: Send,
+        permission: 'hr_requests.submit_own',
+      },
+      { to: '/hrms/approvals', label: 'My approvals', icon: CheckCheck, permission: 'hr_requests.approve' },
       {
         to: '/hrms/request-setup/types',
         label: 'Request setup',

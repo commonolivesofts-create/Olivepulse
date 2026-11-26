@@ -229,6 +229,7 @@ Attendance link: a matched raw punch creates one `attendance_punches` row (`sour
 
 ### Employee requests and approvals — Stage 12 (approved 2026-11-26, plan `docs/architecture/stage-12-requests-plan.md`)
 
+> 107–109 built in 12B (migration `20261129110000-create-hr-requests.js`, seeder `20261129110100-hr-requests-catalog.js` with `hr_requests.submit_own` / `approve` / `view_all`). `leave_requests` got a model association to `entities` (no column change).
 > 104–106 built in 12A (migration `20261129090000-create-request-setup.js`, seeder `20261129090100-request-setup-catalog.js` with the four built-in request types and `request_setup.view` / `manage`, `approval_delegations.manage_own`).
 
 | # | Table | Key columns | Relationships / notes | Sub-stage |

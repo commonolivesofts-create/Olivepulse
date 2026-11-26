@@ -975,6 +975,32 @@ export const STAGE_12A_ROLE_GRANTS = {
   MANAGER: ['approval_delegations.manage_own'],
 };
 
+/** Stage 12B — requests and approvals (rows 122–125, 129, 135). */
+export const STAGE_12B_MODULES = [
+  {
+    code: 'hrms',
+    title: 'HRMS',
+    sortOrder: 60,
+    resources: [
+      {
+        code: 'hr_requests',
+        type: 'PAGE',
+        label: 'HR requests',
+        actions: {
+          submit_own: 'Make my own requests (regularization, shift change, overtime, compensatory off…) and follow them',
+          approve: 'Decide the requests waiting for me as an approver (or for someone who delegated to me)',
+          view_all: 'See the requests of people in scope',
+        },
+      },
+    ],
+  },
+];
+
+export const STAGE_12B_ROLE_GRANTS = {
+  MANAGER: ['hr_requests.submit_own', 'hr_requests.approve'],
+  EMPLOYEE: ['hr_requests.submit_own'],
+};
+
 export const STAGE_10G_ROLE_GRANTS = {
   MANAGER: ['payroll_queries.raise_own'],
   EMPLOYEE: ['payroll_queries.raise_own'],
@@ -1057,6 +1083,8 @@ export const GRANTABLE = {
     'group_overview.view', // G
     ...STAGE_12A_ROLE_GRANTS.MANAGER,
     'request_setup.view', // G
+    ...STAGE_12B_ROLE_GRANTS.MANAGER,
+    'hr_requests.view_all', // G: people in scope
   ],
   EMPLOYEE: [
     ...STAGE_2_ROLE_GRANTS.EMPLOYEE,
@@ -1077,6 +1105,7 @@ export const GRANTABLE = {
     ...STAGE_10G_ROLE_GRANTS.EMPLOYEE,
     ...STAGE_11B_ROLE_GRANTS.EMPLOYEE,
     ...STAGE_11C_ROLE_GRANTS.EMPLOYEE,
+    ...STAGE_12B_ROLE_GRANTS.EMPLOYEE,
   ],
 };
 
