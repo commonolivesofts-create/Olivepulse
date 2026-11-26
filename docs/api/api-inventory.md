@@ -562,6 +562,12 @@ The person sees their own profile (`employee_hr.view_own`); HR sees people in sc
 | POST | `/entities/:id/financial-years` | 🔒 | `entities.view` + `entities.manage` | `{ startMonth 1–12, effectiveFrom }`; first day of a month, after the latest setting; earlier settings are never changed; audited `FINANCIAL_YEAR_SET` | added (11D, row 10) |
 | GET | `/org-imports/template` | 🔒 | `org_masters.manage` (lists) or `employees.create` + `entities.manage` (employees) | `?type=locations / departments / designations / employee-types / grades / cost-centers / employees`; .xlsx with the headings and a "How to fill" sheet | added (11D, row 23) |
 | POST | `/org-imports` | 🔒 | same as the template | multipart: `file` (.xlsx or UTF-8 .csv, at most 5 MB, 1000 rows) + `type, entityId, mode PREVIEW / IMPORT`; every row is created inside one transaction: PREVIEW always rolls back, IMPORT commits only when every row is valid; answers with one result per row (error report); employees are created INVITED with a primary assignment to the entity, without invitation emails; audited `ORG_IMPORT_APPLIED` | added (11D, row 23) |
+| GET | `/alerts` | 🔒 | `alerts.view` | `?status=OPEN / RESOLVED / ALL` (default OPEN); alerts of the entities the user may open and alerts without an entity (Admins: all) | added (13B, row 191) |
+| GET | `/alerts/settings` | 🔒 | `alerts.view` | the thresholds `{ collectorOfflineMinutes, recoveryLookbackDays, backlogDays, backlogCount }` | added (13B) |
+| PUT | `/alerts/settings` | 🔒 | `alerts.view` + `alerts.configure` | any of the thresholds; audited `SETTING_CHANGED` | added (13B) |
+| POST | `/alerts/check` | 🔒 | `alerts.view` + `alerts.configure` | runs the checks now (the worker runs them every 15 minutes); answers `{ opened, stillOpen, resolved }` | added (13B) |
+| POST | `/alerts/:id/acknowledge` | 🔒 | `alerts.view` | records who is handling an open alert (once); audited `ALERT_ACKNOWLEDGED` | added (13B) |
+
 > Stage 13A: no new routes. `/notifications/settings/rules` now also lists the HRMS rules (HR_REQUEST_WAITING, HR_REQUEST_DECIDED, HR_REQUEST_REMINDER, DOCUMENT_REVIEW_WAITING, DOCUMENT_EXPIRING); `leadMinutes` / `escalationMinutes` accept up to 129600 (90 days); `/notifications/preferences` takes up to 60 events.
 
 | GET | `/request-types` | 🔒 | `request_setup.view` or `approval_delegations.manage_own` | `?status=`; all request types | added (12A, row 21) |

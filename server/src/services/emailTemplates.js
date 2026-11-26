@@ -106,6 +106,11 @@ export const DEFAULT_EMAILS = {
     subject: '{{appName}}: a document is expiring',
     body: `${greeting}A document is about to expire or has expired today.\n\nSee it here: {{link}}`,
   },
+  OPERATIONAL_ALERT: {
+    email: true,
+    subject: '{{appName}}: an HRMS alert needs attention',
+    body: `${greeting}An operational alert was raised (for example a collector offline or payroll not locked).\n\nSee the alerts here: {{link}}`,
+  },
 };
 
 const PLACEHOLDER = /\{\{\s*([a-zA-Z]+)\s*\}\}/g;

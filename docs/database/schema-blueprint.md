@@ -243,6 +243,8 @@ Attendance link: a matched raw punch creates one `attendance_punches` row (`sour
 
 ### Notifications and operational alerts — Stage 13 (approved 2026-11-26, plan `docs/architecture/stage-13-alerts-plan.md`)
 
+> 110 built in 13B (migration `20261129150000-create-operational-alerts.js`, seeder `20261129150100-alerts-catalog.js` with `alerts.view` / `configure` and the OPERATIONAL_ALERT notification rule). Thresholds: `system_settings` key `alerts.thresholds`.
+
 | # | Table | Key columns | Relationships / notes | Sub-stage |
 |---|---|---|---|---|
 | 110 | `operational_alerts` | `alert_type` (COLLECTOR_OFFLINE/UPLOAD_FAILED/RECOVERY_FAILED/APPROVAL_BACKLOG/ATTENDANCE_NOT_LOCKED/PAYROLL_NOT_LOCKED), `entity_id` NULL, `subject_key`, `severity` (INFO/WARNING/CRITICAL), `status` (OPEN/RESOLVED), `title`, `details_json`, `first_seen_at`, `last_seen_at`, `resolved_at` NULL, `acknowledged_by_user_id` NULL, `acknowledged_at` NULL, `open_key` NULL UQ | one open alert per problem (row 191); thresholds in `system_settings` | 13B |

@@ -154,6 +154,7 @@ const ACTION_LABELS = {
   HR_REQUEST_CANCELLED: 'Request cancelled',
   HR_REQUEST_FILE_ADDED: 'File added to a request',
   HR_REQUEST_FILE_REMOVED: 'File removed from a request',
+  ALERT_ACKNOWLEDGED: 'Alert acknowledged',
   HOLIDAY_UPDATED: 'Holiday changed',
   PROJECT_UPDATED: 'Project updated',
   PROJECT_OWNER_CHANGED: 'Project owner changed',

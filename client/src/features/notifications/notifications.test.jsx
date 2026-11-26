@@ -43,6 +43,7 @@ describe('reminder rule texts', () => {
       'HR_REQUEST_REMINDER',
       'DOCUMENT_REVIEW_WAITING',
       'DOCUMENT_EXPIRING',
+      'OPERATIONAL_ALERT',
     ]);
     expect(RULE_TEXT.TASK_DUE_SOON.lead).toBe(true);
     expect(RULE_TEXT.DAILY_REPORT_ESCALATION.escalation).toBe(true);

@@ -33,6 +33,8 @@ export const NOTIFICATION_EVENTS = [
   },
   { eventCode: 'DOCUMENT_REVIEW_WAITING', enabled: true, channelConfig: { inApp: true, email: true } },
   { eventCode: 'DOCUMENT_EXPIRING', enabled: true, leadMinutes: 43200, channelConfig: { inApp: true, email: true } },
+  // Stage 13B (row 191): an operational alert opened.
+  { eventCode: 'OPERATIONAL_ALERT', enabled: true, channelConfig: { inApp: true, email: true } },
 ];
 /** The HRMS events added in Stage 13A (seeded by their own seeder on databases that already have the others). */
 export const HRMS_NOTIFICATION_EVENTS = NOTIFICATION_EVENTS.filter((e) =>

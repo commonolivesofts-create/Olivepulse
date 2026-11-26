@@ -9,7 +9,7 @@ templates), `notifications` (bell), `notification_preferences` (each person's em
 | Sub-stage | What | Rows |
 |---|---|---|
 | **13A** HR notification rules ✅ built 2026-11-26 | The HRMS events become notification rules the Admin can switch on / off and send by email: request waiting for approval, request decided, approval reminder (with its interval, row 188), document expiring (row 36: HR and the person, a set number of days before), document waiting for review. Default email texts. The request reminder and the new expiring-documents job read their timings from the rules. | 36, 188 |
-| **13B** Operational alerts | A worker check (every 15 minutes) opens one alert per problem and closes it when the problem is gone, so nobody gets the same alert twice (row 191): collector offline, failed uploads, unrecovered gaps (failed recovery), approval backlog, payroll blockers (attendance of last month not locked after the payroll cut-off day; approved payroll not locked). Thresholds are settings. The people responsible are notified when an alert opens; an **Alerts** page lists open and closed alerts and lets them acknowledge one. | 191 |
+| **13B** Operational alerts ✅ built 2026-11-26 | A worker check (every 15 minutes) opens one alert per problem and closes it when the problem is gone, so nobody gets the same alert twice (row 191): collector offline, failed uploads, unrecovered gaps (failed recovery), approval backlog, payroll blockers (attendance of last month not locked after the payroll cut-off day; approved payroll not locked). Thresholds are settings. The people responsible are notified when an alert opens; an **Alerts** page lists open and closed alerts and lets them acknowledge one. | 191 |
 
 ## Proposed new table (110)
 
@@ -35,3 +35,15 @@ Answered 2026-11-26:
 - A rule that is switched off sends nothing (in-app or email). The request reminder now follows its rule: requests waiting longer than the interval at the same step are reminded once per interval.
 - Documents: an employee's upload tells HR (people with `employee_documents.manage` who look after that person; HRMS on). A daily worker job `DOCUMENT_EXPIRY_REMINDERS` tells HR and — for documents the person may see — the person, once at the lead time and once on the day of expiry; replaced documents and inactive people are skipped.
 - Rule timings can now be up to 90 days (was 14) so the expiry lead time fits; the email-choices list takes up to 60 events.
+
+## Notes from 13B
+
+- Permissions `alerts.view` (Admin; grantable to Managers) and `alerts.configure` (Admin). Page **HRMS → Alerts**: open and resolved alerts, acknowledge, thresholds, "Check now".
+- Checks (worker job `OPERATIONAL_ALERTS`, every 15 minutes):
+  - **Collector offline** (critical): an active collector not heard from for `collectorOfflineMinutes` (default 15). A collector that never connected is shown on the biometric monitor instead.
+  - **Uploads failing** (warning): the collector reports scans it could not send.
+  - **Recovery failed** (warning): the latest recovery of a device in the last `recoveryLookbackDays` (default 7) failed; a later successful one clears it.
+  - **Approval backlog** (warning): `backlogCount` (default 5) or more requests of an entity waiting longer than `backlogDays` (default 3).
+  - **Attendance not locked** (warning): last month's attendance is not locked after the payroll attendance cut-off day.
+  - **Payroll not locked** (critical): last month's payroll is not locked (or not started) after the payment day. Entities without payroll settings are skipped.
+- One open alert per problem (`open_key` unique): the people responsible (decision 2) are notified once when it opens (in-app and email, rule "Operational alert"); while the problem lasts the alert is only refreshed; when it is gone it is resolved; if it comes back it is a new alert. Acknowledging records who is handling it.

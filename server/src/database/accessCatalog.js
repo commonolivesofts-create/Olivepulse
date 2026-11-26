@@ -1001,6 +1001,28 @@ export const STAGE_12B_ROLE_GRANTS = {
   EMPLOYEE: ['hr_requests.submit_own'],
 };
 
+/** Stage 13B — operational alerts (row 191). */
+export const STAGE_13B_MODULES = [
+  {
+    code: 'hrms',
+    title: 'HRMS',
+    sortOrder: 60,
+    resources: [
+      {
+        code: 'alerts',
+        type: 'PAGE',
+        label: 'Operational alerts',
+        actions: {
+          view: 'See the open and closed alerts of the entities I may open, and acknowledge them',
+          configure: 'Change the alert thresholds and run the checks now',
+        },
+      },
+    ],
+  },
+];
+
+export const STAGE_13B_ROLE_GRANTS = {};
+
 export const STAGE_10G_ROLE_GRANTS = {
   MANAGER: ['payroll_queries.raise_own'],
   EMPLOYEE: ['payroll_queries.raise_own'],
@@ -1085,6 +1107,7 @@ export const GRANTABLE = {
     'request_setup.view', // G
     ...STAGE_12B_ROLE_GRANTS.MANAGER,
     'hr_requests.view_all', // G: people in scope
+    'alerts.view', // G
   ],
   EMPLOYEE: [
     ...STAGE_2_ROLE_GRANTS.EMPLOYEE,

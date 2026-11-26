@@ -30,6 +30,7 @@ import { runAutoCredits } from './modules/leave/leaveCredits.service.js';
 import { applyDueChanges } from './modules/org/hrProfile.service.js';
 import { remindPending } from './modules/requests/hrRequests.service.js';
 import { remindExpiringDocuments } from './modules/org/employeeDocuments.service.js';
+import { runChecks as runAlertChecks } from './modules/alerts/alerts.service.js';
 import { logger } from './utils/logger.js';
 
 const REMINDER_SLOT_MINUTES = 5;
@@ -93,7 +94,16 @@ export async function tick({ now = new Date(), manual = false } = {}) {
     new Date(`${day}T00:00:00Z`),
     () => remindExpiringDocuments({ now }),
   );
+  // Operational alerts (Stage 13B, row 191): every 15 minutes.
+  const alertSlot = slotStart(now, 15);
+  const alerts = await runOnce(
+    'OPERATIONAL_ALERTS',
+    `OPERATIONAL_ALERTS:${alertSlot.toISOString()}`,
+    manual ? now : alertSlot,
+    () => runAlertChecks({ now }),
+  );
   return {
+    alerts,
     sent,
     autoReports,
     reminders,

@@ -97,6 +97,11 @@ export const RULE_TEXT = {
     lead: true,
     leadLabel: 'Remind before expiry (minutes; 43200 = 30 days)',
   },
+  OPERATIONAL_ALERT: {
+    title: 'Operational alert',
+    who: 'To the people responsible (biometric, request setup or payroll access)',
+    when: 'Once, when an alert opens (collector offline, uploads failing, backlog, payroll not locked…).',
+  },
 };
 
 /** Email attempt results in the email log (NOT-003). */

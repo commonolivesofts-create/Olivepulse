@@ -62,6 +62,8 @@ export function notificationLink(entityType, entityId) {
       return `/employees/${entityId}`;
     case 'my_documents':
       return '/me/profile';
+    case 'operational_alert':
+      return '/hrms/alerts';
     default:
       return null;
   }

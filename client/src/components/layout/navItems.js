@@ -126,6 +126,7 @@ export const NAV_GROUPS = [
         permission: 'approval_delegations.manage_own',
         also: ['/hrms/request-setup'],
       },
+      { to: '/hrms/alerts', label: 'Alerts', icon: BellRing, permission: 'alerts.view' },
       { to: '/hrms/import', label: 'Import', icon: FileSpreadsheet, permission: 'org_masters.manage' },
       {
         to: '/hrms/expiring-documents',

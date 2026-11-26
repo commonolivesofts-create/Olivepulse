@@ -118,6 +118,7 @@ import {
   HrRequestAttachment,
   initRequestModels,
 } from './requests.js';
+import { OperationalAlert, initAlertModels } from './alerts.js';
 
 initEmployee(sequelize);
 initUser(sequelize);
@@ -135,6 +136,7 @@ initBiometricModels(sequelize);
 initPayrollModels(sequelize);
 initOrgModels(sequelize);
 initRequestModels(sequelize);
+initAlertModels(sequelize);
 
 // Reporting tree
 Employee.belongsTo(Employee, { as: 'manager', foreignKey: 'managerEmployeeId' });
@@ -346,6 +348,9 @@ EmployeeEmploymentRecord.belongsTo(Grade, { as: 'grade', foreignKey: 'gradeId' }
 EmployeeEmploymentRecord.belongsTo(CostCenter, { as: 'costCenter', foreignKey: 'costCenterId' });
 EmployeeEmploymentRecord.belongsTo(EmploymentStatus, { as: 'employmentStatus', foreignKey: 'employmentStatusId' });
 EmployeeEmploymentRecord.belongsTo(User, { as: 'createdBy', foreignKey: 'createdByUserId' });
+// Operational alerts (Stage 13B)
+OperationalAlert.belongsTo(Entity, { as: 'entity', foreignKey: 'entityId' });
+OperationalAlert.belongsTo(User, { as: 'acknowledgedBy', foreignKey: 'acknowledgedByUserId' });
 // Requests and approvals (Stage 12)
 ApprovalStep.belongsTo(Entity, { as: 'entity', foreignKey: 'entityId' });
 ApprovalStep.belongsTo(RequestType, { as: 'requestType', foreignKey: 'requestTypeId' });
@@ -373,6 +378,7 @@ EmployeeDocument.belongsTo(User, { as: 'uploadedBy', foreignKey: 'uploadedByUser
 
 export {
   sequelize,
+  OperationalAlert,
   HrRequest,
   HrRequestAction,
   HrRequestAttachment,
