@@ -528,3 +528,13 @@ Payslips are PDFs (pdfkit 0.20.2) built only from an APPROVED or LOCKED payroll 
 | PUT | `/payroll/settlements/:id` | 🔒 | `final_settlements.view` + `final_settlements.manage` | same fields, partial; worked out again; DRAFT only | added (10G) |
 | POST | `/payroll/settlements/:id/decision` | 🔒 | `final_settlements.view` + `final_settlements.approve` | `{ decision APPROVE / PAID / CANCEL, paidOn? (PAID), remark? (CANCEL) }`; approve: no blocking exceptions, not already paid in that month's approved payroll, encashed days leave the leave balance; the person is then left out of that month's payroll; paid closes the loans; cancel returns the encashed days; never your own | added (10G, row 168) |
 
+## Organisation masters — Stage 11A
+
+`:kind` is one of `locations`, `departments`, `designations`, `employee-types`, `grades`, `cost-centers` (per entity: `entityId` required) or `employment-statuses`, `document-types` (company-wide). Records are deactivated, never deleted. Audited `ORG_MASTER_CREATED` / `ORG_MASTER_UPDATED`.
+
+| Method | Path | Auth | Permission | Notes | Source |
+|---|---|---|---|---|---|
+| GET | `/org/:kind` | 🔒 | `org_masters.view` | `entityId` (per-entity lists), `status?`, `q?` (code or name); with parent / manager (departments) and department (designations) | added (11A, rows 13–20, 22) |
+| POST | `/org/:kind` | 🔒 | `org_masters.view` + `org_masters.manage` | fields of the list: `code`, `name` (statuses: `label`, `countsAsActive`), `address?` (locations), `parentDepartmentId?` / `managerEmployeeId?` (departments: same entity, active parent, no loop, manager assigned to the entity), `departmentId?` (designations), `description?` (grades), `hrOnly` / `required` / `hasExpiry` / `employeeCanUpload` (document types); code unique per entity (or company-wide) | added (11A) |
+| PATCH | `/org/:kind/:id` | 🔒 | `org_masters.view` + `org_masters.manage` | same fields and `status`, partial; a department with active sub-departments cannot be switched off; built-in statuses keep their code; the Active status stays on | added (11A) |
+

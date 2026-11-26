@@ -127,6 +127,7 @@ const MyPayrollPage = lazyPage(() => import('../features/payroll/MyPayrollPage.j
 const MyPayrollMonthPage = lazyPage(() => import('../features/payroll/MyPayrollPage.jsx'), 'MyPayrollMonthPage');
 const PayrollQueriesPage = lazyPage(() => import('../features/payroll/PayrollQueriesPage.jsx'), 'PayrollQueriesPage');
 const SettlementsPage = lazyPage(() => import('../features/payroll/SettlementsPage.jsx'), 'SettlementsPage');
+const OrganisationPage = lazyPage(() => import('../features/org/OrganisationPage.jsx'), 'OrganisationPage');
 const SalariesPage = lazyPage(() => import('../features/payroll/SalariesPage.jsx'), 'SalariesPage');
 const EmployeeSalaryPage = lazyPage(() => import('../features/payroll/EmployeeSalaryPage.jsx'), 'EmployeeSalaryPage');
 const BiometricPage = lazyPage(() => import('../features/biometric/BiometricPage.jsx'), 'BiometricPage');
@@ -275,6 +276,11 @@ export const router = createBrowserRouter([
           ]),
           guarded('payroll_queries.respond', [{ path: 'hrms/payroll/queries', element: <PayrollQueriesPage /> }]),
           guarded('final_settlements.view', [{ path: 'hrms/payroll/settlements', element: <SettlementsPage /> }]),
+          // Organisation masters (Stage 11A)
+          guarded('org_masters.view', [
+            { path: 'hrms/organisation', element: <Navigate to="/hrms/organisation/locations" replace /> },
+            { path: 'hrms/organisation/:kind', element: <OrganisationPage /> },
+          ]),
           guarded('salaries.view', [
             { path: 'hrms/payroll/salaries', element: <SalariesPage /> },
             { path: 'hrms/payroll/salaries/:employeeId', element: <EmployeeSalaryPage /> },

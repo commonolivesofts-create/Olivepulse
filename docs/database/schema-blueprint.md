@@ -201,6 +201,26 @@ Attendance link: a matched raw punch creates one `attendance_punches` row (`sour
 | 88 | `bank_payment_exports` | `entity_id`, `run_id`, `format`, `employee_count`, `total_amount`, `checksum`, `created_by_user_id`, `created_at`, `status` (GENERATED/CANCELLED) | the file itself is **not stored** (it holds full account numbers); it is produced again on download, from approved amounts only (row 166) | 10G |
 | 89 | `final_settlements` | `employee_id`, `entity_id`, `exit_date`, `status` (DRAFT/APPROVED/PAID/CANCELLED), `salary_due`, `leave_encashment_days`, `leave_encashment_amount`, `loan_recovery`, `other_earnings`, `other_deductions`, `net_amount`, `lines_json`, `reason`, `created_by_user_id`, `approved_by_user_id` NULL, `approved_at` NULL, `paid_on` NULL, `created_at`, `updated_at` | row 168; separation history is kept | 10G |
 
+### HRMS Organisation and employee HR profile — Stage 11
+
+> **Approved by the product owner on 2026-11-26.** Plan and decisions: [stage-11-organisation-plan.md](../architecture/stage-11-organisation-plan.md). The few columns of 11D (group profile, entity statutory profile) are drafted separately.
+>
+> **Built:** 90–97 in 11A (migration `20261128090000-create-org-masters.js`, seeder `20261128090100-org-masters-catalog.js` with `org_masters.view` / `org_masters.manage`, the 6 starter employment statuses and 5 starter employee types per entity; a new entity gets the starter types too).
+
+| # | Table | Key columns | Notes | Sub-stage |
+|---|---|---|---|---|
+| 90 | `org_locations` | `entity_id`, `code`, `name`, `address` NULL, `status`, UQ(`entity_id`,`code`) | row 13 | 11A |
+| 91 | `departments` | `entity_id`, `code`, `name`, `parent_department_id` NULL, `manager_employee_id` NULL, `status`, UQ(`entity_id`,`code`) | no loops; an inactive department cannot be a parent (row 14) | 11A |
+| 92 | `designations` | `entity_id`, `code`, `name`, `department_id` NULL, `status`, UQ(`entity_id`,`code`) | row 15 | 11A |
+| 93 | `employee_types` | `entity_id`, `code`, `name`, `status`, UQ(`entity_id`,`code`) | row 16 | 11A |
+| 94 | `employment_statuses` | `code` UQ, `label`, `counts_as_active` (maps to today's ACTIVE / INACTIVE), `is_system`, `status` | company-wide (row 17) | 11A |
+| 95 | `grades` | `entity_id`, `code`, `name`, `description` NULL, `status`, UQ(`entity_id`,`code`) | never changes a salary (row 18) | 11A |
+| 96 | `cost_centers` | `entity_id`, `code`, `name`, `status`, UQ(`entity_id`,`code`) | row 19 (add-on) | 11A |
+| 97 | `document_types` | `code` UQ, `name`, `hr_only`, `required`, `has_expiry`, `employee_can_upload`, `status` | company-wide (row 20) | 11A |
+| 98 | `employee_personal_profiles` | PK `employee_id`, `date_of_birth` NULL, `gender` NULL, `personal_email` NULL, `personal_phone` NULL, `address` NULL, `emergency_name` NULL, `emergency_relation` NULL, `emergency_phone` NULL, `updated_by_user_id`, `updated_at` | private (row 25) | 11B |
+| 99 | `employee_employment_records` | `employee_id`, `entity_id`, `effective_from`, `effective_to` NULL, `change_type` (JOINING/CONFIRMATION/PROMOTION/DEMOTION/TRANSFER/CHANGE/SEPARATION), `location_id` NULL, `department_id` NULL, `designation_id` NULL, `employee_type_id` NULL, `grade_id` NULL, `cost_center_id` NULL, `employment_status_id`, `probation_end` NULL, `notice_days` NULL, `relieving_date` NULL, `reason`, `created_by_user_id`, `created_at` | dated history, never rewritten; one record in force per person, entity and date (rows 26, 27, 29, 30) | 11B |
+| 100 | `employee_documents` | `employee_id`, `document_type_id`, `title` NULL, `issue_date` NULL, `expiry_date` NULL, `visibility` (HR_ONLY/EMPLOYEE), `review_status` (APPROVED/PENDING/REJECTED), `replaces_document_id` NULL, `storage_key` UQ, `original_name`, `mime_type`, `byte_size`, `checksum`, `uploaded_by_user_id`, `created_at`, `deleted_at` NULL, `deleted_by_user_id` NULL | versions point to the one they replace (rows 35, 36) | 11C |
+
 ## ER diagrams
 
 ### Identity and access (Stage 2)

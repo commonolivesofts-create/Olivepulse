@@ -92,6 +92,17 @@ import {
   FinalSettlement,
   initPayrollModels,
 } from './payroll.js';
+import {
+  OrgLocation,
+  Department,
+  Designation,
+  EmployeeType,
+  Grade,
+  CostCenter,
+  EmploymentStatus,
+  DocumentType,
+  initOrgModels,
+} from './org.js';
 
 initEmployee(sequelize);
 initUser(sequelize);
@@ -107,6 +118,7 @@ initHrmsModels(sequelize);
 initLeaveModels(sequelize);
 initBiometricModels(sequelize);
 initPayrollModels(sequelize);
+initOrgModels(sequelize);
 
 // Reporting tree
 Employee.belongsTo(Employee, { as: 'manager', foreignKey: 'managerEmployeeId' });
@@ -301,8 +313,21 @@ BankPaymentExport.belongsTo(PayrollRun, { as: 'run', foreignKey: 'runId' });
 BankPaymentExport.belongsTo(User, { as: 'createdBy', foreignKey: 'createdByUserId' });
 FinalSettlement.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
 
+// Organisation masters (Stage 11A)
+Department.belongsTo(Department, { as: 'parent', foreignKey: 'parentDepartmentId' });
+Department.belongsTo(Employee, { as: 'manager', foreignKey: 'managerEmployeeId' });
+Designation.belongsTo(Department, { as: 'department', foreignKey: 'departmentId' });
+
 export {
   sequelize,
+  OrgLocation,
+  Department,
+  Designation,
+  EmployeeType,
+  Grade,
+  CostCenter,
+  EmploymentStatus,
+  DocumentType,
   PayrollQuery,
   PayrollQueryAttachment,
   BankPaymentExport,

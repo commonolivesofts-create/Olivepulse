@@ -836,6 +836,28 @@ export const STAGE_10G_MODULES = [
   },
 ];
 
+/** Stage 11A — organisation masters (rows 13–20, 22). Admin-only by default; viewing grantable. */
+export const STAGE_11A_MODULES = [
+  {
+    code: 'hrms',
+    title: 'HRMS',
+    sortOrder: 60,
+    resources: [
+      {
+        code: 'org_masters',
+        type: 'PAGE',
+        label: 'Organisation',
+        actions: {
+          view: 'View locations, departments, designations, employee types, grades, cost centres, statuses and document types',
+          manage: 'Create, edit, activate and deactivate organisation master records',
+        },
+      },
+    ],
+  },
+];
+
+export const STAGE_11A_ROLE_GRANTS = {};
+
 export const STAGE_10G_ROLE_GRANTS = {
   MANAGER: ['payroll_queries.raise_own'],
   EMPLOYEE: ['payroll_queries.raise_own'],
@@ -909,6 +931,7 @@ export const GRANTABLE = {
     'final_settlements.view', // G
     'final_settlements.manage', // G
     'final_settlements.approve', // G
+    'org_masters.view', // G
   ],
   EMPLOYEE: [
     ...STAGE_2_ROLE_GRANTS.EMPLOYEE,

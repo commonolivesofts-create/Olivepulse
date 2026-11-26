@@ -1,6 +1,7 @@
 import {
   Activity,
   Banknote,
+  Building,
   DoorOpen,
   MessageCircleQuestion,
   FileText,
@@ -93,6 +94,13 @@ export const NAV_GROUPS = [
       },
       { to: '/hrms/holidays', label: 'Holidays', icon: CalendarHeart, permission: 'holidays.manage' },
       { to: '/hrms/entities', label: 'Entities', icon: Building2, permission: 'entities.view' },
+      {
+        to: '/hrms/organisation/locations',
+        label: 'Organisation',
+        icon: Building,
+        permission: 'org_masters.view',
+        also: ['/hrms/organisation'],
+      },
     ],
   },
   {

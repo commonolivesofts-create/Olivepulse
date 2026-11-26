@@ -3,6 +3,7 @@ import { sequelize, Entity, EmployeeEntityAssignment } from '../../database/mode
 import { recordAudit, auditContext } from '../../services/audit.service.js';
 import { AppError } from '../../utils/AppError.js';
 import { localDate } from '../../utils/workTime.js';
+import { seedStarterTypes } from '../../database/orgStarter.js';
 
 /** Entity master (spreadsheet rows 8 and 11). Business rules here; permissions on the routes. */
 
@@ -76,6 +77,8 @@ export async function createEntity(body, req) {
   const entity = await sequelize.transaction(async (transaction) => {
     await ensureCodeFree(body.code, null, transaction);
     const created = await Entity.create({ ...body, status: body.status ?? 'ACTIVE' }, { transaction });
+    // Stage 11A decision 1: a new entity starts with the standard employee types.
+    await seedStarterTypes(sequelize, created.id, transaction);
     await recordAudit(
       {
         ...auditContext(req),
