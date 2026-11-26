@@ -36,6 +36,7 @@ export const PASSWORD = 'Correct-Horse-Battery-42';
 
 // Tables holding test data. Reference data from the seeders (roles, permissions, settings) is kept.
 const DATA_TABLES = [
+  'biometric_recovery_requests',
   'biometric_raw_punches',
   'biometric_upload_batches',
   'employee_biometric_ids',

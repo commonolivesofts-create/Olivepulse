@@ -31,7 +31,7 @@ Each sub-stage ends with the usual file list, commands and checklist, and I stop
 |---|---|---|
 | **9A** Devices & mapping ✅ built 2026-11-26 | Device master (code, model, IP / port, entity, collector, go-live instant). Collector master with a revocable key (shown once, stored only as a hash). Employee ↔ device user ID mapping, dated. | 32, 59, 60, 70, 85, 187 |
 | **9B** Punch intake ✅ built 2026-11-26 | Bulk intake API for collectors: validation per record, idempotency by observation and device event, raw punch register, go-live filter, repeated-scan flag, unmapped punches with re-process after mapping. Matched punches become attendance punches (attendance date from the shift, also overnight) and the day is recalculated; a manual correction is never overwritten silently. | 71–79, 84, 85, 97, 107 |
-| **9C** Monitoring | Heartbeats, device and collector health, sync history, recovery requests queued for the collector, clock-drift and log-capacity warnings, biometric reports. | 65–69, 78, 80–83, 180, 189 |
+| **9C** Monitoring ✅ built 2026-11-26 | Heartbeats, device and collector health, sync history, recovery requests queued for the collector, clock-drift and log-capacity warnings, biometric reports. | 65–69, 78, 80–83, 180, 189 |
 | **9D** Windows collector | The Python program: live capture, SQLite queue, batch upload with retries, heartbeat, recovery with overlap, a small local status page, running as a Windows service that starts with the PC. Tested against a simulated device; a real device test with you. | 61–64, 66, 69, 81, 82 |
 
 ## Notes from 9A
@@ -50,6 +50,16 @@ Each sub-stage ends with the usual file list, commands and checklist, and I stop
 - Device in/out codes are kept but not trusted: biometric punches have type UNKNOWN; the first IN / last OUT policy reads them in time order (with IN/OUT pairs the day is flagged for checking).
 - Adding a mapping or moving a go-live re-processes waiting scans automatically; "Re-process waiting scans" does it by hand.
 - Test tool until the collector exists: `npm run collector:send -- --key opc_… --device CODE --user 101 --time "YYYY-MM-DD HH:MM:SS"`.
+
+## Notes from 9C
+
+- Heartbeat every minute (`POST /api/v1/collector/v1/heartbeat`): the collector's version, uptime, queue (waiting / failed), last upload and per device: reachable or the error, logs kept on the device, clock difference. No attendance records. The answer carries the device list, the upload settings (60 s, at most 120 s, 100 per batch), the repeat window and the queued re-reads.
+- States: collector ONLINE when heard from in the last 3 minutes, else OFFLINE (NEVER before its first call, REVOKED when its key is revoked). Device CONNECTED when its collector confirmed it in the last 15 minutes, DISCONNECTED otherwise — and UNKNOWN while the collector itself is offline (a collector outage is not a device outage, row 65).
+- Warnings: clock off by more than 2 minutes, no go-live, scans without a mapped employee in the last 7 days, scans that could not be sent.
+- Re-read a period (≤ 31 days, never before go-live): queued; the collector picks it up from its heartbeat, reads that period with overlap, sends it (duplicates are recognised) and reports the counts.
+- Settings: the repeat window (0–30 minutes). Sync report per device and day, with Excel.
+- The test tool can send a heartbeat: `npm run collector:send -- --key opc_… --heartbeat --device CODE [--down]`.
+- Alerts by email / notifications for an offline collector (row 191) are not built yet: the health page shows the warnings.
 
 ## Key design rules
 

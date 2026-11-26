@@ -18,6 +18,7 @@ import {
   CheckSquare,
   CalendarSearch,
   Fingerprint,
+  HeartPulse,
   FileBarChart2,
   FileBarChart,
   Scale,
@@ -123,6 +124,7 @@ export const NAV_GROUPS = [
         permission: 'attendance.recalculate',
       },
       { to: '/hrms/biometric', label: 'Biometric devices', icon: Fingerprint, permission: 'biometric.view' },
+      { to: '/hrms/biometric/health', label: 'Biometric health', icon: HeartPulse, permission: 'biometric.view' },
       {
         to: '/hrms/attendance-policies',
         label: 'Attendance policies',

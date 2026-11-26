@@ -118,6 +118,10 @@ const LeaveApprovalsPage = lazyPage(() => import('../features/leave/LeaveApprova
 const LeaveCalendarPage = lazyPage(() => import('../features/leave/LeaveCalendarPage.jsx'), 'LeaveCalendarPage');
 const LeaveReportsPage = lazyPage(() => import('../features/leave/LeaveReportsPage.jsx'), 'LeaveReportsPage');
 const BiometricPage = lazyPage(() => import('../features/biometric/BiometricPage.jsx'), 'BiometricPage');
+const BiometricHealthPage = lazyPage(
+  () => import('../features/biometric/BiometricHealthPage.jsx'),
+  'BiometricHealthPage',
+);
 const AuditLogPage = lazyPage(() => import('../features/audit/AuditLogPage.jsx'), 'AuditLogPage');
 const SessionsAdminPage = lazyPage(() => import('../features/admin/SessionsAdminPage.jsx'), 'SessionsAdminPage');
 
@@ -243,7 +247,10 @@ export const router = createBrowserRouter([
           { path: 'hrms/leave/calendar', element: <LeaveCalendarPage /> },
           { path: 'hrms/leave/reports', element: <LeaveReportsPage /> },
           // Biometric (Stage 9A)
-          guarded('biometric.view', [{ path: 'hrms/biometric', element: <BiometricPage /> }]),
+          guarded('biometric.view', [
+            { path: 'hrms/biometric', element: <BiometricPage /> },
+            { path: 'hrms/biometric/health', element: <BiometricHealthPage /> },
+          ]),
           guarded('access.view', [{ path: 'admin/permissions', element: <PermissionMatrixPage /> }]),
           guarded('settings.view', [{ path: 'admin/settings', element: <SettingsPage /> }]),
           guarded('notifications.view_own', [

@@ -150,6 +150,7 @@ Attendance link (8D): no new table. `attendance_days` gets its LEAVE status from
 >
 > **Built:** 60–62 in 9A (migration `20261126120000-create-biometric-setup.js`, seeder `20261126120100-biometric-catalog.js`), with a unique key on `biometric_devices` (`ip_address`, `port`) so one device cannot be registered twice.
 > 63 and 64 built in 9B (migration `20261126140000-create-biometric-intake.js`). `biometric_raw_punches.device_time` is the device's own text (VARCHAR(19)), never changed; the repeat window is the `system_settings` row `biometric.repeat_minutes` (default 2).
+> 65 built in 9C (migration `20261126160000-create-biometric-recovery.js`). **All Stage 9 tables (60–65) are now built.**
 
 | # | Table | Key columns | Relationships | Sub-stage |
 |---|---|---|---|---|

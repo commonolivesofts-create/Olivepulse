@@ -26,7 +26,12 @@ const PUBLIC = new Set([
 ]);
 const GUARDS = new Set(['requireAuth', 'requirePermission', 'requireAnyPermission', 'requireCollector']);
 /** Machine routes for the biometric collector (Stage 9B): key in the Authorization header, no cookies, so no CSRF. */
-const MACHINE = new Set(['POST /collector/v1/punches']);
+const MACHINE = new Set([
+  'POST /collector/v1/punches',
+  'POST /collector/v1/heartbeat',
+  'POST /collector/v1/recovery/:id/start',
+  'POST /collector/v1/recovery/:id/finish',
+]);
 
 function listRoutes() {
   const routes = [];

@@ -32,6 +32,7 @@ import { createLeaveRouter } from './modules/leave/leave.routes.js';
 import { createLeaveRequestsRouter } from './modules/leave/leaveRequests.routes.js';
 import { createBiometricSetupRouter } from './modules/biometric/biometricSetup.routes.js';
 import { createCollectorRouter } from './modules/biometric/collector.routes.js';
+import { createBiometricMonitorRouter } from './modules/biometric/biometricMonitor.routes.js';
 
 /**
  * Builds the Express app without starting it, so tests can use it directly.
@@ -90,6 +91,7 @@ export function createApp({
   api.use(createLeaveRouter());
   api.use(createLeaveRequestsRouter());
   api.use(createBiometricSetupRouter());
+  api.use(createBiometricMonitorRouter());
   app.use('/api/v1', api);
 
   app.use(notFound);

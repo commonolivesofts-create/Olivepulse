@@ -5,6 +5,7 @@ import { validate } from '../../middleware/validate.js';
 import { AppError } from '../../utils/AppError.js';
 import { sendSuccess } from '../../utils/response.js';
 import { intake, requireCollector } from './biometricIntake.service.js';
+import { finishRecovery, heartbeat, startRecovery } from './biometricMonitor.service.js';
 
 export const MAX_RECORDS = 500;
 const key = (max) =>
@@ -58,6 +59,78 @@ export function createCollectorRouter({ limit = 120 } = {}) {
     const data = await intake(req.collector, req.validated.body, req);
     sendSuccess(res, { data });
   });
+
+  // Heartbeat (row 69): the collector's state and its devices; answers with queued recovery reads and settings.
+  router.post(
+    '/collector/v1/heartbeat',
+    requireCollector,
+    perCollector,
+    validate({
+      body: z
+        .object({
+          version: z.string().max(30),
+          uptimeSeconds: z.number().int().min(0),
+          queue: z.object({ pending: z.number().int().min(0), failed: z.number().int().min(0) }).strict(),
+          lastUploadAt: z.iso.datetime({ offset: true }).nullable().optional(),
+          recovering: z.boolean().optional(),
+          errorCount: z.number().int().min(0).optional(),
+          devices: z
+            .array(
+              z
+                .object({
+                  deviceCode: key(30),
+                  connected: z.boolean(),
+                  error: z.string().max(500).optional(),
+                  retainedCount: z.number().int().min(0).optional(),
+                  clockOffsetSeconds: z.number().int().optional(),
+                })
+                .strict(),
+            )
+            .max(100)
+            .default([]),
+        })
+        .strict(),
+    }),
+    async (req, res) => {
+      sendSuccess(res, { data: await heartbeat(req.collector, req.validated.body) });
+    },
+  );
+  const recoveryId = { params: z.object({ id: z.coerce.number().int().positive() }) };
+  router.post(
+    '/collector/v1/recovery/:id/start',
+    requireCollector,
+    perCollector,
+    validate(recoveryId),
+    async (req, res) => {
+      sendSuccess(res, { data: await startRecovery(req.collector, req.validated.params.id) });
+    },
+  );
+  router.post(
+    '/collector/v1/recovery/:id/finish',
+    requireCollector,
+    perCollector,
+    validate({
+      ...recoveryId,
+      body: z
+        .object({
+          status: z.enum(['DONE', 'FAILED']),
+          result: z
+            .object({
+              scanned: z.number().int().min(0).optional(),
+              sent: z.number().int().min(0).optional(),
+              skipped: z.number().int().min(0).optional(),
+              error: z.string().max(500).optional(),
+              mode: z.string().max(30).optional(),
+            })
+            .strict()
+            .optional(),
+        })
+        .strict(),
+    }),
+    async (req, res) => {
+      sendSuccess(res, { data: await finishRecovery(req.collector, req.validated.params.id, req.validated.body) });
+    },
+  );
 
   return router;
 }

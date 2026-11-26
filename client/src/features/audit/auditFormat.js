@@ -77,6 +77,7 @@ const ACTION_LABELS = {
   DEVICE_GO_LIVE_CHANGED: 'Device go-live changed',
   BIOMETRIC_ID_MAPPED: 'Device ID mapped',
   BIOMETRIC_ID_ENDED: 'Device ID mapping ended',
+  RECOVERY_REQUESTED: 'Device re-read requested',
   HOLIDAY_UPDATED: 'Holiday changed',
   PROJECT_UPDATED: 'Project updated',
   PROJECT_OWNER_CHANGED: 'Project owner changed',

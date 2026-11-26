@@ -62,6 +62,7 @@ import {
   EmployeeBiometricId,
   BiometricUploadBatch,
   BiometricRawPunch,
+  BiometricRecoveryRequest,
   initBiometricModels,
 } from './biometric.js';
 
@@ -218,9 +219,12 @@ EmployeeBiometricId.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeI
 BiometricRawPunch.belongsTo(BiometricDevice, { as: 'device', foreignKey: 'deviceId' });
 BiometricRawPunch.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
 BiometricUploadBatch.belongsTo(BiometricCollector, { as: 'collector', foreignKey: 'collectorId' });
+BiometricRecoveryRequest.belongsTo(BiometricDevice, { as: 'device', foreignKey: 'deviceId' });
+BiometricRecoveryRequest.belongsTo(User, { as: 'requestedBy', foreignKey: 'requestedByUserId' });
 
 export {
   sequelize,
+  BiometricRecoveryRequest,
   BiometricUploadBatch,
   BiometricRawPunch,
   BiometricCollector,

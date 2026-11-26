@@ -1,4 +1,4 @@
-import { apiRequest } from '../../services/apiClient.js';
+import { apiRequest, downloadFile } from '../../services/apiClient.js';
 
 const q = (params) => {
   const search = new URLSearchParams();
@@ -27,3 +27,14 @@ export const endMapping = (id, effectiveTo) =>
 /* Stage 9B — raw punch register. */
 export const listRawPunches = (params, signal) => apiRequest(`/biometric/raw-punches?${q(params)}`, { signal });
 export const reprocessRawPunches = (body) => apiRequest('/biometric/raw-punches/reprocess', { method: 'POST', body });
+
+/* Stage 9C — monitoring. */
+export const fetchBiometricHealth = (entityId, signal) =>
+  apiRequest(`/biometric/health?${q({ entityId })}`, { signal });
+export const listRecovery = (entityId, signal) => apiRequest(`/biometric/recovery?${q({ entityId })}`, { signal });
+export const requestRecovery = (body) => apiRequest('/biometric/recovery', { method: 'POST', body });
+export const listBatches = (params, signal) => apiRequest(`/biometric/batches?${q(params)}`, { signal });
+export const fetchBiometricSettings = (signal) => apiRequest('/biometric/settings', { signal });
+export const saveBiometricSettings = (body) => apiRequest('/biometric/settings', { method: 'PUT', body });
+export const downloadSyncReport = (params) =>
+  downloadFile(`/biometric/reports/sync?${q({ ...params, format: 'xlsx' })}`);

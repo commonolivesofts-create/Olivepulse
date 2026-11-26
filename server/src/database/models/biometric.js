@@ -6,6 +6,7 @@ export class BiometricDevice extends Model {}
 export class EmployeeBiometricId extends Model {}
 export class BiometricUploadBatch extends Model {}
 export class BiometricRawPunch extends Model {}
+export class BiometricRecoveryRequest extends Model {}
 
 /** Stage 9A models (blueprint tables 60–62). */
 /** @param {import('sequelize').Sequelize} sequelize */
@@ -102,5 +103,21 @@ export function initBiometricModels(sequelize) {
       note: { type: DataTypes.STRING(500), allowNull: true },
     },
     { sequelize, tableName: 'biometric_raw_punches', modelName: 'BiometricRawPunch', timestamps: false },
+  );
+
+  // Stage 9C (blueprint table 65).
+  BiometricRecoveryRequest.init(
+    {
+      id: { type: DataTypes.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
+      deviceId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+      fromAt: { type: DataTypes.DATE(3), allowNull: false },
+      toAt: { type: DataTypes.DATE(3), allowNull: false },
+      status: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'QUEUED' },
+      requestedByUserId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: true },
+      pickedAt: { type: DataTypes.DATE(3), allowNull: true },
+      finishedAt: { type: DataTypes.DATE(3), allowNull: true },
+      resultJson: jsonColumn('resultJson'),
+    },
+    { sequelize, tableName: 'biometric_recovery_requests', modelName: 'BiometricRecoveryRequest', updatedAt: false },
   );
 }

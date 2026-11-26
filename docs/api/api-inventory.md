@@ -392,3 +392,17 @@ Collector routes are authenticated with the collector key (`Authorization: Beare
 | POST | `/collector/v1/punches` | 🔑 collector key | — | `{ batchKey, records: [{ observationKey, deviceCode, deviceEventKey?, deviceUserId, deviceTime 'YYYY-MM-DD HH:MM:SS' (device clock), punchCode?, verifyMode? }] }` (1–500); per record `ACCEPTED` (with result MAPPED / UNMAPPED / BEFORE_GO_LIVE / REPEAT / CONFLICT), `ALREADY_STORED`, `INVALID` (permanent) or `RETRY`; acknowledged only after commit; matched punches become BIOMETRIC attendance punches and their days are recalculated | added (9B, rows 71–77) |
 | GET | `/biometric/raw-punches` | 🔒 | `biometric.view` | `entityId`, `from`, `to`, optional `deviceId`, `deviceUserId`, `result`, paged; the raw punch register | added (9B, rows 73, 76, 84) |
 | POST | `/biometric/raw-punches/reprocess` | 🔒 | `biometric.view` + `biometric.manage` | `{ entityId, deviceId? }`; matches UNMAPPED and BEFORE_GO_LIVE observations again (also done automatically after a mapping is added or a go-live changes) | added (9B, rows 76, 79) |
+
+## Biometric monitoring — Stage 9C
+
+| Method | Path | Auth | Permission | Notes | Source |
+|---|---|---|---|---|---|
+| POST | `/collector/v1/heartbeat` | 🔑 collector key | — | `{ version, uptimeSeconds, queue: { pending, failed }, lastUploadAt?, recovering?, errorCount?, devices: [{ deviceCode, connected, error?, retainedCount?, clockOffsetSeconds? }] }`; answers `{ serverTime, settings, devices, recoveryRequests }`; no attendance records | added (9C, rows 65, 67–69) |
+| POST | `/collector/v1/recovery/:id/start` | 🔑 collector key | — | QUEUED → IN_PROGRESS; only for the collector's own devices | added (9C, row 83) |
+| POST | `/collector/v1/recovery/:id/finish` | 🔑 collector key | — | `{ status DONE / FAILED, result? }` | added (9C, rows 81, 83) |
+| GET | `/biometric/health` | 🔒 | `biometric.view` | `entityId`; collectors (ONLINE within 3 min of a heartbeat / OFFLINE / NEVER / REVOKED) and devices (CONNECTED within 15 min / DISCONNECTED / UNKNOWN when the collector is offline) with warnings: clock off by > 2 min, no go-live, unmapped scans, unsent scans | added (9C, rows 65–68) |
+| GET | `/biometric/recovery` | 🔒 | `biometric.view` | `entityId`; the last 50 re-read requests | added (9C) |
+| POST | `/biometric/recovery` | 🔒 | `biometric.view` + `biometric.manage` | `{ deviceId, fromAt, toAt }` (≤ 31 days; starts at go-live at the earliest); queued for the collector; audited `RECOVERY_REQUESTED` | added (9C, row 83) |
+| GET | `/biometric/batches` | 🔒 | `biometric.view` | `entityId`, `from`, `to`, paged; the sync history | added (9C, row 78) |
+| GET / PUT | `/biometric/settings` | 🔒 | `biometric.view` / + `biometric.manage` | `{ repeatMinutes }` (0–30) plus the fixed upload settings; audited `SETTING_CHANGED` | added (9C, row 189) |
+| GET | `/biometric/reports/sync` | 🔒 | `biometric.view` | `entityId`, `from`, `to` (≤ 93 days), `format` json / xlsx; per device and day: received, used, not mapped, repeats, kept only, before go-live | added (9C, row 180) |
