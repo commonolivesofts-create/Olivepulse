@@ -86,6 +86,10 @@ import {
   EmployeeLoan,
   Payslip,
   SalaryPayment,
+  PayrollQuery,
+  PayrollQueryAttachment,
+  BankPaymentExport,
+  FinalSettlement,
   initPayrollModels,
 } from './payroll.js';
 
@@ -288,9 +292,21 @@ PayrollEmployee.hasMany(Payslip, { as: 'payslips', foreignKey: 'payrollEmployeeI
 Payslip.belongsTo(PayrollEmployee, { as: 'payrollEmployee', foreignKey: 'payrollEmployeeId' });
 PayrollEmployee.hasOne(SalaryPayment, { as: 'payment', foreignKey: 'payrollEmployeeId' });
 SalaryPayment.belongsTo(PayrollEmployee, { as: 'payrollEmployee', foreignKey: 'payrollEmployeeId' });
+// Payroll add-ons (Stage 10G)
+PayrollQuery.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
+PayrollQuery.belongsTo(PayrollEmployee, { as: 'payrollEmployee', foreignKey: 'payrollEmployeeId' });
+PayrollQuery.belongsTo(User, { as: 'respondedBy', foreignKey: 'respondedByUserId' });
+PayrollQuery.hasMany(PayrollQueryAttachment, { as: 'attachments', foreignKey: 'queryId' });
+BankPaymentExport.belongsTo(PayrollRun, { as: 'run', foreignKey: 'runId' });
+BankPaymentExport.belongsTo(User, { as: 'createdBy', foreignKey: 'createdByUserId' });
+FinalSettlement.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
 
 export {
   sequelize,
+  PayrollQuery,
+  PayrollQueryAttachment,
+  BankPaymentExport,
+  FinalSettlement,
   Payslip,
   SalaryPayment,
   EmployeePenalty,

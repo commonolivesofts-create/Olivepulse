@@ -99,3 +99,22 @@ export const setPayments = (id, body) => apiRequest(`/payroll/runs/${id}/payment
 export const fetchMyPayroll = (signal) => apiRequest('/me/payroll', { signal });
 export const fetchMyPayrollMonth = (id, signal) => apiRequest(`/me/payroll/${id}`, { signal });
 export const downloadMyPayslip = (id) => downloadFile(`/me/payslips/${id}/file`);
+
+/** Stage 10G — queries, bank export, reconciliation, full and final settlement. */
+export const fetchMyQueries = (signal) => apiRequest('/me/payroll-queries', { signal });
+export const raiseQuery = (body) => apiRequest('/me/payroll-queries', { method: 'POST', body });
+export const listQueries = (entityId, signal) => apiRequest(`/payroll/queries?${q({ entityId })}`, { signal });
+export const respondQuery = (id, body) => apiRequest(`/payroll/queries/${id}/respond`, { method: 'POST', body });
+export const listBankExports = (runId, signal) => apiRequest(`/payroll/runs/${runId}/bank-exports`, { signal });
+export const createBankExport = (runId, body) =>
+  apiRequest(`/payroll/runs/${runId}/bank-exports`, { method: 'POST', body });
+export const downloadBankExport = (id) => downloadFile(`/payroll/bank-exports/${id}/file`);
+export const cancelBankExport = (id) => apiRequest(`/payroll/bank-exports/${id}/cancel`, { method: 'POST' });
+export const fetchReconciliation = (runId, signal) => apiRequest(`/payroll/runs/${runId}/reconciliation`, { signal });
+export const listSettlements = (entityId, signal) => apiRequest(`/payroll/settlements?${q({ entityId })}`, { signal });
+export const fetchSettlementBalances = (params, signal) =>
+  apiRequest(`/payroll/settlements/balances?${q(params)}`, { signal });
+export const createSettlement = (body) => apiRequest('/payroll/settlements', { method: 'POST', body });
+export const updateSettlement = (id, body) => apiRequest(`/payroll/settlements/${id}`, { method: 'PUT', body });
+export const decideSettlement = (id, body) =>
+  apiRequest(`/payroll/settlements/${id}/decision`, { method: 'POST', body });

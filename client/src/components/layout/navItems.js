@@ -1,6 +1,8 @@
 import {
   Activity,
   Banknote,
+  DoorOpen,
+  MessageCircleQuestion,
   FileText,
   HandCoins,
   Calculator,
@@ -191,6 +193,18 @@ export const NAV_GROUPS = [
         label: 'Penalties, adjustments, loans',
         icon: HandCoins,
         permission: 'payroll_entries.view',
+      },
+      {
+        to: '/hrms/payroll/queries',
+        label: 'Payroll queries',
+        icon: MessageCircleQuestion,
+        permission: 'payroll_queries.respond',
+      },
+      {
+        to: '/hrms/payroll/settlements',
+        label: 'Full and final settlement',
+        icon: DoorOpen,
+        permission: 'final_settlements.view',
       },
       { to: '/hrms/payroll/setup', label: 'Salary setup', icon: Layers, permission: 'payroll_setup.view' },
       { to: '/hrms/payroll/rules', label: 'Payroll rules', icon: Gavel, permission: 'payroll_setup.view' },

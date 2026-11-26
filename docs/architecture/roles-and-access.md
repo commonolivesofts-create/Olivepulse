@@ -183,6 +183,9 @@ Module access (spreadsheet row 3): each employee has **Tasks**, **HRMS** or both
 | `salaries.manage` | Propose salaries and revisions, hold / release salary, edit payroll profiles and bank details (10A) | ✅ | ❌ (G) | ❌ |
 | `salaries.approve` | Approve or reject proposed salaries — never one's own (10A) | ✅ | ❌ (G) | ❌ |
 | `payroll_entries.view` / `payroll_entries.manage` / `payroll_entries.approve` | Penalties, adjustments (incl. TDS import) and loans of people in scope / propose and enter them / approve, reject, reverse — never about oneself (10D) | ✅ | ❌ (G) | ❌ |
+| `payroll_queries.raise_own` / `payroll_queries.respond` | Ask payroll about my own published month / answer queries of people in scope, never one's own (10G) | ✅ | ✅ / ❌ (G) | ✅ / ❌ |
+| `payroll_payments.export_bank` | Make and download the bank payment file (holds account numbers) (10G) | ✅ | ❌ (G) | ❌ |
+| `final_settlements.view` / `manage` / `approve` | Full and final settlements of people in scope / work them out / approve, mark paid, cancel — never one's own (10G) | ✅ | ❌ (G) | ❌ |
 | `payslips.view_own` | My payroll: my own published months, deductions and payslip PDFs (10F) | ✅ | ✅ | ✅ |
 | `payslips.publish` | Publish and withdraw payslips of approved payroll (10F) | ✅ | ❌ (G) | ❌ |
 | `payroll_payments.manage` | Record salary as paid / pending / on hold with date and reference (10F) | ✅ | ❌ (G) | ❌ |

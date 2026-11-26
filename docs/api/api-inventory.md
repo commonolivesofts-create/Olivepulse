@@ -509,3 +509,22 @@ Payslips are PDFs (pdfkit 0.20.2) built only from an APPROVED or LOCKED payroll 
 | GET | `/me/payroll/:id` | 🔒 | `payslips.view_own` | one of my months: every earning and deduction with its basis (dates, minutes, rule), totals by deduction type; 404 for anyone else's or an unpublished month | added (10F, rows 136, 137) |
 | GET | `/me/payslips/:id/file` | 🔒 | `payslips.view_own` | my published payslip PDF; 404 otherwise | added (10F, row 138) |
 
+## Payroll add-ons — Stage 10G
+
+| Method | Path | Auth | Permission | Notes | Source |
+|---|---|---|---|---|---|
+| GET / POST | `/me/payroll-queries` | 🔒 | `payroll_queries.raise_own` (+ `payslips.view_own` to ask) | my questions / `{ payrollEmployeeId, payrollLineId?, issueType WRONG_AMOUNT / MISSING_ITEM / DEDUCTION / OTHER, description }` about my own month with a published payslip; audited | added (10G, row 139) |
+| GET | `/payroll/queries` | 🔒 | `payroll_queries.respond` | `entityId`, `status?`; people in scope | added (10G, row 139) |
+| POST | `/payroll/queries/:id/respond` | 🔒 | `payroll_queries.respond` | `{ status IN_REVIEW / RESOLVED / REJECTED, response? (required to close), adjustmentId? }`; never your own query; a change to pay is an approved adjustment linked here; audited | added (10G, row 139) |
+| POST | `/payroll/queries/:id/attachments` | 🔒 | `payroll_queries.raise_own` | multipart `file`; by the person who asked, while OPEN | added (10G, row 139) |
+| GET | `/payroll/queries/:id/attachments/:fileId` | 🔒 | `payroll_queries.raise_own` | the asker, or a responder with the person in scope | added (10G) |
+| GET / POST | `/payroll/runs/:id/bank-exports` | 🔒 | `payroll_runs.view` + `payroll_payments.export_bank` | list / `{ format XLSX / CSV }`; LOCKED payroll only; people not on hold, not already paid, net above 0, with account number and IFSC; others listed as skipped; the file is not stored; audited `BANK_EXPORT_CREATED` (counts and total only) | added (10G, row 166) |
+| GET | `/payroll/bank-exports/:id/file` | 🔒 | `payroll_runs.view` + `payroll_payments.export_bank` | made again from the payroll; 409 `CHANGED` when anything changed since the export; audited | added (10G, row 166) |
+| POST | `/payroll/bank-exports/:id/cancel` | 🔒 | `payroll_runs.view` + `payroll_payments.export_bank` | audited | added (10G) |
+| GET | `/payroll/runs/:id/reconciliation` | 🔒 | `payroll_runs.view` | per person: payable (net), paid, difference, reason (payment remarks), result MATCHED / UNPAID / DIFFERENCE / ON_HOLD; flagged first | added (10G, row 167) |
+| GET | `/payroll/settlements` | 🔒 | `final_settlements.view` | `entityId`; people in scope | added (10G, row 168) |
+| GET | `/payroll/settlements/balances` | 🔒 | `final_settlements.view` | `entityId`, `employeeId`, `exitDate`; paid leave balances that can be encashed | added (10G, decision 7) |
+| POST | `/payroll/settlements` | 🔒 | `final_settlements.view` + `final_settlements.manage` | `{ entityId, employeeId, exitDate, reason, encash? [{ leaveTypeId, days }], otherEarnings?, otherDeductions?, otherNote? }` → DRAFT: salary up to the exit date (payroll calculation), encashment days × Basic ÷ 26, open loan balances recovered; one open settlement per person; audited | added (10G, row 168) |
+| PUT | `/payroll/settlements/:id` | 🔒 | `final_settlements.view` + `final_settlements.manage` | same fields, partial; worked out again; DRAFT only | added (10G) |
+| POST | `/payroll/settlements/:id/decision` | 🔒 | `final_settlements.view` + `final_settlements.approve` | `{ decision APPROVE / PAID / CANCEL, paidOn? (PAID), remark? (CANCEL) }`; approve: no blocking exceptions, not already paid in that month's approved payroll, encashed days leave the leave balance; the person is then left out of that month's payroll; paid closes the loans; cancel returns the encashed days; never your own | added (10G, row 168) |
+

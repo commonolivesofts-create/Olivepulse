@@ -120,3 +120,29 @@ export const PAYMENT = {
   PAID: { label: 'Paid', tone: 'success' },
   ON_HOLD: { label: 'On hold', tone: 'danger' },
 };
+
+/* Stage 10G */
+export const QUERY_TYPES = [
+  { value: 'DEDUCTION', label: 'A deduction' },
+  { value: 'WRONG_AMOUNT', label: 'A wrong amount' },
+  { value: 'MISSING_ITEM', label: 'Something missing' },
+  { value: 'OTHER', label: 'Something else' },
+];
+export const QUERY_STATUS = {
+  OPEN: { label: 'Open', tone: 'warning' },
+  IN_REVIEW: { label: 'Being looked at', tone: 'info' },
+  RESOLVED: { label: 'Answered', tone: 'success' },
+  REJECTED: { label: 'Closed', tone: 'neutral' },
+};
+export const SETTLEMENT_STATUS = {
+  DRAFT: { label: 'Draft', tone: 'warning' },
+  APPROVED: { label: 'Approved', tone: 'info' },
+  PAID: { label: 'Paid', tone: 'success' },
+  CANCELLED: { label: 'Cancelled', tone: 'neutral' },
+};
+export const RECONCILE = {
+  MATCHED: { label: 'Matched', tone: 'success' },
+  UNPAID: { label: 'Not paid', tone: 'warning' },
+  DIFFERENCE: { label: 'Difference', tone: 'danger' },
+  ON_HOLD: { label: 'On hold', tone: 'neutral' },
+};

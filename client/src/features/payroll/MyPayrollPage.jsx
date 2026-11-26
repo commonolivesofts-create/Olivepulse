@@ -16,6 +16,7 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { formatDate, formatMoney } from '../../utils/format.js';
 import { downloadMyPayslip, fetchMyPayroll, fetchMyPayrollMonth } from './payrollApi.js';
 import { LINE_GROUPS, PAYMENT, monthLabel } from './payrollLabels.js';
+import { AskPayrollButton, MyQueriesPanel } from './PayrollQueryParts.jsx';
 
 const DEDUCTION_TYPES = {
   LOP: 'Loss of pay (absence, unpaid leave)',
@@ -111,6 +112,9 @@ export function MyPayrollPage() {
           </Table>
         )}
       </Panel>
+      <div className="mt-4">
+        <MyQueriesPanel />
+      </div>
     </>
   );
 }
@@ -144,7 +148,12 @@ export function MyPayrollMonthPage() {
             eyebrow={`HRMS · Payroll · ${data.entity.name}`}
             title={monthLabel(data.periodMonth)}
             description={`${formatDate(data.fromDate)} – ${formatDate(data.toDate)}`}
-            actions={<DownloadButton payslipId={data.payslip.id} />}
+            actions={
+              <>
+                <AskPayrollButton month={{ id: Number(id), periodMonth: data.periodMonth, lines: data.lines }} />
+                <DownloadButton payslipId={data.payslip.id} />
+              </>
+            }
           />
           <div className="op-page">
             <StatGrid
@@ -200,8 +209,7 @@ export function MyPayrollMonthPage() {
             })}
             <p className="text-small text-ink-muted">
               {PAYMENT[data.payment.status].label}
-              {data.payment.paidOn ? ` on ${formatDate(data.payment.paidOn)}` : ''}. Questions about a deduction? Ask
-              your payroll team.
+              {data.payment.paidOn ? ` on ${formatDate(data.payment.paidOn)}` : ''}. Questions? Use Ask payroll above.
             </p>
           </div>
         </>

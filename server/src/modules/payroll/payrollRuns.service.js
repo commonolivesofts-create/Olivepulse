@@ -7,6 +7,7 @@ import {
   EmployeeEntityAssignment,
   EmployeePayrollProfile,
   EmployeeSalaryAssignment,
+  FinalSettlement,
   LeaveRequest,
   LeaveRequestDay,
   PayrollEmployee,
@@ -126,7 +127,7 @@ export async function createRun(auth, { entityId, periodMonth }, req) {
 
 /* ---------------- Gathering one person's inputs ---------------- */
 
-async function loadContext(run, transaction) {
+export async function loadContext(run, transaction, { leaveOutSettled = true } = {}) {
   const { entityId, fromDate, toDate } = run;
   const setting = await resolvePayrollSetting(entityId, toDate, { transaction });
   const [memberships, components, statutory, locks] = await Promise.all([
@@ -156,6 +157,15 @@ async function loadContext(run, transaction) {
       (m.effectiveTo ?? END) < toDate ? m.effectiveTo : toDate,
     ]);
     people.set(id, entry);
+  }
+  // Decision 8: someone whose full and final settlement covers this period is paid by the settlement, not here.
+  if (leaveOutSettled) {
+    const settled = await FinalSettlement.findAll({
+      where: { entityId, status: ['APPROVED', 'PAID'], exitDate: { [Op.between]: [fromDate, toDate] } },
+      attributes: ['employeeId'],
+      transaction,
+    });
+    for (const s of settled) people.delete(Number(s.employeeId));
   }
   return {
     setting,
@@ -207,7 +217,7 @@ async function structureLines(structureId, transaction) {
   }));
 }
 
-async function calculatePerson(run, ctx, employeeId, transaction) {
+export async function calculatePerson(run, ctx, employeeId, transaction) {
   const { entityId, fromDate, toDate } = run;
   const person = ctx.people.get(employeeId);
   const employedDates = datesBetween(fromDate, toDate).filter((d) => person.ranges.some(([a, b]) => d >= a && d <= b));

@@ -27,6 +27,14 @@ export class PayrollAdjustment extends Model {}
 export class EmployeeLoan extends Model {}
 export class Payslip extends Model {}
 export class SalaryPayment extends Model {}
+export class PayrollQuery extends Model {}
+export class PayrollQueryAttachment extends Model {}
+export class BankPaymentExport extends Model {}
+export class FinalSettlement extends Model {}
+
+export const QUERY_TYPES = ['WRONG_AMOUNT', 'MISSING_ITEM', 'DEDUCTION', 'OTHER'];
+export const QUERY_STATUSES = ['OPEN', 'IN_REVIEW', 'RESOLVED', 'REJECTED'];
+export const SETTLEMENT_STATUSES = ['DRAFT', 'APPROVED', 'PAID', 'CANCELLED'];
 
 export const PAYMENT_STATUSES = ['PENDING', 'PAID', 'ON_HOLD'];
 
@@ -400,5 +408,79 @@ export function initPayrollModels(sequelize) {
       updatedByUserId: ref(),
     },
     { sequelize, tableName: 'salary_payments', modelName: 'SalaryPayment', createdAt: false },
+  );
+
+  /* Stage 10G (blueprint tables 86–89). */
+  PayrollQuery.init(
+    {
+      id: pk(),
+      employeeId: ref(),
+      entityId: ref(),
+      payrollEmployeeId: ref(),
+      payrollLineId: ref(true),
+      issueType: { type: DataTypes.STRING(20), allowNull: false },
+      description: { type: DataTypes.STRING(2000), allowNull: false },
+      status: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'OPEN' },
+      response: { type: DataTypes.STRING(2000), allowNull: true },
+      adjustmentId: ref(true),
+      respondedByUserId: ref(true),
+      respondedAt: { type: DataTypes.DATE(3), allowNull: true },
+    },
+    { sequelize, tableName: 'payroll_queries', modelName: 'PayrollQuery' },
+  );
+
+  PayrollQueryAttachment.init(
+    {
+      id: pk(),
+      queryId: ref(),
+      uploadedByUserId: ref(),
+      storageKey: { type: DataTypes.STRING(64), allowNull: false },
+      originalName: { type: DataTypes.STRING(255), allowNull: false },
+      mimeType: { type: DataTypes.STRING(100), allowNull: false },
+      byteSize: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false },
+      checksum: { type: DataTypes.CHAR(64), allowNull: false },
+      deletedAt: { type: DataTypes.DATE(3), allowNull: true },
+      deletedByUserId: ref(true),
+    },
+    { sequelize, tableName: 'payroll_query_attachments', modelName: 'PayrollQueryAttachment', updatedAt: false },
+  );
+
+  BankPaymentExport.init(
+    {
+      id: pk(),
+      entityId: ref(),
+      runId: ref(),
+      format: { type: DataTypes.STRING(10), allowNull: false },
+      employeeCount: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false },
+      totalAmount: decimal('totalAmount', 12, 2, false),
+      checksum: { type: DataTypes.CHAR(64), allowNull: false },
+      createdByUserId: ref(),
+      status: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'GENERATED' },
+    },
+    { sequelize, tableName: 'bank_payment_exports', modelName: 'BankPaymentExport', updatedAt: false },
+  );
+
+  FinalSettlement.init(
+    {
+      id: pk(),
+      employeeId: ref(),
+      entityId: ref(),
+      exitDate: { type: DataTypes.DATEONLY, allowNull: false },
+      status: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'DRAFT' },
+      salaryDue: decimal('salaryDue', 12, 2, false),
+      leaveEncashmentDays: decimal('leaveEncashmentDays', 6, 2, false),
+      leaveEncashmentAmount: decimal('leaveEncashmentAmount', 12, 2, false),
+      loanRecovery: decimal('loanRecovery', 12, 2, false),
+      otherEarnings: decimal('otherEarnings', 12, 2, false),
+      otherDeductions: decimal('otherDeductions', 12, 2, false),
+      netAmount: decimal('netAmount', 12, 2, false),
+      linesJson: jsonColumn('linesJson', { allowNull: false }),
+      reason: { type: DataTypes.STRING(500), allowNull: false },
+      createdByUserId: ref(),
+      approvedByUserId: ref(true),
+      approvedAt: { type: DataTypes.DATE(3), allowNull: true },
+      paidOn: { type: DataTypes.DATEONLY, allowNull: true },
+    },
+    { sequelize, tableName: 'final_settlements', modelName: 'FinalSettlement' },
   );
 }

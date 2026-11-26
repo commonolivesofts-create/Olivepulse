@@ -574,7 +574,7 @@ export async function importAdjustments(auth, { entityId, adjustmentTypeId, peri
 /* ======================= Loans and advances (row 148) ======================= */
 
 /** Instalments recovered in locked payrolls, per loan id (a loan balance only goes down once payroll is final). */
-async function recovered(loanIds, transaction) {
+export async function recovered(loanIds, transaction) {
   if (!loanIds.length) return new Map();
   const rows = await PayrollLine.findAll({
     attributes: ['sourceRef', [sequelize.fn('SUM', sequelize.col('amount')), 'total']],

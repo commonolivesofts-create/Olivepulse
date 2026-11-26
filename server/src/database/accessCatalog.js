@@ -800,6 +800,47 @@ export const STAGE_10F_ROLE_GRANTS = {
   EMPLOYEE: ['payslips.view_own'],
 };
 
+/** Stage 10G — payroll queries, bank export, full and final settlement (rows 139, 166–168). */
+export const STAGE_10G_MODULES = [
+  {
+    code: 'hrms',
+    title: 'HRMS',
+    sortOrder: 60,
+    resources: [
+      {
+        code: 'payroll_queries',
+        type: 'PAGE',
+        label: 'Payroll queries',
+        actions: {
+          raise_own: 'Ask payroll about my own published payroll month',
+          respond: 'Answer payroll queries of people in scope',
+        },
+      },
+      {
+        code: 'payroll_payments',
+        type: 'PAGE',
+        label: 'Salary payments',
+        actions: { export_bank: 'Make the bank payment file (contains bank account numbers)' },
+      },
+      {
+        code: 'final_settlements',
+        type: 'PAGE',
+        label: 'Full and final settlement',
+        actions: {
+          view: 'View full and final settlements of people in scope (confidential)',
+          manage: 'Work out full and final settlements',
+          approve: 'Approve, mark paid or cancel full and final settlements',
+        },
+      },
+    ],
+  },
+];
+
+export const STAGE_10G_ROLE_GRANTS = {
+  MANAGER: ['payroll_queries.raise_own'],
+  EMPLOYEE: ['payroll_queries.raise_own'],
+};
+
 export const STAGE_7D_ROLE_GRANTS = {
   MANAGER: ['attendance.view_own', 'attendance.view_team'],
   EMPLOYEE: ['attendance.view_own'],
@@ -862,6 +903,12 @@ export const GRANTABLE = {
     ...STAGE_10F_ROLE_GRANTS.MANAGER,
     'payslips.publish', // G
     'payroll_payments.manage', // G
+    ...STAGE_10G_ROLE_GRANTS.MANAGER,
+    'payroll_queries.respond', // G
+    'payroll_payments.export_bank', // G
+    'final_settlements.view', // G
+    'final_settlements.manage', // G
+    'final_settlements.approve', // G
   ],
   EMPLOYEE: [
     ...STAGE_2_ROLE_GRANTS.EMPLOYEE,
@@ -879,6 +926,7 @@ export const GRANTABLE = {
     ...STAGE_8A_ROLE_GRANTS.EMPLOYEE,
     ...STAGE_8C_ROLE_GRANTS.EMPLOYEE,
     ...STAGE_10F_ROLE_GRANTS.EMPLOYEE,
+    ...STAGE_10G_ROLE_GRANTS.EMPLOYEE,
   ],
 };
 

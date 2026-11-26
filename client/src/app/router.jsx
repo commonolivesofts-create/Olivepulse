@@ -125,6 +125,8 @@ const PayrollPersonPage = lazyPage(() => import('../features/payroll/PayrollPers
 const PayrollEntriesPage = lazyPage(() => import('../features/payroll/PayrollEntriesPage.jsx'), 'PayrollEntriesPage');
 const MyPayrollPage = lazyPage(() => import('../features/payroll/MyPayrollPage.jsx'), 'MyPayrollPage');
 const MyPayrollMonthPage = lazyPage(() => import('../features/payroll/MyPayrollPage.jsx'), 'MyPayrollMonthPage');
+const PayrollQueriesPage = lazyPage(() => import('../features/payroll/PayrollQueriesPage.jsx'), 'PayrollQueriesPage');
+const SettlementsPage = lazyPage(() => import('../features/payroll/SettlementsPage.jsx'), 'SettlementsPage');
 const SalariesPage = lazyPage(() => import('../features/payroll/SalariesPage.jsx'), 'SalariesPage');
 const EmployeeSalaryPage = lazyPage(() => import('../features/payroll/EmployeeSalaryPage.jsx'), 'EmployeeSalaryPage');
 const BiometricPage = lazyPage(() => import('../features/biometric/BiometricPage.jsx'), 'BiometricPage');
@@ -271,6 +273,8 @@ export const router = createBrowserRouter([
             { path: 'hrms/my-payroll', element: <MyPayrollPage /> },
             { path: 'hrms/my-payroll/:id', element: <MyPayrollMonthPage /> },
           ]),
+          guarded('payroll_queries.respond', [{ path: 'hrms/payroll/queries', element: <PayrollQueriesPage /> }]),
+          guarded('final_settlements.view', [{ path: 'hrms/payroll/settlements', element: <SettlementsPage /> }]),
           guarded('salaries.view', [
             { path: 'hrms/payroll/salaries', element: <SalariesPage /> },
             { path: 'hrms/payroll/salaries/:employeeId', element: <EmployeeSalaryPage /> },
