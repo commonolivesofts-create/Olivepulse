@@ -32,7 +32,7 @@ Each sub-stage ends with the usual file list, commands and checklist, and I stop
 | **9A** Devices & mapping ✅ built 2026-11-26 | Device master (code, model, IP / port, entity, collector, go-live instant). Collector master with a revocable key (shown once, stored only as a hash). Employee ↔ device user ID mapping, dated. | 32, 59, 60, 70, 85, 187 |
 | **9B** Punch intake ✅ built 2026-11-26 | Bulk intake API for collectors: validation per record, idempotency by observation and device event, raw punch register, go-live filter, repeated-scan flag, unmapped punches with re-process after mapping. Matched punches become attendance punches (attendance date from the shift, also overnight) and the day is recalculated; a manual correction is never overwritten silently. | 71–79, 84, 85, 97, 107 |
 | **9C** Monitoring ✅ built 2026-11-26 | Heartbeats, device and collector health, sync history, recovery requests queued for the collector, clock-drift and log-capacity warnings, biometric reports. | 65–69, 78, 80–83, 180, 189 |
-| **9D** Windows collector | The Python program: live capture, SQLite queue, batch upload with retries, heartbeat, recovery with overlap, a small local status page, running as a Windows service that starts with the PC. Tested against a simulated device; a real device test with you. | 61–64, 66, 69, 81, 82 |
+| **9D** Windows collector ✅ built 2026-11-26 | The Python program: live capture, SQLite queue, batch upload with retries, heartbeat, recovery with overlap, a small local status page, running as a Windows service that starts with the PC. Tested against a simulated device; a real device test with you. | 61–64, 66, 69, 81, 82 |
 
 ## Notes from 9A
 
@@ -60,6 +60,17 @@ Each sub-stage ends with the usual file list, commands and checklist, and I stop
 - Settings: the repeat window (0–30 minutes). Sync report per device and day, with Excel.
 - The test tool can send a heartbeat: `npm run collector:send -- --key opc_… --heartbeat --device CODE [--down]`.
 - Alerts by email / notifications for an offline collector (row 191) are not built yet: the health page shows the warnings.
+
+## Notes from 9D
+
+- `collector/` is a Python 3.12 program (pyzk 0.9, httpx, FastAPI + uvicorn for the status page, SQLite queue); see `collector/README.md`.
+- One worker per device: connect, catch-up read from the last seen scan (minus 10 minutes, or everything since go-live on the first run), live capture, and every 5 minutes a status read (logs on the device, clock) plus a full catch-up read. Reconnects with a growing wait (5 s up to 2 minutes).
+- Observation key `DEVICE-USER-YYYYMMDDHHMMSS` and device event key `USER-YYYYMMDDHHMMSS` are stable, so restarts and re-reads never create a second record (locally or on the server). Scans before go-live are not sent.
+- The device list (code, IP, port, go-live) comes only from the server with each heartbeat; changing a device's IP or port on the server reconnects it.
+- Re-reads read the whole device log and keep the period plus 5 minutes either side (pyzk cannot read a time range); the result reports scanned / sent (newly queued) / skipped.
+- Running in the background: a Windows scheduled task as SYSTEM, at startup, restarting every minute if it stops. Chosen over a classic Windows service because it needs no extra programs and no pywin32 setup; it behaves the same (starts with the PC without login).
+- `DEVICE_DRIVER=sim` gives a simulated device for testing. Verified end to end against a test server on `olivepulse_test`: live scans uploaded and accepted, a re-read reported 36 read / 0 new / 36 skipped. A test with a real eSSL device is still to do on site.
+- Device IN/OUT codes are sent as `punchCode` and still treated as UNKNOWN by the server (as decided).
 
 ## Key design rules
 
