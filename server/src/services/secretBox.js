@@ -64,3 +64,20 @@ export function encryptMfaSecret(plain) {
 }
 
 export const decryptMfaSecret = (stored) => open(stored, env.mfaSecretKey);
+
+// ---------- Bank account numbers (PAYROLL_SECRET_KEY, Stage 10A) ----------
+
+export const canEncryptPayroll = () => Boolean(env.payrollSecretKey);
+
+export function encryptPayrollSecret(plain) {
+  if (!env.payrollSecretKey) {
+    throw new AppError(
+      409,
+      'PAYROLL_KEY_MISSING',
+      'PAYROLL_SECRET_KEY is not set in server/.env, so the bank account number cannot be stored safely. Ask the administrator of the server to add it.',
+    );
+  }
+  return seal(plain, env.payrollSecretKey);
+}
+
+export const decryptPayrollSecret = (stored) => open(stored, env.payrollSecretKey);

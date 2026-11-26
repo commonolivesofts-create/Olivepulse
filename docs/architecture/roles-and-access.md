@@ -178,6 +178,10 @@ Module access (spreadsheet row 3): each employee has **Tasks**, **HRMS** or both
 | `leave_requests.approve` | Decide the leave of direct reports (8C) | ✅ | ✅ | ❌ |
 | `leave_requests.approve_all` | Decide or cancel the leave of anyone in scope — HR (8C) | ✅ | ❌ | ❌ |
 | `biometric.view` / `biometric.manage` | Biometric devices, collectors, device IDs / add, change, keys, mapping (9A) | ✅ | ❌ | ❌ |
+| `payroll_setup.view` / `payroll_setup.manage` | Salary components and structures / create and edit them (10A) | ✅ | ❌ (G) | ❌ |
+| `salaries.view` | Employees' salaries, revisions, holds and payroll profiles — confidential, people in scope only (10A) | ✅ | ❌ (G) | ❌ |
+| `salaries.manage` | Propose salaries and revisions, hold / release salary, edit payroll profiles and bank details (10A) | ✅ | ❌ (G) | ❌ |
+| `salaries.approve` | Approve or reject proposed salaries — never one's own (10A) | ✅ | ❌ (G) | ❌ |
 
 Entity scope: without `entities.view`, a person works only in the entities they are assigned to today; any other entity id answers 404.
 

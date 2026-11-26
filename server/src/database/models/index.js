@@ -65,6 +65,15 @@ import {
   BiometricRecoveryRequest,
   initBiometricModels,
 } from './biometric.js';
+import {
+  SalaryComponent,
+  SalaryStructure,
+  SalaryStructureComponent,
+  EmployeeSalaryAssignment,
+  SalaryHold,
+  EmployeePayrollProfile,
+  initPayrollModels,
+} from './payroll.js';
 
 initEmployee(sequelize);
 initUser(sequelize);
@@ -79,6 +88,7 @@ initAttachmentModels(sequelize);
 initHrmsModels(sequelize);
 initLeaveModels(sequelize);
 initBiometricModels(sequelize);
+initPayrollModels(sequelize);
 
 // Reporting tree
 Employee.belongsTo(Employee, { as: 'manager', foreignKey: 'managerEmployeeId' });
@@ -222,8 +232,28 @@ BiometricUploadBatch.belongsTo(BiometricCollector, { as: 'collector', foreignKey
 BiometricRecoveryRequest.belongsTo(BiometricDevice, { as: 'device', foreignKey: 'deviceId' });
 BiometricRecoveryRequest.belongsTo(User, { as: 'requestedBy', foreignKey: 'requestedByUserId' });
 
+// Payroll (Stage 10A)
+SalaryComponent.belongsTo(Entity, { as: 'entity', foreignKey: 'entityId' });
+SalaryStructure.belongsTo(Entity, { as: 'entity', foreignKey: 'entityId' });
+SalaryStructure.hasMany(SalaryStructureComponent, { as: 'lines', foreignKey: 'structureId' });
+SalaryStructureComponent.belongsTo(SalaryStructure, { as: 'structure', foreignKey: 'structureId' });
+SalaryStructureComponent.belongsTo(SalaryComponent, { as: 'component', foreignKey: 'componentId' });
+SalaryStructureComponent.belongsTo(SalaryComponent, { as: 'percentOf', foreignKey: 'percentOfComponentId' });
+EmployeeSalaryAssignment.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
+EmployeeSalaryAssignment.belongsTo(SalaryStructure, { as: 'structure', foreignKey: 'structureId' });
+EmployeeSalaryAssignment.belongsTo(User, { as: 'approvedBy', foreignKey: 'approvedByUserId' });
+EmployeeSalaryAssignment.belongsTo(User, { as: 'createdBy', foreignKey: 'createdByUserId' });
+SalaryHold.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
+EmployeePayrollProfile.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
+
 export {
   sequelize,
+  SalaryComponent,
+  SalaryStructure,
+  SalaryStructureComponent,
+  EmployeeSalaryAssignment,
+  SalaryHold,
+  EmployeePayrollProfile,
   BiometricRecoveryRequest,
   BiometricUploadBatch,
   BiometricRawPunch,

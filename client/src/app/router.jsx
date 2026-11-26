@@ -117,6 +117,9 @@ const LeaveRequestPage = lazyPage(() => import('../features/leave/LeaveRequestPa
 const LeaveApprovalsPage = lazyPage(() => import('../features/leave/LeaveApprovalsPage.jsx'), 'LeaveApprovalsPage');
 const LeaveCalendarPage = lazyPage(() => import('../features/leave/LeaveCalendarPage.jsx'), 'LeaveCalendarPage');
 const LeaveReportsPage = lazyPage(() => import('../features/leave/LeaveReportsPage.jsx'), 'LeaveReportsPage');
+const PayrollSetupPage = lazyPage(() => import('../features/payroll/PayrollSetupPage.jsx'), 'PayrollSetupPage');
+const SalariesPage = lazyPage(() => import('../features/payroll/SalariesPage.jsx'), 'SalariesPage');
+const EmployeeSalaryPage = lazyPage(() => import('../features/payroll/EmployeeSalaryPage.jsx'), 'EmployeeSalaryPage');
 const BiometricPage = lazyPage(() => import('../features/biometric/BiometricPage.jsx'), 'BiometricPage');
 const BiometricHealthPage = lazyPage(
   () => import('../features/biometric/BiometricHealthPage.jsx'),
@@ -246,6 +249,12 @@ export const router = createBrowserRouter([
           // Leave calendar and reports (Stage 8E); the API checks the permissions.
           { path: 'hrms/leave/calendar', element: <LeaveCalendarPage /> },
           { path: 'hrms/leave/reports', element: <LeaveReportsPage /> },
+          // Payroll (Stage 10A)
+          guarded('payroll_setup.view', [{ path: 'hrms/payroll/setup', element: <PayrollSetupPage /> }]),
+          guarded('salaries.view', [
+            { path: 'hrms/payroll/salaries', element: <SalariesPage /> },
+            { path: 'hrms/payroll/salaries/:employeeId', element: <EmployeeSalaryPage /> },
+          ]),
           // Biometric (Stage 9A)
           guarded('biometric.view', [
             { path: 'hrms/biometric', element: <BiometricPage /> },

@@ -17,3 +17,10 @@ export function formatDate(value) {
   const [year, month, day] = String(value).slice(0, 10).split('-').map(Number);
   return dateOnly.format(new Date(year, month - 1, day));
 }
+
+const money = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2 });
+
+/** "₹50,000.00" (Indian grouping); "—" for empty values. */
+export function formatMoney(value) {
+  return value == null || value === '' ? '—' : money.format(Number(value));
+}

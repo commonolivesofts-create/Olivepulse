@@ -406,3 +406,26 @@ Collector routes are authenticated with the collector key (`Authorization: Beare
 | GET | `/biometric/batches` | 🔒 | `biometric.view` | `entityId`, `from`, `to`, paged; the sync history | added (9C, row 78) |
 | GET / PUT | `/biometric/settings` | 🔒 | `biometric.view` / + `biometric.manage` | `{ repeatMinutes }` (0–30) plus the fixed upload settings; audited `SETTING_CHANGED` | added (9C, row 189) |
 | GET | `/biometric/reports/sync` | 🔒 | `biometric.view` | `entityId`, `from`, `to` (≤ 93 days), `format` json / xlsx; per device and day: received, used, not mapped, repeats, kept only, before go-live | added (9C, row 180) |
+
+## Salary setup — Stage 10A
+
+Salaries are confidential: `salaries.*` routes answer 404 for employees outside the user's data scope, amounts never reach the audit log, and the bank account number is write-only (stored encrypted with `PAYROLL_SECRET_KEY`; only the last 4 digits are returned).
+
+| Method | Path | Auth | Permission | Notes | Source |
+|---|---|---|---|---|---|
+| GET | `/payroll/components` | 🔒 | `payroll_setup.view` | `entityId`, `status?` | added (10A, row 140) |
+| POST | `/payroll/components` | 🔒 | `payroll_setup.view` + `payroll_setup.manage` | `{ entityId, code, name, kind EARNING / DEDUCTION / EMPLOYER_CONTRIBUTION, nature?, isTaxable?, affectedByLop?, displayOrder? }`; code starts with a letter (letters, digits, underscore) so it can be used in formulas; unique per entity; audited | added (10A, row 140) |
+| PATCH | `/payroll/components/:id` | 🔒 | `payroll_setup.view` + `payroll_setup.manage` | code and type are fixed once the component is used in a structure; audited | added (10A) |
+| GET | `/payroll/structures` | 🔒 | `payroll_setup.view` | `entityId`, `status?`; with their lines | added (10A, row 141) |
+| GET | `/payroll/structures/:id` | 🔒 | `payroll_setup.view` | one structure with its lines | added (10A) |
+| POST | `/payroll/structures` | 🔒 | `payroll_setup.view` + `payroll_setup.manage` | `{ entityId, code, name, applicableCategory?, effectiveFrom, effectiveTo?, lines: [{ componentId, calcMethod FIXED / PERCENT / FORMULA / BALANCE, amount?, percent?, percentOfComponentId?, formula? }] }`; refuses unknown codes, loops and a second balance; audited | added (10A, row 141) |
+| PATCH | `/payroll/structures/:id` | 🔒 | `payroll_setup.view` + `payroll_setup.manage` | same fields, partial; `lines` replaces all lines; audited | added (10A) |
+| GET | `/payroll/structures/:id/preview` | 🔒 | `payroll_setup.view` | `gross`; monthly amount of each component, totals and warnings | added (10A, row 141) |
+| GET | `/payroll/salaries` | 🔒 | `salaries.view` | `entityId`, `date?`; everyone in the entity (in scope) with current salary, upcoming revision, pending count, hold and profile completeness | added (10A, row 142) |
+| GET | `/payroll/salaries/pending` | 🔒 | `salaries.view` | `entityId`; salary changes waiting for approval with the old amount and the change in % | added (10A, row 143) |
+| GET | `/payroll/salaries/:employeeId` | 🔒 | `salaries.view` | `entityId`, `date?`; history (old / new / %), current breakdown, holds, payroll profile (masked) | added (10A, rows 142, 143) |
+| POST | `/payroll/salaries` | 🔒 | `salaries.view` + `salaries.manage` | `{ entityId, employeeId, structureId, baseAmount, effectiveFrom, changeType INITIAL / INCREASE / DECREASE / PROMOTION / CORRECTION, reason }` → PENDING; one pending change per person; a revision starts after the current salary; audited `SALARY_PROPOSED` (without amounts) | added (10A, rows 142, 143) |
+| POST | `/payroll/salaries/:id/decision` | 🔒 | `salaries.view` + `salaries.approve` | `{ decision APPROVE / REJECT, remark? }` (remark required to reject); never for your own salary (403 `SELF_APPROVAL`); approving ends the previous salary the day before; audited | added (10A, rows 142, 143) |
+| POST | `/payroll/holds` | 🔒 | `salaries.view` + `salaries.manage` | `{ entityId, employeeId, fromMonth YYYY-MM, reason }`; one active hold per person; audited `SALARY_HELD` | added (10A, row 143) |
+| POST | `/payroll/holds/:id/release` | 🔒 | `salaries.view` + `salaries.manage` | `{ reason }`; audited `SALARY_RELEASED` | added (10A, row 143) |
+| PUT | `/payroll/profiles/:employeeId` | 🔒 | `salaries.view` + `salaries.manage` | `{ entityId, pan?, uan?, esicNo?, pfApplicable, esicApplicable, ptApplicable, bankName?, bankAccount? (write-only; null removes), ifsc?, accountHolder? }`; audited `PAYROLL_PROFILE_UPDATED` (last 4 digits only) | added (10A) |

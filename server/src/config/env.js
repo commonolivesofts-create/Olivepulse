@@ -67,6 +67,15 @@ const envSchema = z
         message: 'must be 32 random bytes in base64 (see server/.env.example)',
       }),
 
+    // Key that encrypts employees' bank account numbers (Stage 10A). 32 random bytes, base64. Separate from the
+    // other keys. Without it, payroll profiles can be saved without a bank account number.
+    PAYROLL_SECRET_KEY: z
+      .string()
+      .optional()
+      .refine((value) => !value || Buffer.from(value, 'base64').length === 32, {
+        message: 'must be 32 random bytes in base64 (see server/.env.example)',
+      }),
+
     // Where uploaded files (attachments) are stored: a folder outside the web root that survives updates.
     // Empty = server/.uploads (local development, git-ignored). Production must set a full path outside the release
     // folders, e.g. /opt/olivepulse/shared/uploads (D-106).
@@ -151,6 +160,7 @@ function loadEnv() {
     }),
     emailSecretKey: env.EMAIL_SECRET_KEY ? Buffer.from(env.EMAIL_SECRET_KEY, 'base64') : null,
     mfaSecretKey: env.MFA_SECRET_KEY ? Buffer.from(env.MFA_SECRET_KEY, 'base64') : null,
+    payrollSecretKey: env.PAYROLL_SECRET_KEY ? Buffer.from(env.PAYROLL_SECRET_KEY, 'base64') : null,
     worker: Object.freeze({ intervalSeconds: env.WORKER_INTERVAL_SECONDS }),
     uploadDir,
   });

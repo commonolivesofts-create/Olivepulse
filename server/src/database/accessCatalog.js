@@ -668,6 +668,38 @@ export const STAGE_9A_MODULES = [
 
 export const STAGE_9A_ROLE_GRANTS = {};
 
+/** Stage 10A — salary setup (rows 140–143). Admin-only by default (decision 4); grantable via the matrix. */
+export const STAGE_10A_MODULES = [
+  {
+    code: 'hrms',
+    title: 'HRMS',
+    sortOrder: 60,
+    resources: [
+      {
+        code: 'payroll_setup',
+        type: 'PAGE',
+        label: 'Salary setup',
+        actions: {
+          view: 'View salary components and salary structures',
+          manage: 'Create and change salary components and salary structures',
+        },
+      },
+      {
+        code: 'salaries',
+        type: 'PAGE',
+        label: 'Employee salaries',
+        actions: {
+          view: "View employees' salaries, revisions, holds and payroll profiles (confidential)",
+          manage: 'Propose salaries and revisions, hold or release salary, edit payroll profiles and bank details',
+          approve: 'Approve or reject proposed salaries and revisions',
+        },
+      },
+    ],
+  },
+];
+
+export const STAGE_10A_ROLE_GRANTS = {};
+
 export const STAGE_7D_ROLE_GRANTS = {
   MANAGER: ['attendance.view_own', 'attendance.view_team'],
   EMPLOYEE: ['attendance.view_own'],
@@ -715,6 +747,11 @@ export const GRANTABLE = {
     ...STAGE_8A_ROLE_GRANTS.MANAGER,
     'leave_setup.view', // G
     ...STAGE_8C_ROLE_GRANTS.MANAGER,
+    'payroll_setup.view', // G (decision 4: payroll stays Admin-only unless granted)
+    'payroll_setup.manage', // G
+    'salaries.view', // G
+    'salaries.manage', // G
+    'salaries.approve', // G
   ],
   EMPLOYEE: [
     ...STAGE_2_ROLE_GRANTS.EMPLOYEE,

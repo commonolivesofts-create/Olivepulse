@@ -1,5 +1,7 @@
 import {
   Activity,
+  Banknote,
+  Layers,
   BarChart3,
   Bell,
   BellRing,
@@ -172,6 +174,13 @@ export const NAV_GROUPS = [
       },
       { to: '/hrms/leave/balances', label: 'Leave balances', icon: Wallet, permission: 'leave_balances.view_team' },
       { to: '/hrms/leave/setup', label: 'Leave setup', icon: Settings2, permission: 'leave_setup.view' },
+    ],
+  },
+  {
+    label: 'Payroll',
+    items: [
+      { to: '/hrms/payroll/salaries', label: 'Employee salaries', icon: Banknote, permission: 'salaries.view' },
+      { to: '/hrms/payroll/setup', label: 'Salary setup', icon: Layers, permission: 'payroll_setup.view' },
     ],
   },
   { label: 'Reports', items: [{ to: '/reports', label: 'Reports', icon: BarChart3, permission: 'reports.view' }] },

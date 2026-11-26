@@ -37,6 +37,7 @@ export default defineConfig({
       EMAIL_SECRET_KEY: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=',
       // Test-only key for two-step sign-in secrets (32 bytes of ones, base64) — different from the email key.
       MFA_SECRET_KEY: 'AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=',
+      PAYROLL_SECRET_KEY: 'AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI=',
       // Uploaded test files go to their own git-ignored folder, never the development one.
       UPLOAD_DIR: fileURLToPath(new URL('./.uploads-test/', import.meta.url)),
     },
