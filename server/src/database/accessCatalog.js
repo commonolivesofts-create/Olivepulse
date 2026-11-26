@@ -700,6 +700,28 @@ export const STAGE_10A_MODULES = [
 
 export const STAGE_10A_ROLE_GRANTS = {};
 
+/** Stage 10C — payroll months: create, readiness, calculate (rows 150–154, 161). Admin-only by default. */
+export const STAGE_10C_MODULES = [
+  {
+    code: 'hrms',
+    title: 'HRMS',
+    sortOrder: 60,
+    resources: [
+      {
+        code: 'payroll_runs',
+        type: 'PAGE',
+        label: 'Payroll processing',
+        actions: {
+          view: 'View payroll months, readiness and calculated pay of people in scope (confidential)',
+          process: 'Create payroll months and calculate or recalculate draft payroll',
+        },
+      },
+    ],
+  },
+];
+
+export const STAGE_10C_ROLE_GRANTS = {};
+
 export const STAGE_7D_ROLE_GRANTS = {
   MANAGER: ['attendance.view_own', 'attendance.view_team'],
   EMPLOYEE: ['attendance.view_own'],
@@ -752,6 +774,8 @@ export const GRANTABLE = {
     'salaries.view', // G
     'salaries.manage', // G
     'salaries.approve', // G
+    'payroll_runs.view', // G
+    'payroll_runs.process', // G
   ],
   EMPLOYEE: [
     ...STAGE_2_ROLE_GRANTS.EMPLOYEE,

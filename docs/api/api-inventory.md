@@ -445,3 +445,16 @@ All four lists take `entityId` (and `status?`); create needs `payroll_setup.view
 | GET / POST | `/payroll/adjustment-types` | 🔒 | `payroll_setup.view` / + `payroll_setup.manage` | `{ entityId, code, name, kind EARNING / DEDUCTION, componentId? (same kind), reasonRequired? }`; code unique per entity; e.g. TDS (decision 3); audited | added (10B, row 149) |
 | PATCH | `/payroll/adjustment-types/:id` | 🔒 | `payroll_setup.view` + `payroll_setup.manage` | same fields and `status`, partial; audited | added (10B) |
 
+## Payroll processing — Stage 10C
+
+Payroll reads the stored attendance results (payable units, late / early / short minutes); it never recalculates attendance. Amounts never reach the audit log; people outside the data scope are left out of every answer.
+
+| Method | Path | Auth | Permission | Notes | Source |
+|---|---|---|---|---|---|
+| GET | `/payroll/runs` | 🔒 | `payroll_runs.view` | `entityId`; payroll months with people and total net pay | added (10C, row 150) |
+| POST | `/payroll/runs` | 🔒 | `payroll_runs.view` + `payroll_runs.process` | `{ entityId, periodMonth YYYY-MM }`; dates from the payroll setting (calendar month, or from the start day of the month before); one per entity and month; 409 `NO_PAYROLL_SETTING` without a setting; audited `PAYROLL_MONTH_CREATED` | added (10C, rows 144, 150) |
+| GET | `/payroll/runs/:id` | 🔒 | `payroll_runs.view` | the month with each person's payable days, loss of pay, gross, deductions, employer contributions, net, hold and exceptions, plus totals | added (10C, row 152) |
+| GET | `/payroll/runs/:id/readiness` | 🔒 | `payroll_runs.view` | month checks (payroll setting, attendance months not locked) and per person: no salary, missing attendance days, days needing review, pending leave, no payroll profile, on hold, negative net; nothing is saved | added (10C, row 151) |
+| POST | `/payroll/runs/:id/calculate` | 🔒 | `payroll_runs.view` + `payroll_runs.process` | DRAFT only; replaces all previous draft results (never adds to them); earnings at full monthly amount (weighted by days for a mid-month revision), loss of pay for absent days / unpaid leave / unpaid holidays / days not employed, attendance penalties, statutory deductions and employer contributions; audited `PAYROLL_CALCULATED` (counts only) | added (10C, rows 152–154, 161) |
+| GET | `/payroll/runs/:id/employees/:employeeId` | 🔒 | `payroll_runs.view` | one person's lines with their source and basis (dates, minutes, rule, base, rate), daily rate and exceptions | added (10C, rows 152, 153) |
+

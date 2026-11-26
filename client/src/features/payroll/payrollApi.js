@@ -43,3 +43,12 @@ export const payrollSettingsApi = rules('settings');
 export const statutoryRulesApi = rules('statutory-rules');
 export const penaltyRulesApi = rules('penalty-rules');
 export const adjustmentTypesApi = rules('adjustment-types');
+
+/** Stage 10C — payroll months, readiness, calculation. */
+export const listPayrollRuns = (entityId, signal) => apiRequest(`/payroll/runs?${q({ entityId })}`, { signal });
+export const createPayrollRun = (body) => apiRequest('/payroll/runs', { method: 'POST', body });
+export const fetchPayrollRun = (id, signal) => apiRequest(`/payroll/runs/${id}`, { signal });
+export const fetchPayrollReadiness = (id, signal) => apiRequest(`/payroll/runs/${id}/readiness`, { signal });
+export const calculatePayrollRun = (id) => apiRequest(`/payroll/runs/${id}/calculate`, { method: 'POST' });
+export const fetchPayrollPerson = (id, employeeId, signal) =>
+  apiRequest(`/payroll/runs/${id}/employees/${employeeId}`, { signal });

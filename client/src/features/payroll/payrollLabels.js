@@ -97,3 +97,19 @@ export function penaltyRuleText(r) {
   if (r.method === 'FIXED_PER_DAY') return `₹${r.value} per day${free}`;
   return `${r.method === 'HALF_DAY_AFTER_N' ? 'Half a day' : 'A full day'} for every ${r.afterN} times${free}`;
 }
+
+/* Stage 10C */
+export const RUN_STATUS = {
+  DRAFT: { label: 'Draft', tone: 'warning' },
+  APPROVED: { label: 'Approved', tone: 'info' },
+  LOCKED: { label: 'Locked', tone: 'success' },
+};
+export const LINE_GROUPS = [
+  { value: 'EARNING', label: 'Earnings' },
+  { value: 'DEDUCTION', label: 'Deductions' },
+  { value: 'EMPLOYER', label: 'Employer contributions (not deducted from pay)' },
+];
+export const monthLabel = (month) => {
+  const [y, m] = month.split('-').map(Number);
+  return new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+};

@@ -43,7 +43,7 @@ Each one ends with the usual file list, commands and checklist, and I stop for y
 |---|---|---|
 | **10A** Salary setup ✅ built 2026-11-26 | Salary components; salary structures with their component rules (fixed amount, % of another component, formula); employee salary assignment and revisions with approval; salary hold / release; employee payroll profile (PAN, UAN, ESIC number, bank account, statutory applicability). | 140–143 |
 | **10B** Payroll rules ✅ built 2026-11-26 | Payroll settings per entity (period, cut-off, payment day, salary divisor, rounding); statutory rules (PF, ESIC, Professional Tax slabs, LWF, other) entered by you with effective dates; attendance penalty rules (entity default + employee override); adjustment types. | 144–147, 149 |
-| **10C** Payroll run | Create the payroll month; readiness check; calculation from the locked attendance month: earnings, loss of pay for absent days and unpaid leave, attendance penalties, statutory deductions and employer contributions; recalculation of the draft. | 150–154, 161 |
+| **10C** Payroll run ✅ built 2026-11-26 | Create the payroll month; readiness check; calculation from the locked attendance month: earnings, loss of pay for absent days and unpaid leave, attendance penalties, statutory deductions and employer contributions; recalculation of the draft. | 150–154, 161 |
 | **10D** Penalties, adjustments, loans | Manual penalty with reason, file and approval; amend / reverse as separate entries; one-time earnings and deductions; loans and salary advances with instalments (balance reduced only when the payroll is locked). | 148, 155–157 |
 | **10E** Review, approve, lock | Preview per employee with the reasons for each deduction and the difference from last month; approve; lock; reopen with a reason; payroll and deduction register with Excel. | 158–160, 162 |
 | **10F** Payslips and self-service | Entity-branded PDF payslip (with the entity logo); publish / withdraw with versions; **My payroll**, **My deductions**, **My payslips** for employees; payment status (paid / pending, date, reference). | 136–138, 163–165 |
@@ -107,3 +107,14 @@ Reused, not new: entity logo (`entities.logo_storage_key`, upload added in 10F),
 - Penalty rules (late / early / short hours): none, per minute (a fixed amount, or empty = the person's own pay per minute), a fixed amount per day, or half / full day for every N times; optional free times per month. Employee rule wins over the entity rule.
 - Adjustment types: earning or deduction, optionally shown as a salary component of the same kind; e.g. TDS (decision 3), Bonus, Recovery.
 - Lookups for 10C: `resolvePayrollSetting`, `activeStatutoryRules`, `resolvePenaltyRule`.
+
+## Notes from 10C
+
+- New permissions `payroll_runs.view` / `payroll_runs.process` (Admin; grantable). Pages: **Payroll → Payroll** (months), one month (readiness, calculate / recalculate, people), one person (every line with what it is based on).
+- Period: calendar month when the setting's start day is 1; otherwise from that day of the month before to the day before it in the month itself.
+- Who is in it: everyone assigned to the entity on any day of the period. Days outside their assignment are loss of pay "not employed".
+- Earnings at the full monthly amount; a revision inside the month is weighted by the days of each salary (decision 1). Loss of pay = 1 − the stored payable units of each day, split into absent, unpaid leave (approved unpaid leave on that date), unpaid holiday; amount = loss-of-pay earnings ÷ divisor × days. Statutory bases use the earned amounts after loss of pay; PF / ESIC / PT apply only when the payroll profile says so; "only when gross ≤" compares the full monthly gross.
+- Penalties: per type and month, from the late / early / short minutes stored by attendance (`*_applicable` minutes, i.e. after grace), the rule of each day (employee rule first), free times counted from the first occurrence; "per minute" without an amount uses the gross daily rate ÷ the day's expected minutes.
+- Exceptions: blocking — no salary, attendance days missing (not deducted), days needing review, structure error, negative net; warnings — pending leave, no payroll profile, salary on hold. Month checks: no payroll setting; attendance months not LOCKED (calculation is allowed as a preview; approval in 10E will require locked attendance).
+- Recalculating a draft deletes and rebuilds all its results in one transaction (never adds). Approved / locked runs cannot be recalculated. Amounts are never written to the audit log.
+- Adjustments, manual penalties and loans (10D) are not in the calculation yet.

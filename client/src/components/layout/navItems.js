@@ -1,6 +1,7 @@
 import {
   Activity,
   Banknote,
+  Calculator,
   Gavel,
   Layers,
   BarChart3,
@@ -180,6 +181,7 @@ export const NAV_GROUPS = [
   {
     label: 'Payroll',
     items: [
+      { to: '/hrms/payroll/runs', label: 'Payroll', icon: Calculator, permission: 'payroll_runs.view' },
       { to: '/hrms/payroll/salaries', label: 'Employee salaries', icon: Banknote, permission: 'salaries.view' },
       { to: '/hrms/payroll/setup', label: 'Salary setup', icon: Layers, permission: 'payroll_setup.view' },
       { to: '/hrms/payroll/rules', label: 'Payroll rules', icon: Gavel, permission: 'payroll_setup.view' },

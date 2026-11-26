@@ -27,6 +27,7 @@ import * as leaveSetupCatalogSeeder from '../src/database/seeders/20261125220100
 import * as leaveRequestsCatalogSeeder from '../src/database/seeders/20261126090100-leave-requests-catalog.js';
 import * as biometricCatalogSeeder from '../src/database/seeders/20261126120100-biometric-catalog.js';
 import * as salarySetupCatalogSeeder from '../src/database/seeders/20261127090100-salary-setup-catalog.js';
+import * as payrollRunsCatalogSeeder from '../src/database/seeders/20261127130100-payroll-runs-catalog.js';
 import * as policySettingsSeeder from '../src/database/seeders/20261016190200-reporting-policy-settings.js';
 import * as systemSettingsSeeder from '../src/database/seeders/20261015140100-system-settings.js';
 
@@ -37,6 +38,9 @@ export const PASSWORD = 'Correct-Horse-Battery-42';
 
 // Tables holding test data. Reference data from the seeders (roles, permissions, settings) is kept.
 const DATA_TABLES = [
+  'payroll_lines',
+  'payroll_employees',
+  'payroll_runs',
   'payroll_adjustment_types',
   'payroll_penalty_rules',
   'statutory_slabs',
@@ -151,6 +155,7 @@ export async function resetData() {
   await leaveRequestsCatalogSeeder.up(sequelize.getQueryInterface());
   await biometricCatalogSeeder.up(sequelize.getQueryInterface());
   await salarySetupCatalogSeeder.up(sequelize.getQueryInterface());
+  await payrollRunsCatalogSeeder.up(sequelize.getQueryInterface());
 }
 
 export function buildApp(options = {}) {

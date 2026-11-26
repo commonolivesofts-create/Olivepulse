@@ -96,6 +96,8 @@ const ACTION_LABELS = {
   PENALTY_RULE_UPDATED: 'Penalty rule changed',
   ADJUSTMENT_TYPE_CREATED: 'Adjustment type created',
   ADJUSTMENT_TYPE_UPDATED: 'Adjustment type changed',
+  PAYROLL_MONTH_CREATED: 'Payroll month created',
+  PAYROLL_CALCULATED: 'Payroll calculated',
   HOLIDAY_UPDATED: 'Holiday changed',
   PROJECT_UPDATED: 'Project updated',
   PROJECT_OWNER_CHANGED: 'Project owner changed',

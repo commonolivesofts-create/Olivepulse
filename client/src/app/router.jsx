@@ -119,6 +119,9 @@ const LeaveCalendarPage = lazyPage(() => import('../features/leave/LeaveCalendar
 const LeaveReportsPage = lazyPage(() => import('../features/leave/LeaveReportsPage.jsx'), 'LeaveReportsPage');
 const PayrollSetupPage = lazyPage(() => import('../features/payroll/PayrollSetupPage.jsx'), 'PayrollSetupPage');
 const PayrollRulesPage = lazyPage(() => import('../features/payroll/PayrollRulesPage.jsx'), 'PayrollRulesPage');
+const PayrollRunsPage = lazyPage(() => import('../features/payroll/PayrollRunsPage.jsx'), 'PayrollRunsPage');
+const PayrollRunPage = lazyPage(() => import('../features/payroll/PayrollRunPage.jsx'), 'PayrollRunPage');
+const PayrollPersonPage = lazyPage(() => import('../features/payroll/PayrollPersonPage.jsx'), 'PayrollPersonPage');
 const SalariesPage = lazyPage(() => import('../features/payroll/SalariesPage.jsx'), 'SalariesPage');
 const EmployeeSalaryPage = lazyPage(() => import('../features/payroll/EmployeeSalaryPage.jsx'), 'EmployeeSalaryPage');
 const BiometricPage = lazyPage(() => import('../features/biometric/BiometricPage.jsx'), 'BiometricPage');
@@ -254,6 +257,11 @@ export const router = createBrowserRouter([
           guarded('payroll_setup.view', [
             { path: 'hrms/payroll/setup', element: <PayrollSetupPage /> },
             { path: 'hrms/payroll/rules', element: <PayrollRulesPage /> },
+          ]),
+          guarded('payroll_runs.view', [
+            { path: 'hrms/payroll/runs', element: <PayrollRunsPage /> },
+            { path: 'hrms/payroll/runs/:id', element: <PayrollRunPage /> },
+            { path: 'hrms/payroll/runs/:id/employees/:employeeId', element: <PayrollPersonPage /> },
           ]),
           guarded('salaries.view', [
             { path: 'hrms/payroll/salaries', element: <SalariesPage /> },

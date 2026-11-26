@@ -18,6 +18,12 @@ export class StatutoryRule extends Model {}
 export class StatutorySlab extends Model {}
 export class PayrollPenaltyRule extends Model {}
 export class PayrollAdjustmentType extends Model {}
+export class PayrollRun extends Model {}
+export class PayrollEmployee extends Model {}
+export class PayrollLine extends Model {}
+
+export const RUN_STATUSES = ['DRAFT', 'APPROVED', 'LOCKED'];
+export const LINE_TYPES = ['EARNING', 'DEDUCTION', 'EMPLOYER'];
 
 export const DIVISOR_METHODS = ['CALENDAR_DAYS', 'FIXED_DAYS', 'WORKING_DAYS'];
 export const ROUNDING = ['NONE', 'NEAREST_RUPEE'];
@@ -217,5 +223,63 @@ export function initPayrollModels(sequelize) {
       status: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'ACTIVE' },
     },
     { sequelize, tableName: 'payroll_adjustment_types', modelName: 'PayrollAdjustmentType' },
+  );
+
+  /* Stage 10C (blueprint tables 77–79). */
+  PayrollRun.init(
+    {
+      id: pk(),
+      entityId: ref(),
+      periodMonth: { type: DataTypes.CHAR(7), allowNull: false },
+      fromDate: { type: DataTypes.DATEONLY, allowNull: false },
+      toDate: { type: DataTypes.DATEONLY, allowNull: false },
+      status: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'DRAFT' },
+      calculatedAt: { type: DataTypes.DATE(3), allowNull: true },
+      approvedByUserId: ref(true),
+      approvedAt: { type: DataTypes.DATE(3), allowNull: true },
+      lockedByUserId: ref(true),
+      lockedAt: { type: DataTypes.DATE(3), allowNull: true },
+      reopenReason: { type: DataTypes.STRING(500), allowNull: true },
+      reopenedByUserId: ref(true),
+      reopenedAt: { type: DataTypes.DATE(3), allowNull: true },
+      rowVersion: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, defaultValue: 0 },
+    },
+    { sequelize, tableName: 'payroll_runs', modelName: 'PayrollRun' },
+  );
+
+  PayrollEmployee.init(
+    {
+      id: pk(),
+      runId: ref(),
+      employeeId: ref(),
+      salaryAssignmentId: ref(true),
+      periodDays: decimal('periodDays', 6, 2, false),
+      payableDays: decimal('payableDays', 6, 2, false),
+      lopDays: decimal('lopDays', 6, 2, false),
+      gross: decimal('gross', 12, 2, false),
+      totalDeductions: decimal('totalDeductions', 12, 2, false),
+      employerContributions: decimal('employerContributions', 12, 2, false),
+      netPay: decimal('netPay', 12, 2, false),
+      onHold: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+      exceptionsJson: jsonColumn('exceptionsJson'),
+      snapshotJson: jsonColumn('snapshotJson', { allowNull: false }),
+      calculatedAt: { type: DataTypes.DATE(3), allowNull: false },
+    },
+    { sequelize, tableName: 'payroll_employees', modelName: 'PayrollEmployee', timestamps: false },
+  );
+
+  PayrollLine.init(
+    {
+      id: pk(),
+      payrollEmployeeId: ref(),
+      componentId: ref(true),
+      lineType: { type: DataTypes.STRING(10), allowNull: false },
+      sourceType: { type: DataTypes.STRING(20), allowNull: false },
+      sourceRef: { type: DataTypes.STRING(64), allowNull: false },
+      label: { type: DataTypes.STRING(150), allowNull: false },
+      amount: decimal('amount', 12, 2, false),
+      basisJson: jsonColumn('basisJson'),
+    },
+    { sequelize, tableName: 'payroll_lines', modelName: 'PayrollLine', timestamps: false },
   );
 }
