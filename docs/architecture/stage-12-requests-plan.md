@@ -20,7 +20,7 @@ approval engine (row 21: "use shared workflow logic; avoid separate approval eng
 |---|---|---|
 | **12A** Setup ✅ built 2026-11-26 | Request types (built-in: attendance regularisation, shift change, overtime, compensatory off; more can be added); approval steps per entity and request type (reporting manager, a role, or a named person; step order; self-approval refused); delegation of approvals for a period. | 21, 126, 128 |
 | **12B** Requests and approvals ✅ built 2026-11-26 | My requests (new request with dates, details, reason, attachment; reference number; full history; cancel while pending); My approvals inbox (all pending requests the user may decide, leave included); approve / reject with remark, step by step; notifications. | 122, 123, 124, 125, 129, 135 |
-| **12C** Applying and bulk | On final approval: regularisation → manual punches and recalculation; shift change → temporary shift; compensatory off → leave credit; overtime → approved minutes recorded (report). Bulk approve / reject with a result per request; daily reminder of waiting approvals. | 123, 124, 127, 128 |
+| **12C** Applying and bulk ✅ built 2026-11-26 | On final approval: regularisation → manual punches and recalculation; shift change → temporary shift; compensatory off → leave credit; overtime → approved minutes recorded (report). Bulk approve / reject with a result per request; daily reminder of waiting approvals. | 123, 124, 127, 128 |
 
 ## Proposed new tables (104–109)
 
@@ -57,3 +57,15 @@ Answered 2026-11-26:
 - History (row 129): submitted, each approval or rejection with step, actor, on-behalf-of and remark, cancelled. Notifications: the approvers of each step (and their active delegates) when it reaches them; the person when it is approved or rejected.
 - Leave (decision 1) is listed in My requests and My approvals; opening it goes to the existing leave screens.
 - Approved requests are recorded only in 12B; 12C applies them (punches, temporary shift, leave credit, overtime report).
+
+## Notes from 12C
+
+- The last approval applies the request at once, in its own transaction:
+  - **Regularization:** the requested IN replaces the first punch of the day and the requested OUT the last (a lone IN stays); the result is saved as MANUAL punches through the same path as a correction by hand — earlier punches are voided and kept as evidence, the day is recalculated and gets a revision. A locked month is refused.
+  - **Shift change:** a TEMPORARY shift assignment for the dates, with the same overlap checks as assigning by hand.
+  - **Compensatory off:** a leave credit (ADJUSTMENT, half or full day, dated the day worked) to the entity's active leave type with code `COMP_OFF` — create it in Leave setup.
+  - **Overtime** and **general** requests: recorded. HR sees approved overtime per person and month (`/hr-requests/overtime`).
+- If applying fails, the request stays APPROVED, the history shows "Could not be applied" with the reason, and an Admin (`request_setup.manage`) can apply it again from the request page once the cause is fixed. It is applied only once.
+- Bulk approve / reject (row 127) on My approvals: each selected request is decided on its own with the normal checks (leave through its own flow); the answer lists what was decided and why the others were not. Rejecting needs a common reason.
+- Reminders (row 128): the daily worker job `HR_REQUEST_REMINDERS` reminds the approvers (and their delegates) of every request that has waited a day or more at its step, once a day.
+- `writeDayPunches` (attendance) and `assignTemporaryForRequest` (shifts) were split out of the existing services so requests use exactly the same rules; manual corrections and assignments work as before.

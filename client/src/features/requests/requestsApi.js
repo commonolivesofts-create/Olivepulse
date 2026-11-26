@@ -39,3 +39,8 @@ export const attachHrRequestFile = (id, file) => {
 export const removeHrRequestFile = (id, fileId) =>
   apiRequest(`/hr-requests/${id}/attachments/${fileId}`, { method: 'DELETE' });
 export const hrRequestFileUrl = (id, fileId) => apiUrl(`/hr-requests/${id}/attachments/${fileId}`);
+
+/** Stage 12C — applying, bulk decisions, overtime. */
+export const applyHrRequest = (id) => apiRequest(`/hr-requests/${id}/apply`, { method: 'POST' });
+export const bulkDecideRequests = (body) => apiRequest('/hr-requests/bulk-decide', { method: 'POST', body });
+export const fetchOvertimeReport = (params, signal) => apiRequest(`/hr-requests/overtime?${q(params)}`, { signal });

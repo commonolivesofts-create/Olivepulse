@@ -22,7 +22,6 @@ import { useActiveEntity } from '../hrms/useActiveEntity.js';
 import { fetchRequestFormOptions, listMyRequests, submitHrRequest } from './requestsApi.js';
 import { REQUEST_STATUS, describeDetails, period, requestLink } from './requestLabels.js';
 
-
 /** /hrms/requests — my requests (leave included) and a new request (rows 122, 135). */
 export function MyRequestsPage() {
   useDocumentTitle('My requests');
@@ -67,10 +66,16 @@ export function MyRequestsPage() {
 }
 
 /** The combined list of requests (used by My requests and My approvals). */
-export function RequestTable({ rows, showEmployee = false }) {
+export function RequestTable({ rows, showEmployee = false, selected, onToggle }) {
+  const key = (r) => `${r.source}-${r.id}`;
   return (
     <Table>
       <TableHead>
+        {onToggle && (
+          <Th>
+            <span className="sr-only">Select</span>
+          </Th>
+        )}
         <Th>Request</Th>
         {showEmployee && <Th>Employee</Th>}
         <Th>Type</Th>
@@ -80,7 +85,17 @@ export function RequestTable({ rows, showEmployee = false }) {
       </TableHead>
       <TableBody>
         {rows.map((r) => (
-          <Tr key={`${r.source}-${r.id}`}>
+          <Tr key={key(r)}>
+            {onToggle && (
+              <Td>
+                <Checkbox
+                  checked={selected.has(key(r))}
+                  onChange={() => onToggle(r)}
+                  label={`Select ${r.requestNo}`}
+                  hideLabel
+                />
+              </Td>
+            )}
             <Td>
               <Link to={requestLink(r)} className="font-mono text-primary hover:underline">
                 {r.requestNo}

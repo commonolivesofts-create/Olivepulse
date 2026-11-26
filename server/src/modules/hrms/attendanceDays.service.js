@@ -114,7 +114,7 @@ export async function recalcWithRevision({
   return { row, before, after, changed: isChange };
 }
 
-const toInstant = (entity, date, punch) =>
+export const toInstant = (entity, date, punch) =>
   zonedToUtc(punch.nextDay ? addDays(date, 1) : date, punch.time, entity.timezone);
 
 /**
@@ -127,66 +127,91 @@ export async function setDayPunches(auth, { entityId, employeeId, date, punches,
   const scope = await getEmployeeScope(auth);
   if (!isInScope(scope, employeeId)) throw notFound();
   if (date > today(entity)) throw new AppError(400, 'FUTURE_DATE', 'Attendance cannot be entered for a future date.');
-
-  const result = await sequelize.transaction(async (transaction) => {
-    // Serialises changes to this employee's attendance (no two corrections at once).
-    await Employee.findByPk(employeeId, { transaction, lock: transaction.LOCK.UPDATE });
-    await requireMember(entity, employeeId, date, transaction);
-
-    const wanted = punches.map((p) => ({ at: toInstant(entity, date, p), type: p.type })).sort((a, b) => a.at - b.at);
-    const current = await activePunches(employeeId, entity.id, date, transaction);
-    const key = (list) =>
-      list.map((p) => `${new Date(p.at ?? p.punchAt).toISOString()}|${p.type ?? p.punchType}`).join(',');
-    if (key(current) === key(wanted)) {
-      throw new AppError(409, 'NO_CHANGE', 'These are already the punches of this day.');
-    }
-
-    const now = new Date();
-    if (current.length > 0) {
-      await AttendancePunch.update(
-        { voidedAt: now, voidedByUserId: auth.user.id, voidReason: reason },
-        { where: { id: current.map((p) => p.id) }, transaction },
-      );
-    }
-    if (wanted.length > 0) {
-      await AttendancePunch.bulkCreate(
-        wanted.map((p) => ({
-          employeeId,
-          entityId: entity.id,
-          attendanceDate: date,
-          punchAt: p.at,
-          punchType: p.type,
-          source: 'MANUAL',
-          createdByUserId: auth.user.id,
-        })),
-        { transaction },
-      );
-    }
-    const outcome = await recalcWithRevision({
-      entityId: entity.id,
+  return sequelize.transaction((transaction) =>
+    writeDayPunches({
+      entity,
       employeeId,
       date,
-      action: 'CORRECT',
+      wanted: punches.map((p) => ({ at: toInstant(entity, date, p), type: p.type })),
       reason,
+      actorUserId: auth.user.id,
       req,
       transaction,
-      manualOverride: true,
-    });
-    await recordAudit(
-      {
-        ...auditContext(req),
-        action: outcome.before ? 'ATTENDANCE_CORRECTED' : 'ATTENDANCE_ENTERED',
-        resourceType: 'employee',
-        resourceId: employeeId,
-        oldValue: outcome.before ? { date, statusCode: outcome.before.statusCode, punches: current.length } : null,
-        newValue: { date, entity: entity.code, statusCode: outcome.after.statusCode, punches: wanted.length },
-        reason,
-      },
-      transaction,
+    }),
+  );
+}
+
+/**
+ * The correction itself, inside the caller's transaction (also used by an approved regularization request, 12C):
+ * the earlier active punches are voided (kept as evidence), the wanted ones saved as MANUAL, the day recalculated
+ * and marked corrected, with a revision and an audit entry. `wanted`: [{ at: Date, type }].
+ */
+export async function writeDayPunches({
+  entity,
+  employeeId,
+  date,
+  wanted: unsorted,
+  reason,
+  actorUserId,
+  req,
+  transaction,
+}) {
+  // Serialises changes to this employee's attendance (no two corrections at once).
+  await Employee.findByPk(employeeId, { transaction, lock: transaction.LOCK.UPDATE });
+  await requireMember(entity, employeeId, date, transaction);
+
+  const wanted = [...unsorted].sort((x, y) => x.at - y.at);
+  const current = await activePunches(employeeId, entity.id, date, transaction);
+  const key = (list) =>
+    list.map((p) => `${new Date(p.at ?? p.punchAt).toISOString()}|${p.type ?? p.punchType}`).join(',');
+  if (key(current) === key(wanted)) {
+    throw new AppError(409, 'NO_CHANGE', 'These are already the punches of this day.');
+  }
+
+  const now = new Date();
+  if (current.length > 0) {
+    await AttendancePunch.update(
+      { voidedAt: now, voidedByUserId: actorUserId, voidReason: reason },
+      { where: { id: current.map((p) => p.id) }, transaction },
     );
-    return outcome.after;
+  }
+  if (wanted.length > 0) {
+    await AttendancePunch.bulkCreate(
+      wanted.map((p) => ({
+        employeeId,
+        entityId: entity.id,
+        attendanceDate: date,
+        punchAt: p.at,
+        punchType: p.type,
+        source: 'MANUAL',
+        createdByUserId: actorUserId,
+      })),
+      { transaction },
+    );
+  }
+  const outcome = await recalcWithRevision({
+    entityId: entity.id,
+    employeeId,
+    date,
+    action: 'CORRECT',
+    reason,
+    req,
+    transaction,
+    manualOverride: true,
   });
-  return result;
+  await recordAudit(
+    {
+      ...auditContext(req),
+      action: outcome.before ? 'ATTENDANCE_CORRECTED' : 'ATTENDANCE_ENTERED',
+      resourceType: 'employee',
+      resourceId: employeeId,
+      oldValue: outcome.before ? { date, statusCode: outcome.before.statusCode, punches: current.length } : null,
+      newValue: { date, entity: entity.code, statusCode: outcome.after.statusCode, punches: wanted.length },
+      reason,
+    },
+    transaction,
+  );
+  return outcome.after;
 }
 
 /**

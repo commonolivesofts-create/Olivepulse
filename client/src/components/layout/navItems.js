@@ -9,6 +9,7 @@ import {
   Workflow,
   Send,
   CheckCheck,
+  ClipboardList,
   HandCoins,
   Calculator,
   Gavel,
@@ -20,7 +21,6 @@ import {
   CalendarDays,
   CalendarHeart,
   Clock,
-  ClipboardList,
   CalendarRange,
   Timer,
   FileSpreadsheet,
@@ -113,6 +113,12 @@ export const NAV_GROUPS = [
         permission: 'hr_requests.submit_own',
       },
       { to: '/hrms/approvals', label: 'My approvals', icon: CheckCheck, permission: 'hr_requests.approve' },
+      {
+        to: '/hrms/request-register',
+        label: 'Request register',
+        icon: ClipboardList,
+        permission: 'hr_requests.view_all',
+      },
       {
         to: '/hrms/request-setup/types',
         label: 'Request setup',

@@ -120,7 +120,7 @@ describe('deciding (rows 125, 126, 129)', () => {
     expect((await decide(admin, req.id, { decision: 'REJECT' })).body.error.details[0].field).toBe('remark');
     const done = await decide(admin, req.id, { decision: 'APPROVE' });
     expect(done.body.data.status).toBe('APPROVED');
-    expect(done.body.data.history.map((h) => h.action)).toEqual(['SUBMITTED', 'APPROVED', 'APPROVED']);
+    expect(done.body.data.history.map((h) => h.action)).toEqual(['SUBMITTED', 'APPROVED', 'APPROVED', 'APPLIED']);
     expect(
       await Notification.count({ where: { recipientUserId: c.report.user.id, eventCode: 'HR_REQUEST_DECIDED' } }),
     ).toBe(1);

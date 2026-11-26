@@ -19,6 +19,7 @@ import {
   cancelHrRequest,
   decideHrRequest,
   fetchHrRequest,
+  applyHrRequest,
   hrRequestFileUrl,
   removeHrRequestFile,
 } from './requestsApi.js';
@@ -76,6 +77,15 @@ export function HrRequestPage() {
                     </Button>
                   </>
                 )}
+                {r.can.apply && (
+                  <Button
+                    variant="secondary"
+                    onClick={() => act('apply', () => applyHrRequest(r.id))}
+                    loading={busy === 'apply'}
+                  >
+                    Apply again
+                  </Button>
+                )}
                 {r.can.cancel && (
                   <Button variant="secondary" onClick={() => setDialog('CANCEL')}>
                     Cancel request
@@ -90,6 +100,10 @@ export function HrRequestPage() {
             {r.can.decide && r.can.onBehalfOf && (
               <Alert tone="info">You decide this as a delegate of {r.can.onBehalfOf}.</Alert>
             )}
+            {r.status === 'APPROVED' && r.applyResult?.error && !r.applied && (
+              <Alert tone="warning">Approved, but not applied yet: {r.applyResult.error}</Alert>
+            )}
+            {r.applied && r.applyResult?.summary && <Alert tone="info">{r.applyResult.summary}</Alert>}
             {r.needsAttachment && r.attachments.length === 0 && r.status === 'PENDING' && (
               <Alert tone="warning">This request needs an attachment before it can be approved.</Alert>
             )}

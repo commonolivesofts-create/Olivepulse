@@ -28,6 +28,7 @@ import { housekeeping, runOnce, slotStart } from './jobs/scheduler.js';
 import { runNightlyAttendance } from './modules/hrms/attendanceMonths.service.js';
 import { runAutoCredits } from './modules/leave/leaveCredits.service.js';
 import { applyDueChanges } from './modules/org/hrProfile.service.js';
+import { remindPending } from './modules/requests/hrRequests.service.js';
 import { logger } from './utils/logger.js';
 
 const REMINDER_SLOT_MINUTES = 5;
@@ -77,7 +78,14 @@ export async function tick({ now = new Date(), manual = false } = {}) {
     new Date(`${day}T00:00:00Z`),
     () => applyDueChanges({ log: logger }),
   );
-  return { sent, autoReports, reminders, frozen, emails, attendance, leaveCredits, hrChanges };
+  // Requests: daily reminder of approvals waiting a day or more (Stage 12C, row 128).
+  const requestReminders = await runOnce(
+    'HR_REQUEST_REMINDERS',
+    `HR_REQUEST_REMINDERS:${day}`,
+    new Date(`${day}T00:00:00Z`),
+    () => remindPending({ now }),
+  );
+  return { sent, autoReports, reminders, frozen, emails, attendance, leaveCredits, hrChanges, requestReminders };
 }
 
 async function main() {

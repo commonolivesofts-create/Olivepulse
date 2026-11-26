@@ -26,6 +26,7 @@ import { MANAGER_ROLES, getRoleCode } from '../employees/hierarchy.service.js';
 import { permittedEntities } from '../hrms/hrms.service.js';
 import * as leaveRequests from '../leave/leaveRequests.service.js';
 import { activeDelegatorsFor } from './requestSetup.service.js';
+import { applyRequest } from './requestApply.service.js';
 
 /**
  * Stage 12B — the request centre (rows 122–125, 129, 135): one engine for every HR request. Each request moves
@@ -184,7 +185,7 @@ async function adminUserIds() {
 }
 
 /** Tells the approvers of the current step (and their active delegates) that a request is waiting. */
-async function notifyApprovers(request, type, employee) {
+async function notifyApprovers(request, type, employee, keySuffix = null) {
   const { step, stepNo } = await currentStep(request);
   const set = await approversOf(request, step);
   const today = await todayIn(request.entityId);
@@ -208,9 +209,9 @@ async function notifyApprovers(request, type, employee) {
       eventCode: 'HR_REQUEST_WAITING',
       entityType: 'hr_request',
       entityId: request.id,
-      title: `${type.name} from ${employee.displayName} is waiting for you`,
+      title: `${keySuffix ? 'Reminder: ' : ''}${type.name} from ${employee.displayName} is waiting for you`,
       body: `${request.requestNo}: ${request.fromDate}${request.toDate !== request.fromDate ? ` to ${request.toDate}` : ''}.`,
-      key: `hr_request:${request.id}:waiting:${stepNo}:${recipientUserId}`,
+      key: `hr_request:${request.id}:waiting:${stepNo}:${recipientUserId}${keySuffix ? `:${keySuffix}` : ''}`,
     });
   }
 }
@@ -330,6 +331,7 @@ export async function getRequest(auth, id) {
         : null,
       cancel: own && request.status === 'PENDING',
       attach: own && request.status === 'PENDING',
+      apply: request.status === 'APPROVED' && !request.appliedAt && auth.permissions.has('request_setup.manage'),
     },
   };
 }
@@ -485,9 +487,62 @@ export async function decideRequest(auth, id, { decision: choice, remark }, req)
   if (outcome === 'next') {
     await notifyApprovers(request, type, await Employee.findByPk(request.employeeId));
   } else {
-    await notifyEmployee(request, type, outcome, remark);
+    // 12C: the last approval applies the request (attendance, temporary shift, leave credit…).
+    const applied = outcome === 'approved' ? await applyRequest(request.id, auth.user.id, req) : null;
+    await notifyEmployee(request, type, outcome, [remark, applied?.message].filter(Boolean).join(' '));
   }
   return getRequest(auth, id);
+}
+
+/** An Admin applies an approved request again after fixing what stopped it (12C). */
+export async function reapplyRequest(auth, id, req) {
+  const request = await HrRequest.findByPk(id);
+  if (!request || !(await canSee(auth, request))) throw notFound();
+  const result = await applyRequest(request.id, auth.user.id, req);
+  return { ...(await getRequest(auth, id)), applyMessage: result.message, appliedNow: result.applied };
+}
+
+/**
+ * Bulk approve / reject (row 127): each request is decided on its own with the same checks as one by one, so a
+ * request the user may not decide, or one already decided, is reported and the others go ahead.
+ */
+export async function bulkDecide(auth, { items, decision: choice, remark }, req) {
+  const results = [];
+  for (const item of items) {
+    try {
+      if (item.source === 'LEAVE') {
+        await leaveRequests.decideRequest(auth, item.id, { decision: choice, remark }, req);
+      } else {
+        await decideRequest(auth, item.id, { decision: choice, remark }, req);
+      }
+      results.push({ ...item, ok: true, message: null });
+    } catch (error) {
+      if (!(error instanceof AppError)) throw error;
+      results.push({ ...item, ok: false, message: error.details?.[0]?.message ?? error.message });
+    }
+  }
+  return { done: results.filter((r) => r.ok).length, failed: results.filter((r) => !r.ok).length, results };
+}
+
+/**
+ * Daily reminder (row 128): approvers of requests that have waited a day or more at their step are notified again,
+ * at most once a day per request.
+ */
+export async function remindPending({ now = new Date() } = {}) {
+  const cutoff = new Date(now.getTime() - 24 * 3600 * 1000);
+  const day = now.toISOString().slice(0, 10);
+  const waiting = await HrRequest.findAll({
+    where: { status: 'PENDING', updatedAt: { [Op.lte]: cutoff } },
+    limit: 2000,
+  });
+  let reminded = 0;
+  for (const request of waiting) {
+    const type = await RequestType.findByPk(request.requestTypeId);
+    const employee = await Employee.findByPk(request.employeeId);
+    await notifyApprovers(request, type, employee, `reminder:${day}`);
+    reminded += 1;
+  }
+  return { reminded };
 }
 
 /** The person withdraws their own request while it is pending. */

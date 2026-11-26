@@ -325,3 +325,35 @@ export async function cancelAssignment(auth, id, req) {
   });
   return present(await EmployeeShiftAssignment.findByPk(id, { include: include() }));
 }
+
+/**
+ * A temporary shift from an approved shift-change request (Stage 12C): the same checks and saving as assigning by
+ * hand (inside the caller's transaction), without the approver's own scope — the request was already approved.
+ * Throws an AppError with the conflict when the period cannot take the shift.
+ */
+export async function assignTemporaryForRequest({
+  entity,
+  shiftId,
+  employeeId,
+  from,
+  to,
+  reason,
+  actorUserId,
+  req,
+  transaction,
+}) {
+  const shift = await loadShift(entity, shiftId);
+  const systemAuth = { role: { dataScope: 'ALL' }, user: { id: actorUserId }, employee: { id: null } };
+  const input = {
+    entityId: entity.id,
+    employeeId,
+    shiftId,
+    assignmentType: 'TEMPORARY',
+    effectiveFrom: from,
+    effectiveTo: to,
+    reason,
+  };
+  const planned = await plan(systemAuth, entity, shift, employeeId, input, transaction);
+  if (planned.problem) throw new AppError(409, 'ASSIGNMENT_CONFLICT', planned.problem);
+  return apply(systemAuth, entity, shift, planned, input, req, transaction);
+}

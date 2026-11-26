@@ -9,6 +9,7 @@ import { AppError } from '../../utils/AppError.js';
 import { sendSuccess } from '../../utils/response.js';
 import { isValidDate } from '../../utils/workTime.js';
 import * as requests from './hrRequests.service.js';
+import { overtimeReport } from './requestApply.service.js';
 
 const id = z.coerce.number().int().positive();
 const date = z
@@ -112,6 +113,16 @@ export function createHrRequestsRouter() {
       sendSuccess(res, { data: await requests.formOptions(req.auth, v(req).query) });
     },
   );
+  router.get(
+    '/hr-requests/overtime',
+    requirePermission('hr_requests.view_all'),
+    validate({
+      query: z.object({ entityId: id, month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Use YYYY-MM.') }).strict(),
+    }),
+    async (req, res) => {
+      sendSuccess(res, { data: await overtimeReport(req.auth, v(req).query) });
+    },
+  );
   router.get('/hr-requests/:id', anyRequests, validate(idParams), async (req, res) => {
     sendSuccess(res, { data: await requests.getRequest(req.auth, v(req).params.id) });
   });
@@ -135,6 +146,44 @@ export function createHrRequestsRouter() {
     async (req, res) => {
       const data = await requests.decideRequest(req.auth, v(req).params.id, v(req).body, req);
       sendSuccess(res, { data, message: v(req).body.decision === 'APPROVE' ? 'Approved.' : 'Rejected.' });
+    },
+  );
+  router.post(
+    '/hr-requests/bulk-decide',
+    requireAnyPermission('hr_requests.approve', 'leave_requests.approve', 'leave_requests.approve_all'),
+    validate({
+      body: z
+        .object({
+          items: z
+            .array(z.object({ source: z.enum(['HR', 'LEAVE']), id }).strict())
+            .min(1, 'Choose at least one request.')
+            .max(100, 'At most 100 requests at once.'),
+          decision: z.enum(['APPROVE', 'REJECT']),
+          remark: z
+            .string()
+            .trim()
+            .max(1000)
+            .transform((s) => s || undefined)
+            .optional(),
+        })
+        .strict()
+        .refine((b) => b.decision === 'APPROVE' || (b.remark ?? '').length >= 3, {
+          message: 'Give the reason for rejecting.',
+          path: ['remark'],
+        }),
+    }),
+    async (req, res) => {
+      const data = await requests.bulkDecide(req.auth, v(req).body, req);
+      sendSuccess(res, { data, message: `${data.done} decided${data.failed ? `, ${data.failed} not` : ''}.` });
+    },
+  );
+  router.post(
+    '/hr-requests/:id/apply',
+    requirePermission('request_setup.manage'),
+    validate(idParams),
+    async (req, res) => {
+      const data = await requests.reapplyRequest(req.auth, v(req).params.id, req);
+      sendSuccess(res, { data, message: data.applyMessage });
     },
   );
   router.post(
