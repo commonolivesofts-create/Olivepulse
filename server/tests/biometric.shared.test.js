@@ -7,7 +7,7 @@ import {
   BiometricRawPunch,
   Entity,
 } from '../src/database/models/index.js';
-import { buildApp, createCompany, resetData, send, signIn } from './helpers.js';
+import { buildApp, createCompany, createPerson, resetData, send, signIn } from './helpers.js';
 
 /**
  * Shared devices (blueprint table 61a): one physical device serving OES and OSPL. Matching picks the entity that
@@ -245,5 +245,60 @@ describe('matching on a shared device', () => {
     await upload([rec(1, '606', '2026-11-04 09:05:00'), rec(2, '606', '2026-11-09 22:05:00')]);
     expect(Number((await punchOf('obs-1')).punch.entityId)).toBe(Number(oes.id));
     expect(Number((await punchOf('obs-2')).punch.entityId)).toBe(Number(ospl.id));
+  });
+});
+
+describe('raw punches: permission, entity isolation and dates', () => {
+  const raw = (session, entity, from = '2026-11-01', to = '2026-11-30', extra = '') =>
+    session.agent.get(`/api/v1/biometric/raw-punches?entityId=${entity.id}&from=${from}&to=${to}${extra}`);
+
+  beforeEach(async () => {
+    await upload([
+      rec(1, '101', '2026-11-02 09:05:00'), // OES person
+      rec(2, '202', '2026-11-02 22:05:00'), // OSPL person
+      rec(3, '303', '2026-11-02 09:10:00'), // both → OES (day shift)
+      rec(4, '303', '2026-11-02 22:10:00'), // both → OSPL (night shift)
+      rec(5, '777', '2026-11-03 10:00:00'), // nobody
+      rec(6, '101', '2026-11-20 09:05:00'), // OES person, later date
+    ]);
+  });
+
+  it('needs biometric.view_raw: HR Admin may, Payroll Admin may not', async () => {
+    const hr = await createPerson({ role: 'HR_ADMIN' });
+    const payroll = await createPerson({ role: 'PAYROLL_ADMIN' });
+    expect((await raw(await signIn(app, { user: hr.user }), oes)).status).toBe(200);
+    expect((await raw(await signIn(app, { user: payroll.user }), oes)).status).toBe(403);
+  });
+
+  it('each entity sees only its own people; both entities see the unmapped punch', async () => {
+    const keys = (res) => res.body.data.map((r) => `${r.deviceUserId}@${r.deviceTime.slice(11, 16)}`).sort();
+    expect(keys(await raw(admin, oes))).toEqual(['101@09:05', '101@09:05', '303@09:10', '777@10:00']);
+    expect(keys(await raw(admin, ospl))).toEqual(['202@22:05', '303@22:10', '777@10:00']);
+    const first = (await raw(admin, oes, '2026-11-02', '2026-11-02', '&deviceUserId=101')).body.data[0];
+    expect(first).toMatchObject({
+      deviceTime: '2026-11-02 09:05:00',
+      device: { code: 'ESSL001' },
+      deviceUserId: '101',
+      result: 'MAPPED',
+      employee: { id: Number(c.report.employee.id) },
+    });
+    expect(first.receivedAt).toBeTruthy();
+  });
+
+  it('filters by date range and pages', async () => {
+    const one = await raw(admin, oes, '2026-11-20', '2026-11-20');
+    expect(one.body.data.map((r) => r.deviceTime)).toEqual(['2026-11-20 09:05:00']);
+    const page = await raw(admin, oes, '2026-11-01', '2026-11-30', '&limit=2&page=2');
+    expect(page.body.data).toHaveLength(2);
+    expect(page.body.meta).toMatchObject({ page: 2, limit: 2, total: 4 });
+  });
+
+  it('mapped punches become attendance of the right entity', async () => {
+    const dayOf = (person, entity, date) =>
+      admin.agent.get(`/api/v1/attendance/day?entityId=${entity.id}&employeeId=${person.employee.id}&date=${date}`);
+    const oesPunches = await AttendancePunch.count({ where: { entityId: oes.id, source: 'BIOMETRIC' } });
+    const osplPunches = await AttendancePunch.count({ where: { entityId: ospl.id, source: 'BIOMETRIC' } });
+    expect([oesPunches, osplPunches]).toEqual([3, 2]);
+    expect((await dayOf(c.report, oes, '2026-11-02')).status).toBe(200);
   });
 });

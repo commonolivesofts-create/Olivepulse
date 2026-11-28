@@ -1,4 +1,4 @@
-import { Op, UniqueConstraintError } from 'sequelize';
+import { Op, UniqueConstraintError, literal } from 'sequelize';
 import {
   sequelize,
   AttendanceDay,
@@ -12,6 +12,7 @@ import {
   Entity,
   SystemSetting,
 } from '../../database/models/index.js';
+import { getEmployeeScope } from '../../services/scope.service.js';
 import { hashToken } from '../../services/token.service.js';
 import { AppError } from '../../utils/AppError.js';
 import { addDays, isValidDate, localDate, zonedToUtc } from '../../utils/workTime.js';
@@ -442,6 +443,26 @@ export async function reprocess({ entityId, deviceId, deviceUserId }, req) {
 
 export async function listRaw(auth, { entityId, deviceId, result, from, to, deviceUserId, page, limit }) {
   const entity = await requireEntityAccess(auth, entityId);
+  const scope = await getEmployeeScope(auth);
+  const id = Number(entity.id);
+  // A shared device serves several entities: show only what belongs to the selected one.
+  //   used punches       → their attendance punch is in this entity
+  //   person, not used   → the person is assigned to this entity in the period (REPEAT, CONFLICT …)
+  //   nobody (UNMAPPED…) → only to users who see all employees, so they can be investigated
+  const visible = [
+    { attendancePunchId: { [Op.in]: literal(`(SELECT ap.id FROM attendance_punches ap WHERE ap.entity_id = ${id})`) } },
+    {
+      attendancePunchId: null,
+      employeeId: {
+        [Op.in]: literal(
+          `(SELECT a.employee_id FROM employee_entity_assignments a WHERE a.entity_id = ${id}
+             AND a.effective_from <= ${sequelize.escape(to)}
+             AND (a.effective_to IS NULL OR a.effective_to >= ${sequelize.escape(from)}))`,
+        ),
+      },
+    },
+    ...(scope.all ? [{ employeeId: null }] : []),
+  ];
   const where = {
     ...(deviceId ? { deviceId } : {}),
     ...(result ? { result } : {}),
@@ -449,6 +470,7 @@ export async function listRaw(auth, { entityId, deviceId, result, from, to, devi
     punchAt: {
       [Op.between]: [zonedToUtc(from, '00:00', entity.timezone), zonedToUtc(addDays(to, 1), '00:00', entity.timezone)],
     },
+    [Op.and]: [{ [Op.or]: visible }, ...(scope.all ? [] : [{ employeeId: scope.employeeIds }])],
   };
   const { rows, count } = await BiometricRawPunch.findAndCountAll({
     where,

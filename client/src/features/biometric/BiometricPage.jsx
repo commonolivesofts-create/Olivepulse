@@ -64,6 +64,7 @@ export function BiometricPage() {
   useDocumentTitle('Biometric devices');
   const { hasPermission } = useAuth();
   const canManage = hasPermission('biometric.manage');
+  const canViewRaw = hasPermission('biometric.view_raw');
   const { context, entityId, setEntityId, error } = useActiveEntity();
   const { data: collectors, reload: reloadCollectors } = useApiData(loadCollectors);
   const [version, setVersion] = useState(0);
@@ -90,7 +91,7 @@ export function BiometricPage() {
               onChanged={() => setVersion((v) => v + 1)}
             />
             <Mappings key={`m-${entityId}-${version}`} entityId={entityId} canManage={canManage} />
-            <RawPunchesPanel key={`r-${entityId}`} entityId={entityId} canManage={canManage} />
+            {canViewRaw && <RawPunchesPanel key={`r-${entityId}`} entityId={entityId} canManage={canManage} />}
           </>
         )}
       </div>
