@@ -379,6 +379,7 @@ Collector keys: `opc_…`, shown once on create / rotate; only the SHA-256 hash 
 | GET | `/biometric/devices` | 🔒 | `biometric.view` | `entityId` | added (9A, row 59) |
 | POST | `/biometric/devices` | 🔒 | `biometric.view` + `biometric.manage` | code unique; IP + port unique; collector; optional go-live instant (ISO with offset); audited `DEVICE_CREATED` | added (9A, rows 59, 85) |
 | PATCH | `/biometric/devices/:id` | 🔒 | `biometric.view` + `biometric.manage` | incl. status and go-live; audited `DEVICE_UPDATED` / `DEVICE_GO_LIVE_CHANGED` | added (9A) |
+| PUT | `/biometric/devices/:id/entities` | 🔒 | `biometric.view` + `biometric.manage` | shared device: the entities it serves (owner always kept, same timezone); owner-entity access; audited `DEVICE_ENTITIES_CHANGED` | added (shared devices) |
 | GET | `/biometric/mappings` | 🔒 | `biometric.view` | `entityId`, optional `deviceId`, `employeeId`; people in scope | added (9A, row 32) |
 | POST | `/biometric/mappings` | 🔒 | `biometric.view` + `biometric.manage` | `{ deviceId, employeeId, deviceUserId, effectiveFrom, effectiveTo? }`; the person must be in the device's entity; one person per ID and one ID per person on a device at a time (409 `MAPPING_OVERLAP`); audited `BIOMETRIC_ID_MAPPED` | added (9A, row 32) |
 | POST | `/biometric/mappings/:id/end` | 🔒 | `biometric.view` + `biometric.manage` | `{ effectiveTo }`; audited `BIOMETRIC_ID_ENDED` | added (9A) |

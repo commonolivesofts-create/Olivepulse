@@ -100,6 +100,7 @@ const DATA_TABLES = [
   'biometric_raw_punches',
   'biometric_upload_batches',
   'employee_biometric_ids',
+  'biometric_device_entities',
   'biometric_devices',
   'biometric_collectors',
   'leave_request_attachments',

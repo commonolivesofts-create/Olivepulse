@@ -3,6 +3,7 @@ import { jsonColumn } from './jsonColumn.js';
 
 export class BiometricCollector extends Model {}
 export class BiometricDevice extends Model {}
+export class BiometricDeviceEntity extends Model {}
 export class EmployeeBiometricId extends Model {}
 export class BiometricUploadBatch extends Model {}
 export class BiometricRawPunch extends Model {}
@@ -49,6 +50,17 @@ export function initBiometricModels(sequelize) {
       clockCheckedAt: { type: DataTypes.DATE(3), allowNull: true },
     },
     { sequelize, tableName: 'biometric_devices', modelName: 'BiometricDevice' },
+  );
+
+  // Shared devices (blueprint table 61a): every entity a device serves, the owner included.
+  BiometricDeviceEntity.init(
+    {
+      id: { type: DataTypes.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
+      deviceId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+      entityId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+      createdByUserId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: true },
+    },
+    { sequelize, tableName: 'biometric_device_entities', modelName: 'BiometricDeviceEntity', updatedAt: false },
   );
 
   EmployeeBiometricId.init(

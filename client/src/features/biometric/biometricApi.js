@@ -18,6 +18,7 @@ export const revokeCollector = (id) => apiRequest(`/biometric/collectors/${id}/r
 export const listDevices = (entityId, signal) => apiRequest(`/biometric/devices?${q({ entityId })}`, { signal });
 export const createDevice = (body) => apiRequest('/biometric/devices', { method: 'POST', body });
 export const updateDevice = (id, body) => apiRequest(`/biometric/devices/${id}`, { method: 'PATCH', body });
+export const setDeviceEntities = (id, body) => apiRequest(`/biometric/devices/${id}/entities`, { method: 'PUT', body });
 
 export const listMappings = (params, signal) => apiRequest(`/biometric/mappings?${q(params)}`, { signal });
 export const createMapping = (body) => apiRequest('/biometric/mappings', { method: 'POST', body });

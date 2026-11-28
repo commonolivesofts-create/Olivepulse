@@ -20,6 +20,7 @@ import { recalcWithRevision } from '../hrms/attendanceDays.service.js';
 import { requireEntityAccess } from '../hrms/hrms.service.js';
 import { loadScheduleData, resolveDay } from '../hrms/schedule.service.js';
 import { assertMonthOpen } from '../hrms/monthLock.js';
+import { deviceIdsForEntity, entitiesForDevice } from './deviceEntities.js';
 
 /**
  * Biometric intake (spreadsheet rows 71–79, 84, 85, 97, 107). Every observation a collector sends is stored once,
@@ -75,6 +76,7 @@ export function deviceTimeToInstant(text, timeZone) {
  * The attendance date a punch belongs to (rows 54, 91): of the local date and the day before, the one whose shift
  * window (shift ± the policy's punch window) contains the punch and lies closest to it; otherwise the local date.
  * So a 05:30 punch after a 22:00–06:00 night shift goes to the night's start date.
+ * `inWindow` says whether a shift window contained the punch (used to pick the entity on a shared device).
  */
 async function attendanceDateFor(entity, employeeId, punchAt, transaction) {
   const local = localDate(punchAt, entity.timezone);
@@ -93,7 +95,58 @@ async function attendanceDateFor(entity, employeeId, punchAt, transaction) {
     const distance = t < start ? start - t : t > end ? t - end : 0;
     if (!best || distance < best.distance) best = { date, distance };
   }
-  return best?.date ?? local;
+  return { date: best?.date ?? local, inWindow: Boolean(best) };
+}
+
+/** Marks a shared-device punch whose entity could not be decided (reprocess picks these up again). */
+export const ENTITY_REVIEW_NOTE = 'Needs entity review:';
+
+const memberWhere = (employeeId, entityId, from, to) => ({
+  employeeId,
+  entityId,
+  effectiveFrom: { [Op.lte]: to },
+  [Op.or]: [{ effectiveTo: null }, { effectiveTo: { [Op.gte]: from } }],
+});
+
+/**
+ * The entity and attendance date of a punch. A device serving one entity behaves as before. On a shared device,
+ * each served entity that employs the person on its resolved attendance date is an option; one option is used;
+ * with several, the one whose shift window contains the punch is used; otherwise nothing is chosen (review).
+ */
+async function chooseEntity(served, employeeId, punchAt, transaction) {
+  const options = [];
+  let firstDate = null;
+  for (const entity of served) {
+    const local = localDate(punchAt, entity.timezone);
+    if (served.length > 1) {
+      // Skip entities the person has no assignment in around the punch (their schedules are not loaded).
+      const near = await EmployeeEntityAssignment.findOne({
+        where: memberWhere(employeeId, entity.id, addDays(local, -1), local),
+        transaction,
+      });
+      if (!near) continue;
+    }
+    const { date, inWindow } = await attendanceDateFor(entity, employeeId, punchAt, transaction);
+    firstDate ??= date;
+    const member = await EmployeeEntityAssignment.findOne({
+      where: memberWhere(employeeId, entity.id, date, date),
+      transaction,
+    });
+    if (member) options.push({ entity, date, inWindow });
+  }
+  if (options.length === 1) return { ...options[0] };
+  if (!options.length) {
+    const date = firstDate ?? localDate(punchAt, served[0].timezone);
+    return { none: true, note: `The employee is not in ${served.map((e) => e.code).join(' or ')} on ${date}.` };
+  }
+  const fitting = options.filter((o) => o.inWindow);
+  if (fitting.length === 1) return { ...fitting[0] };
+  return {
+    none: true,
+    note: `${ENTITY_REVIEW_NOTE} the employee works for ${options.map((o) => o.entity.code).join(' and ')} then and ${
+      fitting.length ? 'both shifts' : 'no shift'
+    } fit the punch; no attendance was created.`,
+  };
 }
 
 /**
@@ -101,7 +154,7 @@ async function attendanceDateFor(entity, employeeId, punchAt, transaction) {
  * @returns {Promise<{ result: string, employeeId?: number, attendancePunchId?: number, note?: string,
  *                     day?: { entityId: number, employeeId: number, date: string } }>}
  */
-async function match(device, entity, { deviceUserId, punchAt, excludeRawId }, transaction) {
+async function match(device, entity, { deviceUserId, punchAt, excludeRawId, served }, transaction) {
   if (!device.goLiveAt || punchAt < device.goLiveAt) {
     return {
       result: 'BEFORE_GO_LIVE',
@@ -136,17 +189,11 @@ async function match(device, entity, { deviceUserId, punchAt, excludeRawId }, tr
     if (near) return { result: 'REPEAT', employeeId, note: 'Scanned again within the repeat window; kept, not used.' };
   }
 
-  const date = await attendanceDateFor(entity, employeeId, punchAt, transaction);
-  const member = await EmployeeEntityAssignment.findOne({
-    where: {
-      employeeId,
-      entityId: entity.id,
-      effectiveFrom: { [Op.lte]: date },
-      [Op.or]: [{ effectiveTo: null }, { effectiveTo: { [Op.gte]: date } }],
-    },
-    transaction,
-  });
-  if (!member) return { result: 'CONFLICT', employeeId, note: `The employee is not in ${entity.code} on ${date}.` };
+  const choice = await chooseEntity(served?.length ? served : [entity], employeeId, punchAt, transaction);
+  if (choice.none) return { result: 'CONFLICT', employeeId, note: choice.note };
+  // The attendance entity (on a shared device, the one the person worked for).
+  entity = choice.entity;
+  const { date } = choice;
   try {
     await assertMonthOpen(entity.id, date, transaction);
   } catch (error) {
@@ -228,6 +275,8 @@ export async function intake(collector, { batchKey, records }, req) {
     include: [{ model: Entity, as: 'entity' }],
   });
   const byCode = new Map(devices.map((d) => [d.code, d]));
+  const servedBy = new Map();
+  for (const d of devices) servedBy.set(d.id, await entitiesForDevice(d));
   const totals = { accepted: 0, duplicate: 0, invalid: 0, unmapped: 0, skippedBeforeGoLive: 0, failed: 0 };
   const results = [];
   const touched = [];
@@ -268,7 +317,12 @@ export async function intake(collector, { batchKey, records }, req) {
     }
     try {
       const outcome = await sequelize.transaction(async (transaction) => {
-        const matched = await match(device, device.entity, { deviceUserId: record.deviceUserId, punchAt }, transaction);
+        const matched = await match(
+          device,
+          device.entity,
+          { deviceUserId: record.deviceUserId, punchAt, served: servedBy.get(device.id) },
+          transaction,
+        );
         await BiometricRawPunch.create(
           {
             deviceId: device.id,
@@ -327,8 +381,15 @@ export async function intake(collector, { batchKey, records }, req) {
  * The original observation is unchanged; only its result is updated.
  */
 export async function reprocess({ entityId, deviceId, deviceUserId }, req) {
-  const where = { result: ['UNMAPPED', 'BEFORE_GO_LIVE'] };
-  if (deviceId) where.deviceId = deviceId;
+  // Also shared-device punches kept for entity review (after the assignments were corrected).
+  const where = {
+    [Op.or]: [
+      { result: ['UNMAPPED', 'BEFORE_GO_LIVE'] },
+      { result: 'CONFLICT', attendancePunchId: null, note: { [Op.like]: `${ENTITY_REVIEW_NOTE}%` } },
+    ],
+  };
+  if (entityId) where.deviceId = await deviceIdsForEntity(entityId);
+  if (deviceId) where.deviceId = entityId && !where.deviceId.includes(Number(deviceId)) ? [] : deviceId;
   if (deviceUserId) where.deviceUserId = deviceUserId;
   const rows = await BiometricRawPunch.findAll({
     where,
@@ -336,7 +397,6 @@ export async function reprocess({ entityId, deviceId, deviceUserId }, req) {
       {
         model: BiometricDevice,
         as: 'device',
-        ...(entityId ? { where: { entityId } } : {}),
         include: [{ model: Entity, as: 'entity' }],
       },
     ],
@@ -345,12 +405,19 @@ export async function reprocess({ entityId, deviceId, deviceUserId }, req) {
   });
   const totals = { checked: rows.length, mapped: 0, stillUnmapped: 0, other: 0 };
   const touched = [];
+  const servedBy = new Map();
   for (const raw of rows) {
+    if (!servedBy.has(raw.deviceId)) servedBy.set(raw.deviceId, await entitiesForDevice(raw.device));
     const outcome = await sequelize.transaction(async (transaction) => {
       const matched = await match(
         raw.device,
         raw.device.entity,
-        { deviceUserId: raw.deviceUserId, punchAt: raw.punchAt, excludeRawId: raw.id },
+        {
+          deviceUserId: raw.deviceUserId,
+          punchAt: raw.punchAt,
+          excludeRawId: raw.id,
+          served: servedBy.get(raw.deviceId),
+        },
         transaction,
       );
       await raw.update(
@@ -386,7 +453,12 @@ export async function listRaw(auth, { entityId, deviceId, result, from, to, devi
   const { rows, count } = await BiometricRawPunch.findAndCountAll({
     where,
     include: [
-      { model: BiometricDevice, as: 'device', attributes: ['id', 'code', 'name'], where: { entityId: entity.id } },
+      {
+        model: BiometricDevice,
+        as: 'device',
+        attributes: ['id', 'code', 'name'],
+        where: { id: await deviceIdsForEntity(entity.id) },
+      },
       { association: 'employee', attributes: ['id', 'displayName', 'employeeCode'] },
     ],
     order: [['punchAt', 'DESC']],

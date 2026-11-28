@@ -3,7 +3,9 @@ import {
   sequelize,
   BiometricCollector,
   BiometricDevice,
+  BiometricDeviceEntity,
   Employee,
+  Entity,
   EmployeeBiometricId,
   EmployeeEntityAssignment,
 } from '../../database/models/index.js';
@@ -12,6 +14,7 @@ import { getEmployeeScope, isInScope } from '../../services/scope.service.js';
 import { generateToken, hashToken } from '../../services/token.service.js';
 import { AppError } from '../../utils/AppError.js';
 import { requireEntityAccess } from '../hrms/hrms.service.js';
+import { deviceIdsForEntity, entitiesForDevice, requireDeviceAccess } from './deviceEntities.js';
 
 /**
  * Biometric setup (spreadsheet rows 32, 59, 60, 70, 85, 187): collectors with their own revocable key, devices
@@ -175,6 +178,16 @@ const DEVICE_FIELDS = [
 const presentDevice = (d) => ({
   id: Number(d.id),
   entityId: Number(d.entityId),
+  // Every entity the device serves (owner first); more than one = a shared device.
+  entities: (d.entityLinks ?? [])
+    .filter((l) => l.entity)
+    .map((l) => ({
+      id: Number(l.entity.id),
+      code: l.entity.code,
+      name: l.entity.name,
+      owner: Number(l.entity.id) === Number(d.entityId),
+    }))
+    .sort((a, b) => Number(b.owner) - Number(a.owner)),
   collector: d.collector ? { id: Number(d.collector.id), code: d.collector.code, status: d.collector.status } : null,
   code: d.code,
   name: d.name,
@@ -194,25 +207,39 @@ const presentDevice = (d) => ({
 });
 const deviceSnapshot = (d) =>
   Object.fromEntries(DEVICE_FIELDS.map((f) => [f, d[f] instanceof Date ? d[f].toISOString() : (d[f] ?? null)]));
-const collectorInclude = () => [{ model: BiometricCollector, as: 'collector', attributes: ['id', 'code', 'status'] }];
+const collectorInclude = () => [
+  { model: BiometricCollector, as: 'collector', attributes: ['id', 'code', 'status'] },
+  {
+    model: BiometricDeviceEntity,
+    as: 'entityLinks',
+    attributes: ['id', 'entityId'],
+    include: [{ model: Entity, as: 'entity', attributes: ['id', 'code', 'name'] }],
+  },
+];
 
+/** The devices that serve an entity: its own and the shared ones. */
 export async function listDevices(auth, { entityId }) {
   const entity = await requireEntityAccess(auth, entityId);
   const rows = await BiometricDevice.findAll({
-    where: { entityId: entity.id },
+    where: { id: await deviceIdsForEntity(entity.id) },
     include: collectorInclude(),
     order: [['code', 'ASC']],
   });
   return rows.map(presentDevice);
 }
 
-async function findDevice(auth, id, transaction) {
+/**
+ * A device the user may work with. `owner: true` (device settings, sharing) needs access to the owner entity;
+ * otherwise access to any entity the device serves is enough (employee mappings).
+ */
+async function findDevice(auth, id, transaction, { owner = false } = {}) {
   const row = await BiometricDevice.findByPk(id, {
     transaction,
     lock: transaction ? transaction.LOCK.UPDATE : undefined,
   });
   if (!row) throw new AppError(404, 'NOT_FOUND', 'Device not found.');
-  await requireEntityAccess(auth, row.entityId);
+  if (owner) await requireEntityAccess(auth, row.entityId);
+  else await requireDeviceAccess(auth, row, transaction);
   return row;
 }
 
@@ -238,6 +265,10 @@ export async function createDevice(auth, body, req) {
   const id = await sequelize.transaction(async (transaction) => {
     await checkDevice(body, null, transaction);
     const row = await BiometricDevice.create({ ...body, entityId: entity.id, status: 'ACTIVE' }, { transaction });
+    await BiometricDeviceEntity.create(
+      { deviceId: row.id, entityId: entity.id, createdByUserId: auth.user.id },
+      { transaction },
+    );
     await recordAudit(
       {
         ...auditContext(req),
@@ -255,7 +286,7 @@ export async function createDevice(auth, body, req) {
 
 export async function updateDevice(auth, id, changes, req) {
   await sequelize.transaction(async (transaction) => {
-    const row = await findDevice(auth, id, transaction);
+    const row = await findDevice(auth, id, transaction, { owner: true });
     const before = deviceSnapshot(row);
     await checkDevice({ ...before, ...changes }, row.id, transaction);
     await row.update(changes, { transaction });
@@ -270,6 +301,57 @@ export async function updateDevice(auth, id, changes, req) {
         resourceId: row.id,
         oldValue: before,
         newValue: deviceSnapshot(row),
+      },
+      transaction,
+    );
+  });
+  return presentDevice(await BiometricDevice.findByPk(id, { include: collectorInclude() }));
+}
+
+/**
+ * Sets the entities a device serves (shared device). The owner entity is always kept. Every entity must use the
+ * owner's timezone, because the device clock is read in one timezone. Removing an entity deletes no punches,
+ * mappings or attendance; later punches of its people are kept for review.
+ */
+export async function setDeviceEntities(auth, id, { entityIds }, req) {
+  await sequelize.transaction(async (transaction) => {
+    const row = await findDevice(auth, id, transaction, { owner: true });
+    const owner = await Entity.findByPk(row.entityId, { transaction });
+    const wanted = [...new Set([Number(row.entityId), ...entityIds.map(Number)])];
+    const current = (await BiometricDeviceEntity.findAll({ where: { deviceId: row.id }, transaction })).map((l) =>
+      Number(l.entityId),
+    );
+    const added = wanted.filter((e) => !current.includes(e));
+    const removed = current.filter((e) => !wanted.includes(e));
+    for (const entityId of [...added, ...removed]) {
+      const entity = await requireEntityAccess(auth, entityId);
+      if (added.includes(entityId) && entity.timezone !== owner.timezone) {
+        throw conflict(
+          'TIMEZONE_MISMATCH',
+          `${entity.code} uses ${entity.timezone} but the device reads time in ${owner.timezone}; a device can only be shared between entities with the same timezone.`,
+          'entityIds',
+        );
+      }
+    }
+    if (!added.length && !removed.length) return;
+    if (added.length) {
+      await BiometricDeviceEntity.bulkCreate(
+        added.map((entityId) => ({ deviceId: row.id, entityId, createdByUserId: auth.user.id })),
+        { transaction },
+      );
+    }
+    if (removed.length)
+      await BiometricDeviceEntity.destroy({ where: { deviceId: row.id, entityId: removed }, transaction });
+    const codes = async (ids) =>
+      (await Entity.findAll({ where: { id: ids }, attributes: ['code'], transaction })).map((e) => e.code).sort();
+    await recordAudit(
+      {
+        ...auditContext(req),
+        action: 'DEVICE_ENTITIES_CHANGED',
+        resourceType: 'biometric_device',
+        resourceId: row.id,
+        oldValue: { device: row.code, entities: await codes(current) },
+        newValue: { device: row.code, entities: await codes(wanted) },
       },
       transaction,
     );
@@ -305,7 +387,12 @@ export async function listMappings(auth, { entityId, deviceId, employeeId }) {
     },
     include: [
       { model: Employee, as: 'employee', attributes: ['id', 'displayName', 'employeeCode'] },
-      { model: BiometricDevice, as: 'device', attributes: ['id', 'code', 'name'], where: { entityId: entity.id } },
+      {
+        model: BiometricDevice,
+        as: 'device',
+        attributes: ['id', 'code', 'name'],
+        where: { id: await deviceIdsForEntity(entity.id) },
+      },
     ],
     order: [
       ['deviceId', 'ASC'],
@@ -333,10 +420,12 @@ export async function createMapping(auth, body, req) {
     const device = await findDevice(auth, deviceId, transaction);
     const scope = await getEmployeeScope(auth);
     if (!isInScope(scope, employeeId)) throw new AppError(404, 'NOT_FOUND', 'Employee not found.');
+    // Any entity the device serves (shared devices: the person may work for either).
+    const served = await entitiesForDevice(device, transaction);
     const member = await EmployeeEntityAssignment.findOne({
       where: {
         employeeId,
-        entityId: device.entityId,
+        entityId: served.map((e) => e.id),
         effectiveFrom: { [Op.lte]: effectiveTo ?? effectiveFrom },
         [Op.or]: [{ effectiveTo: null }, { effectiveTo: { [Op.gte]: effectiveFrom } }],
       },

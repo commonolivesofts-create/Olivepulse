@@ -59,6 +59,7 @@ import {
 import {
   BiometricCollector,
   BiometricDevice,
+  BiometricDeviceEntity,
   EmployeeBiometricId,
   BiometricUploadBatch,
   BiometricRawPunch,
@@ -272,6 +273,9 @@ LeaveRequestAttachment.belongsTo(User, { as: 'uploadedBy', foreignKey: 'uploaded
 // Biometric (Stage 9A)
 BiometricDevice.belongsTo(BiometricCollector, { as: 'collector', foreignKey: 'collectorId' });
 BiometricDevice.belongsTo(Entity, { as: 'entity', foreignKey: 'entityId' });
+BiometricDevice.hasMany(BiometricDeviceEntity, { as: 'entityLinks', foreignKey: 'deviceId' });
+BiometricDeviceEntity.belongsTo(BiometricDevice, { as: 'device', foreignKey: 'deviceId' });
+BiometricDeviceEntity.belongsTo(Entity, { as: 'entity', foreignKey: 'entityId' });
 BiometricCollector.hasMany(BiometricDevice, { as: 'devices', foreignKey: 'collectorId' });
 EmployeeBiometricId.belongsTo(BiometricDevice, { as: 'device', foreignKey: 'deviceId' });
 EmployeeBiometricId.belongsTo(Employee, { as: 'employee', foreignKey: 'employeeId' });
@@ -428,6 +432,7 @@ export {
   BiometricRawPunch,
   BiometricCollector,
   BiometricDevice,
+  BiometricDeviceEntity,
   EmployeeBiometricId,
   LeaveRequest,
   LeaveRequestDay,

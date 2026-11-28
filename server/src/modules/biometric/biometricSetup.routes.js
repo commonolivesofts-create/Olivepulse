@@ -136,6 +136,17 @@ export function createBiometricSetupRouter() {
     },
   );
 
+  // Shared device: the entities it serves (the owner entity is always kept).
+  router.put(
+    '/biometric/devices/:id/entities',
+    manage,
+    validate({ params: z.object({ id }), body: z.object({ entityIds: z.array(id).max(20) }).strict() }),
+    async (req, res) => {
+      const data = await setup.setDeviceEntities(req.auth, v(req).params.id, v(req).body, req);
+      sendSuccess(res, { data, message: 'Device entities saved.' });
+    },
+  );
+
   router.get(
     '/biometric/mappings',
     view,

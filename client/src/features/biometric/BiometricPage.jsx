@@ -1,8 +1,21 @@
 import { useCallback, useState } from 'react';
-import { CalendarX, Copy, Fingerprint, KeyRound, Pencil, Plus, Save, Server, ShieldOff, Users } from 'lucide-react';
+import {
+  Building2,
+  CalendarX,
+  Copy,
+  Fingerprint,
+  KeyRound,
+  Pencil,
+  Plus,
+  Save,
+  Server,
+  ShieldOff,
+  Users,
+} from 'lucide-react';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';
+import { Checkbox } from '../../components/ui/Checkbox.jsx';
 import { Dialog } from '../../components/ui/Dialog.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
 import { FormGrid } from '../../components/ui/FormGrid.jsx';
@@ -32,6 +45,7 @@ import {
   listMappings,
   revokeCollector,
   rotateCollectorKey,
+  setDeviceEntities,
   updateDevice,
 } from './biometricApi.js';
 
@@ -70,6 +84,7 @@ export function BiometricPage() {
             <Devices
               key={`d-${entityId}-${version}`}
               entityId={entityId}
+              entities={context?.entities ?? []}
               collectors={collectors ?? []}
               canManage={canManage}
               onChanged={() => setVersion((v) => v + 1)}
@@ -282,11 +297,20 @@ function NewCollectorDialog({ onClose, onCreated }) {
   );
 }
 
-function Devices({ entityId, collectors, canManage, onChanged }) {
+function Devices({ entityId, entities, collectors, canManage, onChanged }) {
   const load = useCallback((signal) => listDevices(entityId, signal), [entityId]);
   const { data: rows, error, loading } = useApiData(load);
   const [editing, setEditing] = useState(null);
+  const [sharing, setSharing] = useState(null);
   const [flash, setFlash] = useState(null);
+  const saved = (message) => {
+    setEditing(null);
+    setSharing(null);
+    setFlash({ tone: 'success', message });
+    onChanged();
+  };
+  // Settings and sharing are changed from the owner entity; other entities see a shared device read-only.
+  const isOwner = (d) => Number(d.entityId) === Number(entityId);
   return (
     <Panel
       title="Devices"
@@ -320,6 +344,7 @@ function Devices({ entityId, collectors, canManage, onChanged }) {
             <Th>Model</Th>
             <Th>Address</Th>
             <Th>Collector</Th>
+            <Th>Entities</Th>
             <Th>Go-live</Th>
             <Th>Status</Th>
             {canManage && <Th>Edit</Th>}
@@ -336,6 +361,16 @@ function Devices({ entityId, collectors, canManage, onChanged }) {
                   {d.ipAddress}:{d.port}
                 </Td>
                 <Td className="font-mono text-ink-muted">{d.collector?.code}</Td>
+                <Td>
+                  <span className="flex flex-wrap gap-1">
+                    {(d.entities ?? []).map((e) => (
+                      <Badge key={e.id} tone={e.owner ? 'info' : 'neutral'}>
+                        {e.code}
+                        {e.owner && (d.entities?.length ?? 0) > 1 ? ' · owner' : ''}
+                      </Badge>
+                    ))}
+                  </span>
+                </Td>
                 <Td className="text-ink-muted">
                   {d.goLiveAt ? formatDateTime(d.goLiveAt) : <Badge tone="warning">Not live</Badge>}
                 </Td>
@@ -346,13 +381,28 @@ function Devices({ entityId, collectors, canManage, onChanged }) {
                 </Td>
                 {canManage && (
                   <Td>
-                    <Button
-                      variant="ghost"
-                      icon={Pencil}
-                      iconOnly
-                      label={`Edit ${d.name}`}
-                      onClick={() => setEditing(d)}
-                    />
+                    {isOwner(d) ? (
+                      <span className="flex gap-1">
+                        <Button
+                          variant="ghost"
+                          icon={Pencil}
+                          iconOnly
+                          label={`Edit ${d.name}`}
+                          onClick={() => setEditing(d)}
+                        />
+                        <Button
+                          variant="ghost"
+                          icon={Building2}
+                          iconOnly
+                          label={`Entities served by ${d.name}`}
+                          onClick={() => setSharing(d)}
+                        />
+                      </span>
+                    ) : (
+                      <span className="text-caption text-ink-muted">
+                        Shared by {d.entities?.find((e) => e.owner)?.code ?? 'another entity'}
+                      </span>
+                    )}
                   </Td>
                 )}
               </Tr>
@@ -366,14 +416,79 @@ function Devices({ entityId, collectors, canManage, onChanged }) {
           collectors={collectors}
           device={editing === 'new' ? null : editing}
           onClose={() => setEditing(null)}
-          onSaved={(message) => {
-            setEditing(null);
-            setFlash({ tone: 'success', message });
-            onChanged();
-          }}
+          onSaved={saved}
         />
       )}
+      {sharing && (
+        <DeviceEntitiesDialog device={sharing} entities={entities} onClose={() => setSharing(null)} onSaved={saved} />
+      )}
     </Panel>
+  );
+}
+
+/** The entities a shared device serves. The owner entity is always included; all must share its timezone. */
+function DeviceEntitiesDialog({ device, entities, onClose, onSaved }) {
+  const [chosen, setChosen] = useState(() => new Set((device.entities ?? []).map((e) => Number(e.id))));
+  const [formError, setFormError] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const toggle = (id) => (on) =>
+    setChosen((prev) => {
+      const next = new Set(prev);
+      if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  const save = async () => {
+    setSaving(true);
+    setFormError(null);
+    try {
+      const entityIds = [...chosen].filter((id) => id !== Number(device.entityId));
+      const { message } = await setDeviceEntities(device.id, { entityIds });
+      onSaved(message);
+    } catch (err) {
+      setFormError(err.message);
+      setSaving(false);
+    }
+  };
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      title={`Entities served by ${device.name}`}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button icon={Save} onClick={save} loading={saving}>
+            Save
+          </Button>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-3">
+        {formError && <Alert tone="error">{formError}</Alert>}
+        <p className="text-body text-ink-muted">
+          People of every chosen entity can be mapped on this device. Each punch is counted in the entity the person
+          works for that day; when that is unclear, it is kept for review.
+        </p>
+        <div className="flex flex-col gap-2">
+          {entities.map((e) => {
+            const owner = Number(e.id) === Number(device.entityId);
+            return (
+              <Checkbox
+                key={e.id}
+                label={`${e.name} (${e.code})`}
+                checked={owner || chosen.has(Number(e.id))}
+                onChange={toggle(Number(e.id))}
+                locked={owner}
+                lockedReason="The owner entity always uses its device."
+              />
+            );
+          })}
+        </div>
+      </div>
+    </Dialog>
   );
 }
 

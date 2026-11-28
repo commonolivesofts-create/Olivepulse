@@ -14,6 +14,7 @@ import { auditContext, recordAudit } from '../../services/audit.service.js';
 import { AppError } from '../../utils/AppError.js';
 import { addDays, daysBetween, localDate, zonedToUtc } from '../../utils/workTime.js';
 import { requireEntityAccess } from '../hrms/hrms.service.js';
+import { deviceIdsForEntity, requireDeviceAccess } from './deviceEntities.js';
 import { REPEAT_SETTING, repeatMinutes } from './biometricIntake.service.js';
 
 /**
@@ -130,7 +131,7 @@ export async function getHealth(auth, { entityId }) {
   const entity = await requireEntityAccess(auth, entityId);
   const now = Date.now();
   const devices = await BiometricDevice.findAll({
-    where: { entityId: entity.id },
+    where: { id: await deviceIdsForEntity(entity.id) },
     include: [{ model: BiometricCollector, as: 'collector' }],
     order: [['code', 'ASC']],
   });
@@ -240,7 +241,7 @@ const presentRecovery = (r) => ({
 export async function requestRecovery(auth, { deviceId, fromAt, toAt }, req) {
   const device = await BiometricDevice.findByPk(deviceId);
   if (!device) throw new AppError(404, 'NOT_FOUND', 'Device not found.');
-  await requireEntityAccess(auth, device.entityId);
+  await requireDeviceAccess(auth, device);
   if (toAt <= fromAt) {
     throw new AppError(400, 'VALIDATION_ERROR', 'Some fields are not valid.', [
       { field: 'toAt', message: 'The end must be after the start.' },
@@ -294,7 +295,12 @@ export async function listRecovery(auth, { entityId }) {
   const entity = await requireEntityAccess(auth, entityId);
   const rows = await BiometricRecoveryRequest.findAll({
     include: [
-      { model: BiometricDevice, as: 'device', attributes: ['id', 'code', 'name'], where: { entityId: entity.id } },
+      {
+        model: BiometricDevice,
+        as: 'device',
+        attributes: ['id', 'code', 'name'],
+        where: { id: await deviceIdsForEntity(entity.id) },
+      },
       {
         model: User,
         as: 'requestedBy',
@@ -313,7 +319,7 @@ export async function listRecovery(auth, { entityId }) {
 export async function listBatches(auth, { entityId, from, to, page, limit }) {
   const entity = await requireEntityAccess(auth, entityId);
   const collectorIds = (
-    await BiometricDevice.findAll({ where: { entityId: entity.id }, attributes: ['collectorId'] })
+    await BiometricDevice.findAll({ where: { id: await deviceIdsForEntity(entity.id) }, attributes: ['collectorId'] })
   ).map((d) => d.collectorId);
   const { rows, count } = await BiometricUploadBatch.findAndCountAll({
     where: {
@@ -388,7 +394,7 @@ export async function syncReport(auth, { entityId, from, to }) {
       { field: 'to', message: 'Choose up to 93 days.' },
     ]);
   }
-  const devices = await BiometricDevice.findAll({ where: { entityId: entity.id } });
+  const devices = await BiometricDevice.findAll({ where: { id: await deviceIdsForEntity(entity.id) } });
   const raws = devices.length
     ? await BiometricRawPunch.findAll({
         attributes: ['deviceId', 'punchAt', 'result'],
