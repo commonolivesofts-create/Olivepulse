@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { ChevronDown, Menu } from 'lucide-react';
 import { ICON } from '../ui/iconSizes.js';
 import { AccountMenu } from './AccountMenu.jsx';
+import { AppSwitch } from './AppSwitch.jsx';
 import { Brand } from './Brand.jsx';
 import { SearchButton } from './CommandPalette.jsx';
 import { MenuLink, NavMenu } from './NavMenu.jsx';
@@ -57,12 +58,12 @@ function NavGroup({ group, activePath }) {
 
 /**
  * The floating pill top bar (Stage 5G part 2, Amendment 7.2-B option B).
- * From 1024px: logo · Home, Work, People, Reports, Admin · search (Ctrl K), theme switch, bell, avatar menu.
+ * From 1024px: logo · Tasks | HRMS switch (Admins with both apps) · the menu groups of that app · search (Ctrl K), theme switch, bell, avatar menu.
  * Below: logo, bell and a menu button that opens the full-screen menu.
  * @param {{ onOpenPalette: () => void, onOpenMenu: () => void, menuOpen: boolean }} props
  */
 export function TopBar({ onOpenPalette, onOpenMenu, menuOpen }) {
-  const { groups, notifications, account, activePath } = useNav();
+  const { groups, notifications, account, activePath, all, app, canSwitchApp } = useNav();
   return (
     <header className="sticky top-0 z-40 px-2 pt-2 sm:px-6 sm:pt-3 lg:px-8 2xl:px-12">
       <div className="op-float flex h-14 w-full items-center gap-2 rounded-full border border-line bg-raised/85 pr-2 pl-2 backdrop-blur-xl backdrop-saturate-150 sm:pl-3">
@@ -73,6 +74,11 @@ export function TopBar({ onOpenPalette, onOpenMenu, menuOpen }) {
         >
           <Brand />
         </Link>
+        {canSwitchApp && (
+          <div className="hidden sm:block">
+            <AppSwitch app={app} all={all} />
+          </div>
+        )}
 
         <nav aria-label="Main" className="mx-auto hidden lg:block">
           <ul className="flex items-center gap-0.5">

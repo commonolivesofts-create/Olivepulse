@@ -99,3 +99,27 @@ describe('activeItem', () => {
     expect(active('/nowhere')).toBeNull();
   });
 });
+
+describe('app switch (Tasks | HRMS)', () => {
+  it('splits the groups into the Tasks app and the HRMS app; Home, People and Admin stay in both', async () => {
+    const { NAV_GROUPS, groupsOfApp, hasBothApps } = await import('./navItems.js');
+    expect(hasBothApps(NAV_GROUPS)).toBe(true);
+    expect(groupsOfApp(NAV_GROUPS, 'tasks').map((g) => g.label)).toEqual([
+      'Home',
+      'Work',
+      'People',
+      'Reports',
+      'Admin',
+    ]);
+    expect(groupsOfApp(NAV_GROUPS, 'hrms').map((g) => g.label)).toEqual([
+      'Home',
+      'People',
+      'HRMS',
+      'Attendance',
+      'Leave',
+      'Payroll',
+      'Admin',
+    ]);
+    expect(hasBothApps(groupsOfApp(NAV_GROUPS, 'tasks'))).toBe(false);
+  });
+});

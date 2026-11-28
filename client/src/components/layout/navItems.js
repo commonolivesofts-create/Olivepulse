@@ -65,12 +65,14 @@ const seesOthers = (me) => me.role.dataScope !== 'SELF';
  * The menu of the top bar (Stage 5G, Amendment 7.2-B option B). Items with `permission` are shown only to users who
  * have it; `when` adds extra conditions — the same rules as the API, so each role sees exactly the pages it may
  * open. `also` lists pages that are not in the menu but belong to an item (they highlight it).
+ * `app` marks a group as part of Task management ('tasks') or the HRMS ('hrms'); groups without it are shared.
  * Features are added here in the stage that builds them — no links to unbuilt pages (decision D-11).
  */
 export const NAV_GROUPS = [
   { label: 'Home', items: [{ to: '/', label: 'Home', icon: House }] },
   {
     label: 'Work',
+    app: 'tasks',
     items: [
       { to: '/tasks', label: 'Tasks', icon: ListChecks, permission: 'tasks.view' },
       { to: '/daily-updates', label: 'Daily updates', icon: NotebookPen, permission: 'daily_reports.submit_own' },
@@ -86,6 +88,7 @@ export const NAV_GROUPS = [
   },
   {
     label: 'HRMS',
+    app: 'hrms',
     items: [
       { to: '/hrms', label: 'HRMS home', icon: Blocks, permission: 'hrms.view' },
       { to: '/hrms/calendar', label: 'Shift calendar', icon: CalendarDays, permission: 'work_schedule.view_own' },
@@ -147,6 +150,7 @@ export const NAV_GROUPS = [
   },
   {
     label: 'Attendance',
+    app: 'hrms',
     wide: true,
     items: [
       { to: '/hrms/my-attendance', label: 'My attendance', icon: Timer, permission: 'attendance.view_own' },
@@ -193,6 +197,7 @@ export const NAV_GROUPS = [
   },
   {
     label: 'Leave',
+    app: 'hrms',
     wide: true,
     items: [
       {
@@ -234,6 +239,7 @@ export const NAV_GROUPS = [
   },
   {
     label: 'Payroll',
+    app: 'hrms',
     items: [
       { to: '/hrms/my-payroll', label: 'My payroll', icon: FileText, permission: 'payslips.view_own' },
       { to: '/hrms/payroll/runs', label: 'Payroll', icon: Calculator, permission: 'payroll_runs.view' },
@@ -260,7 +266,11 @@ export const NAV_GROUPS = [
       { to: '/hrms/payroll/rules', label: 'Payroll rules', icon: Gavel, permission: 'payroll_setup.view' },
     ],
   },
-  { label: 'Reports', items: [{ to: '/reports', label: 'Reports', icon: BarChart3, permission: 'reports.view' }] },
+  {
+    label: 'Reports',
+    app: 'tasks',
+    items: [{ to: '/reports', label: 'Reports', icon: BarChart3, permission: 'reports.view' }],
+  },
   {
     label: 'Admin',
     wide: true,
@@ -356,3 +366,16 @@ export function activeItem(pathname, items) {
   }
   return best;
 }
+
+/** The two apps an Admin can switch between in the top bar. */
+export const APPS = [
+  { value: 'tasks', label: 'Tasks' },
+  { value: 'hrms', label: 'HRMS' },
+];
+
+/** Does this person see menu groups of both apps? */
+export const hasBothApps = (groups) =>
+  groups.some((group) => group.app === 'tasks') && groups.some((group) => group.app === 'hrms');
+
+/** Only the groups of one app plus the shared ones (Home, People, Admin). */
+export const groupsOfApp = (groups, app) => groups.filter((group) => !group.app || group.app === app);

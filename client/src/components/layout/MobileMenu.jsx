@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Search, X } from 'lucide-react';
 import { ICON } from '../ui/iconSizes.js';
 import { SignOutButton } from './AccountMenu.jsx';
+import { AppSwitch } from './AppSwitch.jsx';
 import { Brand } from './Brand.jsx';
 import { MenuLink } from './NavMenu.jsx';
 import { ThemeToggle } from './ThemeToggle.jsx';
@@ -14,7 +15,7 @@ import { useNav } from './useNav.js';
  * @param {{ onClose: () => void, onSearch: () => void }} props  onSearch opens the command palette
  */
 export function MobileMenu({ onClose, onSearch }) {
-  const { groups, account, activePath } = useNav();
+  const { groups, account, activePath, all, app, canSwitchApp } = useNav();
   const ref = useRef(null);
 
   useEffect(() => {
@@ -62,6 +63,12 @@ export function MobileMenu({ onClose, onSearch }) {
           </button>
           <ThemeToggle />
         </div>
+        {canSwitchApp && (
+          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-line px-4 py-3">
+            <span className="font-mono text-overline tracking-wider text-ink-muted uppercase">App</span>
+            <AppSwitch app={app} all={all} onSwitched={onClose} />
+          </div>
+        )}
         <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 py-4">
           <div className="flex flex-col gap-5">
             {sections.map((section) => (
