@@ -15,7 +15,7 @@ import { generateToken, hashToken } from '../../services/token.service.js';
 import { AppError } from '../../utils/AppError.js';
 import { requireEntityAccess } from '../hrms/hrms.service.js';
 import { deviceIdsForEntity, entitiesForDevice, requireDeviceAccess } from './deviceEntities.js';
-
+import { localDate } from '../../utils/workTime.js';
 /**
  * Biometric setup (spreadsheet rows 32, 59, 60, 70, 85, 187): collectors with their own revocable key, devices
  * with a go-live instant, and the dated mapping of device user IDs to employees.
@@ -376,17 +376,54 @@ const mappingInclude = () => [
   { model: BiometricDevice, as: 'device', attributes: ['id', 'code', 'name', 'entityId'] },
 ];
 
+
 export async function listMappings(auth, { entityId, deviceId, employeeId }) {
   const entity = await requireEntityAccess(auth, entityId);
   const scope = await getEmployeeScope(auth);
+
+  // Show employees currently assigned to the selected HRMS entity.
+  const asOf = localDate(new Date(), entity.timezone);
+
+  const assignments = await EmployeeEntityAssignment.findAll({
+    attributes: ['employeeId'],
+    where: {
+      entityId: entity.id,
+      effectiveFrom: { [Op.lte]: asOf },
+      [Op.or]: [
+        { effectiveTo: null },
+        { effectiveTo: { [Op.gte]: asOf } },
+      ],
+    },
+    raw: true,
+  });
+
+  const entityEmployeeIds = [
+    ...new Set(assignments.map((a) => Number(a.employeeId))),
+  ];
+
+  const allowedIds = scope.all
+    ? entityEmployeeIds
+    : entityEmployeeIds.filter((id) => scope.employeeIds.includes(id));
+
+  if (employeeId && !allowedIds.includes(Number(employeeId))) {
+    return [];
+  }
+
+  if (!allowedIds.length) return [];
+
   const rows = await EmployeeBiometricId.findAll({
     where: {
+      employeeId: employeeId
+        ? Number(employeeId)
+        : { [Op.in]: allowedIds },
       ...(deviceId ? { deviceId } : {}),
-      ...(employeeId ? { employeeId } : {}),
-      ...(scope.all ? {} : { employeeId: scope.employeeIds }),
     },
     include: [
-      { model: Employee, as: 'employee', attributes: ['id', 'displayName', 'employeeCode'] },
+      {
+        model: Employee,
+        as: 'employee',
+        attributes: ['id', 'displayName', 'employeeCode'],
+      },
       {
         model: BiometricDevice,
         as: 'device',
@@ -400,8 +437,10 @@ export async function listMappings(auth, { entityId, deviceId, employeeId }) {
       ['effectiveFrom', 'DESC'],
     ],
   });
+
   return rows.map(presentMapping);
 }
+
 
 const overlaps = (row, from, to) => row.effectiveFrom <= (to ?? END) && from <= (row.effectiveTo ?? END);
 
