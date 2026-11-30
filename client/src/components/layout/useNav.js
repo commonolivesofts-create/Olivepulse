@@ -1,21 +1,20 @@
 import { useEffect, useMemo } from 'react';
 import { useLocation } from 'react-router';
 import { useAuth } from '../../features/auth/authContext.js';
-import { buildModules, moduleOf } from './modules.js';
 import { activeItem, groupsOfApp, hasBothApps, visibleNav } from './navItems.js';
+import { SECTION_OF, buildSidebar, sectionOf } from './sidebar.js';
 import { setAppPanel, useAppPanel } from './useAppPanel.js';
 
 /**
- * The pages this person may open (grouped as in the top bar) and the item of the current page.
- * An Admin who has both Task management and the HRMS works in one app at a time (`app`, switched in the top bar):
- * the bar and phone menu show that app's groups plus the shared ones. Everyone else sees all their groups.
+ * The pages this person may open and the item of the current page.
+ * An Admin who has both Task management and the HRMS works in one app at a time (`app`, switched in the header):
+ * the sidebar shows that app's pages plus the shared ones. Everyone else sees all their pages.
  * @returns {{ groups: object[], notifications: object | null, account: object[], all: object[],
  *             activePath: string | null, canSwitchApp: boolean, app: 'tasks' | 'hrms',
- *             modules: object[], module: object }}
+ *             sections: object[], sectionKey: string | null }}
  *   `all` is every visible page of both apps, flat, each with its `section` name (the command palette searches
- *   all of them); `activePath` is the address of the menu item the current page belongs to; `modules` the modules of
- *   the rail (Stage 16B) and `module` the one whose sub-menu is shown (the account module on account pages, Home when
- *   the page is in no module).
+ *   all of them); `activePath` is the address of the menu item the current page belongs to; `sections` the sidebar
+ *   sections (Stage 18B) and `sectionKey` the one holding the current page.
  */
 export function useNav() {
   const { me, hasPermission } = useAuth();
@@ -25,7 +24,7 @@ export function useNav() {
     const visible = visibleNav(me, hasPermission);
     const all = [
       ...visible.groups.flatMap((group) =>
-        group.items.map((item) => ({ ...item, section: group.label, app: group.app })),
+        group.items.map((item) => ({ ...item, section: SECTION_OF.get(item.to) ?? group.label, app: group.app })),
       ),
       ...(visible.notifications ? [{ ...visible.notifications, section: 'Notifications' }] : []),
       ...visible.account.map((item) => ({ ...item, section: 'My account' })),
@@ -35,17 +34,13 @@ export function useNav() {
   }, [me, hasPermission]);
   const current = activeItem(pathname, nav.all);
 
-  // Opening a page of the other app (a link on Home, the command palette) switches the bar to that app.
+  // Opening a page of the other app (a link on Home, the command palette) switches the sidebar to that app.
   useEffect(() => {
     if (nav.canSwitchApp && current?.app) setAppPanel(current.app);
   }, [nav.canSwitchApp, current?.app]);
 
   const groups = nav.canSwitchApp ? groupsOfApp(nav.groups, app) : nav.groups;
   const activePath = current?.to ?? null;
-  const { rail, account } = useMemo(
-    () => buildModules(groups, nav.account, nav.notifications),
-    [groups, nav.account, nav.notifications],
-  );
-  const module = moduleOf(rail, activePath) ?? moduleOf([account], activePath) ?? rail[0];
-  return { ...nav, groups, app, activePath, modules: rail, module };
+  const sections = useMemo(() => buildSidebar(groups), [groups]);
+  return { ...nav, groups, app, activePath, sections, sectionKey: sectionOf(sections, activePath) };
 }

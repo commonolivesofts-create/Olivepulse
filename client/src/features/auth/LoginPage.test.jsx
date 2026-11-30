@@ -24,6 +24,7 @@ function renderLogin(authOverrides = {}, initialPath = '/login') {
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/" element={<p>Home page</p>} />
+          <Route path="/choose-app" element={<p>App chooser</p>} />
           <Route path="/me/profile" element={<p>Profile page</p>} />
         </Routes>
       </MemoryRouter>
@@ -70,8 +71,8 @@ describe('LoginPage', () => {
     expect(screen.getByText('Profile page')).toBeInTheDocument();
   });
 
-  it('ignores an unsafe redirect target', () => {
+  it('ignores an unsafe redirect target (goes to the app chooser, as with no target)', () => {
     renderLogin({ status: 'authenticated' }, '/login?next=%2F%2Fevil.example');
-    expect(screen.getByText('Home page')).toBeInTheDocument();
+    expect(screen.getByText('App chooser')).toBeInTheDocument();
   });
 });

@@ -1,21 +1,22 @@
 import { Activity } from 'lucide-react';
 
 /**
- * OlivePulse logo: a navy circle with the pulse and the name (Navy & Gold).
- * @param {{ subtitle?: boolean }} props  subtitle = "by OliveSoft" under the name (sign-in pages)
+ * OlivePulse logo (Stage 18B): a rounded tile in the workspace gradient with the pulse, and the name.
+ * @param {{ subtitle?: boolean, compact?: boolean }} props  subtitle = "by OliveSoft" under the name (sign-in
+ *   pages); compact = the tile only (collapsed sidebar)
  */
-export function Brand({ subtitle = false }) {
+export function Brand({ subtitle = false, compact = false }) {
   return (
     <span className="flex items-center gap-2">
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-fill text-on-fill">
-        <Activity size={17} strokeWidth={2.25} aria-hidden="true" />
+      <span className="flex size-[28px] shrink-0 items-center justify-center rounded-lg bg-brand-gradient text-on-fill">
+        <Activity size={16} strokeWidth={2.25} aria-hidden="true" />
       </span>
-      <span className="leading-tight">
-        <span className="block font-heading text-heading font-semibold tracking-tight text-ink">
-          OlivePulse<span className="font-mono font-normal text-primary">_</span>
+      {!compact && (
+        <span className="leading-tight">
+          <span className="block font-heading text-body font-bold tracking-tight text-ink">OlivePulse</span>
+          {subtitle && <span className="block font-mono text-overline text-ink-muted">by OliveSoft</span>}
         </span>
-        {subtitle && <span className="block font-mono text-overline text-ink-muted">by OliveSoft</span>}
-      </span>
+      )}
     </span>
   );
 }

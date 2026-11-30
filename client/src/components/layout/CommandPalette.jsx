@@ -1,7 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { CornerDownLeft, Moon, Search, Sun } from 'lucide-react';
+import { ArrowLeftRight, CornerDownLeft, Moon, Search, Sun } from 'lucide-react';
 import { useTheme } from '../../hooks/useTheme.js';
+import { APP_START } from './appChoice.js';
+import { APPS } from './navItems.js';
+import { setAppPanel } from './useAppPanel.js';
 import { useNav } from './useNav.js';
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
@@ -13,11 +16,11 @@ export function SearchButton({ onOpen }) {
       type="button"
       onClick={onOpen}
       aria-keyshortcuts={isMac ? 'Meta+K' : 'Control+K'}
-      className="flex h-control items-center gap-2 rounded-full border border-line bg-surface pr-1.5 pl-3 text-ink-muted transition-colors hover:border-line-strong hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      className="flex h-control w-[260px] items-center gap-2 rounded-sm border border-line bg-surface-alt pr-1.5 pl-2.5 text-ink-muted transition-colors hover:border-line-strong hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
     >
       <Search aria-hidden="true" />
-      <span>Search</span>
-      <kbd className="ml-1 rounded-full border border-line bg-surface-alt px-1.5 py-0.5 text-overline leading-none text-ink-muted">
+      <span className="flex-1 text-left">Search or jump to…</span>
+      <kbd className="rounded-sm border border-line bg-surface px-1.5 py-0.5 text-overline leading-none text-ink-muted">
         {isMac ? '⌘ K' : 'Ctrl K'}
       </kbd>
     </button>
@@ -26,13 +29,14 @@ export function SearchButton({ onOpen }) {
 
 /**
  * Ctrl K command palette: type to find a page and press Enter to open it. Lists only the pages this person may
- * open (the same list as the menu), plus switching the theme. A combobox with a listbox in a native <dialog>:
+ * open (the same list as the menu), plus quick actions: switch the theme and, for Admins with both apps, switch the
+ * workspace (Stage 18B). A combobox with a listbox in a native <dialog>:
  * focus stays inside, ↑ ↓ move, Enter opens, Escape closes and gives the focus back.
  * Rendered only while open (each opening starts empty).
  * @param {{ onClose: () => void }} props
  */
 export function CommandPalette({ onClose }) {
-  const { all } = useNav();
+  const { all, app, canSwitchApp } = useNav();
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const ref = useRef(null);
@@ -58,8 +62,13 @@ export function CommandPalette({ onClose }) {
     section: 'Action',
     icon: theme === 'dark' ? Sun : Moon,
   };
+  const otherApp = APPS.find((option) => option.value !== app);
+  const workspaceAction = canSwitchApp
+    ? { to: '#workspace', label: `Switch to ${otherApp.label}`, section: 'Action', icon: ArrowLeftRight }
+    : null;
+  const actions = workspaceAction ? [workspaceAction, themeAction] : [themeAction];
   const words = query.trim().toLowerCase();
-  const results = [...all, themeAction].filter(
+  const results = [...all, ...actions].filter(
     (item) => !words || `${item.label} ${item.section}`.toLowerCase().includes(words),
   );
   const index = Math.min(active, Math.max(0, results.length - 1));
@@ -68,7 +77,11 @@ export function CommandPalette({ onClose }) {
     if (!item) return;
     onClose();
     if (item === themeAction) toggleTheme();
-    else navigate(item.to);
+    else if (item === workspaceAction) {
+      setAppPanel(otherApp.value);
+      const start = APP_START[otherApp.value];
+      navigate(all.some((page) => page.to === start) ? start : '/');
+    } else navigate(item.to);
   };
 
   const onKeyDown = (event) => {

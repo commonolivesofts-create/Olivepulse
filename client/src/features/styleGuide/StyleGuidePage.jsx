@@ -100,14 +100,15 @@ const PULSE_EXAMPLES = [
 // Token names only; the values are read from the live CSS for the theme on screen, so this page always matches
 // styles/index.css. Switch the theme with the sun/moon button to see the other set.
 const COLOR_GROUPS = [
-  ['Navy (text) and gold accent', ['primary', 'primary-hover', 'primary-press', 'primary-soft', 'accent']],
-  ['Navy (fill) and steel blue', ['fill', 'fill-hover', 'fill-press', 'on-fill', 'teal', 'teal-soft']],
-  ['Text', ['ink', 'ink-muted']],
+  ['Workspace accent (text) and highlight', ['primary', 'primary-hover', 'primary-press', 'primary-soft', 'accent']],
+  ['Workspace accent (fill) and gradient', ['fill', 'fill-hover', 'fill-press', 'on-fill', 'grad-from', 'grad-to']],
+  ['Text and secondary data', ['ink', 'ink-muted', 'ink-faint', 'teal', 'teal-soft']],
   ['Surfaces', ['app', 'surface', 'surface-alt', 'raised', 'line', 'line-strong', 'field']],
-  ['Module rail', ['rail', 'on-rail', 'on-rail-muted', 'pulse']],
+  ['Dark band', ['rail', 'on-rail', 'on-rail-muted', 'pulse']],
   ['Overlays', ['scrim', 'paper']],
-  ['Status', ['success', 'success-text', 'success-soft', 'warning', 'warning-text', 'warning-soft']],
-  ['Status (cont.)', ['danger', 'danger-text', 'danger-soft', 'on-danger', 'info', 'info-soft']],
+  ['Status', ['success', 'success-text', 'success-soft', 'success-line', 'warning', 'warning-text', 'warning-soft']],
+  ['Status (cont.)', ['warning-line', 'danger', 'danger-text', 'danger-soft', 'danger-line', 'on-danger']],
+  ['Status (neutral, info)', ['neutral-text', 'neutral-soft', 'neutral-line', 'info', 'info-soft', 'info-line']],
 ];
 
 // The type scale (styles/index.css, Stage 5F): token, where it is used, the classes a screen writes, a sample.

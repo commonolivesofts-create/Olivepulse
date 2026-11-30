@@ -3,11 +3,12 @@ import { Outlet, useLocation } from 'react-router';
 import { Spinner } from '../ui/Spinner.jsx';
 import { CommandPalette } from './CommandPalette.jsx';
 import { Header } from './Header.jsx';
-import { MobileMenu } from './MobileMenu.jsx';
+import { MobileSidebar, Sidebar } from './Sidebar.jsx';
+import { useAppPanel } from './useAppPanel.js';
 
 /**
- * Signed-in layout (Stage 17B): the navy header and the page, using the full width. The menu is hidden until the
- * header's ☰ button opens it (MobileMenu, a slide-in panel on every screen size). Ctrl K opens the command palette.
+ * Signed-in layout (Stage 18B): the grouped sidebar on the left (wide screens; a slide-in panel from the header's ☰
+ * button on smaller ones), and the header and the page on the right. Ctrl K opens the command palette.
  */
 export function AppShell() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -15,6 +16,14 @@ export function AppShell() {
   const mainRef = useRef(null);
   const { pathname } = useLocation();
   const firstPage = useRef(true);
+  const app = useAppPanel();
+
+  // The accent follows the workspace (Stage 18A): emerald for Tasks, indigo for HR. index.css reads data-workspace.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.workspace = app === 'hrms' ? 'hr' : 'tasks';
+    return () => delete root.dataset.workspace;
+  }, [app]);
 
   // After moving to another page, put the keyboard focus at the start of the page content, so screen readers
   // read the new page and Tab continues there instead of in the menu (WCAG 2.4.3, 5D-2). Not on the first page.
@@ -40,28 +49,31 @@ export function AppShell() {
   }, []);
 
   return (
-    <div className="min-h-screen">
+    <div className="flex min-h-screen">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:border focus:border-line focus:bg-surface focus:px-4 focus:py-2"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-sm focus:border focus:border-line focus:bg-surface focus:px-4 focus:py-2"
       >
         Skip to content
       </a>
 
-      <Header onOpenPalette={() => setPaletteOpen(true)} onOpenMenu={() => setMenuOpen(true)} menuOpen={menuOpen} />
-      <main
-        id="main"
-        ref={mainRef}
-        tabIndex={-1}
-        className="w-full px-4 pt-6 pb-10 outline-none sm:px-6 sm:pt-8 lg:px-8 2xl:px-12"
-      >
-        {/* Pages are downloaded when first opened (D-87); the menu stays usable meanwhile. */}
-        <Suspense fallback={<Spinner className="justify-center py-16" />}>
-          <Outlet />
-        </Suspense>
-      </main>
+      <Sidebar />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <Header onOpenPalette={() => setPaletteOpen(true)} onOpenMenu={() => setMenuOpen(true)} menuOpen={menuOpen} />
+        <main
+          id="main"
+          ref={mainRef}
+          tabIndex={-1}
+          className="w-full flex-1 px-4 pt-5 pb-10 outline-none sm:px-6 lg:px-6 2xl:px-10"
+        >
+          {/* Pages are downloaded when first opened (D-87); the menu stays usable meanwhile. */}
+          <Suspense fallback={<Spinner className="justify-center py-16" />}>
+            <Outlet />
+          </Suspense>
+        </main>
+      </div>
 
-      {menuOpen && <MobileMenu onClose={() => setMenuOpen(false)} />}
+      {menuOpen && <MobileSidebar onClose={() => setMenuOpen(false)} />}
       {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} />}
     </div>
   );

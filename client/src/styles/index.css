@@ -1,16 +1,17 @@
 @import 'tailwindcss';
 
 /*
- * OlivePulse design tokens — Stage 17A "Navy & Gold" (30 Nov 2026; replaces the Grove olive colours).
- * Navy primary (#1e3a5f light / #8fb4e3 dark), muted gold accent (#b07d2b / #e0b25e), steel blue (#3a6ea5) for
- * secondary data, warm-grey neutrals. Manrope for text and Spline Sans Mono for codes and numbers.
- * Plans: docs/architecture/stage-17-refresh-plan.md (this refresh) and grove-redesign-plan.md (the shell before it).
- * The hero-* and grad-* tokens are used only by the Home KPI tiles; they map to Navy & Gold colours.
+ * OlivePulse design tokens — Stage 18A "Slate, Emerald & Indigo" (30 Nov 2026; replaces Stage 17 Navy & Gold and
+ * Grove). Neutral slate surfaces; the accent follows the workspace: emerald/teal for Task Operations, indigo/violet
+ * for Attendance & HR, cobalt for the unified user panel. Manrope for text and Spline Sans Mono for codes and numbers.
+ * Plan: docs/architecture/stage-18-plan.md. The brief's exact hex values are used on purpose; the pairs below AA are
+ * listed in that plan and in docs/testing/accessibility.md (accepted by the product owner).
  *
  * Everything in @theme becomes both a CSS variable (var(--color-primary)) and a Tailwind utility
- * (bg-primary, text-ink, border-line, rounded-lg ...). The values here are the LIGHT theme; the dark theme
- * redefines the same variables under :root[data-theme='dark'] (below). public/theme-init.js sets data-theme
- * before the page is drawn.
+ * (bg-primary, text-ink, border-line, rounded-lg ...). The values here are the LIGHT theme and the TASKS workspace;
+ * the dark theme redefines the same variables under :root[data-theme='dark'], and the HR / user workspaces under
+ * :root[data-workspace='hr' | 'user'] (below). public/theme-init.js sets data-theme before the page is drawn;
+ * the AppShell sets data-workspace.
  */
 @theme static {
   --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -18,80 +19,89 @@
   /* Codes (TSK-0001), numbers, tags and small labels */
   --font-mono: 'Spline Sans Mono Variable', ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
-  /* Blue as text: links, icons, the active item and the focus ring. Darker in the light theme for contrast. */
-  --color-primary: #1e3a5f;
-  --color-primary-hover: #172e4c;
-  --color-primary-press: #12253d;
-  --color-primary-soft: #e5ebf3; /* Background of the active item */
-  /* Blue as a fill: primary buttons, a checked box, the highlighted chart value — always with on-fill text */
-  --color-fill: #1e3a5f;
-  --color-fill-hover: #172e4c;
-  --color-fill-press: #12253d;
+  /* Workspace accent as text: links, icons, the active item and the focus ring (Tasks = emerald by default) */
+  --color-primary: #059669;
+  --color-primary-hover: #047857;
+  --color-primary-press: #065f46;
+  --color-primary-soft: #ecfdf5; /* Background of the active item */
+  /* Workspace accent as a fill: primary buttons, a checked box, the highlighted chart value — with on-fill text */
+  --color-fill: #059669;
+  --color-fill-hover: #047857;
+  --color-fill-press: #065f46;
   --color-on-fill: #ffffff;
-  --color-accent: #b07d2b; /* Small highlights (the "changed" dot), never text */
-  /* Slate-teal: secondary data (normal chart bars, progress) */
-  --color-teal: #3a6ea5;
-  --color-teal-soft: #e5eef8;
+  /* The workspace gradient (bg-brand-gradient): primary buttons and hero KPI accents */
+  --color-grad-from: #059669;
+  --color-grad-to: #0d9488;
+  --color-accent: #f59e0b; /* Small highlights (the "changed" dot), never text */
+  /* Slate: secondary data (normal chart bars, progress, balances) */
+  --color-teal: #64748b;
+  --color-teal-soft: #f1f5f9;
 
   /* Text */
-  --color-ink: #14171f; /* Headings and body text */
-  --color-ink-muted: #5d6170; /* Secondary text (6.0:1 on the page, 5.7:1 on a table header) */
+  --color-ink: #0f172a; /* Headings, KPIs and body text */
+  --color-ink-muted: #475569; /* Secondary metadata and labels */
+  --color-ink-faint: #94a3b8; /* Placeholders and timestamps (brief value: 2.56:1 on white, below AA — accepted) */
 
-  /* Semantic colours. *-text variants are the ones for small text on *-soft (all ≥ 5:1). Warning is orange and info is indigo,
-     so neither is mistaken for the blue accent. */
-  --color-info: #335f8f; /* 6.3:1 on info-soft (Stage 16B: was #3c6884, too close to 4.5:1) */
-  --color-info-soft: #e5eef8;
-  --color-success: #2f7a4f;
-  --color-success-soft: #e4f1e8;
-  --color-success-text: #276843;
-  --color-warning: #a6570f;
-  --color-warning-soft: #faeddd;
-  --color-warning-text: #8c4a0c;
-  --color-danger: #b3362f;
-  --color-danger-soft: #f8e3e1;
-  --color-danger-text: #9e2f29;
-  --color-danger-tint: #f0cfcb; /* Danger button pressed */
+  /* Status pills: translucent tint + 1px border + text (brief rule). *-line is the pill border. */
+  --color-success: #059669;
+  --color-success-text: #059669;
+  --color-success-soft: rgb(16 185 129 / 0.1);
+  --color-success-line: rgb(16 185 129 / 0.2);
+  --color-warning: #d97706;
+  --color-warning-text: #d97706;
+  --color-warning-soft: rgb(245 158 11 / 0.1);
+  --color-warning-line: rgb(245 158 11 / 0.2);
+  --color-danger: #dc2626;
+  --color-danger-text: #dc2626;
+  --color-danger-soft: rgb(239 68 68 / 0.1);
+  --color-danger-line: rgb(239 68 68 / 0.2);
+  --color-danger-tint: rgb(239 68 68 / 0.2); /* Danger button pressed */
   --color-on-danger: #ffffff; /* Text on a solid danger fill (the unread count) */
+  --color-neutral-text: #475569; /* Pending, in progress */
+  --color-neutral-soft: rgb(100 116 139 / 0.1);
+  --color-neutral-line: rgb(100 116 139 / 0.2);
+  --color-info: #2563eb;
+  --color-info-soft: rgb(37 99 235 / 0.1);
+  --color-info-line: rgb(37 99 235 / 0.2);
 
-  /* Surfaces (cool blue-white) */
-  --color-app: #f5f5f3; /* Page background */
-  --color-surface: #ffffff; /* Panels, tables, dialogs */
-  --color-surface-alt: #f0efeb; /* Table headers, hover rows, subtle fills */
-  --color-raised: #ffffff; /* Floating top bar, menus, command palette */
-  --color-line: #e4e2dc; /* Hairline dividers (decorative) */
-  --color-line-strong: #d3d0c7; /* Stronger dividers */
-  --color-field: #7d8090; /* Input and control borders (3.7:1, WCAG 1.4.11) */
-  --color-grid-line: rgb(26 29 19 / 0); /* Graph-paper texture (bg-grid) */
+  /* Surfaces (slate) */
+  --color-app: #f8fafc; /* App background canvas */
+  --color-surface: #ffffff; /* Elevated cards, tables, dialogs */
+  --color-surface-alt: #f1f5f9; /* Hover rows, table headers, secondary panels */
+  --color-raised: #ffffff; /* Menus, command palette */
+  --color-line: #e2e8f0; /* Hairline borders and dividers */
+  --color-line-strong: #cbd5e1; /* Stronger dividers */
+  --color-field: #64748b; /* Input and control borders (4.8:1, WCAG 1.4.11) */
+  --color-grid-line: rgb(15 23 42 / 0); /* Graph-paper texture: off */
   --color-paper: #ffffff; /* Always white in both themes: only behind the QR code, so phones can scan it */
 
-  --color-scrim: #14171f;
+  --color-scrim: #0f172a; /* Dims the page behind dialogs and the command palette (used at 50%) */
 
-  /* Module rail (Grove, Stage 16B): dark in both themes, with the lime pulse mark on the current module */
-  --color-rail: #13243b;
-  --color-on-rail: #ffffff; /* 15:1 on the rail */
-  --color-on-rail-muted: #a7b4c7; /* 8.6:1 on the rail */
-  --color-pulse: #e0b25e; /* Current-module mark and logo tile, on the rail only */
+  /* The dark band (header, menu, app chooser): slate-900 in both themes; pulse = the workspace accent on it */
+  --color-rail: #0f172a;
+  --color-on-rail: #f8fafc;
+  --color-on-rail-muted: #94a3b8;
+  --color-pulse: #34d399;
 
-  /* Gradient palette (blue revamp): the Home hero and the KPI accents. Text on the hero is on-hero (white). */
-  --color-hero-from: #13243b;
-  --color-hero-via: #1e3a5f;
-  --color-hero-to: #2f5687;
+  /* Legacy tokens still read by older Home styles (removed as those components are rebuilt in 18B–18E) */
+  --color-hero-from: #0f172a;
+  --color-hero-via: #1e293b;
+  --color-hero-to: #334155;
   --color-on-hero: #ffffff;
-  --color-on-hero-muted: #dbe3ee;
-  --color-grad-violet: #3a6ea5;
-  --color-grad-cyan: #1e3a5f;
-  --color-grad-pink: #b07d2b;
-  --color-grad-emerald: #2f7a4f;
-  --color-grad-orange: #b3362f; /* Dims the page behind dialogs and the command palette (used at 50%) */
+  --color-on-hero-muted: #cbd5e1;
+  --color-grad-violet: #7c3aed;
+  --color-grad-cyan: #0d9488;
+  --color-grad-pink: #f59e0b;
+  --color-grad-emerald: #10b981;
+  --color-grad-orange: #ef4444;
 
-  /* Shape: 6–10px radius; badges and initials are fully round (approved exception) */
-  --radius-sm: 7px;
-  --radius-md: 8px;
-  --radius-lg: 10px;
-  /* Grove (16C): cards 10px (rounded-xl / rounded-2xl), dialogs and drawers 14px (rounded-3xl) */
-  --radius-xl: 10px;
-  --radius-2xl: 10px;
-  --radius-3xl: 14px;
+  /* Shape (Stage 18): tight 6px controls, 8px cards and dialogs; badges, tags and filters stay pills */
+  --radius-sm: 6px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 8px;
+  --radius-2xl: 8px;
+  --radius-3xl: 8px;
 
   /*
    * Type scale (Stage 5F). Each size carries its own line height (and tracking where needed), so a screen only
@@ -154,6 +164,11 @@
   --drop-shadow-*: initial;
 }
 
+/* The workspace gradient (Stage 18A): emerald→teal (Tasks), indigo→violet (HR), cobalt→indigo (user panel). */
+@utility bg-brand-gradient {
+  background-image: linear-gradient(135deg, var(--color-grad-from) 0%, var(--color-grad-to) 100%);
+}
+
 /* Graph-paper texture (Amendment 7.2-B): the page background, large panels and empty areas. */
 @utility bg-grid {
   background-image:
@@ -168,62 +183,73 @@
     color-scheme: light;
   }
 
-  /* Dark theme: the same tokens with dark values. Contrast of every text/background pair is in design-system.md. */
+  /* Dark theme: the same tokens with dark values (Stage 18A, brief values). */
   :root[data-theme='dark'] {
     color-scheme: dark;
-    --color-primary: #8fb4e3;
-    --color-primary-hover: #b0cbee;
-    --color-primary-press: #7aa2d6;
-    --color-primary-soft: #1a2a40;
-    --color-fill: #8fb4e3;
-    --color-fill-hover: #b0cbee;
-    --color-fill-press: #7aa2d6;
-    --color-on-fill: #0a1220;
-    --color-accent: #e0b25e;
-    --color-teal: #7fa6d9;
-    --color-teal-soft: #1a2a40;
+    --color-primary-soft: #0d2e35; /* emerald 18% on the dark card */
+    --color-accent: #fbbf24;
+    --color-teal: #94a3b8;
+    --color-teal-soft: #1e293b;
 
-    --color-ink: #e8ebf0;
-    --color-ink-muted: #97a0ae;
+    --color-ink: #f8fafc;
+    --color-ink-muted: #94a3b8;
+    --color-ink-faint: #64748b; /* 3.75:1 on a dark card, below AA — accepted (brief value) */
 
-    --color-info: #8fb4e3;
-    --color-info-soft: #1a2a40;
-    --color-success: #6dcf96;
-    --color-success-soft: #12281c;
-    --color-success-text: #6dcf96;
-    --color-warning: #f0a556;
-    --color-warning-soft: #33230f;
-    --color-warning-text: #f0a556;
-    --color-danger: #f08a82;
-    --color-danger-soft: #371a18;
-    --color-danger-text: #f08a82;
-    --color-danger-tint: #4a2320;
-    --color-on-danger: #1a0906;
+    --color-success: #34d399;
+    --color-success-text: #34d399;
+    --color-warning: #fbbf24;
+    --color-warning-text: #fbbf24;
+    --color-danger: #f87171;
+    --color-danger-text: #f87171;
+    --color-on-danger: #0f172a;
+    --color-neutral-text: #cbd5e1;
+    --color-info: #60a5fa;
 
-    --color-app: #0b0f16;
-    --color-surface: #121823;
-    --color-surface-alt: #18202d;
-    --color-raised: #161d2a;
-    --color-line: #232c3b;
-    --color-line-strong: #303b4d;
-    --color-field: #7f8a9c;
-    --color-grid-line: rgb(168 200 74 / 0);
+    --color-app: #090d16;
+    --color-surface: #0f172a;
+    --color-surface-alt: #1e293b;
+    --color-raised: #0f172a;
+    --color-line: #1e293b;
+    --color-line-strong: #334155;
+    --color-field: #64748b; /* 3.75:1 on a dark card (≥ 3:1, WCAG 1.4.11) */
+    --color-grid-line: rgb(248 250 252 / 0);
 
     --color-scrim: #000000;
-    --color-rail: #070a10;
-    --color-on-rail: #e8ebf0;
-    --color-on-rail-muted: #8893a5;
+    --color-rail: #090d16;
+    --color-on-rail: #f8fafc;
+    --color-on-rail-muted: #94a3b8;
+  }
 
-    --color-hero-from: #0e1a2c;
-    --color-hero-via: #1a2a40;
-    --color-hero-to: #22385a;
-    --color-on-hero: #ffffff;
-    --color-on-hero-muted: #d3dcea;
-    --color-grad-violet: #8fb4e3;
-    --color-grad-cyan: #7fa6d9;
-    --color-grad-pink: #e0b25e;
-    --color-grad-emerald: #6dcf96;
-    --color-grad-orange: #f08a82;
+  /* Workspace accents (Stage 18A). data-workspace is set on <html> by the AppShell: tasks (default), hr, user. */
+  :root[data-workspace='hr'] {
+    --color-primary: #4f46e5;
+    --color-primary-hover: #4338ca;
+    --color-primary-press: #3730a3;
+    --color-primary-soft: #eef2ff;
+    --color-fill: #4f46e5;
+    --color-fill-hover: #4338ca;
+    --color-fill-press: #3730a3;
+    --color-grad-from: #4f46e5;
+    --color-grad-to: #7c3aed;
+    --color-pulse: #818cf8;
+  }
+  :root[data-workspace='user'] {
+    --color-primary: #2563eb;
+    --color-primary-hover: #1d4ed8;
+    --color-primary-press: #1e40af;
+    --color-primary-soft: #eff6ff;
+    --color-fill: #2563eb;
+    --color-fill-hover: #1d4ed8;
+    --color-fill-press: #1e40af;
+    --color-grad-from: #2563eb;
+    --color-grad-to: #4f46e5;
+    --color-pulse: #60a5fa;
+  }
+  :root[data-theme='dark'][data-workspace='hr'] {
+    --color-primary-soft: #1b1f4c;
+  }
+  :root[data-theme='dark'][data-workspace='user'] {
+    --color-primary-soft: #13254d;
   }
 
   /* The theme switch is instant: no colour transitions while data-theme changes (lib/theme.js). */
@@ -298,17 +324,14 @@
   :root {
     --op-ease: cubic-bezier(0.22, 1, 0.36, 1);
     /* Two elevations: resting surfaces and floating ones (menus, dialogs, the top bar) */
-    --op-elev:
-      0 1px 2px color-mix(in srgb, var(--color-scrim) 5%, transparent),
-      0 8px 24px -16px color-mix(in srgb, var(--color-scrim) 22%, transparent);
+    /* Stage 18A: resting surfaces have no shadow (hairline borders only) */
+    --op-elev: none;
     --op-float:
       0 2px 6px color-mix(in srgb, var(--color-scrim) 8%, transparent),
       0 24px 48px -20px color-mix(in srgb, var(--color-scrim) 35%, transparent);
   }
   :root[data-theme='dark'] {
-    --op-elev:
-      0 1px 2px color-mix(in srgb, var(--color-scrim) 40%, transparent),
-      0 10px 28px -18px color-mix(in srgb, var(--color-scrim) 80%, transparent);
+    --op-elev: none;
     --op-float:
       0 2px 8px color-mix(in srgb, var(--color-scrim) 45%, transparent),
       0 28px 56px -22px color-mix(in srgb, var(--color-scrim) 85%, transparent);

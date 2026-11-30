@@ -1,8 +1,9 @@
-# OlivePulse design system — Grove
+# OlivePulse design system — Stage 18 (Slate, Emerald & Indigo)
 
-Direction: **Grove** (Stage 16), approved 30 November 2026. It replaces Amendment 7.2-B (Stage 5G, the pill top bar
-with an amber/blue accent). Plan and stage history: [grove-redesign-plan.md](grove-redesign-plan.md). Stages 16A
-(tokens, fonts), 16B (shell), 16C (shared components), 16D (Home), 16E (key screens) and 16F (sweep, docs) are done.
+Direction: the **Stage 18** redesign, approved 30 November 2026. It replaces Stage 17 (Navy & Gold, cancelled) and
+Grove (Stage 16). Plan, KPI data map and step history: [stage-18-plan.md](stage-18-plan.md). Done: 18A (tokens, motion
+library, rules), 18B (shell: sidebar, header, workspace switch). Sections below that still describe Grove components are updated as each component is rebuilt in
+18B–18E.
 
 - **Source of truth:** tokens in [`client/src/styles/index.css`](../../client/src/styles/index.css); components in
   [`client/src/components/ui`](../../client/src/components/ui) and
@@ -15,9 +16,10 @@ with an amber/blue accent). Plan and stage history: [grove-redesign-plan.md](gro
 
 ## Character
 
-Olive for the name, a pulse for the working day. Flat and calm: thin borders, no shadows on resting surfaces, no
-gradients, no grid texture, no decorative motion. One accent (olive, lime in the dark theme) with slate for secondary
-data. The signature is the **pulse strip** — a person's day drawn from real punches — not decoration.
+"Quiet chrome, high density" (in the spirit of Linear, Raycast, Stripe): neutral slate surfaces, hairline borders,
+compact padding, no heavy shadows. The accent tells you where you are: **emerald/teal** in Task Operations,
+**indigo/violet** in Attendance & HR, **cobalt** in the unified user panel. Status is always a translucent pill with a
+1px border, never a solid block. Numbers use tabular figures so timers and columns never jitter.
 
 ## Themes (light and dark)
 
@@ -55,43 +57,51 @@ Both are bundled with the app; there are no requests to outside font services.
 
 ## Colours
 
+Values come from the Stage 18 brief **exactly**, including pairs below WCAG AA (see "Known contrast failures" in
+[stage-18-plan.md](stage-18-plan.md), accepted by the product owner). Do not add new failing pairs.
+
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `app` | `#F1F2EC` | `#10120C` | Page background |
-| `surface` / `surface-alt` | `#FBFBF8` / `#E7E9DF` | `#171A11` / `#1F2318` | Panels, tables, dialogs / table headers, hover rows |
-| `raised` | `#FBFBF8` | `#1C2015` | Menus, command palette |
-| `line` / `line-strong` | `#D7DACD` / `#C3C7B6` | `#2F3426` / `#40463A` | Dividers |
-| `field` | `#767B66` | `#80876F` | Input and control borders (≥ 4.2:1, WCAG 1.4.11) |
-| `ink` / `ink-muted` | `#1A1D13` / `#555A48` | `#ECEEE3` / `#A2A791` | Text / secondary text |
-| `primary` (+ `-hover`, `-press`) | `#4C6A1C` | `#A8C84A` | **Olive as text:** links, icons, the current item, the focus ring |
-| `primary-soft` | `#E3EAD0` | `#273118` | Current item, briefing and selection backgrounds, initials |
-| `fill` (+ `-hover`, `-press`) / `on-fill` | `#4C6A1C` / `#FFFFFF` | `#A8C84A` / `#141A07` | Primary buttons, a checked box |
-| `accent` | `#7F9E2C` | `#A8C84A` | Small highlights only (the "changed" dot) — never text |
-| `teal` / `teal-soft` | `#3C6884` / `#DFE9EF` | `#83B0CC` / `#16242D` | **Slate:** secondary data (normal chart bars, balances, progress) |
-| `rail` / `on-rail` / `on-rail-muted` | `#1A1D13` / `#F1F2EC` / `#B4B8A6` | `#0A0B07` / `#ECEEE3` / `#A2A791` | The module rail (dark in both themes) |
-| `pulse` | `#A8C84A` | `#A8C84A` | The current-module mark and the logo tile, on the rail only |
-| `success` / `-text` / `-soft` | `#2F7A45` / `#276A3B` / `#E1EFE3` | `#73C48B` / same / `#16291B` | Present, approved, active |
-| `warning` / `-text` / `-soft` | `#9C5A10` / `#874C0B` / `#F6E9D6` | `#E2A456` / same / `#352711` | Late, pending, due |
-| `danger` / `-text` / `-soft` / `-tint` | `#AD3B30` / `#9A3329` / `#F6E3E0` / `#EFD0CB` | `#EE8A7E` / same / `#381B17` / `#4A221D` | Absent, missing punch, errors, destructive |
-| `info` / `-soft` | `#30566F` / `#DFE9EF` | `#83B0CC` / `#16242D` | Information, holidays |
+| `app` | `#F8FAFC` | `#090D16` | App background canvas |
+| `surface` / `surface-alt` | `#FFFFFF` / `#F1F5F9` | `#0F172A` / `#1E293B` | Cards, tables, dialogs / hover rows, table headers, secondary panels |
+| `raised` | `#FFFFFF` | `#0F172A` | Menus, command palette |
+| `line` / `line-strong` | `#E2E8F0` / `#CBD5E1` | `#1E293B` / `#334155` | Hairlines / stronger dividers |
+| `field` | `#64748B` | `#64748B` | Input and control borders (4.8 / 3.75:1, ≥ 3:1) |
+| `ink` / `ink-muted` / `ink-faint` | `#0F172A` / `#475569` / `#94A3B8` | `#F8FAFC` / `#94A3B8` / `#64748B` | Headings and KPIs / labels and metadata / placeholders and timestamps |
+| `primary` (+ `-hover`, `-press`, `-soft`) and `fill` | see workspace table | same | Links, icons, current item, focus ring / primary buttons |
+| `on-fill` | `#FFFFFF` | `#FFFFFF` | Text on primary buttons |
+| `grad-from` → `grad-to` | see workspace table | same | The workspace gradient (`bg-brand-gradient`, 135°) |
+| `teal` / `teal-soft` | `#64748B` / `#F1F5F9` | `#94A3B8` / `#1E293B` | Slate: secondary data (chart bars, balances, progress) |
+| `accent` | `#F59E0B` | `#FBBF24` | Small highlights only (the "changed" dot) — never text |
+| `rail` / `on-rail` / `on-rail-muted` | `#0F172A` / `#F8FAFC` / `#94A3B8` | `#090D16` / same / same | The dark band (header, menu, app chooser) |
+| `pulse` | workspace light accent | same | Accent marks on the dark band |
+| `success` / `-text` | `#059669` | `#34D399` | Completed, on time, present |
+| `warning` / `-text` | `#D97706` | `#FBBF24` | Late, due soon |
+| `danger` / `-text` | `#DC2626` | `#F87171` | Overdue, absent, errors, destructive |
+| `neutral-text` | `#475569` | `#CBD5E1` | Pending, in progress |
+| `info` | `#2563EB` | `#60A5FA` | Information, holidays |
+| `*-soft` / `*-line` | status colour at 10% / 20% | same | Pill background / pill border (success #10B981, warning #F59E0B, danger #EF4444, neutral #64748B, info #2563EB) |
 | `paper` | `#FFFFFF` | `#FFFFFF` | Always white: only behind the two-step QR code |
-| `scrim` | `#1A1D13` | `#000000` | Dims the page behind dialogs (`bg-scrim/50`) |
+| `scrim` | `#0F172A` | `#000000` | Dims the page behind dialogs (`bg-scrim/50`) |
 
-The `hero-*` and `grad-*` tokens remain only for the Home KPI tiles (`op-tone-*`); they map to Grove colours. Do not
-use them in new screens.
+**Workspace accents** (`data-workspace` on `<html>`, set by the AppShell from the Tasks/HRMS switch):
 
-**Contrast (WCAG AA, measured for both themes, light / dark):** text on the page 15.2 / 16.1:1; secondary text on the
-page 6.3 / 7.6:1 and on a table header 5.8 / 6.5:1; olive links on a panel 6.0 / 9.2:1; the current item 5.0 / 7.2:1;
-primary button text 6.2 / 9.3:1; status badges ≥ 5.5 / 6.4:1; info on its soft background 6.3 / 6.8:1; input borders
-4.2 / 4.7:1; rail text 15:1, muted rail text 8.6:1.
+| Workspace | `primary` / `fill` | hover | press | soft (light / dark) | gradient | `pulse` |
+|---|---|---|---|---|---|---|
+| `tasks` (default) | `#059669` | `#047857` | `#065F46` | `#ECFDF5` / `#0D2E35` | `#059669 → #0D9488` | `#34D399` |
+| `hr` | `#4F46E5` | `#4338CA` | `#3730A3` | `#EEF2FF` / `#1B1F4C` | `#4F46E5 → #7C3AED` | `#818CF8` |
+| `user` | `#2563EB` | `#1D4ED8` | `#1E40AF` | `#EFF6FF` / `#13254D` | `#2563EB → #4F46E5` | `#60A5FA` |
 
-**Contrast rules:** small text on a `*-soft` background uses the `*-text` shade. Never lower a text colour with
-opacity (the weekday letters on the Home day tiles failed that way in Stage 16D).
+The `hero-*` and `grad-violet/-cyan/-pink/-emerald/-orange` tokens remain only for older Home styles and are
+removed as those components are rebuilt. Do not use them in new screens.
+
+**Contrast rules:** never lower a text colour with opacity. Pills use the `*-text` shade on the `*-soft` tint with
+a `*-line` border.
 
 ## Shape, size, motion
 
-- **Radius:** controls (buttons, inputs, selects, menu links) `rounded-sm` 7px · cards and panels `rounded-xl` /
-  `rounded-2xl` 10px · dialogs, drawers and the command palette `rounded-3xl` 14px · **pills** (`rounded-full`) for
+- **Radius:** controls (buttons, inputs, selects, menu links) `rounded-sm` 6px · cards and panels `rounded-xl` /
+  `rounded-2xl` 8px · dialogs, drawers and the command palette `rounded-3xl` 8px (Stage 18) · **pills** (`rounded-full`) for
   badges, tags, filter pills, the search box and Segmented switches; initials are circles.
 - **Exact sizes come from px tokens.** The root text size is 14px, so Tailwind's numbered sizes are 12.5% smaller than
   their usual px (`h-8` = 28px, `size-10` = 35px). Wherever a size is promised, use a token or an exact value:
@@ -99,9 +109,12 @@ opacity (the weekday letters on the Home day tiles failed that way in Stage 16D)
   `h-touch` / `size-touch` 44px (every tap target on phones, `max-sm:`) · `size-check` 20px (checkbox) · rail buttons
   40px · header 48px (56px on phones) · table rows 38px comfortable / 30px compact (44px on phones).
   `e2e/tests/11-sizes.spec.js` measures these on the style guide.
-- **Motion:** state changes (hover, focus, press) use one 150 ms curve. Only menus, dialogs and loading skeletons
-  animate; there are no entrance, hover-lift or ambient animations. `prefers-reduced-motion` turns everything off.
-- **Elevation:** resting surfaces have no shadow (Tailwind's shadow utilities are removed). Floating layers (menus,
+- **Motion (Stage 18):** Framer Motion (`framer-motion`) inside `MotionConfig reducedMotion="user"` in
+  `main.jsx`, default spring stiffness 400 / damping 30: shared-element tab and switch indicators (`layoutId`),
+  drawers, button press `whileTap={{ scale: 0.98 }}`, staggered list entrances and animated KPI numbers (added with
+  the components in 18B). CSS state changes (hover, focus) keep one 150 ms curve. `prefers-reduced-motion` turns
+  everything off.
+- **Elevation:** resting surfaces have no shadow (Tailwind's shadow utilities are removed; `--op-elev` is `none` since 18A). Floating layers (menus,
   dialogs, the command palette) keep `op-float`.
 
 ## Icons (lucide-react)
@@ -112,23 +125,27 @@ opacity (the weekday letters on the Home day tiles failed that way in Stage 16D)
 `ICON.hero` 28 (full-page messages). Icons sit **before** the label, with `aria-hidden="true"`; icon-only buttons need
 a `label` (screen readers + tooltip).
 
-## Navigation (Stage 16B)
+## Navigation (Stage 18B)
 
-- **Module rail** (`layout/ModuleRail.jsx`, from 1024px): the lime logo tile (link to Home) and one 40px button per
-  module the person can open — Home, Work, People, Time, Leave and requests, Payroll, Reports, Admin. A button opens
-  the module's first page; the current module has `aria-current="true"` and the lime mark.
-- **Sub-menu** (`layout/SubNav.jsx`, navigation named "Main"): the module name and only that module's pages, in
-  sections. The current page — also on its sub-pages — is olive (`aria-current="page"`). Admins with both apps get the
-  **Tasks | HRMS** switch at the bottom.
-- **Which page goes where:** pages, permissions and `when` rules stay in `layout/navItems.js`; `layout/modules.js`
-  only places each page in a module and section. `modules.test.js` fails if a page is missing or placed twice.
-  Account pages and Notifications show a "My account" sub-menu.
-- **Header** (`layout/Header.jsx`, 48px): search with **Ctrl K** (⌘ K on a Mac), theme switch, bell, account menu.
-- **Command palette** (`layout/CommandPalette.jsx`): native modal dialog with a combobox and a listbox ("Pages") of
-  the pages this person may open. ↑ ↓ move, Enter opens, Escape closes and gives the focus back.
-- **Phones and small windows (< 1024px):** a header with the logo, bell and menu button, and a tab bar at the bottom
-  (`layout/BottomBar.jsx`: the first four modules and **More**). The full menu (`layout/MobileMenu.jsx`, a native
-  modal dialog) lists every module with its sections, then My account and Sign out; rows are 44px.
+- **Sidebar** (`layout/Sidebar.jsx`, navigation named "Main", from 1024px): 240px, the logo at the top, then the
+  sections with **one level of single links** (icon + name, 32px). Section headings fold open and closed (buttons with
+  `aria-expanded`); the section of the current page always opens. The current page — also on its sub-pages — has
+  `aria-current="page"`, the accent colour and a sliding marker (Framer Motion `layoutId`). A button at the bottom
+  collapses it to 60px icons (names stay as `aria-label` and tooltip). Both choices are remembered per browser
+  (`olivepulse.sidebar.*`, in try/catch).
+- **Which page goes where:** pages, permissions and `when` rules stay in `layout/navItems.js`; `layout/sidebar.js`
+  only places each page in a section (Overview, My space, Work, People, Attendance, Shifts & devices, Leave &
+  approvals, Payroll, Reports, Organisation, Setup, Administration). `sidebar.test.js` fails if a page is missing or
+  placed twice. Account pages are in the account menu; Notifications is the bell.
+- **Header** (`layout/Header.jsx`, 48px, 56px on phones): search with **Ctrl K** (⌘ K on a Mac), the
+  **[ Task Operations | Attendance & HR ]** switch (`layout/WorkspaceSwitcher.jsx`, Admins with both apps; sliding
+  gradient pill; switching changes the accent, the sidebar and opens the app's start page), theme switch, bell,
+  account menu.
+- **Command palette** (`layout/CommandPalette.jsx`): native modal dialog with a combobox and a listbox of the pages
+  this person may open (each with its sidebar section) and quick actions (switch workspace, switch theme). ↑ ↓ move,
+  Enter opens, Escape closes and gives the focus back.
+- **Phones and small windows (< 1024px):** the header gets a ☰ button that opens the same sidebar as a slide-in
+  native modal dialog (`MobileSidebar`); rows are 44px.
 - **Skip to content** is the first link on every page; after a page change the focus moves to the page content.
 
 ## Components

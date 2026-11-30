@@ -1,5 +1,7 @@
 # Stage 17 — Navy & Gold refresh (plan)
 
+> **Cancelled 30 Nov 2026** — replaced completely by [Stage 18](stage-18-plan.md) (slate, emerald & indigo). Kept for history only.
+
 Requested 30 Nov 2026 after Grove (Stage 16). Samples: https://claude.ai/artifact/HgXfsdcQau7fRdQDMccM1L
 (demonstration data only). Chosen colours: **C · Navy & Gold**. Routes, permissions, APIs and the database do not
 change unless a step below says so (and then only after approval).

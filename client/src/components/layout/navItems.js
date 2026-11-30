@@ -367,10 +367,10 @@ export function activeItem(pathname, items) {
   return best;
 }
 
-/** The two apps an Admin can switch between in the top bar. */
+/** The two workspaces an Admin can switch between in the header (Stage 18B). `short` is the phone label. */
 export const APPS = [
-  { value: 'tasks', label: 'Tasks' },
-  { value: 'hrms', label: 'HRMS' },
+  { value: 'tasks', label: 'Task Operations', short: 'Tasks' },
+  { value: 'hrms', label: 'Attendance & HR', short: 'HR' },
 ];
 
 /** Does this person see menu groups of both apps? */
