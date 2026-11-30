@@ -1,6 +1,6 @@
 /**
  * Button classes shared by <Button> and <LinkButton> (Stage 18C).
- * 6px corners; the main action is filled with the workspace gradient (emerald→teal, indigo→violet, cobalt→indigo),
+ * 8px corners; the main action is a solid workspace colour (Stage 18F, no gradient) with a soft shadow,
  * thin borders for the rest, no shadows. 32px high (44px on phones); icon-only buttons are square.
  * States: hover (brighter/tinted), pressed (scale 0.98, the brief's tactile press), keyboard focus (2px navy ring), loading, disabled.
  * Disabled buttons get their own quiet colours instead of fading the whole button; a loading button keeps its
@@ -20,9 +20,9 @@ const BASE =
 
 export const BUTTON_VARIANTS = {
   primary:
-    'border-transparent bg-fill bg-brand-gradient text-on-fill hover:brightness-110 active:brightness-95 ' +
-    'data-[force=hover]:brightness-110 data-[force=pressed]:brightness-95 ' +
-    `${DISABLED}bg-none ${DISABLED}bg-fill/40 ${DISABLED}brightness-100`,
+    'border-transparent bg-fill text-on-fill shadow-[0_1px_2px_var(--color-glass-shadow),inset_0_1px_0_rgb(255_255_255/0.14)] ' +
+    'hover:bg-fill-hover active:bg-fill-press data-[force=hover]:bg-fill-hover data-[force=pressed]:bg-fill-press ' +
+    `${DISABLED}bg-fill/40 ${DISABLED}shadow-none`,
   secondary:
     'border-line bg-surface text-ink hover:border-line-strong hover:bg-surface-alt active:bg-line ' +
     'data-[force=hover]:border-line-strong data-[force=hover]:bg-surface-alt data-[force=pressed]:bg-line ' +

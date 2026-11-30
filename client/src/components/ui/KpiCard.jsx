@@ -38,7 +38,7 @@ export function AnimatedNumber({ value, format }) {
 }
 
 const TILES = {
-  brand: 'bg-brand-gradient text-on-fill',
+  brand: 'border border-primary/15 bg-primary-soft text-primary',
   success: 'border border-success-line bg-success-soft text-success-text',
   warning: 'border border-warning-line bg-warning-soft text-warning-text',
   danger: 'border border-danger-line bg-danger-soft text-danger-text',
@@ -110,7 +110,7 @@ export function KpiCard({
   const valueTone = value ? VALUE[tone] : 'text-ink';
   return (
     <div
-      className={`scroll-reveal glass kpi-mesh glow-border group relative flex flex-col rounded-xl p-4 transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 ${
+      className={`scroll-reveal glass lift kpi-mesh group relative flex flex-col rounded-2xl p-5 ${
         to
           ? 'has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-primary'
           : ''
@@ -127,11 +127,7 @@ export function KpiCard({
           )}
         </p>
         {Icon && (
-          <span
-            className={`flex size-[32px] shrink-0 items-center justify-center rounded-lg ${TILES[tone]} ${
-              tone === 'brand' ? 'shadow-[0_6px_16px_-6px_var(--color-grad-to)]' : ''
-            }`}
-          >
+          <span className={`flex size-[32px] shrink-0 items-center justify-center rounded-lg ${TILES[tone]} ${''}`}>
             <Icon size={ICON.inline} aria-hidden="true" />
           </span>
         )}

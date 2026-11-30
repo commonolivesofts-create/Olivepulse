@@ -2,6 +2,8 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { motion } from 'framer-motion';
 import { ChevronDown, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
+import { useAuth } from '../../features/auth/authContext.js';
+import { Avatar } from '../ui/Avatar.jsx';
 import { ICON } from '../ui/iconSizes.js';
 import { Brand } from './Brand.jsx';
 import { iconButton } from './shellStyles.js';
@@ -58,7 +60,10 @@ function useClosedSections(sectionKey) {
   return [closed, toggle];
 }
 
-/** One page: a single 32px link (44px on phones) with its icon. The current page has the sliding accent marker. */
+/**
+ * One page (Stage 18F): a 36px link (44px on phones) with its icon in a small soft box. The current page has a
+ * light accent background that slides between links (Framer Motion layoutId), an accent icon box and a dot.
+ */
 function SidebarLink({ item, active, collapsed, onNavigate, markerId }) {
   const Icon = item.icon;
   return (
@@ -68,26 +73,28 @@ function SidebarLink({ item, active, collapsed, onNavigate, markerId }) {
       aria-label={collapsed ? item.label : undefined}
       title={collapsed ? item.label : undefined}
       onClick={onNavigate}
-      className={`relative flex h-[32px] items-center gap-2.5 rounded-sm transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary max-lg:h-touch ${
-        collapsed ? 'justify-center px-0' : 'px-2.5'
-      } ${active ? 'font-semibold text-primary' : 'font-medium text-ink hover:bg-surface-alt'}`}
+      className={`group relative flex h-[36px] items-center gap-2.5 rounded-xl transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary max-lg:h-touch ${
+        collapsed ? 'justify-center px-0' : 'pr-2.5 pl-1.5'
+      } ${active ? 'font-semibold text-ink' : 'font-medium text-ink hover:bg-surface-alt'}`}
     >
       {active && (
-        <motion.span layoutId={markerId} aria-hidden="true" className="absolute inset-0 rounded-sm bg-primary-soft" />
-      )}
-      {active && !collapsed && (
         <motion.span
-          layoutId={`${markerId}-bar`}
+          layoutId={markerId}
           aria-hidden="true"
-          className="absolute top-1.5 bottom-1.5 left-0 w-[3px] rounded-full bg-primary"
+          className="absolute inset-0 rounded-xl border border-primary/15 bg-primary-soft"
         />
       )}
-      <Icon
-        size={ICON.control}
-        aria-hidden="true"
-        className={`relative shrink-0 ${active ? 'text-primary' : 'text-ink-muted'}`}
-      />
-      {!collapsed && <span className="relative truncate">{item.label}</span>}
+      <span
+        className={`relative flex size-[26px] shrink-0 items-center justify-center rounded-lg transition-colors ${
+          active
+            ? 'bg-fill text-on-fill shadow-[0_2px_6px_-2px_var(--color-glass-shadow)]'
+            : 'bg-surface-alt text-ink-muted group-hover:text-ink'
+        }`}
+      >
+        <Icon size={ICON.inline} aria-hidden="true" />
+      </span>
+      {!collapsed && <span className="relative flex-1 truncate">{item.label}</span>}
+      {active && !collapsed && <span aria-hidden="true" className="relative size-1.5 rounded-full bg-primary" />}
     </Link>
   );
 }
@@ -98,21 +105,21 @@ function SidebarSections({ collapsed = false, onNavigate, markerId }) {
   const [closed, toggle] = useClosedSections(sectionKey);
   const baseId = useId();
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="flex flex-col gap-4">
       {sections.map((section) => {
         const open = collapsed || !closed.has(section.key);
         const listId = `${baseId}-${section.key}`;
         return (
           <li key={section.key}>
             {collapsed ? (
-              <div className="mx-auto mb-1 h-px w-6 bg-line" aria-hidden="true" />
+              <div className="mx-auto mb-1.5 h-px w-6 bg-line" aria-hidden="true" />
             ) : (
               <button
                 type="button"
                 aria-expanded={open}
                 aria-controls={listId}
                 onClick={() => toggle(section.key)}
-                className="group flex h-[24px] w-full items-center gap-1 rounded-sm px-2.5 text-overline font-bold tracking-wider text-ink-muted uppercase transition-colors hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary max-lg:h-touch"
+                className="group mb-0.5 flex h-[26px] w-full items-center gap-1 rounded-lg px-2.5 text-overline font-semibold tracking-wider text-ink-muted uppercase transition-colors hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary max-lg:h-touch"
               >
                 <span className="flex-1 text-left">{section.label}</span>
                 <ChevronDown
@@ -123,7 +130,7 @@ function SidebarSections({ collapsed = false, onNavigate, markerId }) {
               </button>
             )}
             {open && (
-              <ul id={listId} className="flex flex-col gap-px" aria-label={collapsed ? section.label : undefined}>
+              <ul id={listId} className="flex flex-col gap-0.5" aria-label={collapsed ? section.label : undefined}>
                 {section.items.map((item) => (
                   <li key={item.to}>
                     <SidebarLink
@@ -144,7 +151,33 @@ function SidebarSections({ collapsed = false, onNavigate, markerId }) {
   );
 }
 
-/** The sidebar on wide screens: 240px, or 60px when collapsed to icons. Sticky, scrolls on its own. */
+/** The person signed in: avatar, name and role (the account menu in the header has their pages). */
+function ProfileCard({ collapsed }) {
+  const { me } = useAuth();
+  const name = me.employee.displayName;
+  if (collapsed) {
+    return (
+      <span title={name} className="flex justify-center">
+        <Avatar name={name} size="md" />
+      </span>
+    );
+  }
+  return (
+    <div className="flex min-w-0 items-center gap-2.5 rounded-xl bg-surface-alt px-2.5 py-2">
+      <Avatar name={name} size="md" />
+      <span className="min-w-0 flex-1 leading-tight">
+        <span className="block truncate text-small font-semibold text-ink">{name}</span>
+        <span className="block truncate text-caption text-ink-muted">{me.role.name}</span>
+      </span>
+    </div>
+  );
+}
+
+/**
+ * The sidebar on wide screens (Stage 18F): a floating white panel with 20px corners and a soft shadow, 8px from the
+ * edges of the window — the logo, the sections, then the person signed in and the collapse button. 256px wide, or
+ * 68px when collapsed to icons. Sticky; the list scrolls on its own.
+ */
 export function Sidebar() {
   const [collapsed, setCollapsed] = useState(() => readJson(COLLAPSED_KEY, false) === true);
   const toggle = () =>
@@ -154,37 +187,39 @@ export function Sidebar() {
     });
   const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
   return (
-    <aside
-      className={`glass-strong sticky top-0 z-[2] hidden h-dvh shrink-0 flex-col border-y-0 border-l-0 transition-[width] lg:flex ${
-        collapsed ? 'w-[60px]' : 'w-[240px]'
+    <div
+      className={`sticky top-0 z-[2] hidden h-dvh shrink-0 py-2 pl-2 transition-[width] lg:block ${
+        collapsed ? 'w-[76px]' : 'w-[264px]'
       }`}
     >
-      <div
-        className={`flex h-[48px] shrink-0 items-center border-b border-line ${collapsed ? 'justify-center' : 'px-3'}`}
-      >
-        <Link
-          to="/"
-          aria-label="OlivePulse home"
-          className="flex items-center rounded-sm p-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-        >
-          <Brand compact={collapsed} />
-        </Link>
-      </div>
-      <nav aria-label="Main" className="flex-1 overflow-y-auto px-2 py-3">
-        <SidebarSections collapsed={collapsed} markerId="sidebar-active" />
-      </nav>
-      <div className={`flex shrink-0 border-t border-glass-line p-2 ${collapsed ? 'justify-center' : 'justify-end'}`}>
-        <button
-          type="button"
-          onClick={toggle}
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          className={iconButton()}
-        >
-          <ToggleIcon size={ICON.control} aria-hidden="true" />
-        </button>
-      </div>
-    </aside>
+      <aside className="glass flex h-full flex-col rounded-3xl">
+        <div className={`flex h-[56px] shrink-0 items-center ${collapsed ? 'justify-center' : 'px-4'}`}>
+          <Link
+            to="/"
+            aria-label="OlivePulse home"
+            className="flex items-center rounded-lg p-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            <Brand compact={collapsed} />
+          </Link>
+        </div>
+        <nav aria-label="Main" className="flex-1 overflow-y-auto px-2.5 pt-1 pb-3">
+          <SidebarSections collapsed={collapsed} markerId="sidebar-active" />
+        </nav>
+        <div className={`flex shrink-0 flex-col gap-2 border-t border-glass-line p-2.5`}>
+          <ProfileCard collapsed={collapsed} />
+          <button
+            type="button"
+            onClick={toggle}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            className={`${iconButton()} ${collapsed ? 'self-center' : 'w-full! justify-start! gap-2 px-2.5! text-small'}`}
+          >
+            <ToggleIcon size={ICON.control} aria-hidden="true" />
+            {!collapsed && <span>Collapse</span>}
+          </button>
+        </div>
+      </aside>
+    </div>
   );
 }
 

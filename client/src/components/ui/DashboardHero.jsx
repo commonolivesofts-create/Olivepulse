@@ -19,10 +19,10 @@ function LiveClock() {
 }
 
 /**
- * The first block of a dashboard (Stage 18E): a dark banner in both themes with the workspace's aurora drifting
- * inside, a dot grid and a light sweep, a live clock with a pulsing dot, the greeting, one headline sentence built
- * from real numbers, small stats and a ring that fills to the main percentage. Controls placed in `actions`
- * (entity switcher …) get the dark-band colours (`op-onrail`). Motion stops with reduced motion or paused animations.
+ * The first block of a dashboard (Stage 18E, light since 18F): a bright card with soft pastel washes drifting
+ * inside, a faint dot grid and a light sweep, a live clock with a pulsing dot, the greeting, one headline sentence built
+ * from real numbers, small stats and a ring that fills to the main percentage. `actions` holds controls (entity
+ * switcher …). Motion stops with reduced motion or paused animations.
  * @param {{ eyebrow: string, title: string, subtitle?: string, headline?: import('react').ReactNode,
  *           stats?: { label: string, value: import('react').ReactNode }[],
  *           ring?: { value: number | null, label: string }, actions?: import('react').ReactNode }} props
@@ -33,7 +33,7 @@ export function DashboardHero({ eyebrow, title, subtitle, headline, stats = [], 
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       aria-label="Overview"
-      className="hero-surface hero-shine op-onrail glow-border-live rounded-2xl p-5 text-on-rail sm:p-6"
+      className="hero-surface hero-shine rounded-3xl p-5 text-ink sm:p-7"
     >
       <div className="aurora-blob" aria-hidden="true" />
       <div className="aurora-blob" aria-hidden="true" />
@@ -41,7 +41,7 @@ export function DashboardHero({ eyebrow, title, subtitle, headline, stats = [], 
 
       <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0">
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-caption font-medium text-on-rail-muted">
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-caption font-medium text-ink-muted">
             <span className="inline-flex items-center gap-2">
               <span className="live-dot" aria-hidden="true" />
               Live
@@ -49,22 +49,18 @@ export function DashboardHero({ eyebrow, title, subtitle, headline, stats = [], 
             <span>{eyebrow}</span>
             <LiveClock />
           </p>
-          <h1 className="mt-2 text-[26px] leading-tight font-bold tracking-tight text-on-rail sm:text-[30px]">
-            {title}
-          </h1>
-          {subtitle && <p className="mt-1 text-small text-on-rail-muted">{subtitle}</p>}
-          {headline && <p className="mt-3 max-w-[62ch] text-body font-medium text-on-rail">{headline}</p>}
+          <h1 className="mt-2 text-[26px] leading-tight font-bold tracking-tight text-ink sm:text-[30px]">{title}</h1>
+          {subtitle && <p className="mt-1 text-small text-ink-muted">{subtitle}</p>}
+          {headline && <p className="mt-3 max-w-[62ch] text-body font-medium text-ink">{headline}</p>}
           {stats.length > 0 && (
             <dl className="mt-4 flex flex-wrap gap-2">
               {stats.map((stat) => (
                 <div
                   key={stat.label}
-                  className="rounded-lg border border-on-rail/15 bg-on-rail/8 px-3 py-1.5 backdrop-blur-sm"
+                  className="rounded-xl border border-glass-line bg-surface/70 px-3 py-1.5 backdrop-blur-sm"
                 >
-                  <dt className="text-overline font-medium tracking-wider text-on-rail-muted uppercase">
-                    {stat.label}
-                  </dt>
-                  <dd className="font-mono text-body font-semibold text-on-rail">{stat.value}</dd>
+                  <dt className="text-overline font-medium tracking-wider text-ink-muted uppercase">{stat.label}</dt>
+                  <dd className="font-mono text-body font-semibold text-ink">{stat.value}</dd>
                 </div>
               ))}
             </dl>
@@ -77,8 +73,8 @@ export function DashboardHero({ eyebrow, title, subtitle, headline, stats = [], 
             label={ring.label}
             size={132}
             stroke={10}
-            track="stroke-on-rail/15"
-            className="self-center text-on-rail"
+            track="stroke-surface-alt"
+            className="self-center text-ink"
           />
         )}
       </div>

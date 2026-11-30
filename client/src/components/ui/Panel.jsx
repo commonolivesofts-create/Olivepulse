@@ -9,7 +9,7 @@ import { ICON } from './iconSizes.js';
  */
 export function Panel({ title, description, icon: Icon, actions, children, className = '', bodyClassName = 'p-4' }) {
   return (
-    <section className={`op-card scroll-reveal glass rounded-xl ${className}`}>
+    <section className={`op-card scroll-reveal glass rounded-2xl ${className}`}>
       {(title || actions) && (
         <header className="flex min-h-[44px] flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line px-4 py-2">
           <div className="flex min-w-0 items-center gap-2.5">

@@ -56,7 +56,7 @@ export function AttentionStrip({ items, loading = false, title = 'Needs your att
             >
               <Link
                 to={item.to}
-                className="glass group flex h-full items-center gap-3 rounded-xl p-2.5 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:hover:translate-y-0"
+                className="glass lift group flex h-full items-center gap-3 rounded-2xl p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary "
               >
                 <span
                   className={`flex h-[38px] min-w-[38px] shrink-0 items-center justify-center rounded-lg border px-1.5 font-mono text-body font-bold tabular-nums ${COUNT[item.tone]}`}

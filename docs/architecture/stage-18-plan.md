@@ -2,9 +2,9 @@
 
 Requested 30 Nov 2026. Replaces **Stage 17 Navy & Gold** completely (cancelled) and the Grove look (Stage 16).
 Save point before this stage: commit `708114b`. Routes, permissions, API calls, request bodies, auth and the
-database do not change in 18A–18H except the read-only dashboard fields of 18E.
+database do not change in 18A–18I except the read-only dashboard fields of 18E.
 
-**Status:** 18A–18E done (30 Nov 2026). After 18D the product owner asked for a more modern, eye-catching look (glass cards, continuous animation, new KPIs) and allowed backend changes; 18E is that layer, and the later steps moved down one letter. Fonts changed to Inter + JetBrains Mono (user asked for more professional fonts). The user asked for a completely new design of every screen. Anything else that needs server work is in 18I and needs separate approval.
+**Status:** 18A–18F done (30 Nov 2026). 18F (requested after 18E): cards were too flat and heavy and the gradients too strong — rounder corners, soft shadows, light pastel colours, solid buttons and a new floating sidebar. After 18D the product owner asked for a more modern, eye-catching look (glass cards, continuous animation, new KPIs) and allowed backend changes; 18E is that layer, and the later steps moved down one letter. Fonts changed to Inter + JetBrains Mono (user asked for more professional fonts). The user asked for a completely new design of every screen. Anything else that needs server work is in 18J and needs separate approval.
 
 ## Decisions
 
@@ -27,7 +27,7 @@ Defaults (change any of them before 18A starts):
    **Unified user panel** (no switch, cobalt accent).
 6. **Fonts:** keep the fonts the app uses now (the brief names none).
 7. **Clock In / Clock Out:** the app has **no web punch** — attendance comes only from biometric devices and
-   imports. Until 18I is approved, the Attendance Pulse card shows today's first-in / last-out from the devices,
+   imports. Until 18J is approved, the Attendance Pulse card shows today's first-in / last-out from the devices,
    the worked time so far and the status, with a "My attendance" button instead of Clock In.
 8. **"1-click complete"** on the Urgent Focus card uses the existing task status change. If the task's workflow
    needs review first, the button does the next allowed step (e.g. "Send for review") and says so.
@@ -65,7 +65,7 @@ already uses `--color-primary` follows the mode without changes.
 **Known contrast failures (accepted by the user):** white on `#059669` 3.77; `#059669` text on white 3.77;
 white on `#0D9488` 3.74; faint `#94A3B8` on white 2.56; dark faint `#64748B` on `#0F172A` 3.75; `#4F46E5` text on
 `#0F172A` 2.84; light pills success 3.43, warning 2.95, danger 4.23 (AA needs 4.5). The axe colour-contrast rule
-will report these; 18H records them in docs/testing/accessibility.md instead of hiding other failures.
+will report these; 18I records them in docs/testing/accessibility.md instead of hiding other failures.
 
 ## Shape, density, motion
 
@@ -105,10 +105,11 @@ A KPI without data is not shown (no placeholder).
 | **18C Shared components** | `Button` (gradient primary, press), `StatusBadge` (pill rule, replaces Badge/Tag styles), `KpiCard` (animated number), `Table` → compact (sticky header, 40px, hover row actions, quick filter), `Tabs` (layoutId indicator), `Drawer` (spring), panels, forms, dialogs; clean out old Grove/Navy style layers; style guide | `components/ui/*`, `styles/index.css`, `StyleGuidePage.jsx` | No |
 | **18D Admin workspace** | Switch morphs accent, swaps the 4 KPIs and the main view (no page reload) | `features/home/*` | No |
 | **18E Aurora Glass + data** | Glass cards/sidebar/header, drifting aurora background, dashboard hero (live clock, ring, shine), KPI v2 (sparklines, change chips, rotating border), 14-day attendance chart, "Pause animations"; backend read-only fields `tasks.resolution` and HR `trend`; sidebar shows only the current workspace's pages; switch for every manager with both apps | `styles/index.css`, `components/ui/*`, `features/home/*`, `layout/*`, `server/src/modules/reports/dashboard.js`, `hrms/hrmsReports.service.js` | Yes (read-only) |
-| **18F Unified user panel** | Attendance Pulse + Urgent Focus strip, KPI row, split view 65/35 (grouped task list with inline status; attendance logs + leave balance) | `features/home/*` | No |
-| **18G Every page** | New look for every remaining page (tables, forms, details, sign-in, app chooser) in both themes, 1440/1024/390px | `features/*` | No |
-| **18H Checks & docs** | lint, tests, build; e2e tests updated for the new sidebar; axe scan (only the accepted contrast items allowed); docs and user-guide screenshots | `e2e/*`, `docs/*` | No |
-| **18I Server extras (separate approval)** | **Web Clock In/Out** (new feature: needs a spec change, new endpoint and probably new columns — not in the blueprint) | server | **Yes** |
+| **18F Refinement** | 16px cards with soft layered shadows and hover lift, bright card surfaces, pastel washes instead of strong gradients (aurora and a light hero), solid primary buttons, soft icon tiles, white sliding workspace pill, floating sidebar with icon boxes and profile card | `styles/index.css`, `components/ui/*`, `components/layout/*` | No |
+| **18G Unified user panel** | Attendance Pulse + Urgent Focus strip, KPI row, split view 65/35 (grouped task list with inline status; attendance logs + leave balance) | `features/home/*` | No |
+| **18H Every page** | New look for every remaining page (tables, forms, details, sign-in, app chooser) in both themes, 1440/1024/390px | `features/*` | No |
+| **18I Checks & docs** | lint, tests, build; e2e tests updated for the new sidebar; axe scan (only the accepted contrast items allowed); docs and user-guide screenshots | `e2e/*`, `docs/*` | No |
+| **18J Server extras (separate approval)** | **Web Clock In/Out** (new feature: needs a spec change, new endpoint and probably new columns — not in the blueprint) | server | **Yes** |
 
 ## Testing
 

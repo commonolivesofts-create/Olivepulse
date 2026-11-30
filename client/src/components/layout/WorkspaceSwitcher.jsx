@@ -9,7 +9,7 @@ const ICONS = { tasks: ListChecks, hrms: CalendarClock };
 
 /**
  * [ Task Operations | Attendance & HR ] in the header (Stage 18B), for Admins who have both apps. The selected
- * option sits on a sliding pill in the workspace gradient (Framer Motion layoutId, spring 400/30); switching changes
+ * option sits on a sliding white pill (Stage 18F) (Framer Motion layoutId, spring 400/30); switching changes
  * the accent, the sidebar and opens that app's start page without a page reload — on Home it stays on Home, which
  * swaps its dashboard (Stage 18D). Buttons with aria-pressed in a
  * labelled group, like Segmented. Short labels on phones.
@@ -41,14 +41,14 @@ export function WorkspaceSwitcher({ app, all }) {
               navigate(all.some((item) => item.to === start) ? start : '/');
             }}
             className={`relative flex h-segment items-center gap-1.5 rounded-full px-3 text-small font-semibold whitespace-nowrap transition-colors max-sm:h-touch focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary ${
-              active ? 'text-on-fill' : 'text-ink-muted hover:text-ink'
+              active ? 'text-primary' : 'text-ink-muted hover:text-ink'
             }`}
           >
             {active && (
               <motion.span
                 layoutId="workspace-pill"
                 aria-hidden="true"
-                className="absolute inset-0 rounded-full bg-brand-gradient"
+                className="absolute inset-0 rounded-full bg-surface shadow-[0_1px_3px_var(--color-glass-shadow),0_4px_10px_-4px_var(--color-glass-shadow)]"
               />
             )}
             <Icon aria-hidden="true" className="relative size-3.5" />

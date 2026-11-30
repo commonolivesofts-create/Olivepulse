@@ -2,7 +2,7 @@
 
 Direction: the **Stage 18** redesign, approved 30 November 2026. It replaces Stage 17 (Navy & Gold, cancelled) and
 Grove (Stage 16). Plan, KPI data map and step history: [stage-18-plan.md](stage-18-plan.md). Done: 18A (tokens, motion
-library, rules), 18B (shell: sidebar, header, workspace switch), 18C (fonts, cards, buttons, badges, tabs, tables), 18D (admin dashboards), 18E (Aurora Glass). Sections below that still describe Grove components are updated as each component is rebuilt in
+library, rules), 18B (shell: sidebar, header, workspace switch), 18C (fonts, cards, buttons, badges, tabs, tables), 18D (admin dashboards), 18E (Aurora Glass), 18F (refinement: rounder cards, soft shadows, pastel colours, floating sidebar). Sections below that still describe Grove components are updated as each component is rebuilt in
 18B–18E.
 
 - **Source of truth:** tokens in [`client/src/styles/index.css`](../../client/src/styles/index.css); components in
@@ -150,6 +150,20 @@ a `label` (screen readers + tooltip).
 - **Phones and small windows (< 1024px):** the header gets a ☰ button that opens the same sidebar as a slide-in
   native modal dialog (`MobileSidebar`); rows are 44px.
 - **Skip to content** is the first link on every page; after a page change the focus moves to the page content.
+
+## Refinement (Stage 18F)
+
+- **Shape:** `rounded-sm` 8px controls · `rounded-xl` 12px small tiles · `rounded-2xl` 16px cards (Panel, Pane, KpiCard,
+  attention cards) · `rounded-3xl` 20px dialogs, the hero and the sidebar.
+- **Depth:** `glass` cards are bright (white 90% / slate 88%) with a hairline edge and three soft shadow layers;
+  `lift` raises a clickable card 2px with a deeper shadow on hover (no movement with reduced motion).
+- **Colour:** pastel washes `--color-pastel-1/2/3` per workspace (Tasks mint · sky · light teal, HR periwinkle ·
+  lavender · blush, user light blue · periwinkle · mint) for the aurora and the light hero. Primary buttons are a
+  solid `fill` with a soft shadow; KPI icon tiles are `primary-soft`; the workspace switch is a sliding white pill.
+  Gradients remain only in thin chart lines and rings.
+- **Sidebar:** floating 264px panel (76px collapsed), 8px from the window edge, 20px corners; links 36px with the icon
+  in a 26px box (solid accent box on the current page, plus a light accent background that slides and a dot); the
+  signed-in person's avatar, name and role at the bottom above the Collapse button.
 
 ## Aurora Glass (Stage 18E)
 
