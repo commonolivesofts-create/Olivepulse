@@ -16,4 +16,10 @@
   }
   document.documentElement.setAttribute('data-theme', theme);
   document.documentElement.style.colorScheme = theme;
+  // "Pause animations" (Stage 18E, src/lib/motion.js), remembered per browser.
+  try {
+    if (window.localStorage.getItem('op_motion') === 'off') document.documentElement.setAttribute('data-motion', 'off');
+  } catch {
+    // storage blocked: animations run
+  }
 })();

@@ -49,7 +49,13 @@ export function AppShell() {
   }, []);
 
   return (
-    <div className="flex min-h-screen">
+    <div className="relative flex min-h-screen">
+      {/* Stage 18E: the drifting aurora behind every page (decorative; paused with reduced motion or Ctrl K). */}
+      <div className="aurora" aria-hidden="true">
+        <span className="aurora-blob" />
+        <span className="aurora-blob" />
+        <span className="aurora-blob" />
+      </div>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-sm focus:border focus:border-line focus:bg-surface focus:px-4 focus:py-2"
@@ -58,7 +64,7 @@ export function AppShell() {
       </a>
 
       <Sidebar />
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="relative z-[1] flex min-w-0 flex-1 flex-col">
         <Header onOpenPalette={() => setPaletteOpen(true)} onOpenMenu={() => setMenuOpen(true)} menuOpen={menuOpen} />
         <main
           id="main"

@@ -1,7 +1,7 @@
 import { ICON } from './iconSizes.js';
 
 /**
- * Card (Stage 18C): 8px corners, hairline border, no shadow, a compact header with an optional icon in a tinted
+ * Card (Stage 18C, glass since 18E): 8px corners, a see-through blurred glass surface with a light edge, a compact header with an optional icon in a tinted
  * tile. It fades in as it scrolls into view (`scroll-reveal`, CSS only, off with reduced motion). `.op-card` is
  * kept only for its focus rule (an open dropdown inside sits above the next card).
  * @param {{ title?: string, description?: string, icon?: import('react').ElementType, actions?: import('react').ReactNode,
@@ -9,7 +9,7 @@ import { ICON } from './iconSizes.js';
  */
 export function Panel({ title, description, icon: Icon, actions, children, className = '', bodyClassName = 'p-4' }) {
   return (
-    <section className={`op-card scroll-reveal rounded-xl border border-line bg-surface ${className}`}>
+    <section className={`op-card scroll-reveal glass rounded-xl ${className}`}>
       {(title || actions) && (
         <header className="flex min-h-[44px] flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line px-4 py-2">
           <div className="flex min-w-0 items-center gap-2.5">

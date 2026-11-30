@@ -57,6 +57,9 @@ describe('entity dashboard (row 170)', () => {
     const all = (await admin.agent.get(`/api/v1/hrms/dashboard?entityId=${oes.id}`)).body.data;
     expect(all.people.active).toBe(3);
     expect(all.today).toMatchObject({ present: 1, absent: 1, late: 1, recorded: 2 });
+    // Stage 18E: 14 days for the sparklines, the last one is today with the same counts.
+    expect(all.trend).toHaveLength(14);
+    expect(all.trend.at(-1)).toMatchObject({ date: all.date, present: 1, absent: 1, late: 1 });
     expect(all.holidays.map((h) => h.name)).toEqual(['Founders day']);
     expect(all.payroll).toBeNull(); // no payroll month yet
 

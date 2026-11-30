@@ -1,14 +1,15 @@
 import { useEffect, useMemo } from 'react';
 import { useLocation } from 'react-router';
 import { useAuth } from '../../features/auth/authContext.js';
-import { activeItem, groupsOfApp, hasBothApps, visibleNav } from './navItems.js';
+import { activeItem, appOf, groupsOfApp, hasBothApps, visibleNav } from './navItems.js';
 import { SECTION_OF, buildSidebar, sectionOf } from './sidebar.js';
 import { setAppPanel, useAppPanel } from './useAppPanel.js';
 
 /**
  * The pages this person may open and the item of the current page.
- * An Admin who has both Task management and the HRMS works in one app at a time (`app`, switched in the header):
- * the sidebar shows that app's pages plus the shared ones. Everyone else sees all their pages.
+ * Someone who oversees others (Admin, team task reports or team attendance) and has both Task management and the
+ * HRMS works in one app at a time (`app`, switched in the header, Stage 18E): the sidebar shows only that app's pages
+ * plus the shared ones. Everyone else sees all their pages (the unified user panel).
  * @returns {{ groups: object[], notifications: object | null, account: object[], all: object[],
  *             activePath: string | null, canSwitchApp: boolean, app: 'tasks' | 'hrms',
  *             sections: object[], sectionKey: string | null }}
@@ -24,12 +25,20 @@ export function useNav() {
     const visible = visibleNav(me, hasPermission);
     const all = [
       ...visible.groups.flatMap((group) =>
-        group.items.map((item) => ({ ...item, section: SECTION_OF.get(item.to) ?? group.label, app: group.app })),
+        group.items.map((item) => ({
+          ...item,
+          section: SECTION_OF.get(item.to) ?? group.label,
+          app: appOf(group, item),
+        })),
       ),
       ...(visible.notifications ? [{ ...visible.notifications, section: 'Notifications' }] : []),
       ...visible.account.map((item) => ({ ...item, section: 'My account' })),
     ];
-    const canSwitchApp = me.role.code === 'ADMIN' && hasBothApps(visible.groups);
+    const oversees =
+      me.role.code === 'ADMIN' ||
+      hasPermission('attendance.view_team') ||
+      (hasPermission('reports.view') && me.role.dataScope !== 'SELF');
+    const canSwitchApp = oversees && hasBothApps(visible.groups);
     return { ...visible, all, canSwitchApp };
   }, [me, hasPermission]);
   const current = activeItem(pathname, nav.all);

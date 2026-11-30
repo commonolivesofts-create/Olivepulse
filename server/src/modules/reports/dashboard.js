@@ -103,6 +103,11 @@ function reportedTasks(scope, viewerEmployeeId) {
   return { ...visible, sql: `(${visible.sql} AND ${reportedTaskSql('t')})` };
 }
 
+const RESOLUTION_DAYS = 30;
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** Minutes (a DECIMAL string from AVG, or null) → hours with one decimal, or null when there were no tasks. */
+const toHours = (minutes) => (minutes === null || minutes === undefined ? null : Math.round(Number(minutes) / 6) / 10);
+
 /**
  * Tasks by status now, and the most urgent overdue ones — counted in the database with the same visibility
  * rule as task performance ("any time"), so each number equals that report filtered by status or overdue.
@@ -110,9 +115,12 @@ function reportedTasks(scope, viewerEmployeeId) {
 async function taskOverview(auth) {
   const scope = await getEmployeeScope(auth);
   const visible = reportedTasks(scope, auth.employee.id);
-  const replacements = { ...visible.replacements, now: new Date() };
+  const now = new Date();
+  const recentFrom = new Date(now.getTime() - RESOLUTION_DAYS * DAY_MS);
+  const priorFrom = new Date(now.getTime() - 2 * RESOLUTION_DAYS * DAY_MS);
+  const replacements = { ...visible.replacements, now, recentFrom, priorFrom };
   const select = (sql) => sequelize.query(sql, { replacements, type: QueryTypes.SELECT });
-  const [byStatusRows, [overdueRow], urgent] = await Promise.all([
+  const [byStatusRows, [overdueRow], urgent, [resolutionRow]] = await Promise.all([
     select(`SELECT t.status, COUNT(*) AS n FROM tasks t WHERE ${visible.sql} GROUP BY t.status`),
     select(
       `SELECT COUNT(*) AS n FROM tasks t WHERE ${visible.sql} AND t.status NOT IN ${CLOSED_SQL} AND t.due_at < :now`,
@@ -125,6 +133,13 @@ async function taskOverview(auth) {
        ORDER BY FIELD(t.priority, 'CRITICAL', 'HIGH', 'MEDIUM', 'LOW'), t.due_at ASC, t.id ASC
        LIMIT 5`,
     ),
+    // Stage 18E: average time from creation to completion, last 30 days against the 30 before (MySQL and MariaDB).
+    select(
+      `SELECT SUM(t.completed_at >= :recentFrom) AS recentCount,
+              AVG(CASE WHEN t.completed_at >= :recentFrom THEN TIMESTAMPDIFF(MINUTE, t.created_at, t.completed_at) END) AS recentMinutes,
+              AVG(CASE WHEN t.completed_at < :recentFrom THEN TIMESTAMPDIFF(MINUTE, t.created_at, t.completed_at) END) AS priorMinutes
+       FROM tasks t WHERE ${visible.sql} AND t.status = 'COMPLETED' AND t.completed_at >= :priorFrom`,
+    ),
   ]);
   const byStatus = Object.fromEntries(byStatusRows.map((r) => [r.status, Number(r.n)]));
   return {
@@ -133,6 +148,12 @@ async function taskOverview(auth) {
       .filter(([status]) => isOpen(status))
       .reduce((sum, [, n]) => sum + n, 0),
     overdue: Number(overdueRow.n),
+    resolution: {
+      days: RESOLUTION_DAYS,
+      completed: Number(resolutionRow.recentCount ?? 0),
+      avgHours: toHours(resolutionRow.recentMinutes),
+      priorAvgHours: toHours(resolutionRow.priorMinutes),
+    },
     urgent: urgent.map((t) => ({
       id: Number(t.id),
       taskNo: t.taskNo,

@@ -20,7 +20,7 @@ import { useNav } from './useNav.js';
 export function Header({ onOpenPalette, onOpenMenu, menuOpen }) {
   const { notifications, account, activePath, app, all, canSwitchApp } = useNav();
   return (
-    <header className="sticky top-0 z-40 flex h-[56px] shrink-0 items-center gap-2 border-b border-line bg-surface px-2 sm:h-[48px] sm:px-4">
+    <header className="glass-strong sticky top-0 z-40 flex h-[56px] shrink-0 items-center gap-2 border-x-0 border-t-0 px-2 sm:h-[48px] sm:px-4">
       <button
         type="button"
         onClick={onOpenMenu}

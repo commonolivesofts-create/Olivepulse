@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router';
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
+import { ArrowDownRight, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { ICON } from './iconSizes.js';
+import { Sparkline } from './Sparkline.jsx';
 
 const decimalsOf = (n) => (Number.isInteger(n) ? 0 : Math.min(2, String(n).split('.')[1]?.length ?? 0));
 const defaultFormat = (decimals) => (n) =>
@@ -51,14 +53,45 @@ const VALUE = {
 };
 
 /**
- * KPI card (Stage 18C): label, a big tabular number that counts up, an icon tile and an optional hint line or small
- * breakdown below. A faint workspace-colour glow sits in the corner (`kpi-mesh`); it lifts slightly on hover and
- * fades in on scroll. `to` makes the whole card a link to the list it counts (decision D-11). Only real numbers —
+ * Change chip: "+12% vs last week" with an arrow. Green when the change is good (`goodWhen` up or down), red when
+ * bad, grey when flat.
+ * @param {{ value: number, unit?: string, goodWhen?: 'up'|'down', label?: string }} props
+ */
+export function DeltaChip({ value, unit = '%', goodWhen = 'up', label = 'vs last week' }) {
+  let Icon = ArrowRight;
+  let tone = 'border-neutral-line bg-neutral-soft text-neutral-text';
+  if (value !== 0) {
+    const good = value > 0 === (goodWhen === 'up');
+    Icon = value > 0 ? ArrowUpRight : ArrowDownRight;
+    tone = good
+      ? 'border-success-line bg-success-soft text-success-text'
+      : 'border-danger-line bg-danger-soft text-danger-text';
+  }
+  return (
+    <span className="inline-flex items-center gap-1.5 text-caption text-ink-muted">
+      <span
+        className={`inline-flex items-center gap-0.5 rounded-full border px-1.5 py-px font-mono font-semibold ${tone}`}
+      >
+        <Icon className="size-3" aria-hidden="true" />
+        {value > 0 ? '+' : ''}
+        {value}
+        {unit}
+      </span>
+      {label}
+    </span>
+  );
+}
+
+/**
+ * KPI card (Stage 18C, glass and trends since 18E): label, a big tabular number that counts up, an icon tile and an optional hint line or small
+ * breakdown below. Glass surface with a faint workspace-colour glow (`kpi-mesh`); on hover it lifts and a gradient
+ * border runs around it. `series` draws a self-drawing sparkline of the recent values; `delta` a change chip. `to` makes the whole card a link to the list it counts (decision D-11). Only real numbers —
  * when a value is unknown pass `value={null}` and it shows "—" (no placeholder data).
  * `tone` colours the icon tile; warning/danger also colour a non-zero value (e.g. overdue).
  * @param {{ label: string, value: number | null, suffix?: string, format?: (n: number) => string,
  *           icon?: import('react').ElementType, tone?: keyof TILES, hint?: import('react').ReactNode,
- *           to?: string, children?: import('react').ReactNode, className?: string }} props
+ *           to?: string, children?: import('react').ReactNode, className?: string, series?: (number|null)[],
+ *           delta?: { value: number, unit?: string, goodWhen?: 'up'|'down', label?: string } }} props
  */
 export function KpiCard({
   label,
@@ -71,11 +104,13 @@ export function KpiCard({
   to,
   children,
   className = '',
+  series,
+  delta,
 }) {
   const valueTone = value ? VALUE[tone] : 'text-ink';
   return (
     <div
-      className={`scroll-reveal kpi-mesh group relative flex flex-col rounded-xl border border-line bg-surface p-4 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-line-strong motion-reduce:hover:translate-y-0 ${
+      className={`scroll-reveal glass kpi-mesh glow-border group relative flex flex-col rounded-xl p-4 transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 ${
         to
           ? 'has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-primary'
           : ''
@@ -92,7 +127,11 @@ export function KpiCard({
           )}
         </p>
         {Icon && (
-          <span className={`flex size-[28px] shrink-0 items-center justify-center rounded-lg ${TILES[tone]}`}>
+          <span
+            className={`flex size-[32px] shrink-0 items-center justify-center rounded-lg ${TILES[tone]} ${
+              tone === 'brand' ? 'shadow-[0_6px_16px_-6px_var(--color-grad-to)]' : ''
+            }`}
+          >
             <Icon size={ICON.inline} aria-hidden="true" />
           </span>
         )}
@@ -107,7 +146,17 @@ export function KpiCard({
           <span className="ml-0.5 text-heading font-medium text-ink-muted">{suffix}</span>
         )}
       </p>
+      {delta && (
+        <p className="mt-1.5">
+          <DeltaChip {...delta} />
+        </p>
+      )}
       {hint && <p className="mt-1 text-caption text-ink-muted">{hint}</p>}
+      {series && (
+        <div className="mt-auto pt-3">
+          <Sparkline values={series} />
+        </div>
+      )}
       {children && <div className="relative mt-3">{children}</div>}
     </div>
   );

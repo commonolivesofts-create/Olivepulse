@@ -66,6 +66,7 @@ const seesOthers = (me) => me.role.dataScope !== 'SELF';
  * have it; `when` adds extra conditions — the same rules as the API, so each role sees exactly the pages it may
  * open. `also` lists pages that are not in the menu but belong to an item (they highlight it).
  * `app` marks a group as part of Task management ('tasks') or the HRMS ('hrms'); groups without it are shared.
+ * An item can carry its own `app` inside a shared group (Stage 18E: the daily-update admin pages are Tasks only).
  * Features are added here in the stage that builds them — no links to unbuilt pages (decision D-11).
  */
 export const NAV_GROUPS = [
@@ -276,18 +277,26 @@ export const NAV_GROUPS = [
     wide: true,
     items: [
       { to: '/admin/settings', label: 'Settings', icon: SlidersHorizontal, permission: 'settings.view' },
-      { to: '/admin/work-calendar', label: 'Work calendar', icon: CalendarCog, permission: 'work_calendar.configure' },
+      {
+        to: '/admin/work-calendar',
+        label: 'Work calendar',
+        icon: CalendarCog,
+        permission: 'work_calendar.configure',
+        app: 'tasks',
+      },
       {
         to: '/admin/finished-days',
         label: 'Finished days',
         icon: CalendarCheck,
         permission: 'daily_reports.recalculate',
+        app: 'tasks',
       },
       {
         to: '/admin/notifications/rules',
         label: 'Reminders',
         icon: BellRing,
         permission: 'notifications.configure_rules',
+        app: 'tasks',
       },
       {
         to: '/admin/email',
@@ -373,9 +382,21 @@ export const APPS = [
   { value: 'hrms', label: 'Attendance & HR', short: 'HR' },
 ];
 
-/** Does this person see menu groups of both apps? */
-export const hasBothApps = (groups) =>
-  groups.some((group) => group.app === 'tasks') && groups.some((group) => group.app === 'hrms');
+/** The app a page belongs to: its own `app`, else its group's, else none (shared). */
+export const appOf = (group, item) => item.app ?? group.app;
 
-/** Only the groups of one app plus the shared ones (Home, People, Admin). */
-export const groupsOfApp = (groups, app) => groups.filter((group) => !group.app || group.app === app);
+/** Does this person see pages of both apps? */
+export const hasBothApps = (groups) => {
+  const apps = new Set(groups.flatMap((group) => group.items.map((item) => appOf(group, item))));
+  return apps.has('tasks') && apps.has('hrms');
+};
+
+/**
+ * Only the pages of one app plus the shared ones (Home, People, the shared Admin pages); groups left empty are
+ * dropped.
+ */
+export const groupsOfApp = (groups, app) =>
+  groups
+    .filter((group) => !group.app || group.app === app)
+    .map((group) => ({ ...group, items: group.items.filter((item) => !item.app || item.app === app) }))
+    .filter((group) => group.items.length > 0);

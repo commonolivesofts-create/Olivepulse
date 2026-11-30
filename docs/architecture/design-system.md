@@ -2,7 +2,7 @@
 
 Direction: the **Stage 18** redesign, approved 30 November 2026. It replaces Stage 17 (Navy & Gold, cancelled) and
 Grove (Stage 16). Plan, KPI data map and step history: [stage-18-plan.md](stage-18-plan.md). Done: 18A (tokens, motion
-library, rules), 18B (shell: sidebar, header, workspace switch), 18C (fonts, cards, buttons, badges, tabs, tables), 18D (admin dashboards). Sections below that still describe Grove components are updated as each component is rebuilt in
+library, rules), 18B (shell: sidebar, header, workspace switch), 18C (fonts, cards, buttons, badges, tabs, tables), 18D (admin dashboards), 18E (Aurora Glass). Sections below that still describe Grove components are updated as each component is rebuilt in
 18B–18E.
 
 - **Source of truth:** tokens in [`client/src/styles/index.css`](../../client/src/styles/index.css); components in
@@ -150,6 +150,21 @@ a `label` (screen readers + tooltip).
 - **Phones and small windows (< 1024px):** the header gets a ☰ button that opens the same sidebar as a slide-in
   native modal dialog (`MobileSidebar`); rows are 44px.
 - **Skip to content** is the first link on every page; after a page change the focus moves to the page content.
+
+## Aurora Glass (Stage 18E)
+
+- **Surfaces:** `glass` (cards: Panel, Pane, KpiCard, StatGrid, attention cards) and `glass-strong` (sidebar, header) —
+  see-through, blurred (18px), light top edge, soft depth. Tokens `--color-glass*` per theme; text always sits on a
+  ≥ 62% opaque surface.
+- **Aurora** (AppShell): three blurred clouds in `grad-from`, `grad-to` and `aurora-3` drifting slowly (26–38s) behind
+  every page; strength per theme (`--color-aurora-strength`).
+- **`DashboardHero`:** dark banner (rail colour) in both themes with its own aurora, dot grid, light sweep, rotating
+  border, live clock, pulsing live dot, headline from real numbers, stat chips and a `ProgressRing`.
+- **`KpiCard` v2:** `series` → `Sparkline` (draws itself, gradient area, end dot), `delta` → `DeltaChip` (green when the
+  change is good: `goodWhen`), rotating gradient border on hover (`glow-border`).
+- **Charts:** `bar-rise` columns (14-day attendance), `ring-fill`, `spark-draw`.
+- **Stopping motion:** `prefers-reduced-motion` and **Pause animations** in Ctrl K (`lib/motion.js`, `data-motion="off"`
+  on `<html>`, remembered per browser, applied by `public/theme-init.js`) stop every continuous effect (WCAG 2.2.2).
 
 ## Cards and effects (Stage 18C)
 

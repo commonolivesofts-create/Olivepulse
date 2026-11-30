@@ -66,7 +66,9 @@ export function ChooseAppPage() {
           <h1 className="text-[24px] leading-tight font-extrabold tracking-[-0.02em]">
             {greeting(new Date().getHours())}, {me.employee.displayName.split(' ')[0]}. Where do you want to work?
           </h1>
-          <p className="text-ink-muted">You can switch at any time with the Switch app button at the top of the page.</p>
+          <p className="text-ink-muted">
+            You can switch at any time with the Switch app button at the top of the page.
+          </p>
         </div>
 
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">

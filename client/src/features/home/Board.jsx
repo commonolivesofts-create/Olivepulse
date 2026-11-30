@@ -1,7 +1,7 @@
 import { ICON } from '../../components/ui/iconSizes.js';
 
 /** The card surface shared by panes and their loading placeholders. */
-export const CARD = 'scroll-reveal rounded-xl border border-line bg-surface';
+export const CARD = 'scroll-reveal glass rounded-xl';
 
 /**
  * A group of related cards on a dashboard (Stage 18D): a heading for the group, then the cards side by side with a

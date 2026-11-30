@@ -78,6 +78,15 @@
 
   --color-scrim: #0f172a; /* Dims the page behind dialogs and the command palette (used at 50%) */
 
+  /* Aurora Glass (Stage 18E): see-through blurred surfaces over the drifting aurora background */
+  --color-glass: rgb(255 255 255 / 0.72); /* Cards */
+  --color-glass-strong: rgb(255 255 255 / 0.84); /* Sidebar and header */
+  --color-glass-line: rgb(15 23 42 / 0.09); /* Glass edge */
+  --color-glass-highlight: rgb(255 255 255 / 0.95); /* 1px light along the top edge */
+  --color-glass-shadow: rgb(15 23 42 / 0.1);
+  --color-aurora-3: #2563eb; /* Third aurora cloud (cobalt in Tasks) */
+  --color-aurora-strength: 0.2; /* How strong the clouds are */
+
   /* The dark band (header, menu, app chooser): slate-900 in both themes; pulse = the workspace accent on it */
   --color-rail: #0f172a;
   --color-on-rail: #f8fafc;
@@ -219,6 +228,12 @@
     --color-grid-line: rgb(248 250 252 / 0);
 
     --color-scrim: #000000;
+    --color-glass: rgb(15 23 42 / 0.62);
+    --color-glass-strong: rgb(15 23 42 / 0.78);
+    --color-glass-line: rgb(148 163 184 / 0.14);
+    --color-glass-highlight: rgb(255 255 255 / 0.06);
+    --color-glass-shadow: rgb(0 0 0 / 0.45);
+    --color-aurora-strength: 0.32;
     --color-rail: #090d16;
     --color-on-rail: #f8fafc;
     --color-on-rail-muted: #94a3b8;
@@ -226,6 +241,7 @@
 
   /* Workspace accents (Stage 18A). data-workspace is set on <html> by the AppShell: tasks (default), hr, user. */
   :root[data-workspace='hr'] {
+    --color-aurora-3: #db2777;
     --color-primary: #4f46e5;
     --color-primary-hover: #4338ca;
     --color-primary-press: #3730a3;
@@ -238,6 +254,7 @@
     --color-pulse: #818cf8;
   }
   :root[data-workspace='user'] {
+    --color-aurora-3: #0d9488;
     --color-primary: #2563eb;
     --color-primary-hover: #1d4ed8;
     --color-primary-press: #1e40af;
@@ -1031,4 +1048,297 @@ a.op-rtile:hover {
   background-image:
     radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--color-grad-to) 7%, transparent), transparent 60%),
     radial-gradient(90% 80% at 0% 100%, color-mix(in srgb, var(--color-grad-from) 4%, transparent), transparent 60%);
+}
+
+/* ======================================================================================================
+ * Stage 18E — Aurora Glass. Every effect below stops with the system "reduce motion" setting and with
+ * "Pause animations" (Ctrl K), which sets data-motion="off" on <html> (lib/motion.js, remembered per browser).
+ * ====================================================================================================== */
+
+@layer components {
+/* Glass surfaces: cards (glass) and the sidebar / header (glass-strong). Text stays on a ≥ 62% opaque surface. */
+.glass,
+.glass-strong {
+  border: 1px solid var(--color-glass-line);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+}
+.glass {
+  background-color: var(--color-glass);
+  box-shadow:
+    inset 0 1px 0 var(--color-glass-highlight),
+    0 1px 2px color-mix(in srgb, var(--color-glass-shadow) 40%, transparent),
+    0 12px 32px -18px var(--color-glass-shadow);
+}
+.glass-strong {
+  background-color: var(--color-glass-strong);
+}
+}
+
+/* The aurora: three soft clouds in the workspace colours drifting behind every page. */
+.aurora {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.aurora-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(90px);
+  opacity: var(--color-aurora-strength);
+  will-change: transform;
+}
+.aurora-blob:nth-child(1) {
+  top: -18%;
+  left: -8%;
+  width: 52vw;
+  height: 52vw;
+  background: var(--color-grad-from);
+  animation: aurora-a 26s ease-in-out infinite alternate;
+}
+.aurora-blob:nth-child(2) {
+  top: -12%;
+  right: -12%;
+  width: 46vw;
+  height: 46vw;
+  background: var(--color-grad-to);
+  animation: aurora-b 32s ease-in-out infinite alternate;
+}
+.aurora-blob:nth-child(3) {
+  bottom: -28%;
+  left: 28%;
+  width: 50vw;
+  height: 50vw;
+  background: var(--color-aurora-3);
+  opacity: calc(var(--color-aurora-strength) * 0.7);
+  animation: aurora-c 38s ease-in-out infinite alternate;
+}
+@keyframes aurora-a {
+  to {
+    transform: translate(14vw, 10vh) scale(1.15);
+  }
+}
+@keyframes aurora-b {
+  to {
+    transform: translate(-12vw, 14vh) scale(0.9);
+  }
+}
+@keyframes aurora-c {
+  to {
+    transform: translate(-10vw, -12vh) scale(1.2);
+  }
+}
+
+/* Hero banner: dark surface with its own clouds, a faint dot grid and a light sweep every few seconds. */
+.hero-surface {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--color-rail);
+  background-image: radial-gradient(color-mix(in srgb, var(--color-on-rail) 9%, transparent) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+.hero-surface .aurora-blob {
+  filter: blur(60px);
+  opacity: 0.55;
+  z-index: -1;
+}
+.hero-surface .aurora-blob:nth-child(1) {
+  top: -60%;
+  left: -10%;
+  width: 55%;
+  height: 180%;
+}
+.hero-surface .aurora-blob:nth-child(2) {
+  top: -50%;
+  right: -15%;
+  width: 50%;
+  height: 170%;
+}
+.hero-surface .aurora-blob:nth-child(3) {
+  bottom: -90%;
+  left: 35%;
+  width: 40%;
+  height: 160%;
+  opacity: 0.35;
+}
+.hero-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    color-mix(in srgb, var(--color-on-rail) 10%, transparent) 50%,
+    transparent 65%
+  );
+  transform: translateX(-100%);
+  animation: hero-shine 7s ease-in-out infinite;
+}
+@keyframes hero-shine {
+  0%,
+  55% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* A "live" dot: a soft ring keeps pulsing out of it. */
+.live-dot {
+  position: relative;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--color-success);
+}
+.live-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: live-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes live-ping {
+  75%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+/* Rotating gradient border: always on for .glow-border-live, on hover / focus for .glow-border. */
+@property --glow-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+.glow-border,
+.glow-border-live {
+  position: relative;
+}
+.glow-border::before,
+.glow-border-live::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--glow-angle),
+    transparent 0deg,
+    var(--color-grad-from) 60deg,
+    var(--color-grad-to) 120deg,
+    transparent 180deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.3s;
+  animation: glow-spin 4s linear infinite;
+  pointer-events: none;
+}
+.glow-border:hover::before,
+.glow-border:focus-within::before,
+.glow-border-live::before {
+  opacity: 1;
+}
+@keyframes glow-spin {
+  to {
+    --glow-angle: 360deg;
+  }
+}
+
+/* Sparklines, rings and bars draw themselves once. */
+.spark-draw {
+  stroke-dasharray: var(--spark-length);
+  stroke-dashoffset: var(--spark-length);
+  animation: spark-draw 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+}
+@keyframes spark-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.spark-fade {
+  opacity: 0;
+  animation: spark-fade 0.9s ease-out 0.5s forwards;
+}
+@keyframes spark-fade {
+  to {
+    opacity: 1;
+  }
+}
+.ring-fill {
+  stroke-dasharray: var(--ring-length);
+  stroke-dashoffset: var(--ring-length);
+  animation: ring-fill 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+}
+@keyframes ring-fill {
+  to {
+    stroke-dashoffset: var(--ring-offset);
+  }
+}
+.bar-rise {
+  transform-origin: bottom;
+  animation: bar-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes bar-rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* Off switches: the system setting and "Pause animations". Drawn things show their final state. */
+@media (prefers-reduced-motion: reduce) {
+  .aurora-blob,
+  .hero-shine::after,
+  .live-dot::after,
+  .glow-border::before,
+  .glow-border-live::before,
+  .bar-rise {
+    animation: none !important;
+  }
+  .spark-draw,
+  .ring-fill {
+    animation: none !important;
+    stroke-dashoffset: var(--ring-offset, 0);
+  }
+  .spark-fade {
+    animation: none !important;
+    opacity: 1;
+  }
+}
+:root[data-motion='off'] .aurora-blob,
+:root[data-motion='off'] .hero-shine::after,
+:root[data-motion='off'] .live-dot::after,
+:root[data-motion='off'] .glow-border::before,
+:root[data-motion='off'] .glow-border-live::before,
+:root[data-motion='off'] .bar-rise,
+:root[data-motion='off'] .scroll-reveal {
+  animation: none !important;
+}
+:root[data-motion='off'] .spark-draw,
+:root[data-motion='off'] .ring-fill {
+  animation: none !important;
+  stroke-dashoffset: var(--ring-offset, 0);
+}
+:root[data-motion='off'] .spark-fade {
+  animation: none !important;
+  opacity: 1;
+}
+
+/* The hero clips its overflow, so its rotating border sits just inside the edge. */
+.hero-surface.glow-border-live::before {
+  inset: 0;
 }

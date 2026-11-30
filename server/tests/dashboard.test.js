@@ -116,6 +116,9 @@ describe('dashboard numbers equal their reports (D-86, AC-12)', () => {
     expect(data.tasks.overdue).toBe(2);
     expect(data.tasks.urgent[0].priority).toBe('CRITICAL'); // most urgent first
     expect(data.tasks.byStatus).toMatchObject({ COMPLETED: 1, BLOCKED: 1, TODO: 2 });
+    // Stage 18E: the one completed task gives the average resolution time of the last 30 days.
+    expect(data.tasks.resolution).toMatchObject({ days: 30, completed: 1, priorAvgHours: null });
+    expect(data.tasks.resolution.avgHours).toBeGreaterThanOrEqual(0);
     // The Admin's direct reports lead the teams: manager and peerManager.
     expect(data.teams.map((t) => t.lead.id).sort()).toEqual([eid(c.manager), eid(c.peerManager)].sort());
     expect(data.thisWeek).toEqual(data.trends.at(-1));

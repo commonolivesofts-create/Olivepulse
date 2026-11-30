@@ -21,9 +21,9 @@ export function StatGrid({ items, columns = 2 }) {
         return (
           <div
             key={label}
-            className={`relative rounded-xl border border-line bg-surface px-3.5 py-3 transition-colors ${
+            className={`glass relative rounded-xl px-3.5 py-3 transition-colors ${
               to
-                ? 'has-[a:hover]:border-line-strong has-[a:hover]:bg-surface-alt has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-primary'
+                ? 'has-[a:hover]:border-line-strong has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-primary'
                 : ''
             }`}
           >

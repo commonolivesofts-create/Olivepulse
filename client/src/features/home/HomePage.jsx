@@ -1,9 +1,7 @@
 import { NotebookPen } from 'lucide-react';
 import { Panel } from '../../components/ui/Panel.jsx';
 import { useAuth } from '../auth/authContext.js';
-import { WorkspaceSwitcher } from '../../components/layout/WorkspaceSwitcher.jsx';
 import { useAppPanel } from '../../components/layout/useAppPanel.js';
-import { useNav } from '../../components/layout/useNav.js';
 import { Greeting, HrDashboard, TasksDashboard } from './AdminDashboard.jsx';
 import { Board } from './Board.jsx';
 import { MyWorkCard, ProjectsCard, PulseCard } from './HomeSections.jsx';
@@ -14,14 +12,12 @@ import { Rhythm, TodayUpdate } from './TodayParts.jsx';
  * Role-based home page (spec 6.1, D-86). Stage 18D:
  *  - People who oversee others' work (team task reports) or attendance (attendance.view_team) get the admin
  *    workspace: Task Operations or Attendance & HR (AdminDashboard.jsx). Someone with both follows the
- *    [ Task Operations | Attendance & HR ] switch — in the header for Admins, on this page for everyone else — and
- *    switching here swaps the dashboard without leaving the page.
+ *    [ Task Operations | Attendance & HR ] switch in the header; switching on Home swaps the dashboard in place.
  *  - Everyone else gets their own day and work (rebuilt as the unified user panel in Stage 18E).
  * Real data only (D-11); every number links to the list or report it counts.
  */
 export function HomePage() {
   const { me, hasPermission } = useAuth();
-  const { app, all, canSwitchApp } = useNav();
   const panel = useAppPanel();
   const canHr = hasPermission('attendance.view_team');
   const teamTasks = hasPermission('reports.view') && me.role.dataScope !== 'SELF';
@@ -34,11 +30,9 @@ export function HomePage() {
 
   if (!mode) return <EmployeeHome />;
 
-  // The switch on this page for people with both dashboards who have no switch in the header.
-  const actions = teamTasks && canHr && !canSwitchApp ? <WorkspaceSwitcher app={app} all={all} /> : null;
   return (
     <>
-      {mode === 'tasks' ? <TasksDashboard actions={actions} /> : <HrDashboard actions={actions} />}
+      {mode === 'tasks' ? <TasksDashboard /> : <HrDashboard />}
       {canSubmit && (
         <div className="mt-6">
           <YourDay />

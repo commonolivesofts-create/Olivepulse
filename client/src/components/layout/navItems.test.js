@@ -123,3 +123,19 @@ describe('app switch (Tasks | HRMS)', () => {
     expect(hasBothApps(groupsOfApp(NAV_GROUPS, 'tasks'))).toBe(false);
   });
 });
+
+describe('app switch keeps each workspace to its own pages (Stage 18E)', () => {
+  it('hides the daily-update admin pages in Attendance & HR, keeps the shared ones', async () => {
+    const { NAV_GROUPS, groupsOfApp } = await import('./navItems.js');
+    const pages = (app) => groupsOfApp(NAV_GROUPS, app).flatMap((g) => g.items.map((i) => i.label));
+    const hr = pages('hrms');
+    expect(hr).not.toContain('Work calendar');
+    expect(hr).not.toContain('Finished days');
+    expect(hr).not.toContain('Reminders');
+    expect(hr).not.toContain('Tasks');
+    expect(hr).toEqual(expect.arrayContaining(['Home', 'Employees', 'Settings', 'My attendance']));
+    const tasks = pages('tasks');
+    expect(tasks).toContain('Work calendar');
+    expect(tasks).not.toContain('My attendance');
+  });
+});

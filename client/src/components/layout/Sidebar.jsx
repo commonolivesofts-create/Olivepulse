@@ -155,7 +155,7 @@ export function Sidebar() {
   const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
   return (
     <aside
-      className={`sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line bg-surface transition-[width] lg:flex ${
+      className={`glass-strong sticky top-0 z-[2] hidden h-dvh shrink-0 flex-col border-y-0 border-l-0 transition-[width] lg:flex ${
         collapsed ? 'w-[60px]' : 'w-[240px]'
       }`}
     >
@@ -173,7 +173,7 @@ export function Sidebar() {
       <nav aria-label="Main" className="flex-1 overflow-y-auto px-2 py-3">
         <SidebarSections collapsed={collapsed} markerId="sidebar-active" />
       </nav>
-      <div className={`flex shrink-0 border-t border-line p-2 ${collapsed ? 'justify-center' : 'justify-end'}`}>
+      <div className={`flex shrink-0 border-t border-glass-line p-2 ${collapsed ? 'justify-center' : 'justify-end'}`}>
         <button
           type="button"
           onClick={toggle}

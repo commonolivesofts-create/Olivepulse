@@ -82,6 +82,7 @@ export async function getDashboard(auth, { entityId }) {
     },
     waiting: { requests: requestsWaiting, leave: leaveWaiting },
     holidays: holidays.map((h) => ({ date: h.holidayDate, name: h.name })),
+    trend: await attendanceTrend(entity.id, ids, today),
     payroll: null,
   };
 
@@ -104,6 +105,35 @@ export async function getDashboard(auth, { entityId }) {
     }
   }
   return dashboard;
+}
+
+/**
+ * Stage 18E — the last 14 days (today included) for the dashboard sparklines: per date the same counts as `today`
+ * (present, half day, absent, on leave, late), for the same people. Stored days only; a date with nothing calculated
+ * yet has zeros. One query, read-only.
+ */
+const TREND_DAYS = 14;
+async function attendanceTrend(entityId, ids, today) {
+  const from = addDays(today, -(TREND_DAYS - 1));
+  const rows = ids.length
+    ? await AttendanceDay.findAll({
+        where: { entityId, employeeId: ids, attendanceDate: { [Op.between]: [from, today] } },
+        attributes: ['attendanceDate', 'statusCode', 'lateApplicableMinutes'],
+      })
+    : [];
+  return Array.from({ length: TREND_DAYS }, (_, i) => {
+    const date = addDays(from, i);
+    const day = rows.filter((r) => r.attendanceDate === date);
+    const count = (code) => day.filter((r) => r.statusCode === code).length;
+    return {
+      date,
+      present: count('PRESENT'),
+      halfDay: count('HALF_DAY'),
+      absent: count('ABSENT'),
+      onLeave: count('LEAVE'),
+      late: day.filter((r) => r.lateApplicableMinutes > 0).length,
+    };
+  });
 }
 
 /* ---------------- Employee and organisation report (row 172) ---------------- */
