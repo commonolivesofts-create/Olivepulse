@@ -1,10 +1,11 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
-import { Spinner } from '../ui/Spinner.jsx';
+import { PageSkeleton } from '../ui/Spinner.jsx';
 import { CommandPalette } from './CommandPalette.jsx';
 import { Header } from './Header.jsx';
 import { MobileSidebar, Sidebar } from './Sidebar.jsx';
 import { useAppPanel } from './useAppPanel.js';
+import { useNav } from './useNav.js';
 
 /**
  * Signed-in layout (Stage 18B): the grouped sidebar on the left (wide screens; a slide-in panel from the header's ☰
@@ -17,13 +18,15 @@ export function AppShell() {
   const { pathname } = useLocation();
   const firstPage = useRef(true);
   const app = useAppPanel();
+  const { canSwitchApp } = useNav();
 
-  // The accent follows the workspace (Stage 18A): emerald for Tasks, indigo for HR. index.css reads data-workspace.
+  // The accent follows the workspace (Stage 18A): emerald for Tasks, indigo for HR; people without the switch use
+  // the unified user panel and its cobalt accent (Stage 18G). index.css reads data-workspace.
   useEffect(() => {
     const root = document.documentElement;
-    root.dataset.workspace = app === 'hrms' ? 'hr' : 'tasks';
+    root.dataset.workspace = canSwitchApp ? (app === 'hrms' ? 'hr' : 'tasks') : 'user';
     return () => delete root.dataset.workspace;
-  }, [app]);
+  }, [app, canSwitchApp]);
 
   // After moving to another page, put the keyboard focus at the start of the page content, so screen readers
   // read the new page and Tab continues there instead of in the menu (WCAG 2.4.3, 5D-2). Not on the first page.
@@ -73,7 +76,7 @@ export function AppShell() {
           className="w-full flex-1 px-4 pt-5 pb-10 outline-none sm:px-6 lg:px-6 2xl:px-10"
         >
           {/* Pages are downloaded when first opened (D-87); the menu stays usable meanwhile. */}
-          <Suspense fallback={<Spinner className="justify-center py-16" />}>
+          <Suspense fallback={<PageSkeleton />}>
             <Outlet />
           </Suspense>
         </main>

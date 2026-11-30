@@ -13,7 +13,7 @@ export function SkeletonCard({ className = '', lines = 3 }) {
     <div
       role="status"
       aria-label="Loading…"
-      className={`op-card flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 ${className}`}
+      className={`op-card glass flex flex-col gap-3 rounded-2xl p-4 ${className}`}
     >
       <Skeleton className="h-5 w-40" />
       <Skeleton className="h-9 w-24" />

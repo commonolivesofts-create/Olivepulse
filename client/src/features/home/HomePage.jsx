@@ -2,10 +2,9 @@ import { NotebookPen } from 'lucide-react';
 import { Panel } from '../../components/ui/Panel.jsx';
 import { useAuth } from '../auth/authContext.js';
 import { useAppPanel } from '../../components/layout/useAppPanel.js';
-import { Greeting, HrDashboard, TasksDashboard } from './AdminDashboard.jsx';
-import { Board } from './Board.jsx';
-import { MyWorkCard, ProjectsCard, PulseCard } from './HomeSections.jsx';
+import { HrDashboard, TasksDashboard } from './AdminDashboard.jsx';
 import { useHomeData } from './homeData.js';
+import { UserDashboard } from './UserDashboard.jsx';
 import { Rhythm, TodayUpdate } from './TodayParts.jsx';
 
 /**
@@ -13,7 +12,7 @@ import { Rhythm, TodayUpdate } from './TodayParts.jsx';
  *  - People who oversee others' work (team task reports) or attendance (attendance.view_team) get the admin
  *    workspace: Task Operations or Attendance & HR (AdminDashboard.jsx). Someone with both follows the
  *    [ Task Operations | Attendance & HR ] switch in the header; switching on Home swaps the dashboard in place.
- *  - Everyone else gets their own day and work (rebuilt as the unified user panel in Stage 18E).
+ *  - Everyone else gets the unified user panel (UserDashboard.jsx, Stage 18G): attendance and tasks together.
  * Real data only (D-11); every number links to the list or report it counts.
  */
 export function HomePage() {
@@ -42,30 +41,14 @@ export function HomePage() {
   );
 }
 
-/** Until Stage 18E: the greeting, your daily update and your work. */
+/** The unified user panel (Stage 18G), then your daily update for today. */
 function EmployeeHome() {
   const { hasPermission } = useAuth();
-  const canSubmit = hasPermission('daily_reports.submit_own');
-  const canTasks = hasPermission('tasks.view');
-  const canReport = hasPermission('reports.view');
   return (
-    <>
-      <Greeting />
-      <div className="flex flex-col gap-6">
-        {canSubmit && <YourDay />}
-        {(canTasks || canReport) && (
-          <Board title="Work" description="Your tasks and projects">
-            {canTasks && <MyWorkCard />}
-            {canReport && <ProjectsCard />}
-          </Board>
-        )}
-        {canReport && (
-          <Board title="Trends" description="Your last 8 weeks">
-            <PulseCard />
-          </Board>
-        )}
-      </div>
-    </>
+    <div className="flex flex-col gap-6">
+      <UserDashboard />
+      {hasPermission('daily_reports.submit_own') && <YourDay />}
+    </div>
   );
 }
 

@@ -1,66 +1,40 @@
 import { useId } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { SelectMenu } from './SelectMenu.jsx';
 import { TextField, inputClassName } from './TextField.jsx';
 
-function SelectChevron() {
-  return (
-    <ChevronDown
-      className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-ink-muted transition-colors peer-hover:text-ink peer-focus-visible:text-primary peer-disabled:text-ink-muted/60"
-      aria-hidden="true"
-    />
-  );
-}
-
 /**
- * Labelled <select>. Options: [{ value, label }].
- * @param {{ label: string, options: { value: string|number, label: string }[], placeholder?: string, error?: string, hint?: string }
- *   & import('react').SelectHTMLAttributes<HTMLSelectElement>} props
+ * Labelled dropdown. Options: [{ value, label }]. Stage 18G: drawn with SelectMenu (a modern floating list) — the
+ * hidden native select keeps `name`, `value`, `required` and `onChange` exactly as before.
+ * @param {{ label: string, options: { value: string|number, label: string }[], placeholder?: string, error?: string,
+ *           hint?: string, name?: string, value?: string|number, defaultValue?: string|number,
+ *           onChange?: (event: Event) => void, disabled?: boolean, required?: boolean }} props
  */
 export function SelectField({ options, placeholder, ...props }) {
   return (
     <TextField {...props}>
-      {({ className, ...controlProps }) => (
-        <div className="relative">
-          <select {...controlProps} className={`${className} appearance-none pr-9`}>
-            {placeholder !== undefined && <option value="">{placeholder}</option>}
-            {options.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-          <SelectChevron />
-        </div>
-      )}
+      {(controlProps) => <SelectMenu {...controlProps} options={options} placeholder={placeholder} />}
     </TextField>
   );
 }
 
 /**
- * Compact select for filter bars (the label is given to screen readers only). The label is linked by id rather
- * than wrapped around the select, so the accessible name is just the label ("Period"), not the label plus every
- * option (5D-2).
+ * Compact dropdown for filter bars (the label is given to screen readers only). The label is linked by id, so the
+ * accessible name is just the label ("Period"), not the label plus every option (5D-2).
  */
 export function FilterSelect({ label, options, value, onChange }) {
   const id = useId();
   return (
-    <div className="relative">
+    <div>
       <label htmlFor={id} className="sr-only">
         {label}
       </label>
-      <select
+      <SelectMenu
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className={`${inputClassName} appearance-none border-field pr-9 sm:w-auto`}
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-      <SelectChevron />
+        options={options}
+        className={`${inputClassName} border-field sm:w-auto sm:min-w-[9rem]`}
+      />
     </div>
   );
 }

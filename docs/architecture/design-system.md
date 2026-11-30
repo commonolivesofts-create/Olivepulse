@@ -2,7 +2,7 @@
 
 Direction: the **Stage 18** redesign, approved 30 November 2026. It replaces Stage 17 (Navy & Gold, cancelled) and
 Grove (Stage 16). Plan, KPI data map and step history: [stage-18-plan.md](stage-18-plan.md). Done: 18A (tokens, motion
-library, rules), 18B (shell: sidebar, header, workspace switch), 18C (fonts, cards, buttons, badges, tabs, tables), 18D (admin dashboards), 18E (Aurora Glass), 18F (refinement: rounder cards, soft shadows, pastel colours, floating sidebar). Sections below that still describe Grove components are updated as each component is rebuilt in
+library, rules), 18B (shell: sidebar, header, workspace switch), 18C (fonts, cards, buttons, badges, tabs, tables), 18D (admin dashboards), 18E (Aurora Glass), 18F (refinement: rounder cards, soft shadows, pastel colours, floating sidebar), 18G (user panel, skeletons, dropdown). Sections below that still describe Grove components are updated as each component is rebuilt in
 18B–18E.
 
 - **Source of truth:** tokens in [`client/src/styles/index.css`](../../client/src/styles/index.css); components in
@@ -150,6 +150,20 @@ a `label` (screen readers + tooltip).
 - **Phones and small windows (< 1024px):** the header gets a ☰ button that opens the same sidebar as a slide-in
   native modal dialog (`MobileSidebar`); rows are 44px.
 - **Skip to content** is the first link on every page; after a page change the focus moves to the page content.
+
+## Loading, dropdowns and the user panel (Stage 18G)
+
+- **Skeletons everywhere:** `Spinner` now draws shimmering placeholder rows (icon box, two lines, a pill) with an
+  sr-only "Loading…" in `role="status"`; `rows` sets how many. Every page that waits for data uses it. While a page's
+  code downloads, the shell shows `PageSkeleton` (title, four cards, a list card). `FullPageSpinner` stays for app start.
+- **Dropdown (`SelectMenu`):** a button (`role="combobox"`) showing the chosen option and a floating rounded list
+  (`role="listbox"`, check on the chosen option, fade/scale in). Keyboard: Enter / Space / ↓ ↑ open, ↑ ↓ Home End move,
+  Enter / Space choose, Escape closes, a letter jumps. A hidden native `<select>` keeps `name`, `value`, `required` and
+  fires the normal change event, so forms, `onChange` and FormData are unchanged. `SelectField` and `FilterSelect`
+  use it.
+- **Unified user panel** (`features/home/UserDashboard.jsx`): for people without the workspace switch (cobalt accent).
+  Hero → Attendance pulse + Urgent focus → KPIs → grouped tasks (Overdue / Today / Upcoming / No due date, inline Start
+  / Complete through the normal task transition) beside recent attendance and leave balances.
 
 ## Refinement (Stage 18F)
 
