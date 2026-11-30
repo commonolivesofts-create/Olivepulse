@@ -17,7 +17,11 @@ const ICONS = { tasks: ListChecks, hrms: CalendarClock };
 export function WorkspaceSwitcher({ app, all }) {
   const navigate = useNavigate();
   return (
-    <div role="group" aria-label="Workspace" className="inline-flex shrink-0 rounded-full border border-line bg-surface-alt p-0.5">
+    <div
+      role="group"
+      aria-label="Workspace"
+      className="inline-flex shrink-0 rounded-full border border-line bg-surface-alt p-0.5"
+    >
       {APPS.map((option) => {
         const active = option.value === app;
         const Icon = ICONS[option.value];

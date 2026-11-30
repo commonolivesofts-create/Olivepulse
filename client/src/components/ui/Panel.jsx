@@ -1,20 +1,25 @@
 import { ICON } from './iconSizes.js';
 
 /**
- * Bordered content section (Grove, Stage 16C): 10px corners, thin border, no shadow, a compact header with an
- * optional icon. `.op-card` is kept only for its focus rule (an open dropdown inside sits above the next card).
+ * Card (Stage 18C): 8px corners, hairline border, no shadow, a compact header with an optional icon in a tinted
+ * tile. It fades in as it scrolls into view (`scroll-reveal`, CSS only, off with reduced motion). `.op-card` is
+ * kept only for its focus rule (an open dropdown inside sits above the next card).
  * @param {{ title?: string, description?: string, icon?: import('react').ElementType, actions?: import('react').ReactNode,
  *           children: import('react').ReactNode, className?: string, bodyClassName?: string }} props
  */
 export function Panel({ title, description, icon: Icon, actions, children, className = '', bodyClassName = 'p-4' }) {
   return (
-    <section className={`op-card rounded-2xl border border-line bg-surface ${className}`}>
+    <section className={`op-card scroll-reveal rounded-xl border border-line bg-surface ${className}`}>
       {(title || actions) && (
         <header className="flex min-h-[44px] flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line px-4 py-2">
-          <div className="flex min-w-0 items-center gap-2">
-            {Icon && <Icon size={ICON.control} aria-hidden="true" className="shrink-0 text-primary" />}
+          <div className="flex min-w-0 items-center gap-2.5">
+            {Icon && (
+              <span className="flex size-[26px] shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary">
+                <Icon size={ICON.inline} aria-hidden="true" />
+              </span>
+            )}
             <div className="min-w-0">
-              {title && <h2 className="text-small font-bold tracking-[-0.005em] text-ink">{title}</h2>}
+              {title && <h2 className="text-small font-semibold text-ink">{title}</h2>}
               {description && <p className="mt-0.5 text-small text-ink-muted">{description}</p>}
             </div>
           </div>

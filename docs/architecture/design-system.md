@@ -2,7 +2,7 @@
 
 Direction: the **Stage 18** redesign, approved 30 November 2026. It replaces Stage 17 (Navy & Gold, cancelled) and
 Grove (Stage 16). Plan, KPI data map and step history: [stage-18-plan.md](stage-18-plan.md). Done: 18A (tokens, motion
-library, rules), 18B (shell: sidebar, header, workspace switch). Sections below that still describe Grove components are updated as each component is rebuilt in
+library, rules), 18B (shell: sidebar, header, workspace switch), 18C (fonts, cards, buttons, badges, tabs, tables). Sections below that still describe Grove components are updated as each component is rebuilt in
 18B–18E.
 
 - **Source of truth:** tokens in [`client/src/styles/index.css`](../../client/src/styles/index.css); components in
@@ -37,9 +37,11 @@ compact padding, no heavy shadows. The accent tells you where you are: **emerald
 
 | Use | Font | Package | Tailwind |
 |---|---|---|---|
-| Headings and all interface text | Manrope (variable) | `@fontsource-variable/manrope` | `font-sans` (default), `font-heading` |
-| Codes (TSK-0001), times, money, numbers, `code`/`kbd` | Spline Sans Mono (variable) | `@fontsource-variable/spline-sans-mono` | `font-mono` |
+| Headings and all interface text | Inter (variable) | `@fontsource-variable/inter` | `font-sans` (default), `font-heading` |
+| Codes (TSK-0001), times, money, numbers, `code`/`kbd` | JetBrains Mono (variable) | `@fontsource-variable/jetbrains-mono` | `font-mono` |
 
+Stage 18C replaced Manrope and Spline Sans Mono. Inter uses its clearer letter shapes (`cv02 cv03 cv04 cv11`); `td`,
+`dd`, `time` and `font-mono` use tabular figures.
 Both are bundled with the app; there are no requests to outside font services.
 
 **Type scale.** Screens name the kind of text, never a pixel size.
@@ -48,6 +50,7 @@ Both are bundled with the app; there are no requests to outside font services.
 |---|---|---|
 | `text-title` | 21 / 1.2, tracking −0.02em | Page titles (extra-bold, from `PageHeader`) |
 | `text-headline` | 20 / 1.25 | Sign-in card title, a day's heading |
+| `text-kpi` | 26 / 1.15 | KPI card numbers (tabular, `KpiCard`) |
 | `text-figure` | 22 / 1.1 | Big numbers in counters (tabular) |
 | `text-heading` | 16 / 1.35 | Dialog and empty-state titles, sub-menu module name |
 | `text-body` | 14 / 1.5 | Default text |
@@ -147,6 +150,21 @@ a `label` (screen readers + tooltip).
 - **Phones and small windows (< 1024px):** the header gets a ☰ button that opens the same sidebar as a slide-in
   native modal dialog (`MobileSidebar`); rows are 44px.
 - **Skip to content** is the first link on every page; after a page change the focus moves to the page content.
+
+## Cards and effects (Stage 18C)
+
+- **`Panel`** — the standard card: 8px corners, hairline border, icon in a tinted tile, fades in on scroll.
+- **`KpiCard` / `KpiGrid`** — label, big tabular number that counts up (Framer Motion `animate`, aria-hidden; screen
+  readers get the final value), icon tile (`brand` gradient or a status tint), hint line, optional breakdown, faint
+  workspace glow (`kpi-mesh`), lifts 2px on hover. `value={null}` shows "—": never invent a number. `to` links the
+  whole card to the list it counts.
+- **`StatGrid`** — small number tiles, each its own card.
+- **Buttons** — primary uses the workspace gradient (`bg-brand-gradient`), every button presses to scale 0.98.
+- **`Badge`** — the pill rule: `*-soft` tint, `*-line` 1px border, `*-text` colour, dot.
+- **`Tabs`** — the accent underline slides to the current tab (`layoutId`).
+- **Tables** — 40px rows (32px compact), header on `surface-alt`, hover row tint.
+- **`scroll-reveal`** (CSS class) — fade and rise as an element scrolls into view; scroll-driven CSS, so no JavaScript
+  and nothing hidden in browsers without support; off with reduced motion.
 
 ## Components
 

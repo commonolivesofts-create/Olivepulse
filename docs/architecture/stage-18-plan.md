@@ -4,7 +4,7 @@ Requested 30 Nov 2026. Replaces **Stage 17 Navy & Gold** completely (cancelled) 
 Save point before this stage: commit `708114b`. Routes, permissions, API calls, request bodies, auth and the
 database do not change in 18A–18G.
 
-**Status:** 18A and 18B done (30 Nov 2026). The user asked for a completely new design of every screen. Anything that needs server work is in 18H and needs separate approval.
+**Status:** 18A, 18B and 18C done (30 Nov 2026). Fonts changed to Inter + JetBrains Mono (user asked for more professional fonts). The user asked for a completely new design of every screen. Anything that needs server work is in 18H and needs separate approval.
 
 ## Decisions
 

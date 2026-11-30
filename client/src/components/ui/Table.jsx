@@ -4,8 +4,8 @@ import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 import { useTableDensity } from './tableDensity.js';
 
 /**
- * Table building blocks (Grove, Stage 16C): a small uppercase header on a hairline, hairline rows, a hover tint;
- * codes in monospace, numbers with even-width digits. Rows are 38px (comfortable) or 30px (compact), the reader's
+ * Table building blocks (Stage 18C): a small uppercase header on a hairline, hairline rows, a hover tint;
+ * codes in monospace, numbers with even-width digits. Rows are 40px (comfortable) or 32px (compact), the reader's
  * choice from <DensityToggle>; 44px on phones. `maxHeight` (e.g. 'max-h-[560px]') scrolls the table inside itself
  * with the header kept in view.
  * Wrap in <Table> so wide tables scroll sideways on phones instead of breaking the page.
@@ -18,7 +18,7 @@ import { useTableDensity } from './tableDensity.js';
  */
 const TableContext = createContext({ stack: false, columns: [], density: 'comfortable', sticky: false });
 
-const ROW_HEIGHT = { comfortable: 'h-[38px]', compact: 'h-[30px]' };
+const ROW_HEIGHT = { comfortable: 'h-[40px]', compact: 'h-[32px]' };
 const CELL_PADDING = { comfortable: 'py-1.5', compact: 'py-0.5' };
 
 /** The column names, read from the <TableHead> among the table's children (for the phone card labels). */
@@ -57,7 +57,7 @@ export function TableHead({ children }) {
   return (
     <thead
       role={stack ? 'rowgroup' : undefined}
-      className={`bg-surface-alt text-overline font-bold tracking-wider text-ink-muted uppercase ${sticky ? 'sticky top-0 z-10' : ''} ${stack ? 'max-sm:sr-only' : ''}`}
+      className={`bg-surface-alt text-overline font-semibold tracking-wider text-ink-muted uppercase ${sticky ? 'sticky top-0 z-10' : ''} ${stack ? 'max-sm:sr-only' : ''}`}
     >
       <tr role={stack ? 'row' : undefined}>{children}</tr>
     </thead>
@@ -102,7 +102,7 @@ export function Tr({ children }) {
   return (
     <tr
       role={stack ? 'row' : undefined}
-      className={`${ROW_HEIGHT[density]} transition-colors duration-150 hover:bg-surface-alt/70 max-sm:h-touch ${
+      className={`${ROW_HEIGHT[density]} transition-colors duration-150 hover:bg-surface-alt max-sm:h-touch ${
         stack ? 'max-sm:flex max-sm:h-auto max-sm:flex-col max-sm:gap-1.5 max-sm:px-4 max-sm:py-3' : ''
       }`}
     >

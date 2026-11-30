@@ -5,6 +5,9 @@
  */
 import { useState } from 'react';
 import {
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
   Component,
   Inbox,
   LayoutPanelTop,
@@ -18,6 +21,7 @@ import {
   Shapes,
   SquareMousePointer,
   Table2,
+  Timer,
   Trash2,
   Type,
   Users,
@@ -31,6 +35,7 @@ import { Dialog } from '../../components/ui/Dialog.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
 import { Illustration } from '../../components/ui/Illustration.jsx';
 import { ICON } from '../../components/ui/iconSizes.js';
+import { KpiCard, KpiGrid } from '../../components/ui/KpiCard.jsx';
 import { LinkButton } from '../../components/ui/LinkButton.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
 import { Pagination } from '../../components/ui/Pagination.jsx';
@@ -594,6 +599,31 @@ export function StyleGuidePage() {
           </Panel>
         </div>
 
+        <Panel
+          title="KPI cards"
+          description="KpiCard + KpiGrid (Stage 18C) — number counts up, gradient icon tile, faint glow, lifts on hover"
+        >
+          <KpiGrid>
+            <KpiCard label="Completion this week" value={86} suffix="%" icon={CheckCircle2} hint="Example number" />
+            <KpiCard
+              label="Overdue"
+              value={4}
+              tone="danger"
+              icon={AlertTriangle}
+              to="/style-guide"
+              hint="Links to its list"
+            />
+            <KpiCard label="Due in 48h" value={7} tone="warning" icon={Clock} />
+            <KpiCard
+              label="Avg. resolution time"
+              value={null}
+              tone="neutral"
+              icon={Timer}
+              hint="Unknown values show —"
+            />
+          </KpiGrid>
+        </Panel>
+
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <Panel title="Numbers" description="StatGrid — every number links to the list it counts">
             <StatGrid
@@ -781,12 +811,13 @@ export function StyleGuidePage() {
           </div>
         </Panel>
 
-        <Panel title="Navigation" description="The rail and sub-menu around this page are the real components.">
+        <Panel title="Navigation" description="The sidebar and header around this page are the real components.">
           <p className="text-small text-ink-muted">
-            The dark rail holds one button per module you can open; the current module has the gold mark. The sub-menu
-            lists only that module&apos;s pages in sections, and the current page — also on its sub-pages — is navy.
-            Search with Ctrl K (⌘ K) lists only your pages. Below 1024px: a header with the menu button and a tab bar at
-            the bottom; More opens the full menu with 44px rows.
+            The sidebar lists your pages as single links under section headings; a heading folds its section, and the
+            section of the current page always opens. The current page has the accent colour and a sliding marker. The
+            button at the bottom collapses the sidebar to icons. The header holds search (Ctrl K / ⌘ K), the Task
+            Operations / Attendance &amp; HR switch for Admins with both apps, the theme switch, the bell and the
+            account menu. Below 1024px the ☰ button opens the sidebar as a slide-in panel with 44px rows.
           </p>
         </Panel>
       </div>

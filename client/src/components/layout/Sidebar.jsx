@@ -70,14 +70,10 @@ function SidebarLink({ item, active, collapsed, onNavigate, markerId }) {
       onClick={onNavigate}
       className={`relative flex h-[32px] items-center gap-2.5 rounded-sm transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary max-lg:h-touch ${
         collapsed ? 'justify-center px-0' : 'px-2.5'
-      } ${active ? 'font-semibold text-primary' : 'text-ink-muted hover:bg-surface-alt hover:text-ink'}`}
+      } ${active ? 'font-semibold text-primary' : 'font-medium text-ink hover:bg-surface-alt'}`}
     >
       {active && (
-        <motion.span
-          layoutId={markerId}
-          aria-hidden="true"
-          className="absolute inset-0 rounded-sm bg-primary-soft"
-        />
+        <motion.span layoutId={markerId} aria-hidden="true" className="absolute inset-0 rounded-sm bg-primary-soft" />
       )}
       {active && !collapsed && (
         <motion.span
@@ -86,7 +82,11 @@ function SidebarLink({ item, active, collapsed, onNavigate, markerId }) {
           className="absolute top-1.5 bottom-1.5 left-0 w-[3px] rounded-full bg-primary"
         />
       )}
-      <Icon size={ICON.control} aria-hidden="true" className="relative shrink-0" />
+      <Icon
+        size={ICON.control}
+        aria-hidden="true"
+        className={`relative shrink-0 ${active ? 'text-primary' : 'text-ink-muted'}`}
+      />
       {!collapsed && <span className="relative truncate">{item.label}</span>}
     </Link>
   );
@@ -159,7 +159,9 @@ export function Sidebar() {
         collapsed ? 'w-[60px]' : 'w-[240px]'
       }`}
     >
-      <div className={`flex h-[48px] shrink-0 items-center border-b border-line ${collapsed ? 'justify-center' : 'px-3'}`}>
+      <div
+        className={`flex h-[48px] shrink-0 items-center border-b border-line ${collapsed ? 'justify-center' : 'px-3'}`}
+      >
         <Link
           to="/"
           aria-label="OlivePulse home"

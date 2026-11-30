@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 /**
- * Row height of every table (Grove, Stage 16C): 'comfortable' (38px rows, the default) or 'compact' (30px), chosen
+ * Row height of every table (Stage 18C): 'comfortable' (40px rows, the default) or 'compact' (32px), chosen
  * with <DensityToggle> and remembered per browser. Phones always use 44px rows for touch. Storage can be blocked
  * (private window), so it falls back to memory.
  */

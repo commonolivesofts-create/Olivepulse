@@ -1,9 +1,9 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MotionConfig } from 'framer-motion';
-// Self-hosted fonts (no outside requests): Manrope for headings and text, Spline Sans Mono for codes, numbers and labels.
-import '@fontsource-variable/manrope';
-import '@fontsource-variable/spline-sans-mono';
+// Self-hosted fonts (no outside requests), Stage 18C: Inter for all text, JetBrains Mono for codes and numbers.
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
 import { App } from './app/App.jsx';
 import { followThemeChanges } from './lib/theme.js';
 import './styles/index.css';

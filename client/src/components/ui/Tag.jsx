@@ -4,7 +4,7 @@
  */
 export function Tag({ children }) {
   return (
-    <span className="inline-flex items-center rounded-full border border-line bg-surface px-2 py-0.5 font-mono text-overline leading-4 whitespace-nowrap text-ink-muted">
+    <span className="inline-flex items-center rounded-full border border-line bg-surface-alt px-2 py-px font-mono text-overline leading-4 whitespace-nowrap text-ink-muted">
       {children}
     </span>
   );

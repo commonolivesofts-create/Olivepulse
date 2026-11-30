@@ -3,7 +3,7 @@
 /*
  * OlivePulse design tokens — Stage 18A "Slate, Emerald & Indigo" (30 Nov 2026; replaces Stage 17 Navy & Gold and
  * Grove). Neutral slate surfaces; the accent follows the workspace: emerald/teal for Task Operations, indigo/violet
- * for Attendance & HR, cobalt for the unified user panel. Manrope for text and Spline Sans Mono for codes and numbers.
+ * for Attendance & HR, cobalt for the unified user panel. Inter for text and JetBrains Mono for codes and numbers (Stage 18C).
  * Plan: docs/architecture/stage-18-plan.md. The brief's exact hex values are used on purpose; the pairs below AA are
  * listed in that plan and in docs/testing/accessibility.md (accepted by the product owner).
  *
@@ -14,10 +14,11 @@
  * the AppShell sets data-workspace.
  */
 @theme static {
-  --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-heading: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
+  /* Stage 18C: Inter (the professional SaaS standard) for all text, JetBrains Mono for codes and numbers */
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   /* Codes (TSK-0001), numbers, tags and small labels */
-  --font-mono: 'Spline Sans Mono Variable', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
   /* Workspace accent as text: links, icons, the active item and the focus ring (Tasks = emerald by default) */
   --color-primary: #059669;
@@ -116,6 +117,9 @@
   --text-figure: 22px; /* Big numbers in counters (tabular) */
   --text-figure--line-height: 1.1;
   --text-figure--letter-spacing: -0.01em;
+  --text-kpi: 26px; /* KPI card numbers (Stage 18C, tabular) */
+  --text-kpi--line-height: 1.15;
+  --text-kpi--letter-spacing: -0.02em;
   --text-heading: 16px; /* Panel, dialog and empty-state titles */
   --text-heading--line-height: 1.35;
   --text-body: 14px; /* Default interface text */
@@ -265,6 +269,8 @@
 
   body {
     @apply bg-app bg-grid font-sans text-ink antialiased;
+    /* Inter's clearer letter shapes (open 4 and 6/9, single-storey a off, distinct l and I) */
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
 
   code,
@@ -288,7 +294,9 @@
 
   /* Numbers line up in tables and counters. */
   td,
-  dd {
+  dd,
+  time,
+  .font-mono {
     font-variant-numeric: tabular-nums;
   }
 
@@ -993,4 +1001,34 @@ a.op-rtile:hover {
   --color-fill-hover: color-mix(in srgb, var(--color-pulse) 85%, white);
   --color-fill-press: color-mix(in srgb, var(--color-pulse) 85%, black);
   --color-on-fill: var(--color-rail);
+}
+
+/*
+ * Stage 18C — scroll and card effects. Not prefixed "op-": the legacy rule above switches off every op-* animation.
+ *
+ * .scroll-reveal: a card fades and rises in as it scrolls into view. Pure CSS (scroll-driven animation), so no
+ * JavaScript and nothing hidden where it is not supported (older browsers just show the card). Cards already on
+ * screen when the page opens are fully visible. Off with reduced motion.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .scroll-reveal {
+      animation: scroll-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+}
+@keyframes scroll-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* KPI cards: a faint workspace-colour glow in the top-right corner (the brief's 4% radial mesh) */
+.kpi-mesh {
+  background-image:
+    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--color-grad-to) 7%, transparent), transparent 60%),
+    radial-gradient(90% 80% at 0% 100%, color-mix(in srgb, var(--color-grad-from) 4%, transparent), transparent 60%);
 }
