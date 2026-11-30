@@ -15,21 +15,27 @@ test('controls, menu items, tabs and the checkbox have their promised sizes', as
   await page.goto('/style-guide');
   await page.getByRole('heading', { name: 'Style guide' }).waitFor();
 
-  // Desktop
-  expect(await heightOf(page.getByRole('button', { name: 'Primary' }))).toBe(38);
-  expect(await heightOf(page.getByRole('textbox', { name: 'Display name' }))).toBe(38);
-  expect(await heightOf(page.getByRole('navigation', { name: 'Example tabs' }).getByRole('link'))).toBe(36);
-  expect(await heightOf(page.getByRole('button', { name: 'Cards' }))).toBe(32);
+  // Desktop (Grove, 16C): 32px controls and tabs, 26px segments, 38px comfortable / 30px compact table rows
+  expect(await heightOf(page.getByRole('button', { name: 'Primary' }))).toBe(32);
+  expect(await heightOf(page.getByRole('textbox', { name: 'Display name' }))).toBe(32);
+  expect(await heightOf(page.getByRole('navigation', { name: 'Example tabs' }).getByRole('link'))).toBe(32);
+  expect(await heightOf(page.getByRole('button', { name: 'Cards' }))).toBe(26);
   const box = page.getByRole('checkbox', { name: 'Checkbox', exact: true });
   expect(await heightOf(box)).toBe(20);
   expect(await widthOf(box)).toBe(20);
-  expect(await heightOf(page.getByRole('row', { name: /Test Person/ }))).toBeGreaterThanOrEqual(44); // a data row
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Admin' }).click();
-  expect(await heightOf(page.getByRole('link', { name: 'Audit log' }))).toBe(36);
-  expect(await heightOf(page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Admin' }))).toBe(
-    36,
+  const dataRow = page.getByRole('row', { name: /Test Person/ });
+  expect(await heightOf(dataRow)).toBe(38);
+  await page.getByRole('button', { name: 'Compact' }).click();
+  expect(await heightOf(dataRow)).toBe(30);
+  await page.getByRole('button', { name: 'Comfortable' }).click();
+  // Grove shell (16B): 40px rail buttons, 32px sub-menu links, 48px header
+  expect(await heightOf(page.getByRole('navigation', { name: 'Modules' }).getByRole('link', { name: 'Admin' }))).toBe(
+    40,
   );
-  await page.keyboard.press('Escape');
+  expect(
+    await heightOf(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Style guide' })),
+  ).toBe(32);
+  expect(await heightOf(page.locator('header'))).toBe(48);
 
   // Phone: every tap target at least 44px
   await page.setViewportSize({ width: 390, height: 844 });

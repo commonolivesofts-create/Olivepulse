@@ -1,7 +1,7 @@
 import { Activity } from 'lucide-react';
 
 /**
- * OlivePulse logo: an amber circle with the pulse and the name (Amendment 7.2-B).
+ * OlivePulse logo: a navy circle with the pulse and the name (Navy & Gold).
  * @param {{ subtitle?: boolean }} props  subtitle = "by OliveSoft" under the name (sign-in pages)
  */
 export function Brand({ subtitle = false }) {

@@ -4,17 +4,17 @@ import { api, company, signIn, welcome, workerOnce } from '../support/helpers.js
 /**
  * Master prompt acceptance 5 and 6 (AC-09, AC-10): a required employee without a daily update gets ONE missing
  * reminder from the worker, also when it runs twice; someone exempt gets none. A submitted update shows up
- * for the manager.
+ * for the manager. Uses its own people (dailyMissing, dailyExempt, dailySubmitter), who have no task activity.
  */
 test('the missing-update reminder comes once, and not for someone exempt', async ({ page }) => {
   const { people } = company();
   await signIn(page, people.admin.email);
   await welcome(page);
-  // A deadline is needed for reminders (D-2): 09:00 with no grace. peerReport is made exempt.
+  // A deadline is needed for reminders (D-2): 09:00 with no grace. dailyExempt is made exempt.
   expect(
     (await api(page, 'PUT', '/admin/settings/reporting-policy', { cutoffTime: '09:00', graceMinutes: 0 })).status,
   ).toBe(200);
-  await api(page, 'PATCH', `/employees/${people.peerReport.employeeId}/reports-policy`, {
+  await api(page, 'PATCH', `/employees/${people.dailyExempt.employeeId}/reports-policy`, {
     dailyRequirementOverride: 'EXEMPT',
   });
 
@@ -32,15 +32,15 @@ test('the missing-update reminder comes once, and not for someone exempt', async
     return list.filter((n) => n.eventCode === 'DAILY_REPORT_MISSING');
   };
   // One reminder per missing day (the worker also catches up on the last few days), never two for the same day.
-  const links = (await reminders(people.indirect)).map((n) => n.link);
+  const links = (await reminders(people.dailyMissing)).map((n) => n.link);
   expect(new Set(links).size).toBe(links.length);
   expect(links.filter((link) => link.endsWith(tenToday.slice(0, 10)))).toHaveLength(1);
-  expect(await reminders(people.peerReport)).toHaveLength(0);
+  expect(await reminders(people.dailyExempt)).toHaveLength(0);
 });
 
 test("a submitted daily update shows in the manager's team monitor", async ({ page }) => {
   const { people } = company();
-  await signIn(page, people.report.email);
+  await signIn(page, people.dailySubmitter.email);
   await welcome(page);
   await page.goto('/daily-updates/today');
   await expect(page.getByRole('button', { name: 'Submit report' })).toBeVisible();
@@ -56,6 +56,6 @@ test("a submitted daily update shows in the manager's team monitor", async ({ pa
   await signIn(page, people.manager.email);
   await welcome(page);
   await page.goto('/daily-updates/team');
-  const row = page.locator('tbody tr', { hasText: people.report.name });
+  const row = page.locator('tbody tr', { hasText: people.dailySubmitter.name });
   await expect(row.getByText(/Submitted/)).toBeVisible();
 });

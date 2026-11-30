@@ -21,7 +21,11 @@ export function LoginPage() {
   // Set when the password was right and a code from the authenticator app is needed (5D-1).
   const [challenge, setChallenge] = useState(null);
 
-  if (status === 'authenticated') return <Navigate to={safeNextPath(searchParams.get('next'))} replace />;
+  if (status === 'authenticated') {
+    // No page asked for: the app chooser (Stage 17B), which sends people with one app straight to Home.
+    const next = safeNextPath(searchParams.get('next'));
+    return <Navigate to={next === '/' ? '/choose-app' : next} replace />;
+  }
 
   if (challenge) {
     return (

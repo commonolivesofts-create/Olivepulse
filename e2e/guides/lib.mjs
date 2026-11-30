@@ -97,7 +97,11 @@ export async function signIn(page, email, password = PASSWORD) {
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await page.getByRole('heading', { name: /Welcome/ }).waitFor();
+  // Home's greeting: "Good morning, …" since the 19 Nov Home redesign ("Welcome" before).
+  await page
+    .locator('main')
+    .getByRole('heading', { level: 1, name: /^(Welcome|Good (morning|afternoon|evening))/ })
+    .waitFor();
 }
 
 /** Calls the API from inside the page (with its session and security token), like the app does. */
@@ -186,7 +190,8 @@ export async function mark(page, items, { badge = 'above' } = {}) {
  * Saves a picture into docs/user-guide/images/<guide>/<name>.png and removes the markers again.
  * `clip`: a locator to photograph (with some room around it) instead of the whole window; `fullPage` for long pages.
  */
-export async function shot(page, guide, name, { clip, fullPage = false, pad = 16 } = {}) {
+/** `maxHeight` cuts a tall element (the full-height sub-menu) to its useful top part. */
+export async function shot(page, guide, name, { clip, fullPage = false, pad = 16, maxHeight = Infinity } = {}) {
   mkdirSync(`${IMAGES}${guide}`, { recursive: true });
   const path = `${IMAGES}${guide}/${name}.png`;
   await page.mouse.move(0, 0);
@@ -201,7 +206,12 @@ export async function shot(page, guide, name, { clip, fullPage = false, pad = 16
     const y = Math.max(0, box.y - pad);
     await page.screenshot({
       path,
-      clip: { x, y, width: Math.min(size.width - x, box.width + pad * 2), height: box.height + pad * 2 },
+      clip: {
+        x,
+        y,
+        width: Math.min(size.width - x, box.width + pad * 2),
+        height: Math.min(box.height, maxHeight) + pad * 2,
+      },
     });
   } else {
     await page.screenshot({ path, fullPage });

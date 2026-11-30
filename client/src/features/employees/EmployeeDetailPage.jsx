@@ -30,6 +30,7 @@ import { ChangeManagerDialog, ChangeRoleDialog, StatusDialog } from './EmployeeD
 import { TextButton } from '../../components/ui/TextButton.jsx';
 import { EmployeeHistory } from '../audit/EmployeeHistory.jsx';
 import { revokeEmployeeSessions } from '../admin/adminApi.js';
+import { Avatar } from '../../components/ui/Avatar.jsx';
 import { EmployeeStatusBadge, RoleBadge } from './EmployeeBadges.jsx';
 import { ReportingPolicyField } from './ReportingPolicyField.jsx';
 import { EmployeeMfa } from './EmployeeMfa.jsx';
@@ -143,6 +144,34 @@ function EmployeeDetail({ id }) {
           </>
         }
       />
+
+      {/* Grove (Stage 16E): who this is at a glance — the same facts as the Details panel, in one line. */}
+      <section
+        aria-label="At a glance"
+        className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-line bg-surface px-4 py-3"
+      >
+        <span className="flex items-center gap-3">
+          <Avatar name={employee.displayName} size="lg" muted={employee.status === 'INACTIVE'} />
+          <span className="flex flex-wrap gap-1.5">
+            <EmployeeStatusBadge status={employee.status} accountStatus={employee.accountStatus} />
+            <RoleBadge role={employee.role} />
+          </span>
+        </span>
+        <dl className="flex flex-wrap gap-x-6 gap-y-2 text-small">
+          <div>
+            <dt className="text-overline font-bold tracking-wider text-ink-muted uppercase">Manager</dt>
+            <dd className="text-ink">{employee.manager?.displayName ?? '—'}</dd>
+          </div>
+          <div>
+            <dt className="text-overline font-bold tracking-wider text-ink-muted uppercase">Joined</dt>
+            <dd className="font-mono text-ink">{formatDate(employee.hiredOn)}</dd>
+          </div>
+          <div className="min-w-0">
+            <dt className="text-overline font-bold tracking-wider text-ink-muted uppercase">Email</dt>
+            <dd className="truncate text-ink">{employee.email}</dd>
+          </div>
+        </dl>
+      </section>
 
       {flash && (
         <Alert tone={flash.tone} className="mb-4">

@@ -79,6 +79,16 @@ export function createHrmsReportsRouter() {
     },
   );
   router.get(
+    '/attendance/reports/absent-days',
+    requirePermission('attendance_reports.view'),
+    validate({ query: z.object({ entityId: id, month, format: z.enum(['json', 'xlsx']).optional() }).strict() }),
+    async (req, res) => {
+      const { format, ...query } = v(req).query;
+      if (format === 'xlsx') return sendFile(res, await monthly.absentDaysFile(req.auth, query));
+      sendSuccess(res, { data: await monthly.absentDays(req.auth, query) });
+    },
+  );
+  router.get(
     '/attendance/reports/off-day-work',
     requirePermission('attendance_reports.view'),
     validate({

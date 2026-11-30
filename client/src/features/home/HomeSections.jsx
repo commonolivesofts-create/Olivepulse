@@ -262,9 +262,13 @@ export function UrgentCard() {
           Nothing is overdue.
         </p>
       ) : (
-        <ol className="op-timeline relative grid gap-0.5">
+        <ol className="op-timeline relative grid min-w-0 gap-0.5">
           {tasks.urgent.map((task, i) => (
-            <li key={task.id} className="op-timeline-item relative pl-6" style={{ animationDelay: `${i * 60}ms` }}>
+            <li
+              key={task.id}
+              className="op-timeline-item relative min-w-0 pl-6"
+              style={{ animationDelay: `${i * 60}ms` }}
+            >
               <span className="op-timeline-dot" aria-hidden="true" />
               <Link
                 to={`/tasks/${task.id}`}

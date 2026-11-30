@@ -46,8 +46,11 @@ test('Admin creates an employee who activates the invitation and signs in', asyn
 
   await signIn(employee, email);
   await welcome(employee);
-  // An employee's menu: their own work under Work, no Admin menu.
-  await employee.getByRole('button', { name: 'Work' }).click();
-  await expect(employee.getByRole('link', { name: 'Tasks', exact: true })).toBeVisible();
-  await expect(employee.getByRole('button', { name: 'Admin' })).toHaveCount(0);
+  // An employee's modules: their own work under Work, no Admin module.
+  const modules = employee.getByRole('navigation', { name: 'Modules' }).first();
+  await modules.getByRole('link', { name: 'Work', exact: true }).click();
+  await expect(
+    employee.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Tasks', exact: true }),
+  ).toBeVisible();
+  await expect(modules.getByRole('link', { name: 'Admin', exact: true })).toHaveCount(0);
 });

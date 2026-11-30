@@ -2,12 +2,12 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { Spinner } from '../ui/Spinner.jsx';
 import { CommandPalette } from './CommandPalette.jsx';
+import { Header } from './Header.jsx';
 import { MobileMenu } from './MobileMenu.jsx';
-import { TopBar } from './TopBar.jsx';
 
 /**
- * Signed-in layout (Stage 5G part 2): the floating pill top bar with grouped menus, the Ctrl K command palette,
- * the full-screen menu on phones, and the page below on the grid background.
+ * Signed-in layout (Stage 17B): the navy header and the page, using the full width. The menu is hidden until the
+ * header's ☰ button opens it (MobileMenu, a slide-in panel on every screen size). Ctrl K opens the command palette.
  */
 export function AppShell() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -24,21 +24,6 @@ export function AppShell() {
       return;
     }
     mainRef.current?.focus({ preventScroll: true });
-  }, [pathname]);
-
-  // Page transition (premium redesign): the new page fades and rises in. Played on the existing element, so
-  // nothing re-mounts and no page state is lost; skipped with reduced motion.
-  useEffect(() => {
-    const main = mainRef.current;
-    if (!main?.animate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const animation = main.animate(
-      [
-        { opacity: 0, transform: 'translateY(6px)' },
-        { opacity: 1, transform: 'none' },
-      ],
-      { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
-    );
-    return () => animation.cancel();
   }, [pathname]);
 
   // Ctrl K (⌘ K on a Mac) opens the command palette — not while another dialog is open.
@@ -63,30 +48,21 @@ export function AppShell() {
         Skip to content
       </a>
 
-      <TopBar onOpenPalette={() => setPaletteOpen(true)} onOpenMenu={() => setMenuOpen(true)} menuOpen={menuOpen} />
-
-      {menuOpen && (
-        <MobileMenu
-          onClose={() => setMenuOpen(false)}
-          onSearch={() => {
-            setMenuOpen(false);
-            setPaletteOpen(true);
-          }}
-        />
-      )}
-      {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} />}
-
+      <Header onOpenPalette={() => setPaletteOpen(true)} onOpenMenu={() => setMenuOpen(true)} menuOpen={menuOpen} />
       <main
         id="main"
         ref={mainRef}
         tabIndex={-1}
-        className="w-full px-4 py-6 outline-none sm:px-6 sm:py-8 lg:px-8 2xl:px-12"
+        className="w-full px-4 pt-6 pb-10 outline-none sm:px-6 sm:pt-8 lg:px-8 2xl:px-12"
       >
         {/* Pages are downloaded when first opened (D-87); the menu stays usable meanwhile. */}
         <Suspense fallback={<Spinner className="justify-center py-16" />}>
           <Outlet />
         </Suspense>
       </main>
+
+      {menuOpen && <MobileMenu onClose={() => setMenuOpen(false)} />}
+      {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} />}
     </div>
   );
 }

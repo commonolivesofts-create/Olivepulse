@@ -1,8 +1,8 @@
 import { ICON } from './iconSizes.js';
 
 /**
- * Bordered content section with softly rounded corners and a soft resting shadow (styles/index.css, .op-card), an optional header and a
- * round icon badge.
+ * Bordered content section (Grove, Stage 16C): 10px corners, thin border, no shadow, a compact header with an
+ * optional icon. `.op-card` is kept only for its focus rule (an open dropdown inside sits above the next card).
  * @param {{ title?: string, description?: string, icon?: import('react').ElementType, actions?: import('react').ReactNode,
  *           children: import('react').ReactNode, className?: string, bodyClassName?: string }} props
  */
@@ -10,15 +10,11 @@ export function Panel({ title, description, icon: Icon, actions, children, class
   return (
     <section className={`op-card rounded-2xl border border-line bg-surface ${className}`}>
       {(title || actions) && (
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3.5">
-          <div className="flex min-w-0 items-center gap-2.5">
-            {Icon && (
-              <span className="op-card-icon flex size-8 shrink-0 items-center justify-center rounded-lg">
-                <Icon size={ICON.nav} aria-hidden="true" />
-              </span>
-            )}
+        <header className="flex min-h-[44px] flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line px-4 py-2">
+          <div className="flex min-w-0 items-center gap-2">
+            {Icon && <Icon size={ICON.control} aria-hidden="true" className="shrink-0 text-primary" />}
             <div className="min-w-0">
-              {title && <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">{title}</h2>}
+              {title && <h2 className="text-small font-bold tracking-[-0.005em] text-ink">{title}</h2>}
               {description && <p className="mt-0.5 text-small text-ink-muted">{description}</p>}
             </div>
           </div>

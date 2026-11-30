@@ -9,6 +9,9 @@ import { FilterBar } from '../../components/ui/FilterBar.jsx';
 import { FormGrid } from '../../components/ui/FormGrid.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
 import { Panel } from '../../components/ui/Panel.jsx';
+import { PulseStrip } from '../../components/ui/PulseStrip.jsx';
+import { useColumnVisibility } from '../../components/ui/columnVisibility.js';
+import { ColumnChooser, DensityToggle } from '../../components/ui/TableTools.jsx';
 import { Spinner } from '../../components/ui/Spinner.jsx';
 import { Table, TableBody, TableHead, Td, Th, Tr } from '../../components/ui/Table.jsx';
 import { TextField } from '../../components/ui/TextField.jsx';
@@ -18,8 +21,20 @@ import { useAuth } from '../auth/authContext.js';
 import { AttendanceStatusBadge } from './AttendanceBadges.jsx';
 import { EntitySwitcher } from './EntitySwitcher.jsx';
 import { fetchRegister, recalculateAttendance } from './hrmsApi.js';
-import { dayLink, formatMinutes, localToday, timeIn } from './hrmsLabels.js';
+import { dayLink, formatMinutes, localToday, minutesOf, timeIn } from './hrmsLabels.js';
 import { useActiveEntity } from './useActiveEntity.js';
+
+/** Columns of the register; Person and Result are always shown (Grove, Stage 16E). */
+const COLUMNS = [
+  { key: 'person', label: 'Person', required: true },
+  { key: 'shift', label: 'Shift' },
+  { key: 'in', label: 'In' },
+  { key: 'out', label: 'Out' },
+  { key: 'day', label: 'Day (pulse strip)' },
+  { key: 'worked', label: 'Worked' },
+  { key: 'late', label: 'Late' },
+  { key: 'result', label: 'Result', required: true },
+];
 
 /** /hrms/attendance — the daily attendance register (spreadsheet row 86). The date lives in the URL. */
 export function AttendanceRegisterPage() {
@@ -31,6 +46,7 @@ export function AttendanceRegisterPage() {
   const [version, setVersion] = useState(0);
   const [recalculating, setRecalculating] = useState(false);
   const [flash, setFlash] = useState(null);
+  const columns = useColumnVisibility('attendance-register', COLUMNS);
 
   return (
     <>
@@ -65,8 +81,12 @@ export function AttendanceRegisterPage() {
               value={date}
               onChange={(e) => e.target.value && setParams({ date: e.target.value })}
             />
+            <div className="col-span-2 flex flex-wrap items-center gap-2 sm:ml-auto">
+              <DensityToggle />
+              <ColumnChooser columns={COLUMNS} shown={columns.shown} onChange={columns.setShown} />
+            </div>
           </FilterBar>
-          <Register key={`${entityId}-${date}-${version}`} entityId={entityId} date={date} />
+          <Register key={`${entityId}-${date}-${version}`} entityId={entityId} date={date} isShown={columns.isShown} />
         </Panel>
       )}
       {recalculating && (
@@ -85,7 +105,7 @@ export function AttendanceRegisterPage() {
   );
 }
 
-function Register({ entityId, date }) {
+function Register({ entityId, date, isShown }) {
   const load = useCallback((signal) => fetchRegister({ entityId, date }, signal), [entityId, date]);
   const { data, error, loading } = useApiData(load);
   if (loading && !data) return <Spinner className="p-4" />;
@@ -105,6 +125,8 @@ function Register({ entityId, date }) {
     );
   }
   const tz = data.entity.timezone;
+  // While the day is running, the worked bar of someone still in ends at the current time.
+  const now = date === localToday() ? minutesOf(timeIn(new Date().toISOString(), tz)) : null;
   return (
     <>
       {data.isFuture && (
@@ -112,14 +134,15 @@ function Register({ entityId, date }) {
           This date is in the future: only the plan is shown.
         </Alert>
       )}
-      <Table stack busy={loading}>
+      <Table stack busy={loading} maxHeight="max-h-[70vh]">
         <TableHead>
           <Th>Person</Th>
-          <Th>Shift</Th>
-          <Th>In</Th>
-          <Th>Out</Th>
-          <Th>Worked</Th>
-          <Th>Late</Th>
+          {isShown('shift') && <Th>Shift</Th>}
+          {isShown('in') && <Th>In</Th>}
+          {isShown('out') && <Th>Out</Th>}
+          {isShown('day') && <Th className="min-w-56">Day</Th>}
+          {isShown('worked') && <Th>Worked</Th>}
+          {isShown('late') && <Th>Late</Th>}
           <Th>Result</Th>
         </TableHead>
         <TableBody>
@@ -134,15 +157,28 @@ function Register({ entityId, date }) {
                 </Link>
                 <span className="mt-0.5 block text-caption text-ink-muted">{employee.employeeCode}</span>
               </Td>
-              <Td className="font-mono whitespace-nowrap text-ink-muted">
-                {schedule.timing ? `${schedule.shift.code} ${schedule.timing.start}–${schedule.timing.end}` : '—'}
-              </Td>
-              <Td className="font-mono text-ink tabular-nums">{timeIn(day?.effectiveInAt, tz, date)}</Td>
-              <Td className="font-mono text-ink tabular-nums">{timeIn(day?.effectiveOutAt, tz, date)}</Td>
-              <Td className="text-ink-muted">{day ? formatMinutes(day.workedMinutes) : '—'}</Td>
-              <Td className="font-mono text-ink-muted tabular-nums">
-                {day?.lateApplicableMinutes ? `${day.lateApplicableMinutes} min` : '—'}
-              </Td>
+              {isShown('shift') && (
+                <Td className="font-mono whitespace-nowrap text-ink-muted">
+                  {schedule.timing ? `${schedule.shift.code} ${schedule.timing.start}–${schedule.timing.end}` : '—'}
+                </Td>
+              )}
+              {isShown('in') && (
+                <Td className="font-mono text-ink tabular-nums">{timeIn(day?.effectiveInAt, tz, date)}</Td>
+              )}
+              {isShown('out') && (
+                <Td className="font-mono text-ink tabular-nums">{timeIn(day?.effectiveOutAt, tz, date)}</Td>
+              )}
+              {isShown('day') && (
+                <Td>
+                  <DayStrip schedule={schedule} day={day} tz={tz} date={date} now={now} />
+                </Td>
+              )}
+              {isShown('worked') && <Td className="text-ink-muted">{day ? formatMinutes(day.workedMinutes) : '—'}</Td>}
+              {isShown('late') && (
+                <Td className="font-mono text-ink-muted tabular-nums">
+                  {day?.lateApplicableMinutes ? `${day.lateApplicableMinutes} min` : '—'}
+                </Td>
+              )}
               <Td>
                 <AttendanceStatusBadge day={day} dayType={schedule.dayType} />
               </Td>
@@ -151,6 +187,29 @@ function Register({ entityId, date }) {
         </TableBody>
       </Table>
     </>
+  );
+}
+
+/** One person's day as a pulse strip: shift band, worked time, punches. Nothing when there is no shift. */
+function DayStrip({ schedule, day, tz, date, now }) {
+  const start = minutesOf(schedule.timing?.start);
+  let end = minutesOf(schedule.timing?.end);
+  if (start === null || end === null) return <span className="text-ink-muted">—</span>;
+  if (end <= start) end += 1440; // overnight shift
+  const inAt = minutesOf(timeIn(day?.effectiveInAt, tz, date));
+  const outAt = minutesOf(timeIn(day?.effectiveOutAt, tz, date));
+  return (
+    <PulseStrip
+      shiftStart={start}
+      shiftEnd={end}
+      inAt={inAt}
+      outAt={outAt}
+      now={outAt === null && now !== null && inAt !== null && now > inAt ? now : undefined}
+      late={Boolean(day?.lateApplicableMinutes)}
+      missingPunch={day?.statusCode === 'MISSING_PUNCH'}
+      dayStart={Math.min(360, start)}
+      dayEnd={Math.max(1440, end)}
+    />
   );
 }
 

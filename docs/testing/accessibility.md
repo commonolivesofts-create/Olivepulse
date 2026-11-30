@@ -28,6 +28,21 @@ Reviewed 2026-10-17, aiming at **WCAG 2.2 AA** (spec 10.2, decision D-91): keybo
 | 10 | **The avatar button's name did not contain its visible text** (serious, WCAG 2.5.3 — found by the Stage 5G final check of every page in both themes): it shows the initials "TP" but was named "Account: Test Person 1", so "click TP" with voice control failed. | Named "TP, account menu for Test Person 1" (`AccountMenu`). The browser tests now switch on axe's `label-content-name-mismatch` rule, which axe 4.13 leaves off as "experimental", so this is checked on every page in CI. |
 | 11 | **The task board could not be scrolled with the keyboard** (serious, 2.1.1 — same check, phones): on narrow screens it scrolls sideways, but keyboard users could not reach it. | The board takes the focus (amber ring), so the arrow keys scroll it (`Board`). |
 
+## Grove redesign (Stage 16, 30 Nov 2026)
+
+The new look was checked with the same automated scan (every main page, Admin / Manager / Employee, both themes), the
+navigation and size tests, and measured contrast for every token pair (see
+[design-system.md](../architecture/design-system.md#colours)). Result after the fixes: **0 serious or critical
+problems**; the full browser suite (38 tests) passes.
+
+| # | Problem (who it affects) | Fix |
+|---|---|---|
+| 12 | **Home facts list built wrongly** (serious, 1.3.1): the icons sat between the term/value pairs of a definition list, so screen readers could not pair "Email" with its value. Found when the browser tests were repaired in 16B. | The icon moved inside the term (`ProfileHero`, since replaced by the new Home). |
+| 13 | **Day tiles and chart week links: name did not contain the visible text** (serious, 2.5.3). A day tile showed "21 S" but was named "21 Nov 2026: Missing"; a week link showed "16 Nov" over "0%" with no space, read as "16 Nov0%". | The tiles read their visible text first, then the full date (hidden text); a space keeps the label and value apart (`TodayParts`, `ComboChart`). |
+| 14 | **Info text too close to the limit** (serious, 1.4.3): the first Grove info colour was 4.9:1 on its own background and fell below 4.5:1 on one page. | Darkened to `#30566F` (6.3:1). |
+| 15 | **Weekday letter on the day tiles too faint** (serious, 1.4.3): 9px text at 80% opacity on the red "missing" tile. | Full colour and 10px. Rule added to the design system: never lower text colour with opacity. |
+| 16 | **New parts** — module rail, sub-menu, header, tab bar, quick-look drawer, pulse strip. | Built accessible from the start: rail buttons named by module with `aria-current`, the sub-menu is the "Main" navigation, the drawer keeps and returns focus, the pulse strip says the day in words (`role="img"` with a full description). Scanned open in both themes. |
+
 ## Known limits — decided 2026-10-17
 
 **B-1 · Loading spinners keep turning when "reduce motion" is on.** People who switch on "reduce motion" in their system still see the small spinning loading icon. WCAG asks to respect this only at level AAA (2.3.3), it is small and stops as soon as the page has loaded, and stopping it would make "loading" look like "frozen". *Recommendation: accept.* **Decision (product owner, 2026-10-17): ✅ accepted.**

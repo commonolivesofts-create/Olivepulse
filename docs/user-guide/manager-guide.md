@@ -83,31 +83,32 @@ After signing in you see your **home page**. It shows your own day and tasks, an
 ![Bilal Qureshi’s home page](images/manager/home.png)
 *The top of your home page.*
 
-### 3.2 The top bar
+### 3.2 Moving around: the rail, the menu and the header
 
-The bar at the top of every page has everything you need to move around.
+Everything you need to move around is on the left and at the top of every page.
 
-![The top bar with six numbered parts](images/manager/top-bar.png)
-*The top bar: (1) logo, (2) menus, (3) search, (4) theme switch, (5) notifications, (6) your account.*
+![The screen with seven numbered parts](images/manager/top-bar.png)
+*(1) logo, (2) modules, (3) the module's pages, (4) search, (5) theme switch, (6) notifications, (7) your account.*
 
-1. **The logo** — click **OlivePulse** to go back to your home page.
-2. **The menus** — **Home**, **Work**, **People** and **Reports**. The menu of the page you are on is highlighted.
-3. **Search** — finds any page by its name (see below).
-4. **The theme switch** — the moon or sun button changes between a light and a dark look.
-5. **The bell** — your notifications. A red number shows how many are unread.
-6. **Your initials** — your account menu.
+1. **The logo** (the green square at the top left) — back to your home page.
+2. **The modules** — the dark strip on the left, for example **Home**, **Work**, **People**, **Time** and **Reports**. Point at a button to see its name. The module you are in has a green mark.
+3. **The module's pages** — the list next to it shows only the pages of that module. The page you are on is highlighted.
+4. **Search** — finds any page by its name (see below).
+5. **The theme switch** — the moon or sun button changes between a light and a dark look.
+6. **The bell** — your notifications. A red number shows how many are unread.
+7. **Your initials** — your account menu.
 
 **Work** holds **Tasks**, **Daily updates** and **Projects**. **People** holds **Employees** and the **Reporting tree**.
 
-![The Work menu opened, showing Tasks, Daily updates and Projects](images/manager/work-menu.png)
-*The **Work** menu.*
+![The Work module opened, showing Tasks, Daily updates and Projects](images/manager/work-menu.png)
+*The **Work** module.*
 
-![The People menu opened, showing Employees and Reporting tree](images/manager/people-menu.png)
-*The **People** menu.*
+![The People module opened, showing Employees and Reporting tree](images/manager/people-menu.png)
+*The **People** module.*
 
 ### 3.3 Search for a page (Ctrl K)
 
-1. Click **Search** in the top bar, or press **Ctrl** and **K** together (on a Mac: **⌘** and **K**).
+1. Click **Search** at the top of the page, or press **Ctrl** and **K** together (on a Mac: **⌘** and **K**).
 2. Type a few letters of the page you want, for example *daily*.
 3. Press the **↓** and **↑** keys to choose, then **Enter** to open it. Or click it.
 4. Press **Esc** to close the search without choosing.
@@ -117,7 +118,7 @@ The bar at the top of every page has everything you need to move around.
 
 ### 3.4 Light or dark look
 
-Click the moon button in the top bar to switch to the dark look. Click the sun button to switch back. OlivePulse remembers your choice on this computer. Until you choose, it follows your computer’s own setting.
+Click the moon button at the top of the page to switch to the dark look. Click the sun button to switch back. OlivePulse remembers your choice on this computer. Until you choose, it follows your computer’s own setting.
 
 ![The home page in the dark look, with the sun button marked](images/manager/dark-theme.png)
 *The dark look. The sun button switches back to light.*
@@ -131,7 +132,7 @@ Click your initials at the top right. The menu shows your name and these pages: 
 
 ### 3.6 On a phone
 
-On a phone (or a small window) the menus move into one button.
+On a phone (or a small window) the modules move to a bar at the bottom of the screen. **More** in that bar, or the menu button at the top right, opens every module with its pages.
 
 1. Tap the menu button (three lines) at the top right.
 
@@ -450,7 +451,7 @@ The file has exactly the rows you see on the screen, with your filters — all p
 
 OlivePulse tells you when something needs your attention, for example a task given to you, a comment on your task, a task that is due or overdue, or your own missing daily update.
 
-1. Click the bell in the top bar.
+1. Click the bell at the top of the page.
 2. Click a notification to open what it is about. It is then marked as read.
 3. Click **Mark all as read** to clear them all at once.
 

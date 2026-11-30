@@ -111,3 +111,10 @@ export const isoWeekday = (date) => {
   const day = new Date(`${date}T00:00:00Z`).getUTCDay();
   return day === 0 ? 7 : day;
 };
+
+/** "09:05" → 545; "01:10 +1" → 1510 (after midnight); "—" → null. */
+export function minutesOf(text) {
+  const match = /^(\d{2}):(\d{2})( \+1)?$/.exec(text ?? '');
+  if (!match) return null;
+  return Number(match[1]) * 60 + Number(match[2]) + (match[3] ? 1440 : 0);
+}

@@ -1,93 +1,103 @@
 @import 'tailwindcss';
 
 /*
- * OlivePulse design tokens — Stage 5G "New visual identity" (Amendment 7.2-B, approved 19 Oct 2026).
- * Two themes with the same character: deep navy (dark) and cool blue-white (light) — blue revamp, 19 Nov 2026 —
- * one blue accent, slate-teal for secondary data, a faint grid texture, shadowless with thin borders.
- * Full reference: docs/architecture/design-system.md and the Admin style guide (/style-guide).
+ * OlivePulse design tokens — Stage 17A "Navy & Gold" (30 Nov 2026; replaces the Grove olive colours).
+ * Navy primary (#1e3a5f light / #8fb4e3 dark), muted gold accent (#b07d2b / #e0b25e), steel blue (#3a6ea5) for
+ * secondary data, warm-grey neutrals. Manrope for text and Spline Sans Mono for codes and numbers.
+ * Plans: docs/architecture/stage-17-refresh-plan.md (this refresh) and grove-redesign-plan.md (the shell before it).
+ * The hero-* and grad-* tokens are used only by the Home KPI tiles; they map to Navy & Gold colours.
  *
  * Everything in @theme becomes both a CSS variable (var(--color-primary)) and a Tailwind utility
  * (bg-primary, text-ink, border-line, rounded-lg ...). The values here are the LIGHT theme; the dark theme
- * redefines the same variables under :root[data-theme='dark'] (below), so every utility follows the theme and
- * no screen ever names a colour. public/theme-init.js sets data-theme before the page is drawn.
- * "static" keeps every token in the CSS even when no component uses it yet.
+ * redefines the same variables under :root[data-theme='dark'] (below). public/theme-init.js sets data-theme
+ * before the page is drawn.
  */
 @theme static {
-  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-heading: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
   /* Codes (TSK-0001), numbers, tags and small labels */
-  --font-mono: 'Geist Mono Variable', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --font-mono: 'Spline Sans Mono Variable', ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
   /* Blue as text: links, icons, the active item and the focus ring. Darker in the light theme for contrast. */
-  --color-primary: #1d4fc4;
-  --color-primary-hover: #1a43a8;
-  --color-primary-press: #16388c;
-  --color-primary-soft: #e2eafb; /* Background of the active item */
+  --color-primary: #1e3a5f;
+  --color-primary-hover: #172e4c;
+  --color-primary-press: #12253d;
+  --color-primary-soft: #e5ebf3; /* Background of the active item */
   /* Blue as a fill: primary buttons, a checked box, the highlighted chart value — always with on-fill text */
-  --color-fill: #2563eb;
-  --color-fill-hover: #1d55d6;
-  --color-fill-press: #1a48b8;
+  --color-fill: #1e3a5f;
+  --color-fill-hover: #172e4c;
+  --color-fill-press: #12253d;
   --color-on-fill: #ffffff;
-  --color-accent: #3b82f6; /* Small highlights (the "changed" dot), never text */
+  --color-accent: #b07d2b; /* Small highlights (the "changed" dot), never text */
   /* Slate-teal: secondary data (normal chart bars, progress) */
-  --color-teal: #3f6f7c;
-  --color-teal-soft: #e1edf0;
+  --color-teal: #3a6ea5;
+  --color-teal-soft: #e5eef8;
 
   /* Text */
-  --color-ink: #0f172a; /* Headings and body text */
-  --color-ink-muted: #4a5568; /* Secondary text (6.0:1 on the page, 5.7:1 on a table header) */
+  --color-ink: #14171f; /* Headings and body text */
+  --color-ink-muted: #5d6170; /* Secondary text (6.0:1 on the page, 5.7:1 on a table header) */
 
   /* Semantic colours. *-text variants are the ones for small text on *-soft (all ≥ 5:1). Warning is orange and info is indigo,
      so neither is mistaken for the blue accent. */
-  --color-info: #5a46b8;
-  --color-info-soft: #eeebfa;
-  --color-success: #2f8767;
-  --color-success-soft: #e4f2ec;
-  --color-success-text: #23704f;
-  --color-warning: #b5601e;
-  --color-warning-soft: #fbeadc;
-  --color-warning-text: #96480f;
-  --color-danger: #bd5552;
-  --color-danger-soft: #f9e8e7;
-  --color-danger-text: #a0403d;
-  --color-danger-tint: #f2d3d1; /* Danger button pressed */
+  --color-info: #335f8f; /* 6.3:1 on info-soft (Stage 16B: was #3c6884, too close to 4.5:1) */
+  --color-info-soft: #e5eef8;
+  --color-success: #2f7a4f;
+  --color-success-soft: #e4f1e8;
+  --color-success-text: #276843;
+  --color-warning: #a6570f;
+  --color-warning-soft: #faeddd;
+  --color-warning-text: #8c4a0c;
+  --color-danger: #b3362f;
+  --color-danger-soft: #f8e3e1;
+  --color-danger-text: #9e2f29;
+  --color-danger-tint: #f0cfcb; /* Danger button pressed */
   --color-on-danger: #ffffff; /* Text on a solid danger fill (the unread count) */
 
   /* Surfaces (cool blue-white) */
-  --color-app: #f2f5fa; /* Page background */
-  --color-surface: #fbfcfe; /* Panels, tables, dialogs */
-  --color-surface-alt: #e9eef6; /* Table headers, hover rows, subtle fills */
-  --color-raised: #fbfcfe; /* Floating top bar, menus, command palette */
-  --color-line: #dce3ed; /* Hairline dividers (decorative) */
-  --color-line-strong: #c5cfdc; /* Stronger dividers */
-  --color-field: #76839a; /* Input and control borders (3.7:1, WCAG 1.4.11) */
-  --color-grid-line: rgb(15 23 42 / 0.05); /* Graph-paper texture (bg-grid) */
+  --color-app: #f5f5f3; /* Page background */
+  --color-surface: #ffffff; /* Panels, tables, dialogs */
+  --color-surface-alt: #f0efeb; /* Table headers, hover rows, subtle fills */
+  --color-raised: #ffffff; /* Floating top bar, menus, command palette */
+  --color-line: #e4e2dc; /* Hairline dividers (decorative) */
+  --color-line-strong: #d3d0c7; /* Stronger dividers */
+  --color-field: #7d8090; /* Input and control borders (3.7:1, WCAG 1.4.11) */
+  --color-grid-line: rgb(26 29 19 / 0); /* Graph-paper texture (bg-grid) */
   --color-paper: #ffffff; /* Always white in both themes: only behind the QR code, so phones can scan it */
 
-  --color-scrim: #0f172a;
+  --color-scrim: #14171f;
+
+  /* Module rail (Grove, Stage 16B): dark in both themes, with the lime pulse mark on the current module */
+  --color-rail: #13243b;
+  --color-on-rail: #ffffff; /* 15:1 on the rail */
+  --color-on-rail-muted: #a7b4c7; /* 8.6:1 on the rail */
+  --color-pulse: #e0b25e; /* Current-module mark and logo tile, on the rail only */
 
   /* Gradient palette (blue revamp): the Home hero and the KPI accents. Text on the hero is on-hero (white). */
-  --color-hero-from: #1e3a8a;
-  --color-hero-via: #4338ca;
-  --color-hero-to: #0c6580;
+  --color-hero-from: #13243b;
+  --color-hero-via: #1e3a5f;
+  --color-hero-to: #2f5687;
   --color-on-hero: #ffffff;
-  --color-on-hero-muted: #e3ebff;
-  --color-grad-violet: #7c3aed;
-  --color-grad-cyan: #0891b2;
-  --color-grad-pink: #db2777;
-  --color-grad-emerald: #059669;
-  --color-grad-orange: #ea580c; /* Dims the page behind dialogs and the command palette (used at 50%) */
+  --color-on-hero-muted: #dbe3ee;
+  --color-grad-violet: #3a6ea5;
+  --color-grad-cyan: #1e3a5f;
+  --color-grad-pink: #b07d2b;
+  --color-grad-emerald: #2f7a4f;
+  --color-grad-orange: #b3362f; /* Dims the page behind dialogs and the command palette (used at 50%) */
 
   /* Shape: 6–10px radius; badges and initials are fully round (approved exception) */
-  --radius-sm: 6px;
+  --radius-sm: 7px;
   --radius-md: 8px;
   --radius-lg: 10px;
+  /* Grove (16C): cards 10px (rounded-xl / rounded-2xl), dialogs and drawers 14px (rounded-3xl) */
+  --radius-xl: 10px;
+  --radius-2xl: 10px;
+  --radius-3xl: 14px;
 
   /*
    * Type scale (Stage 5F). Each size carries its own line height (and tracking where needed), so a screen only
    * says what the text IS: text-title, text-heading, text-small … Sizes in px because the root is 14px.
    */
-  --text-title: 24px; /* Page titles */
+  --text-title: 21px; /* Page titles */
   --text-title--line-height: 1.2;
   --text-title--letter-spacing: -0.02em;
   --text-headline: 20px; /* Sign-in card title, a day's heading */
@@ -130,12 +140,12 @@
 
   /* Compact controls: 38px (36–40px rule); 44px on small screens for touch. In px, not rem: the root text size is
      14px, so the earlier 2.375rem / 2.75rem were only 33px / 38.5px (found in Stage 5G part 2). */
-  --spacing-control: 38px;
+  --spacing-control: 32px; /* Grove (16C): compact 32px controls; phones keep 44px (touch) */
   --spacing-touch: 44px;
   /* Other sizes that must be exact (Stage 5G size audit): Tailwind's numbered sizes follow the 14px root, so h-9 is
      31.5px, not 36px. Use these wherever a size is promised in px. */
-  --spacing-item: 36px; /* Menu items, top-bar pills, tabs */
-  --spacing-segment: 32px; /* Buttons inside a Segmented switch (38px with its frame, like a control) */
+  --spacing-item: 32px; /* Menu items, tabs */
+  --spacing-segment: 26px; /* Buttons inside a Segmented switch (32px with its frame, like a control) */
   --spacing-check: 20px; /* Checkbox box */
 
   /* Shadowless system: remove Tailwind's shadow utilities entirely */
@@ -161,56 +171,59 @@
   /* Dark theme: the same tokens with dark values. Contrast of every text/background pair is in design-system.md. */
   :root[data-theme='dark'] {
     color-scheme: dark;
-    --color-primary: #6ea6ff;
-    --color-primary-hover: #93bcff;
-    --color-primary-press: #5592f5;
-    --color-primary-soft: #14233d;
-    --color-fill: #5b9bff;
-    --color-fill-hover: #7eb1ff;
-    --color-fill-press: #4787f0;
-    --color-on-fill: #061226;
-    --color-accent: #5b9bff;
-    --color-teal: #5f9aa6;
-    --color-teal-soft: #142a30;
+    --color-primary: #8fb4e3;
+    --color-primary-hover: #b0cbee;
+    --color-primary-press: #7aa2d6;
+    --color-primary-soft: #1a2a40;
+    --color-fill: #8fb4e3;
+    --color-fill-hover: #b0cbee;
+    --color-fill-press: #7aa2d6;
+    --color-on-fill: #0a1220;
+    --color-accent: #e0b25e;
+    --color-teal: #7fa6d9;
+    --color-teal-soft: #1a2a40;
 
-    --color-ink: #e9eef7;
-    --color-ink-muted: #9ba8bc;
+    --color-ink: #e8ebf0;
+    --color-ink-muted: #97a0ae;
 
-    --color-info: #b3a5f2;
-    --color-info-soft: #1e1a36;
-    --color-success: #6cc79a;
-    --color-success-soft: #15251c;
-    --color-success-text: #6cc79a;
-    --color-warning: #f2955a;
-    --color-warning-soft: #2a1d13;
-    --color-warning-text: #f2955a;
-    --color-danger: #f2837a;
-    --color-danger-soft: #2c1715;
-    --color-danger-text: #f2837a;
-    --color-danger-tint: #3a1d1a;
-    --color-on-danger: #140a0a;
+    --color-info: #8fb4e3;
+    --color-info-soft: #1a2a40;
+    --color-success: #6dcf96;
+    --color-success-soft: #12281c;
+    --color-success-text: #6dcf96;
+    --color-warning: #f0a556;
+    --color-warning-soft: #33230f;
+    --color-warning-text: #f0a556;
+    --color-danger: #f08a82;
+    --color-danger-soft: #371a18;
+    --color-danger-text: #f08a82;
+    --color-danger-tint: #4a2320;
+    --color-on-danger: #1a0906;
 
-    --color-app: #0a0f18;
-    --color-surface: #101724;
-    --color-surface-alt: #162032;
-    --color-raised: #121a29;
-    --color-line: #1e2a3d;
-    --color-line-strong: #2c3b53;
-    --color-field: #6c7b93;
-    --color-grid-line: rgb(148 180 255 / 0.045);
+    --color-app: #0b0f16;
+    --color-surface: #121823;
+    --color-surface-alt: #18202d;
+    --color-raised: #161d2a;
+    --color-line: #232c3b;
+    --color-line-strong: #303b4d;
+    --color-field: #7f8a9c;
+    --color-grid-line: rgb(168 200 74 / 0);
 
     --color-scrim: #000000;
+    --color-rail: #070a10;
+    --color-on-rail: #e8ebf0;
+    --color-on-rail-muted: #8893a5;
 
-    --color-hero-from: #172554;
-    --color-hero-via: #312e81;
-    --color-hero-to: #134e5e;
+    --color-hero-from: #0e1a2c;
+    --color-hero-via: #1a2a40;
+    --color-hero-to: #22385a;
     --color-on-hero: #ffffff;
-    --color-on-hero-muted: #d6e2ff;
-    --color-grad-violet: #a78bfa;
-    --color-grad-cyan: #22d3ee;
-    --color-grad-pink: #f472b6;
-    --color-grad-emerald: #34d399;
-    --color-grad-orange: #fb923c;
+    --color-on-hero-muted: #d3dcea;
+    --color-grad-violet: #8fb4e3;
+    --color-grad-cyan: #7fa6d9;
+    --color-grad-pink: #e0b25e;
+    --color-grad-emerald: #6dcf96;
+    --color-grad-orange: #f08a82;
   }
 
   /* The theme switch is instant: no colour transitions while data-theme changes (lib/theme.js). */
@@ -304,22 +317,7 @@
   /* A calm backdrop: one soft brand wash at the top, the grid fading out downwards */
   body {
     background-color: var(--color-app);
-    background-image:
-      radial-gradient(1200px 480px at 12% -12%, color-mix(in srgb, var(--color-fill) 8%, transparent), transparent 65%),
-      radial-gradient(
-        900px 420px at 95% -10%,
-        color-mix(in srgb, var(--color-grad-violet) 6%, transparent),
-        transparent 60%
-      ),
-      linear-gradient(to right, var(--color-grid-line) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--color-grid-line) 1px, transparent 1px);
-    background-size:
-      auto,
-      auto,
-      28px 28px,
-      28px 28px;
-    background-position: -1px -1px;
-    background-attachment: fixed;
+    background-image: none; /* Grove (Stage 16A): flat page, no brand wash or grid */
   }
 }
 
@@ -337,22 +335,13 @@
     position: relative;
     z-index: 20;
   }
-  .op-card-icon {
-    background: var(--color-primary-soft);
-    color: var(--color-primary);
-  }
+
   /* Floating layers: menus, dialogs, popovers */
   .op-float {
     box-shadow: var(--op-float);
   }
 
   /* ---------- Entrances ---------- */
-  @keyframes op-page-in {
-    from {
-      opacity: 0;
-      transform: translateY(6px);
-    }
-  }
   @keyframes op-rise {
     from {
       opacity: 0;
@@ -429,138 +418,31 @@
     }
   }
 
-  /* "Live" dot */
-  .op-live {
-    position: relative;
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--color-success);
-  }
-  .op-live::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: inherit;
-    animation: op-ping 2.2s var(--op-ease) infinite;
-  }
-  @keyframes op-ping {
-    to {
-      transform: scale(2.8);
-      opacity: 0;
-    }
-  }
-
-  /* ---------- Ring gauge ---------- */
-  .op-stop-1 {
-    stop-color: var(--color-fill);
-  }
-  .op-stop-2 {
-    stop-color: var(--color-grad-violet);
-  }
-  .op-stop-hero-1 {
-    stop-color: var(--color-on-hero);
-  }
-  .op-stop-hero-2 {
-    stop-color: color-mix(in srgb, var(--color-grad-cyan) 70%, var(--color-on-hero));
-  }
-  .op-ring-track-hero {
-    stroke: color-mix(in srgb, var(--color-on-hero) 18%, transparent);
-  }
-  .op-ring-arc {
-    animation: op-ring 1.4s var(--op-ease) 0.2s both;
-  }
   @keyframes op-ring {
     from {
       stroke-dashoffset: var(--op-ring-full);
     }
   }
 
-  /* ---------- Home: header, pulse line, vitals, timeline ---------- */
-  .op-head {
+  /* ---------- Home: header,
+  pulse line,
+  vitals {
     animation: op-rise 0.5s var(--op-ease) backwards;
   }
-  .op-name {
-    color: transparent;
-    background-image: linear-gradient(100deg, var(--color-primary), var(--color-grad-violet));
-    -webkit-background-clip: text;
-    background-clip: text;
-  }
+
   @media (forced-colors: active) {
-    .op-name {
-      color: CanvasText;
-      background: none;
-    }
+
   }
 
-  .op-pulse-stop-0 {
-    stop-color: var(--color-teal);
-  }
-  .op-pulse-stop-1 {
-    stop-color: var(--color-fill);
-  }
-  .op-pulse-stop-2 {
-    stop-color: var(--color-grad-violet);
-  }
-  .op-pulse-path {
-    stroke-dasharray: 1;
-    animation: op-draw 1.6s var(--op-ease) 0.15s both;
-  }
-  .op-pulse-area {
-    animation: op-fade-in 0.9s var(--op-ease) 1s both;
-  }
-  .op-pulse-runner {
-    fill: var(--color-fill);
-    opacity: 0.9;
-    filter: drop-shadow(0 0 6px var(--color-fill));
-  }
-  .op-pulse-now {
-    width: 12px;
-    height: 12px;
-    margin: -6px 0 0 -6px;
-    border-radius: 50%;
-    background: var(--color-grad-violet);
-    border: 2px solid var(--color-app);
-    animation: op-fade-in 0.4s var(--op-ease) 1.5s both;
-  }
-  .op-pulse-now::after {
-    content: '';
-    position: absolute;
-    inset: -2px;
-    border-radius: 50%;
-    background: var(--color-grad-violet);
-    animation: op-ping 1.8s var(--op-ease) 1.6s infinite;
-  }
-  @keyframes op-draw {
-    from {
-      stroke-dashoffset: 1;
-    }
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
   @media (prefers-reduced-motion: reduce) {
-    .op-pulse-runner {
-      display: none;
-    }
+
   }
 
-  /* Vitals: one surface, modules divided by hairlines */
-  .op-vitals {
+  /* Vitals: one surface {
     box-shadow: var(--op-elev);
     animation: op-rise 0.5s var(--op-ease) 0.08s backwards;
   }
-  .op-vitals > .op-vital {
-    box-shadow:
-      1px 0 0 0 var(--color-line),
-      0 1px 0 0 var(--color-line);
-    transition: background-color 0.25s var(--op-ease);
-  }
-  .op-vitals > .op-vital:hover {
-    background-color: color-mix(in srgb, var(--color-fill) 3%, var(--color-surface));
-  }
+
   .op-stack-part {
     transform-origin: left;
     animation: op-grow-x 0.9s var(--op-ease) both;
@@ -591,10 +473,6 @@
   }
   .op-timeline-item:first-child .op-timeline-dot {
     background: var(--color-danger);
-  }
-
-  .op-section {
-    animation: op-rise 0.5s var(--op-ease) 0.12s backwards;
   }
 }
 
@@ -647,24 +525,6 @@
     opacity: 0.75;
     pointer-events: none;
   }
-  .op-card-icon {
-    background: linear-gradient(
-      135deg,
-      var(--color-primary-soft),
-      color-mix(in srgb, var(--color-primary-soft) 60%, var(--color-grad-violet) 14%)
-    );
-  }
-
-  /* Rows: cards come in one after another */
-  .op-row > * {
-    animation: op-rise 0.5s var(--op-ease) backwards;
-  }
-  .op-row > :nth-child(2) {
-    animation-delay: 70ms;
-  }
-  .op-row > :nth-child(3) {
-    animation-delay: 140ms;
-  }
 
   /* Loading placeholders: a soft light sweeping across */
   .op-skeleton {
@@ -695,63 +555,12 @@
   .op-today-cell {
     background: var(--color-surface);
   }
-  .op-today-hello {
-    isolation: isolate;
-    overflow: hidden;
-    background:
-      radial-gradient(80% 140% at 0% 0%, color-mix(in srgb, var(--color-fill) 16%, transparent), transparent 60%),
-      radial-gradient(
-        70% 120% at 100% 100%,
-        color-mix(in srgb, var(--color-grad-violet) 14%, transparent),
-        transparent 60%
-      ),
-      var(--color-surface);
-  }
-  .op-today-hello::after {
-    /* Slowly travelling light */
-    content: '';
-    position: absolute;
-    inset: -40%;
-    z-index: -1;
-    background: conic-gradient(
-      from 0deg,
-      transparent 0deg,
-      color-mix(in srgb, var(--color-grad-cyan) 12%, transparent) 60deg,
-      transparent 140deg
-    );
-    animation: op-turn 14s linear infinite;
-  }
-  @keyframes op-turn {
-    to {
-      transform: rotate(360deg);
-    }
-  }
+
   /* Today's update still due: a gradient border that runs around the cell */
   @property --op-angle {
     syntax: '<angle>';
     initial-value: 0deg;
     inherits: false;
-  }
-  .op-today-due {
-    background:
-      linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
-      conic-gradient(
-          from var(--op-angle),
-          var(--color-fill),
-          var(--color-grad-violet),
-          var(--color-grad-cyan),
-          var(--color-fill)
-        )
-        border-box;
-    border: 2px solid transparent;
-    border-radius: 16px;
-    margin: 6px;
-    animation: op-orbit 5s linear infinite;
-  }
-  @keyframes op-orbit {
-    to {
-      --op-angle: 360deg;
-    }
   }
 
   /* Rhythm dots */
@@ -764,36 +573,7 @@
       transform: scale(0.4);
     }
   }
-  .op-dot {
-    transition: transform 0.2s var(--op-ease);
-  }
-  a.op-dot:hover {
-    transform: scale(1.18);
-  }
-  .op-dot-good {
-    background: linear-gradient(
-      135deg,
-      var(--color-success),
-      color-mix(in srgb, var(--color-success) 60%, var(--color-grad-cyan))
-    );
-  }
-  .op-dot-watch {
-    background: var(--color-warning);
-  }
-  .op-dot-bad {
-    background: var(--color-danger);
-  }
-  .op-dot-excused {
-    background: var(--color-info);
-  }
-  .op-dot-due {
-    background: var(--color-surface);
-    border: 2px dashed var(--color-fill);
-    animation: op-breathe 2s ease-in-out infinite;
-  }
-  .op-dot-none {
-    background: var(--color-line-strong);
-  }
+
   @keyframes op-breathe {
     50% {
       transform: scale(1.12);
@@ -1002,8 +782,7 @@
     }
   }
   .op-form > :not(.op-card),
-  .op-page > :not(.op-card):not(form),
-  .op-page > .op-wide {
+  .op-page > :not(.op-card):not(form) {
     grid-column: 1 / -1;
   }
   /* Long inputs never squeeze into one narrow column. */
@@ -1025,119 +804,6 @@
 
 /* ---------- Profile hero and boards (redesign part 4) ---------- */
 @layer components {
-  .op-hero {
-    isolation: isolate;
-    background:
-      radial-gradient(60% 90% at 0% 0%, color-mix(in srgb, var(--color-fill) 16%, transparent), transparent 60%),
-      radial-gradient(
-        50% 80% at 45% 110%,
-        color-mix(in srgb, var(--color-grad-cyan) 14%, transparent),
-        transparent 60%
-      ),
-      radial-gradient(
-        50% 90% at 100% 0%,
-        color-mix(in srgb, var(--color-grad-violet) 18%, transparent),
-        transparent 60%
-      ),
-      var(--color-surface);
-    box-shadow: var(--op-elev);
-    animation: op-rise 0.55s var(--op-ease) backwards;
-  }
-  .op-hero::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background-image: radial-gradient(color-mix(in srgb, var(--color-fill) 18%, transparent) 1px, transparent 1px);
-    background-size: 22px 22px;
-    mask-image: linear-gradient(120deg, rgb(0 0 0 / 0.55), transparent 55%);
-    pointer-events: none;
-  }
-  .op-hero-glow {
-    position: absolute;
-    inset: 0;
-    z-index: -2;
-    pointer-events: none;
-  }
-  .op-hero-glow i {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(70px);
-    opacity: 0.3;
-    animation: op-drift 18s ease-in-out infinite alternate;
-  }
-  .op-hero-glow i:nth-child(1) {
-    top: -150px;
-    left: 10%;
-    width: 380px;
-    height: 380px;
-    background: var(--color-fill);
-  }
-  .op-hero-glow i:nth-child(2) {
-    bottom: -200px;
-    left: 40%;
-    width: 380px;
-    height: 380px;
-    background: var(--color-grad-cyan);
-    opacity: 0.22;
-    animation-duration: 23s;
-    animation-delay: -8s;
-  }
-  .op-hero-glow i:nth-child(3) {
-    top: -120px;
-    right: -80px;
-    width: 340px;
-    height: 340px;
-    background: var(--color-grad-violet);
-    opacity: 0.25;
-    animation-duration: 26s;
-    animation-delay: -13s;
-  }
-  @keyframes op-drift {
-    50% {
-      transform: translate(60px, 30px) scale(1.12);
-    }
-    100% {
-      transform: translate(-40px, 16px) scale(0.95);
-    }
-  }
-  /* A slowly turning gradient ring around the avatar */
-  .op-avatar-ring {
-    background: conic-gradient(
-      from var(--op-angle),
-      var(--color-fill),
-      var(--color-grad-violet),
-      var(--color-grad-cyan),
-      var(--color-fill)
-    );
-    animation: op-orbit 6s linear infinite;
-  }
-  .op-fact-icon {
-    color: var(--color-primary);
-    background: color-mix(in srgb, var(--color-surface) 70%, var(--color-primary-soft));
-    border: 1px solid color-mix(in srgb, var(--color-fill) 16%, var(--color-line));
-  }
-  .op-hero-side {
-    box-shadow: var(--op-float);
-    animation: op-rise 0.6s var(--op-ease) 0.12s backwards;
-  }
-  .op-hero-side .op-today-cell {
-    background-color: transparent;
-  }
-  .op-hero-side .op-today-due {
-    background:
-      linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
-      conic-gradient(
-          from var(--op-angle),
-          var(--color-fill),
-          var(--color-grad-violet),
-          var(--color-grad-cyan),
-          var(--color-fill)
-        )
-        border-box;
-    margin: 10px 10px 4px;
-  }
-
   /* Boards: one surface, panes divided by hairlines */
   .op-board {
     animation: op-rise 0.5s var(--op-ease) backwards;
@@ -1250,46 +916,58 @@
     color: var(--color-ink-muted);
     background: var(--color-surface-alt);
   }
+}
 
-  /* Continuous motion on the profile card */
-  .op-ecg-line {
-    stroke: color-mix(in srgb, var(--color-fill) 45%, transparent);
-    stroke-dasharray: 260 1400;
-    animation: op-ecg 5s linear infinite;
-  }
-  @keyframes op-ecg {
-    from {
-      stroke-dashoffset: 1660;
-    }
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
-  .op-ecg {
-    opacity: 0.8;
-    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
-  }
-  .op-sweep {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background: linear-gradient(
-      105deg,
-      transparent 35%,
-      color-mix(in srgb, var(--color-surface) 45%, transparent) 50%,
-      transparent 65%
-    );
-    transform: translateX(-100%);
-    animation: op-sweep 7s var(--op-ease) infinite;
-  }
-  @keyframes op-sweep {
-    0%,
-    35% {
-      transform: translateX(-100%);
-    }
-    100% {
-      transform: translateX(100%);
-    }
-  }
+/*
+ * Grove (Stage 16C): calm, flat surfaces. Unlayered, so it wins over the older premium layer above (which Stage 16D
+ * removes with the old Home): no resting shadows, gradient card bodies or hover lifts, and no entrance or ambient
+ * motion. What still moves: menus, dialogs and loading skeletons (feedback, not decoration). Reduced motion stops
+ * those too (base layer).
+ */
+body {
+  background-image: none;
+}
+.op-card,
+.op-today,
+.op-kpi-tile {
+  box-shadow: none;
+  background-image: none;
+}
+.op-card::before {
+  content: none;
+}
+
+.op-kpi-tile:hover,
+a.op-rtile:hover {
+  transform: none;
+  box-shadow: none;
+}
+[class*='op-']:not(.op-menu, .op-skeleton),
+[class*='op-']::before,
+[class*='op-']::after {
+  animation: none !important;
+}
+
+/*
+ * On the navy band (Stage 17B): the header, the menu's top bar and the app chooser are drawn on --color-rail in both
+ * themes. Inside them the usual tokens get rail values, so shared components (search, bell, account menu, theme
+ * switch, buttons) read correctly without copies. Menus that open from the band follow the same dark look.
+ * Contrast on the rail: text 15.6 / 16.6:1, muted text 7.4 / 6.4:1, gold 8.0 / 10.1:1 (light / dark theme).
+ */
+.op-onrail {
+  color-scheme: dark;
+  --color-ink: var(--color-on-rail);
+  --color-ink-muted: var(--color-on-rail-muted);
+  --color-surface: color-mix(in srgb, var(--color-on-rail) 6%, var(--color-rail));
+  --color-surface-alt: color-mix(in srgb, var(--color-on-rail) 12%, var(--color-rail));
+  --color-raised: color-mix(in srgb, var(--color-on-rail) 6%, var(--color-rail));
+  --color-line: color-mix(in srgb, var(--color-on-rail) 16%, var(--color-rail));
+  --color-line-strong: color-mix(in srgb, var(--color-on-rail) 30%, var(--color-rail));
+  --color-field: var(--color-on-rail-muted);
+  --color-primary: var(--color-pulse);
+  --color-primary-soft: color-mix(in srgb, var(--color-pulse) 18%, var(--color-rail));
+  --color-fill: var(--color-pulse);
+  --color-fill-hover: color-mix(in srgb, var(--color-pulse) 85%, white);
+  --color-fill-press: color-mix(in srgb, var(--color-pulse) 85%, black);
+  --color-on-fill: var(--color-rail);
 }

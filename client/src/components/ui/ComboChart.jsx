@@ -90,7 +90,8 @@ export function ComboChart({ items, barName, lineName }) {
                 i !== 0 && i !== n - 1 ? 'max-sm:[&>span:first-child]:invisible' : ''
               }`}
             >
-              <span className="text-overline whitespace-nowrap text-ink-muted">{it.label}</span>
+              <span className="text-overline whitespace-nowrap text-ink-muted">{it.label}</span>{' '}
+              {/* The space keeps "16 Nov 0%" as two words, so the visible text matches the name (WCAG 2.5.3). */}
               <span className={`font-mono text-caption font-semibold ${i === n - 1 ? 'text-primary' : 'text-ink'}`}>
                 {it.line === null || it.line === undefined ? '—' : `${it.line}%`}
               </span>

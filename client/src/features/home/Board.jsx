@@ -16,7 +16,7 @@ export function Board({ title, description, minPane = 320, gridClassName = '', c
         {description && <p className="truncate text-small text-ink-muted">{description}</p>}
       </header>
       <div
-        className={`op-board-grid grid gap-px overflow-hidden rounded-[20px] border border-line ${gridClassName}`}
+        className={`op-board-grid grid gap-px overflow-hidden rounded-xl border border-line ${gridClassName}`}
         style={{ gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, ${minPane}px), 1fr))` }}
       >
         {children}
@@ -56,7 +56,7 @@ export function Pane({
           {actions}
         </div>
       )}
-      <div className={`flex-1 ${bodyClassName}`}>{children}</div>
+      <div className={`min-w-0 flex-1 ${bodyClassName}`}>{children}</div>
     </div>
   );
 }

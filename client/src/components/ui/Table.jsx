@@ -1,10 +1,13 @@
 import { Children, cloneElement, createContext, isValidElement, useContext } from 'react';
 import { Link } from 'react-router';
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
+import { useTableDensity } from './tableDensity.js';
 
 /**
- * Table building blocks with the shared look (Stage 5G): a quiet monospace header on a hairline, hairline rows,
- * 44px row height, hover tint; codes in monospace, numbers with even-width digits.
+ * Table building blocks (Grove, Stage 16C): a small uppercase header on a hairline, hairline rows, a hover tint;
+ * codes in monospace, numbers with even-width digits. Rows are 38px (comfortable) or 30px (compact), the reader's
+ * choice from <DensityToggle>; 44px on phones. `maxHeight` (e.g. 'max-h-[560px]') scrolls the table inside itself
+ * with the header kept in view.
  * Wrap in <Table> so wide tables scroll sideways on phones instead of breaking the page.
  *
  * `stack` (Stage 5F): on phones each row becomes a small card — the first column is its title, the others are
@@ -13,7 +16,10 @@ import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
  * first column names the row (tasks, people, projects); keep wide number grids (reports) scrolling sideways.
  * Do not stack a table with SortTh: on phones the header row is hidden, so its sort buttons would be too.
  */
-const TableContext = createContext({ stack: false, columns: [] });
+const TableContext = createContext({ stack: false, columns: [], density: 'comfortable', sticky: false });
+
+const ROW_HEIGHT = { comfortable: 'h-[38px]', compact: 'h-[30px]' };
+const CELL_PADDING = { comfortable: 'py-1.5', compact: 'py-0.5' };
 
 /** The column names, read from the <TableHead> among the table's children (for the phone card labels). */
 function columnLabels(children) {
@@ -24,15 +30,17 @@ function columnLabels(children) {
   );
 }
 
-export function Table({ children, minWidth = 'min-w-160', busy = false, stack = false }) {
+export function Table({ children, minWidth = 'min-w-160', busy = false, stack = false, maxHeight = '' }) {
   const columns = stack ? columnLabels(children) : [];
+  const density = useTableDensity();
+  const sticky = Boolean(maxHeight);
   return (
     // `relative` keeps hidden screen-reader labels inside the scroll area (otherwise they widen the page on phones).
     <div
-      className={`relative overflow-x-auto transition-opacity ${busy ? 'opacity-60' : ''}`}
+      className={`relative overflow-x-auto transition-opacity ${sticky ? `${maxHeight} overflow-y-auto` : ''} ${busy ? 'opacity-60' : ''}`}
       aria-busy={busy || undefined}
     >
-      <TableContext.Provider value={{ stack, columns }}>
+      <TableContext.Provider value={{ stack, columns, density, sticky }}>
         <table
           role={stack ? 'table' : undefined}
           className={`w-full ${minWidth} text-left ${stack ? 'max-sm:block max-sm:min-w-0' : ''}`}
@@ -45,11 +53,11 @@ export function Table({ children, minWidth = 'min-w-160', busy = false, stack = 
 }
 
 export function TableHead({ children }) {
-  const { stack } = useContext(TableContext);
+  const { stack, sticky } = useContext(TableContext);
   return (
     <thead
       role={stack ? 'rowgroup' : undefined}
-      className={`bg-surface-alt/60 font-mono text-overline tracking-wider text-ink-muted uppercase ${stack ? 'max-sm:sr-only' : ''}`}
+      className={`bg-surface-alt text-overline font-bold tracking-wider text-ink-muted uppercase ${sticky ? 'sticky top-0 z-10' : ''} ${stack ? 'max-sm:sr-only' : ''}`}
     >
       <tr role={stack ? 'row' : undefined}>{children}</tr>
     </thead>
@@ -63,7 +71,7 @@ export function Th({ children, className = '' }) {
     <th
       scope="col"
       role={stack ? 'columnheader' : undefined}
-      className={`border-b border-line px-4 py-2.5 font-medium whitespace-nowrap ${className}`}
+      className={`border-b border-line px-3 py-2 font-bold whitespace-nowrap ${className}`}
     >
       {children}
     </th>
@@ -80,7 +88,7 @@ export function TableBody({ children }) {
 }
 
 export function Tr({ children }) {
-  const { stack } = useContext(TableContext);
+  const { stack, density } = useContext(TableContext);
   // Each cell learns its column number, so on phones it can show that column's name.
   let column = 0;
   const cells = stack
@@ -94,7 +102,7 @@ export function Tr({ children }) {
   return (
     <tr
       role={stack ? 'row' : undefined}
-      className={`h-touch transition-[background-color,box-shadow] duration-150 hover:bg-surface-alt/70 hover:shadow-[inset_2px_0_0_var(--color-fill)] ${
+      className={`${ROW_HEIGHT[density]} transition-colors duration-150 hover:bg-surface-alt/70 max-sm:h-touch ${
         stack ? 'max-sm:flex max-sm:h-auto max-sm:flex-col max-sm:gap-1.5 max-sm:px-4 max-sm:py-3' : ''
       }`}
     >
@@ -104,12 +112,12 @@ export function Tr({ children }) {
 }
 
 export function Td({ children, className = '', column }) {
-  const { stack, columns } = useContext(TableContext);
+  const { stack, columns, density } = useContext(TableContext);
   const label = stack && column > 0 ? columns[column] : null;
   return (
     <td
       role={stack ? 'cell' : undefined}
-      className={`px-4 py-2 ${className} ${stack ? 'max-sm:flex max-sm:items-center max-sm:gap-3 max-sm:p-0 max-sm:[&:has(>div:empty)]:hidden' : ''}`}
+      className={`px-3 ${CELL_PADDING[density]} ${className} ${stack ? 'max-sm:flex max-sm:items-center max-sm:gap-3 max-sm:p-0 max-sm:[&:has(>div:empty)]:hidden' : ''}`}
     >
       {label && (
         // Screen readers already hear the column header; this copy is for sighted phone users only.
@@ -134,7 +142,7 @@ export function TableGroupRow({ colSpan, children }) {
       <td
         colSpan={colSpan}
         role={stack ? 'cell' : undefined}
-        className={`px-4 py-2 font-heading font-semibold text-ink ${stack ? 'max-sm:block' : ''}`}
+        className={`px-3 py-1.5 font-heading font-bold text-ink ${stack ? 'max-sm:block' : ''}`}
       >
         {children}
       </td>
@@ -169,7 +177,7 @@ export function SortTh({ column, sort, order, onSort, firstOrder = 'asc', align 
     <th
       scope="col"
       aria-sort={ariaSort}
-      className={`border-b border-line px-4 py-2.5 font-medium whitespace-nowrap ${align === 'right' ? 'text-right' : ''}`}
+      className={`border-b border-line px-3 py-2 font-bold whitespace-nowrap ${align === 'right' ? 'text-right' : ''}`}
     >
       <button
         type="button"

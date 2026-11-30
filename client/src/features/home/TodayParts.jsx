@@ -207,15 +207,14 @@ export function Rhythm({ days }) {
             <Link
               to={`/daily-updates/day/${day.date}`}
               title={`${formatDate(day.date)} · ${dayStateLabel(day.state).label}`}
-              aria-label={`${formatDate(day.date)}: ${dayStateLabel(day.state).label}`}
               className={`op-rtile ${TILE[day.state] ?? 'op-tile-none'} flex h-12 flex-col items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}
             >
-              <span className="font-mono text-[13px] leading-none font-semibold" aria-hidden="true">
-                {Number(day.date.slice(8))}
-              </span>
-              <span className="mt-1 text-[9px] leading-none uppercase opacity-80" aria-hidden="true">
+              {/* The spoken name starts with the visible text (WCAG 2.5.3), then the full date and state. */}
+              <span className="font-mono text-[13px] leading-none font-semibold">{Number(day.date.slice(8))}</span>
+              <span className="mt-1 text-[10px] leading-none uppercase">
                 {dayLetter.format(new Date(`${day.date}T12:00:00`))}
               </span>
+              <span className="sr-only">{`, ${formatDate(day.date)}: ${dayStateLabel(day.state).label}`}</span>
             </Link>
           </li>
         ))}

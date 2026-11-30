@@ -61,7 +61,7 @@ export function Pagination({ page, limit, total, onPageChange }) {
                     onClick={() => onPageChange(p)}
                     aria-current={p === page ? 'page' : undefined}
                     aria-label={`Page ${p}`}
-                    className={`flex h-8 min-w-8 items-center justify-center rounded-full px-2 font-mono text-caption font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary ${
+                    className={`flex h-[28px] min-w-[28px] items-center justify-center rounded-sm px-2 font-mono text-caption font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary ${
                       p === page ? 'bg-fill text-on-fill' : 'text-ink-muted hover:bg-surface-alt hover:text-ink'
                     }`}
                   >

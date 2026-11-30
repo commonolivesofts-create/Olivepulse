@@ -1,7 +1,7 @@
 /**
  * Shared classes of the top bar (Stage 5G part 2).
  * iconButton: a round 38px icon button (44px on phones) — theme switch, bell, menu button.
- * pill: a menu group or link in the bar; amber when it holds the current page.
+ * pill: a rounded link or button in the bar; navy when it holds the current page.
  */
 export const iconButton = (active = false) =>
   'relative flex size-control shrink-0 items-center justify-center rounded-full transition-colors max-sm:size-touch ' +

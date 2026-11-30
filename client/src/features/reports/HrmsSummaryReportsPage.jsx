@@ -39,6 +39,7 @@ const DEDUCTION_TYPES = [
 
 const SUMMARY_REPORTS = [
   { tab: 'attendance', title: 'Monthly attendance', permission: 'attendance_reports.view' },
+  { tab: 'absent-days', title: 'Absent days', permission: 'attendance_reports.view' },
   { tab: 'off-day-work', title: 'Week-off & holiday work', permission: 'attendance_reports.view' },
   { tab: 'deductions', title: 'Deductions', permission: 'payroll_runs.view' },
   { tab: 'statutory', title: 'Statutory contributions', permission: 'payroll_runs.view' },
@@ -68,6 +69,7 @@ export function HrmsSummaryReportsPage() {
       />
       {error && <Alert tone="error">{error.message}</Alert>}
       {entityId && tab === 'attendance' && <MonthlyAttendance key={entityId} entityId={entityId} />}
+      {entityId && tab === 'absent-days' && <AbsentDays key={entityId} entityId={entityId} />}
       {entityId && tab === 'off-day-work' && <OffDayWork key={entityId} entityId={entityId} />}
       {entityId && tab === 'deductions' && <Deductions key={entityId} entityId={entityId} />}
       {entityId && tab === 'statutory' && <Statutory key={entityId} entityId={entityId} />}
@@ -307,6 +309,56 @@ function Statutory({ entityId }) {
                   <Td className="font-mono">{formatMoney(r.employee)}</Td>
                   <Td className="font-mono">{formatMoney(r.employer)}</Td>
                   <Td className="font-mono font-medium">{formatMoney(r.total)}</Td>
+                </Tr>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </Shell>
+    </>
+  );
+}
+
+function AbsentDays({ entityId }) {
+  const [month, setMonth] = useState(thisMonth());
+  const path = '/attendance/reports/absent-days';
+  const { data, error, loading, query } = useReport(path, { entityId, month });
+  const total = data?.rows.reduce((s, r) => s + r.absentDays, 0) ?? 0;
+  return (
+    <>
+      <FilterBar>
+        <TextField label="Month" type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
+        <Downloads path={path} query={query} formats={['xlsx']} />
+      </FilterBar>
+      <p className="mb-3 text-small text-ink-muted">
+        A working day with no punch counts as absent. Weekly offs, holidays, approved leave, future days and days
+        outside the person&apos;s time in this entity are not counted.
+        {data?.countedTo && ` Counted up to ${formatDate(data.countedTo)} · ${total} absent days in total.`}
+      </p>
+      {data?.daysWithoutShift > 0 && (
+        <Alert tone="warning">
+          No shift is set up for some people, so weekly offs are not known and {data.daysWithoutShift} of their days
+          (weekends included) were treated as working days. Set up shifts to make this report exact.
+        </Alert>
+      )}
+      <Shell error={error} loading={loading} data={data} empty={data?.rows.length === 0}>
+        {data && (
+          <Table busy={loading}>
+            <TableHead>
+              <Th>Employee</Th>
+              <Th>Working days</Th>
+              <Th>Absent days</Th>
+              <Th>Absent dates</Th>
+            </TableHead>
+            <TableBody>
+              {data.rows.map((r) => (
+                <Tr key={r.employeeId}>
+                  <Td>
+                    {r.name} <CodeChip>{r.employeeCode}</CodeChip>
+                  </Td>
+                  <Td className="font-mono">{r.workingDays}</Td>
+                  <Td className="font-mono font-medium">{r.absentDays}</Td>
+                  <Td className="text-small text-ink-muted">{r.absentDates || '—'}</Td>
                 </Tr>
               ))}
             </TableBody>

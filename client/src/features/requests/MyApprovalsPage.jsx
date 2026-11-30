@@ -7,8 +7,10 @@ import { Alert } from '../../components/ui/Alert.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
 import { FilterBar } from '../../components/ui/FilterBar.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
+import { Panel } from '../../components/ui/Panel.jsx';
 import { FilterSelect } from '../../components/ui/SelectField.jsx';
 import { Spinner } from '../../components/ui/Spinner.jsx';
+import { DensityToggle } from '../../components/ui/TableTools.jsx';
 import { useApiData } from '../../hooks/useApiData.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { RequestTable } from './MyRequestsPage.jsx';
@@ -40,18 +42,6 @@ export function MyApprovalsPage() {
         title="My approvals"
         description="Requests waiting for your decision, oldest first — including those of people who delegated their approvals to you."
       />
-      <FilterBar>
-        <FilterSelect
-          label="Type"
-          value={kind}
-          onChange={setKind}
-          options={[
-            { value: '', label: 'All' },
-            { value: 'LEAVE', label: 'Leave' },
-            ...Object.entries(KIND_LABELS).map(([value, label]) => ({ value, label })),
-          ]}
-        />
-      </FilterBar>
       {result && (
         <Alert tone={result.failed ? 'warning' : 'success'} className="mb-4">
           {result.message}
@@ -64,25 +54,57 @@ export function MyApprovalsPage() {
           )}
         </Alert>
       )}
-      {chosen.length > 0 && (
-        <div className="mb-4 flex flex-wrap items-center gap-2">
-          <span className="text-small text-ink-muted">{chosen.length} selected</span>
-          <Button variant="secondary" icon={X} onClick={() => setDeciding('REJECT')}>
-            Reject selected
-          </Button>
-          <Button icon={Check} onClick={() => setDeciding('APPROVE')}>
-            Approve selected
-          </Button>
-        </div>
-      )}
-      {error && <Alert tone="error">{error.message}</Alert>}
-      {loading && !data && <Spinner />}
-      {data && data.length === 0 && (
-        <EmptyState icon={CheckCheck} title="Nothing waiting">
-          New requests appear here when they need your decision.
-        </EmptyState>
-      )}
-      {data && data.length > 0 && <RequestTable rows={data} showEmployee selected={selected} onToggle={toggle} />}
+      {/* Grove (Stage 16E): filters, the bar for the chosen requests and the list in one panel. */}
+      <Panel bodyClassName="">
+        <FilterBar>
+          <FilterSelect
+            label="Type"
+            value={kind}
+            onChange={setKind}
+            options={[
+              { value: '', label: 'All' },
+              { value: 'LEAVE', label: 'Leave' },
+              ...Object.entries(KIND_LABELS).map(([value, label]) => ({ value, label })),
+            ]}
+          />
+          <div className="col-span-2 flex items-center gap-2 sm:ml-auto">
+            {data && data.length > 0 && (
+              <span className="text-small text-ink-muted">
+                <strong className="font-mono text-ink">{data.length}</strong> waiting
+              </span>
+            )}
+            <DensityToggle />
+          </div>
+        </FilterBar>
+        {chosen.length > 0 && (
+          <div
+            role="region"
+            aria-label="Chosen requests"
+            className="flex flex-wrap items-center gap-2 border-b border-line bg-primary-soft px-3 py-2"
+          >
+            <span className="text-small font-semibold text-ink">{chosen.length} selected</span>
+            <span className="grow" />
+            <Button variant="secondary" icon={X} onClick={() => setDeciding('REJECT')}>
+              Reject selected
+            </Button>
+            <Button icon={Check} onClick={() => setDeciding('APPROVE')}>
+              Approve selected
+            </Button>
+          </div>
+        )}
+        {error && (
+          <Alert tone="error" className="m-3">
+            {error.message}
+          </Alert>
+        )}
+        {loading && !data && <Spinner className="p-4" />}
+        {data && data.length === 0 && (
+          <EmptyState icon={CheckCheck} title="Nothing waiting">
+            New requests appear here when they need your decision.
+          </EmptyState>
+        )}
+        {data && data.length > 0 && <RequestTable rows={data} showEmployee selected={selected} onToggle={toggle} />}
+      </Panel>
       {deciding && (
         <BulkDialog
           decision={deciding}

@@ -1,6 +1,7 @@
 import { Navigate, createBrowserRouter } from 'react-router';
 import { lazyPage } from './lazyPage.js';
 import { AppShell } from '../components/layout/AppShell.jsx';
+import { ChooseAppPage } from '../components/layout/ChooseAppPage.jsx';
 import { RequireAuth, RequirePermission } from '../features/auth/guards.jsx';
 import { LoginPage } from '../features/auth/LoginPage.jsx';
 import { ActivatePage } from '../features/auth/ActivatePage.jsx';
@@ -173,6 +174,8 @@ export const router = createBrowserRouter([
   {
     element: <RequireAuth />,
     children: [
+      // Right after sign-in for people with both apps (Stage 17B): full screen, outside the app frame.
+      { path: 'choose-app', element: <ChooseAppPage /> },
       {
         element: <AppShell />,
         children: [

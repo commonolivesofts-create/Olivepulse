@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { useLocation } from 'react-router';
 import { useAuth } from '../../features/auth/authContext.js';
+import { buildModules, moduleOf } from './modules.js';
 import { activeItem, groupsOfApp, hasBothApps, visibleNav } from './navItems.js';
 import { setAppPanel, useAppPanel } from './useAppPanel.js';
 
@@ -9,9 +10,12 @@ import { setAppPanel, useAppPanel } from './useAppPanel.js';
  * An Admin who has both Task management and the HRMS works in one app at a time (`app`, switched in the top bar):
  * the bar and phone menu show that app's groups plus the shared ones. Everyone else sees all their groups.
  * @returns {{ groups: object[], notifications: object | null, account: object[], all: object[],
- *             activePath: string | null, canSwitchApp: boolean, app: 'tasks' | 'hrms' }}
+ *             activePath: string | null, canSwitchApp: boolean, app: 'tasks' | 'hrms',
+ *             modules: object[], module: object }}
  *   `all` is every visible page of both apps, flat, each with its `section` name (the command palette searches
- *   all of them); `activePath` is the address of the menu item the current page belongs to.
+ *   all of them); `activePath` is the address of the menu item the current page belongs to; `modules` the modules of
+ *   the rail (Stage 16B) and `module` the one whose sub-menu is shown (the account module on account pages, Home when
+ *   the page is in no module).
  */
 export function useNav() {
   const { me, hasPermission } = useAuth();
@@ -37,5 +41,11 @@ export function useNav() {
   }, [nav.canSwitchApp, current?.app]);
 
   const groups = nav.canSwitchApp ? groupsOfApp(nav.groups, app) : nav.groups;
-  return { ...nav, groups, app, activePath: current?.to ?? null };
+  const activePath = current?.to ?? null;
+  const { rail, account } = useMemo(
+    () => buildModules(groups, nav.account, nav.notifications),
+    [groups, nav.account, nav.notifications],
+  );
+  const module = moduleOf(rail, activePath) ?? moduleOf([account], activePath) ?? rail[0];
+  return { ...nav, groups, app, activePath, modules: rail, module };
 }

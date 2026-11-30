@@ -4,12 +4,13 @@ import { Button } from './Button.jsx';
 
 /**
  * Modal dialog built on the native <dialog> element, which traps focus and closes on Escape.
- * Shadowless, 16px corners: a thin border and a dimmed backdrop separate it from the page. It rises in slightly and the
- * backdrop fades in (instant with reduced motion).
- * @param {{ open: boolean, onClose: () => void, title: string, description?: string,
+ * Grove (Stage 16C): 14px corners, a thin border and a dimmed backdrop. It fades in (instant with reduced motion).
+ * `drawer` turns it into a full-height panel on the right (a quick look at a record next to a list); same focus
+ * handling, Escape and Close.
+ * @param {{ open: boolean, onClose: () => void, title: string, description?: string, drawer?: boolean,
  *           children: import('react').ReactNode, footer?: import('react').ReactNode }} props
  */
-export function Dialog({ open, onClose, title, description, children, footer }) {
+export function Dialog({ open, onClose, title, description, children, footer, drawer = false }) {
   const ref = useRef(null);
   // Unique per dialog: a password dialog can open on top of another dialog.
   const titleId = useId();
@@ -51,10 +52,14 @@ export function Dialog({ open, onClose, title, description, children, footer }) 
         onClose();
       }}
       aria-labelledby={titleId}
-      className="m-auto w-[calc(100%-2rem)] max-w-md op-float rounded-2xl border border-line bg-surface p-0 text-ink open:animate-dialog-in backdrop:bg-scrim/40 backdrop:backdrop-blur-sm backdrop:animate-fade-in"
+      className={`${
+        drawer
+          ? 'mt-0 mr-0 mb-0 ml-auto h-dvh max-h-none w-full max-w-[420px] rounded-l-3xl'
+          : 'm-auto w-[calc(100%-2rem)] max-w-md rounded-3xl'
+      } op-float border border-line bg-surface p-0 text-ink open:animate-dialog-in backdrop:bg-scrim/50 backdrop:animate-fade-in`}
     >
       {open && (
-        <div>
+        <div className={drawer ? 'flex h-full flex-col [&>div]:flex-1 [&>div]:overflow-y-auto' : undefined}>
           <header className="flex items-start justify-between gap-3 border-b border-line px-4 py-3">
             <div>
               <h2 id={titleId} className="text-heading font-semibold">

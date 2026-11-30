@@ -8,7 +8,8 @@ import { TEST_ENV } from './env.js';
  *   admin ─┬─ manager ─┬─ report
  *          │           └─ subManager ── indirect
  *          └─ peerManager ── peerReport
- *   and mfaAdmin (a second Admin, for the two-step sign-in test)
+ *   and mfaAdmin (a second Admin, for the two-step sign-in test), plus dailyMissing, dailyExempt and dailySubmitter
+ *   under manager (only for the daily-update tests)
  */
 export default async function globalSetup() {
   // The server code reads its settings when it is first imported: set the test ones first.
@@ -21,6 +22,13 @@ export default async function globalSetup() {
     const company = await helpers.createCompany();
     // A separate Admin for the two-step sign-in test, so turning it on cannot affect the other tests.
     company.mfaAdmin = await helpers.createPerson({ role: 'ADMIN' });
+    // People only the daily-update tests use (04). Daily updates are auto-filled from task activity, and earlier
+    // tests do task work as the main people, so those already have a filled draft for today that the worker
+    // submits instead of sending a "missing" reminder.
+    const underManager = { managerEmployeeId: company.manager.employee.id };
+    company.dailyMissing = await helpers.createPerson(underManager);
+    company.dailyExempt = await helpers.createPerson(underManager);
+    company.dailySubmitter = await helpers.createPerson(underManager);
     const today = new Date().toISOString().slice(0, 10);
     const daysAgo = (n) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
     await Employee.update({ hiredOn: daysAgo(60) }, { where: {} });

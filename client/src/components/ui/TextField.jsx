@@ -4,27 +4,25 @@ import { ICON } from './iconSizes.js';
 
 /**
  * Border, colours and focus ring shared by every text control (3:1 border). Inputs, selects and text areas keep
- * 10px corners; the search box is a pill (Amendment 7.2-B).
- * Focus: the border turns amber and a 1px outline hugs it, so the field reads as one crisp 2px ring.
+ * 7px corners; the search box is a pill (Grove, Stage 16C).
+ * Focus: the border turns navy and a 1px outline hugs it, so the field reads as one crisp 2px ring.
  * A field with an error keeps a red border and gets a red ring.
  */
 const fieldClassName =
   'peer w-full border bg-surface px-3 text-ink placeholder:text-ink-muted ' +
   'transition-[border-color,outline-color,background-color,box-shadow] duration-200 hover:border-ink-muted ' +
-  // A soft halo around the focused field, on top of the outline (which stays for forced-colours mode).
-  'focus-visible:shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-primary)_14%,transparent)] ' +
   'focus-visible:border-primary focus-visible:outline-1 focus-visible:outline-offset-0 focus-visible:outline-primary ' +
   'aria-invalid:hover:border-danger aria-invalid:focus-visible:border-danger aria-invalid:focus-visible:outline-danger ' +
   'disabled:cursor-not-allowed disabled:border-line-strong disabled:bg-surface-alt disabled:text-ink-muted';
 
-/** Single-line inputs and selects: 38px high (44px on phones). */
-export const inputClassName = `h-control max-sm:h-touch rounded-lg ${fieldClassName}`;
+/** Single-line inputs and selects: 32px high (44px on phones). */
+export const inputClassName = `h-control max-sm:h-touch rounded-sm ${fieldClassName}`;
 
 /** The search box: a pill, like the search in the top bar. */
 export const searchInputClassName = `h-control max-sm:h-touch rounded-full ${fieldClassName}`;
 
 /** Multi-line text areas: grow with their rows instead of the fixed control height. */
-const textareaClassName = `${fieldClassName} min-h-16 resize-y rounded-lg py-2 leading-relaxed`;
+const textareaClassName = `${fieldClassName} min-h-16 resize-y rounded-sm py-2 leading-relaxed`;
 
 /** Label above a field (13px, medium). */
 export const labelClassName = 'mb-1 block text-small font-medium text-ink';

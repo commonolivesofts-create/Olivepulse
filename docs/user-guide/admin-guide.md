@@ -78,22 +78,25 @@ Your home page shows your own day, the whole company at a glance and the **Syste
 ![The whole home page of an Admin](images/admin/home-dashboard.png)
 *The whole home page.*
 
-### 3.2 The top bar
+### 3.2 Moving around: the rail, the menu and the header
 
-![The top bar with six numbered parts](images/admin/top-bar.png)
-*The top bar: (1) logo, (2) menus, (3) search, (4) theme switch, (5) notifications, (6) your account.*
+![The screen with seven numbered parts](images/admin/top-bar.png)
+*(1) logo, (2) modules, (3) the module's pages, (4) search, (5) theme switch, (6) notifications, (7) your account.*
 
-1. **The logo** — back to your home page.
-2. **The menus** — **Home**, **Work**, **People**, **Reports** and **Admin**.
-3. **Search** — finds any page by its name.
-4. **The theme switch** — light or dark look.
-5. **The bell** — your notifications.
-6. **Your initials** — your account menu.
+1. **The logo** (the green square at the top left) — back to your home page.
+2. **The modules** — the dark strip on the left: **Home**, **Work**, **People**, **Time**, **Leave and requests**, **Payroll**, **Reports** and **Admin**. Point at a button to see its name. The module you are in has a green mark.
+3. **The module's pages** — the list next to it shows only the pages of that module, in small groups. The page you are on is highlighted.
+4. **Search** — finds any page by its name.
+5. **The theme switch** — light or dark look.
+6. **The bell** — your notifications.
+7. **Your initials** — your account menu.
 
-The **Admin** menu holds all the settings pages:
+If you work in both apps, the **Tasks | HRMS** switch is at the bottom of the page list. It changes which modules you see.
 
-![The Admin menu with all its pages](images/admin/admin-menu.png)
-*The **Admin** menu.*
+The **Admin** module holds all the settings pages:
+
+![The Admin module with all its pages](images/admin/admin-menu.png)
+*The **Admin** module.*
 
 | Page | What it is for |
 |---|---|
@@ -108,8 +111,8 @@ The **Admin** menu holds all the settings pages:
 | **System status** | Is everything connected and running (9). |
 | **Style guide** | The look of OlivePulse, for the people who build it. You don’t need it for daily work. |
 
-![The Work menu opened](images/admin/work-menu.png)
-*The **Work** menu: **Tasks**, **Daily updates** and **Projects**.*
+![The Work module opened](images/admin/work-menu.png)
+*The **Work** module: **Tasks**, **Daily updates** and **Projects**.*
 
 ### 3.3 Search for a page (Ctrl K)
 
@@ -122,7 +125,7 @@ Press **Ctrl** and **K** (on a Mac **⌘** and **K**), or click **Search**. Type
 
 - The moon / sun button switches between the light and the dark look. OlivePulse remembers your choice on this computer.
 - Your initials open your account menu: **Profile**, **Password**, **Two-step sign-in**, **Email choices**, **Sessions** and **Sign out**.
-- On a phone, all menus move into the menu button (three lines) at the top right.
+- On a phone, the modules move to a bar at the bottom of the screen. **More** (or the menu button, three lines, at the top right) opens every module with its pages.
 
 ![The dark look](images/admin/dark-theme.png)
 *The dark look.*

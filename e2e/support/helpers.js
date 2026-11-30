@@ -16,7 +16,11 @@ export async function signIn(page, email, password = PASSWORD) {
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
 }
-export const welcome = (page) => expect(page.getByRole('heading', { name: /Welcome/ })).toBeVisible();
+/** Home is shown: its greeting ("Good morning, …" since the 19 Nov Home redesign; "Welcome" before). */
+export const welcome = (page) =>
+  expect(
+    page.locator('main').getByRole('heading', { level: 1, name: /^(Welcome|Good (morning|afternoon|evening))/ }),
+  ).toBeVisible();
 
 /** Calls the API from inside the page, with the page's session and security token (like the app does). */
 export function api(page, method, url, body, headers = {}) {

@@ -1,11 +1,18 @@
 import ExcelJS from 'exceljs';
 import { Op } from 'sequelize';
-import { AttendanceDay, HrRequest, RequestType } from '../../database/models/index.js';
+import {
+  AttendanceDay,
+  AttendancePunch,
+  HrRequest,
+  LeaveRequest,
+  LeaveRequestDay,
+  RequestType,
+} from '../../database/models/index.js';
 import { buildTablePdf } from '../../services/tablePdf.js';
 import { AppError } from '../../utils/AppError.js';
-import { daysBetween } from '../../utils/workTime.js';
+import { datesBetween, daysBetween, localDate } from '../../utils/workTime.js';
 import { requireEntityAccess } from './hrms.service.js';
-import { entityEmployees } from './schedule.service.js';
+import { entityEmployees, loadScheduleData, resolveDay } from './schedule.service.js';
 
 /**
  * Stage 14B — attendance reports from the calculated days (never recalculated on export, row 174):
@@ -189,5 +196,101 @@ export async function offDayWorkFile(auth, query) {
   return {
     buffer: await xlsx('Off-day work', OFF_DAY_COLUMNS, report.rows),
     name: `off-day-work-${report.entity.code}-${report.from}-${report.to}.xlsx`,
+  };
+}
+
+/* ---------------- Absent days ---------------- */
+
+export const ABSENT_COLUMNS = [
+  { key: 'employeeCode', header: 'Code', width: 1.1 },
+  { key: 'name', header: 'Name', width: 2.4 },
+  { key: 'workingDays', header: 'Working days', width: 1, align: 'right' },
+  { key: 'absentDays', header: 'Absent days', width: 1, align: 'right' },
+  { key: 'absentDates', header: 'Absent dates', width: 4 },
+];
+
+/**
+ * Absent days per person for a month: a working day (not a weekly off, holiday or full day of approved leave,
+ * inside the person's membership of the entity, up to today) with no active punch and no calculated attendance.
+ * A day with half a day of approved leave and no punch counts as half absent. Days with no shift set up are treated
+ * as working days and counted in `daysWithoutShift` so the screen can warn. Read-only: nothing is recalculated.
+ */
+export async function absentDays(auth, { entityId, month }) {
+  const entity = await requireEntityAccess(auth, entityId);
+  const { from, to: monthEnd } = monthRange(month);
+  const today = localDate(new Date(), entity.timezone);
+  const to = monthEnd < today ? monthEnd : today;
+  const people = await entityEmployees(auth, entity, from, monthEnd);
+  const ids = people.map((p) => Number(p.employee.id));
+  const base = {
+    entity: { id: Number(entity.id), code: entity.code, name: entity.name },
+    month,
+    from,
+    to: monthEnd,
+    countedTo: to < from ? null : to,
+  };
+  if (ids.length === 0 || to < from) return { ...base, daysWithoutShift: 0, rows: [] };
+
+  const where = { entityId: entity.id, employeeId: ids, attendanceDate: { [Op.between]: [from, to] } };
+  const [punches, days, leaves, schedule] = await Promise.all([
+    AttendancePunch.findAll({ where: { ...where, voidedAt: null }, attributes: ['employeeId', 'attendanceDate'] }),
+    AttendanceDay.findAll({ where, attributes: ['employeeId', 'attendanceDate', 'statusCode'] }),
+    LeaveRequestDay.findAll({
+      where: { employeeId: ids, leaveDate: { [Op.between]: [from, to] }, active: true, units: { [Op.gt]: 0 } },
+      attributes: ['employeeId', 'leaveDate', 'units'],
+      include: [
+        { model: LeaveRequest, as: 'request', attributes: [], where: { status: 'APPROVED', entityId: entity.id } },
+      ],
+    }),
+    loadScheduleData(entity, ids, from, to),
+  ]);
+  const key = (id, date) => `${Number(id)}|${date}`;
+  const attended = new Set(punches.map((p) => key(p.employeeId, p.attendanceDate)));
+  // A day set by hand (or calculated) to a non-absent status counts as attended even without punches.
+  for (const d of days) {
+    if (!['ABSENT', 'PENDING', 'NO_SHIFT'].includes(d.statusCode)) attended.add(key(d.employeeId, d.attendanceDate));
+  }
+  const leave = new Map();
+  for (const l of leaves) {
+    const k = key(l.employeeId, l.leaveDate);
+    leave.set(k, Math.min(1, (leave.get(k) ?? 0) + Number(l.units)));
+  }
+
+  let daysWithoutShift = 0;
+  const dates = datesBetween(from, to);
+  const rows = people.map(({ employee, ranges }) => {
+    const id = Number(employee.id);
+    let workingDays = 0;
+    let absent = 0;
+    const absentDates = [];
+    for (const date of dates) {
+      if (!ranges.some((r) => r.effectiveFrom <= date && (r.effectiveTo === null || r.effectiveTo >= date))) continue;
+      const { dayType } = resolveDay(schedule, id, date);
+      if (dayType === 'WEEK_OFF' || dayType === 'HOLIDAY') continue;
+      const leaveUnits = leave.get(key(id, date)) ?? 0;
+      if (leaveUnits >= 1) continue;
+      if (dayType === 'NO_SHIFT') daysWithoutShift += 1;
+      workingDays += 1;
+      if (attended.has(key(id, date))) continue;
+      absent += 1 - leaveUnits;
+      absentDates.push(leaveUnits > 0 ? `${date} (half)` : date);
+    }
+    return {
+      employeeId: id,
+      employeeCode: employee.employeeCode,
+      name: employee.displayName,
+      workingDays,
+      absentDays: absent,
+      absentDates: absentDates.join(', '),
+    };
+  });
+  return { ...base, daysWithoutShift, rows };
+}
+
+export async function absentDaysFile(auth, query) {
+  const report = await absentDays(auth, query);
+  return {
+    buffer: await xlsx('Absent days', ABSENT_COLUMNS, report.rows),
+    name: `absent-days-${report.entity.code}-${report.month}.xlsx`,
   };
 }

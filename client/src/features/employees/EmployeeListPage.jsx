@@ -1,18 +1,23 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { Network, UserPlus, Users } from 'lucide-react';
+import { Eye, Network, UserPlus, Users } from 'lucide-react';
 import { FilterBar } from '../../components/ui/FilterBar.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Avatar } from '../../components/ui/Avatar.jsx';
 import { CodeChip, Table, TableBody, TableHead, Td, Th, Tr } from '../../components/ui/Table.jsx';
+import { Button } from '../../components/ui/Button.jsx';
+import { useColumnVisibility } from '../../components/ui/columnVisibility.js';
+import { Dialog } from '../../components/ui/Dialog.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
+import { FilterPill } from '../../components/ui/FilterPill.jsx';
 import { LinkButton } from '../../components/ui/LinkButton.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
 import { Pagination } from '../../components/ui/Pagination.jsx';
-import { Panel } from '../../components/ui/Panel.jsx';
+import { DetailList, Panel } from '../../components/ui/Panel.jsx';
 import { SearchInput } from '../../components/ui/SearchInput.jsx';
 import { FilterSelect } from '../../components/ui/SelectField.jsx';
 import { Spinner } from '../../components/ui/Spinner.jsx';
+import { ColumnChooser, DensityToggle } from '../../components/ui/TableTools.jsx';
 import { TextButton } from '../../components/ui/TextButton.jsx';
 import { useApiData } from '../../hooks/useApiData.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
@@ -34,6 +39,17 @@ const ROLE_OPTIONS = [
   { value: 'EMPLOYEE', label: 'Employee' },
 ];
 const PAGE_SIZE = 20;
+
+/** Columns of the list; Name and Status are always shown (Grove, Stage 16E). */
+const COLUMNS = [
+  { key: 'name', label: 'Name', required: true },
+  { key: 'code', label: 'Code' },
+  { key: 'jobTitle', label: 'Job title' },
+  { key: 'manager', label: 'Manager' },
+  { key: 'role', label: 'Role' },
+  { key: 'status', label: 'Status', required: true },
+];
+const labelOf = (options, value) => options.find((o) => o.value === value)?.label ?? value;
 
 /** Filters live in the URL, so a filtered list can be bookmarked or opened from the home page. */
 export function EmployeeListPage() {
@@ -63,11 +79,23 @@ export function EmployeeListPage() {
     [setSearchParams],
   );
   const onSearch = useCallback((q) => update({ q }), [update]);
+  const columns = useColumnVisibility('employees', COLUMNS);
+  const [looking, setLooking] = useState(null);
 
   const status = searchParams.get('status') ?? 'ACTIVE';
   const special = [
     searchParams.get('account') === 'INVITED' && 'Awaiting activation',
     searchParams.get('noManager') === 'true' && 'Without a manager',
+  ].filter(Boolean);
+  // The filters that are on, as removable pills (Active is the default, so it is not shown).
+  const pills = [
+    searchParams.get('q') && { label: 'Search', value: searchParams.get('q'), clear: { q: '' } },
+    status !== 'ACTIVE' && { label: 'Status', value: labelOf(STATUS_OPTIONS, status), clear: { status: '' } },
+    searchParams.get('role') && {
+      label: 'Role',
+      value: labelOf(ROLE_OPTIONS, searchParams.get('role')),
+      clear: { role: '' },
+    },
   ].filter(Boolean);
 
   return (
@@ -110,7 +138,19 @@ export function EmployeeListPage() {
             options={ROLE_OPTIONS}
             onChange={(role) => update({ role })}
           />
+          <div className="col-span-2 flex flex-wrap items-center gap-2 sm:ml-auto">
+            <DensityToggle />
+            <ColumnChooser columns={COLUMNS} shown={columns.shown} onChange={columns.setShown} />
+          </div>
         </FilterBar>
+
+        {pills.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2">
+            {pills.map((pill) => (
+              <FilterPill key={pill.label} label={pill.label} value={pill.value} onRemove={() => update(pill.clear)} />
+            ))}
+          </div>
+        )}
 
         {special.length > 0 && (
           <div className="flex items-center justify-between gap-2 border-b border-line bg-info-soft/50 px-4 py-2 text-small">
@@ -132,7 +172,7 @@ export function EmployeeListPage() {
         )}
         {rows && rows.length > 0 && (
           <>
-            <EmployeeTable rows={rows} loading={loading} />
+            <EmployeeTable rows={rows} loading={loading} isShown={columns.isShown} onLook={setLooking} />
             <div className="border-t border-line">
               <Pagination
                 page={meta.page}
@@ -144,20 +184,68 @@ export function EmployeeListPage() {
           </>
         )}
       </Panel>
+
+      <QuickLook person={looking} onClose={() => setLooking(null)} />
     </>
   );
 }
 
-function EmployeeTable({ rows, loading }) {
+/**
+ * A quick look at one person next to the list (Grove, Stage 16E): what the list already knows about them, and a
+ * link to the full profile. No extra request.
+ */
+function QuickLook({ person, onClose }) {
+  return (
+    <Dialog
+      drawer
+      open={Boolean(person)}
+      onClose={onClose}
+      title={person?.displayName ?? ''}
+      description={person ? [person.jobTitle, person.employeeCode].filter(Boolean).join(' · ') : ''}
+      footer={
+        person && (
+          <LinkButton to={`/employees/${person.id}`} variant="primary">
+            Open profile
+          </LinkButton>
+        )
+      }
+    >
+      {person && (
+        <div className="flex flex-col gap-4">
+          <div className="flex items-center gap-3">
+            <Avatar name={person.displayName} size="lg" muted={person.status === 'INACTIVE'} />
+            <div className="flex flex-wrap gap-1.5">
+              <RoleBadge role={person.role} />
+              <EmployeeStatusBadge status={person.status} accountStatus={person.accountStatus} />
+            </div>
+          </div>
+          <DetailList
+            items={[
+              { label: 'Email', value: person.email },
+              { label: 'Code', value: <CodeChip>{person.employeeCode}</CodeChip> },
+              { label: 'Job title', value: person.jobTitle || '—' },
+              { label: 'Manager', value: person.manager?.displayName ?? '—' },
+            ]}
+          />
+        </div>
+      )}
+    </Dialog>
+  );
+}
+
+function EmployeeTable({ rows, loading, isShown, onLook }) {
   return (
     <Table stack busy={loading}>
       <TableHead>
         <Th>Name</Th>
-        <Th>Code</Th>
-        <Th>Job title</Th>
-        <Th>Manager</Th>
-        <Th>Role</Th>
+        {isShown('code') && <Th>Code</Th>}
+        {isShown('jobTitle') && <Th>Job title</Th>}
+        {isShown('manager') && <Th>Manager</Th>}
+        {isShown('role') && <Th>Role</Th>}
         <Th>Status</Th>
+        <Th>
+          <span className="sr-only">Quick look</span>
+        </Th>
       </TableHead>
       <TableBody>
         {rows.map((row) => (
@@ -173,16 +261,29 @@ function EmployeeTable({ rows, loading }) {
                 </span>
               </span>
             </Td>
-            <Td>
-              <CodeChip>{row.employeeCode}</CodeChip>
-            </Td>
-            <Td className="text-ink-muted">{row.jobTitle || '—'}</Td>
-            <Td className="text-ink-muted">{row.manager?.displayName ?? '—'}</Td>
-            <Td>
-              <RoleBadge role={row.role} />
-            </Td>
+            {isShown('code') && (
+              <Td>
+                <CodeChip>{row.employeeCode}</CodeChip>
+              </Td>
+            )}
+            {isShown('jobTitle') && <Td className="text-ink-muted">{row.jobTitle || '—'}</Td>}
+            {isShown('manager') && <Td className="text-ink-muted">{row.manager?.displayName ?? '—'}</Td>}
+            {isShown('role') && (
+              <Td>
+                <RoleBadge role={row.role} />
+              </Td>
+            )}
             <Td>
               <EmployeeStatusBadge status={row.status} accountStatus={row.accountStatus} />
+            </Td>
+            <Td className="text-right">
+              <Button
+                variant="ghost"
+                icon={Eye}
+                iconOnly
+                label={`Quick look: ${row.displayName}`}
+                onClick={() => onLook(row)}
+              />
             </Td>
           </Tr>
         ))}

@@ -139,12 +139,15 @@ async function basics(browser, G, people, who, newcomer) {
   const page = await openPage(browser);
   await signIn(page, email);
   await shot(page, G, 'home');
-  const bar = page.getByRole('banner').first();
+  // Grove shell (Stage 16B): the module rail, the sub-menu ("Main") and the header. The picture keeps its old name
+  // (top-bar) so the guides' image links stay the same; the guides call it "the rail, the menu and the header".
+  const rail = page.getByRole('navigation', { name: 'Modules' }).first();
   await mark(
     page,
     [
-      page.getByRole('link', { name: 'OlivePulse home' }),
-      page.getByRole('navigation', { name: 'Main' }),
+      rail.getByRole('link', { name: 'OlivePulse home' }),
+      rail.getByRole('list'),
+      page.getByRole('navigation', { name: 'Main' }).getByRole('list').first(),
       page.getByRole('button', { name: /^Search/ }),
       page.getByRole('button', { name: /Switch to (dark|light) theme/ }),
       page.getByRole('link', { name: /^Notifications/ }),
@@ -152,10 +155,10 @@ async function basics(browser, G, people, who, newcomer) {
     ],
     { badge: 'below' },
   );
-  await shot(page, G, 'top-bar', { clip: bar, pad: 22 });
-  await page.getByRole('button', { name: 'Work' }).click();
-  await shot(page, G, 'work-menu', { clip: page.locator('main').first(), pad: 0 });
-  await page.keyboard.press('Escape');
+  await shot(page, G, 'top-bar');
+  await rail.getByRole('link', { name: 'Work', exact: true }).click();
+  await page.waitForLoadState('networkidle');
+  await shot(page, G, 'work-menu', { clip: page.getByRole('navigation', { name: 'Main' }), pad: 0, maxHeight: 420 });
   await page.keyboard.press('Control+k');
   await page.getByRole('combobox', { name: 'Search pages' }).fill('daily');
   await shot(page, G, 'search');
@@ -369,9 +372,14 @@ async function managerGuide(browser, company, { tasks, projects }) {
   // ---------- The home dashboard and the People menu ----------
   await open('/');
   await shot(page, G, 'home-dashboard', { fullPage: true });
-  await page.getByRole('button', { name: 'People' }).click();
-  await shot(page, G, 'people-menu', { clip: page.locator('main').first(), pad: 0 });
-  await page.keyboard.press('Escape');
+  // Grove shell: open the module from the rail and picture its sub-menu.
+  await page
+    .getByRole('navigation', { name: 'Modules' })
+    .first()
+    .getByRole('link', { name: 'People', exact: true })
+    .click();
+  await page.waitForLoadState('networkidle');
+  await shot(page, G, 'people-menu', { clip: page.getByRole('navigation', { name: 'Main' }), pad: 0, maxHeight: 420 });
 
   // ---------- His own daily update ----------
   await open('/daily-updates/today');
@@ -653,9 +661,14 @@ async function adminGuide(browser, company, { projects }) {
 
   await open('/');
   await shot(page, G, 'home-dashboard', { fullPage: true });
-  await page.getByRole('button', { name: 'Admin' }).click();
-  await shot(page, G, 'admin-menu', { clip: page.locator('main').first(), pad: 0 });
-  await page.keyboard.press('Escape');
+  // Grove shell: open the module from the rail and picture its sub-menu.
+  await page
+    .getByRole('navigation', { name: 'Modules' })
+    .first()
+    .getByRole('link', { name: 'Admin', exact: true })
+    .click();
+  await page.waitForLoadState('networkidle');
+  await shot(page, G, 'admin-menu', { clip: page.getByRole('navigation', { name: 'Main' }), pad: 0, maxHeight: 560 });
 
   // ---------- 1. Work calendar ----------
   await open('/admin/work-calendar');

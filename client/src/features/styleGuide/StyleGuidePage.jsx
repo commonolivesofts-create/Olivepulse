@@ -75,22 +75,44 @@ import { useTheme } from '../../hooks/useTheme.js';
 import { EmployeeStatusBadge, RoleBadge } from '../employees/EmployeeBadges.jsx';
 import { ReportingPolicyField } from '../employees/ReportingPolicyField.jsx';
 import { listEmployees } from '../employees/employeesApi.js';
+import { EvidenceLine } from '../../components/ui/EvidenceLine.jsx';
+import { FilterPill } from '../../components/ui/FilterPill.jsx';
+import { PulseStrip } from '../../components/ui/PulseStrip.jsx';
+import { ColumnChooser, DensityToggle } from '../../components/ui/TableTools.jsx';
+import { useColumnVisibility } from '../../components/ui/columnVisibility.js';
+
+// The column chooser example (Grove parts).
+const EXAMPLE_COLUMNS = [
+  { key: 'name', label: 'Name', required: true },
+  { key: 'department', label: 'Department' },
+  { key: 'location', label: 'Location' },
+  { key: 'manager', label: 'Manager', hidden: true },
+];
+
+// Pulse strip examples (times in minutes after midnight).
+const PULSE_EXAMPLES = [
+  ['On time, still in', { shiftStart: 540, shiftEnd: 1080, inAt: 542, now: 930 }],
+  ['Late', { shiftStart: 540, shiftEnd: 1080, inAt: 587, now: 930, late: true }],
+  ['Missing punch', { shiftStart: 480, shiftEnd: 1020, inAt: 478, outAt: 1030, missingPunch: true }],
+  ['Not in yet', { shiftStart: 840, shiftEnd: 1380 }],
+];
 
 // Token names only; the values are read from the live CSS for the theme on screen, so this page always matches
 // styles/index.css. Switch the theme with the sun/moon button to see the other set.
 const COLOR_GROUPS = [
-  ['Blue (text)', ['primary', 'primary-hover', 'primary-press', 'primary-soft', 'accent']],
-  ['Blue (fill) and teal', ['fill', 'fill-hover', 'fill-press', 'on-fill', 'teal', 'teal-soft']],
+  ['Navy (text) and gold accent', ['primary', 'primary-hover', 'primary-press', 'primary-soft', 'accent']],
+  ['Navy (fill) and steel blue', ['fill', 'fill-hover', 'fill-press', 'on-fill', 'teal', 'teal-soft']],
   ['Text', ['ink', 'ink-muted']],
   ['Surfaces', ['app', 'surface', 'surface-alt', 'raised', 'line', 'line-strong', 'field']],
-  ['Texture and overlays', ['grid-line', 'scrim', 'paper']],
+  ['Module rail', ['rail', 'on-rail', 'on-rail-muted', 'pulse']],
+  ['Overlays', ['scrim', 'paper']],
   ['Status', ['success', 'success-text', 'success-soft', 'warning', 'warning-text', 'warning-soft']],
   ['Status (cont.)', ['danger', 'danger-text', 'danger-soft', 'on-danger', 'info', 'info-soft']],
 ];
 
 // The type scale (styles/index.css, Stage 5F): token, where it is used, the classes a screen writes, a sample.
 const TYPE_SCALE = [
-  ['text-title', 'Page title · 24', 'font-heading text-title font-semibold', 'Team tasks'],
+  ['text-title', 'Page title · 21', 'font-heading text-title font-extrabold', 'Team tasks'],
   ['text-headline', 'Sign-in, day · 20', 'font-heading text-headline font-semibold', 'Friday, 16 October'],
   ['text-figure', 'Numbers · 22', 'font-heading text-figure font-semibold tabular-nums', '1,284'],
   ['text-heading', 'Panel, dialog · 16', 'font-heading text-heading font-semibold', 'Role and reporting'],
@@ -169,6 +191,12 @@ export function StyleGuidePage() {
   const [layout, setLayout] = useState('cards');
   const [reauthOpen, setReauthOpen] = useState(false);
   const [nameOrder, setNameOrder] = useState('asc');
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [pills, setPills] = useState([
+    ['Status', 'Active'],
+    ['Department', 'Engineering'],
+  ]);
+  const exampleColumns = useColumnVisibility('style-guide', EXAMPLE_COLUMNS);
   const sortedRows = rows
     ? [...rows].sort((a, b) => a.displayName.localeCompare(b.displayName) * (nameOrder === 'asc' ? 1 : -1))
     : rows;
@@ -690,18 +718,74 @@ export function StyleGuidePage() {
             ]}
           />
           <p className="mt-3 text-small text-ink-muted">
-            Tabs sit in a soft track; the current one is raised on a white chip. Scrolls sideways inside itself on
+            Underline tabs on a hairline; the current one is bold with a navy line. Scrolls sideways inside itself on
             narrow screens.
           </p>
         </Panel>
 
-        <Panel title="Navigation" description="The floating top bar above this page is the real component.">
+        <Panel title="Grove parts" description="Stage 16C: table tools, filter pills, pulse strip, evidence, drawer">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <section className="flex flex-col gap-2">
+              <h3 className="text-small font-bold text-ink">Table tools</h3>
+              <div className="flex flex-wrap items-center gap-2">
+                <DensityToggle />
+                <ColumnChooser
+                  columns={EXAMPLE_COLUMNS}
+                  shown={exampleColumns.shown}
+                  onChange={exampleColumns.setShown}
+                />
+              </div>
+              <p className="text-small text-ink-muted">
+                Row height applies to every table and is remembered per browser. Columns shown here:{' '}
+                {EXAMPLE_COLUMNS.filter((c) => exampleColumns.isShown(c.key))
+                  .map((c) => c.label)
+                  .join(', ')}
+                .
+              </p>
+            </section>
+            <section className="flex flex-col gap-2">
+              <h3 className="text-small font-bold text-ink">Filter pills</h3>
+              <div className="flex flex-wrap items-center gap-2">
+                {pills.map(([label, value]) => (
+                  <FilterPill
+                    key={label}
+                    label={label}
+                    value={value}
+                    onRemove={() => setPills(pills.filter((p) => p[0] !== label))}
+                  />
+                ))}
+                <FilterPill label="Entity" value="Olive Softs" />
+              </div>
+            </section>
+            <section className="flex flex-col gap-2">
+              <h3 className="text-small font-bold text-ink">Pulse strip</h3>
+              <ul className="flex flex-col gap-2">
+                {PULSE_EXAMPLES.map(([label, props]) => (
+                  <li key={label} className="grid grid-cols-[110px_1fr] items-center gap-3 text-small">
+                    <span className="text-ink-muted">{label}</span>
+                    <PulseStrip {...props} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section className="flex flex-col gap-2">
+              <h3 className="text-small font-bold text-ink">Evidence and drawer</h3>
+              <EvidenceLine to="/hrms/attendance">attendance_days · Support · 20 working days</EvidenceLine>
+              <div>
+                <Button variant="secondary" onClick={() => setDrawerOpen(true)}>
+                  Open drawer
+                </Button>
+              </div>
+            </section>
+          </div>
+        </Panel>
+
+        <Panel title="Navigation" description="The rail and sub-menu around this page are the real components.">
           <p className="text-small text-ink-muted">
-            Groups Home · Work · People · Reports · Admin; a group whose pages you cannot see is left out, and a group
-            with one page is a plain link. The group and the item of the current page — also on its sub-pages — are
-            blue. Dropdowns: Enter opens, ↑ ↓ move, Escape closes and returns to the button. Search with Ctrl K (⌘ K)
-            lists only your pages. Below 1024px: logo, bell and a menu button that opens a full-screen menu with 44px
-            rows.
+            The dark rail holds one button per module you can open; the current module has the gold mark. The sub-menu
+            lists only that module&apos;s pages in sections, and the current page — also on its sub-pages — is navy.
+            Search with Ctrl K (⌘ K) lists only your pages. Below 1024px: a header with the menu button and a tab bar at
+            the bottom; More opens the full menu with 44px rows.
           </p>
         </Panel>
       </div>
@@ -721,6 +805,18 @@ export function StyleGuidePage() {
         }
       >
         <p className="text-ink-muted">Dialogs have a thin border and a dimmed backdrop — no shadow.</p>
+      </Dialog>
+      <Dialog
+        drawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        title="Example drawer"
+        description="A quick look at a record next to the list."
+      >
+        <p className="text-ink-muted">
+          Drawers are full-height on the right, with the same focus handling as dialogs: focus stays inside, Escape and
+          Close return to the button that opened it.
+        </p>
       </Dialog>
       {reauthOpen && (
         <ConfirmPasswordDialog onConfirmed={() => setReauthOpen(false)} onCancel={() => setReauthOpen(false)} />
