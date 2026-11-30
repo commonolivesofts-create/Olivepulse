@@ -58,7 +58,11 @@ function MoreLink({ to, children }) {
 /** A pane-shaped loading placeholder, at a pane's usual height so the board never jumps. */
 function PaneSkeleton() {
   return (
-    <div role="status" aria-label="Loading…" className="op-pane flex min-h-56 flex-col gap-3 p-4">
+    <div
+      role="status"
+      aria-label="Loading…"
+      className="rounded-xl border border-line bg-surface flex min-h-56 flex-col gap-3 p-4"
+    >
       <Skeleton className="h-5 w-36" />
       <Skeleton className="h-8 w-20" />
       <Skeleton className="h-3.5 w-full" />

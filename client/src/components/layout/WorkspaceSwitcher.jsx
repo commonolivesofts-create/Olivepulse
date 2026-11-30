@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { motion } from 'framer-motion';
 import { CalendarClock, ListChecks } from 'lucide-react';
 import { APP_START } from './appChoice.js';
@@ -10,12 +10,14 @@ const ICONS = { tasks: ListChecks, hrms: CalendarClock };
 /**
  * [ Task Operations | Attendance & HR ] in the header (Stage 18B), for Admins who have both apps. The selected
  * option sits on a sliding pill in the workspace gradient (Framer Motion layoutId, spring 400/30); switching changes
- * the accent, the sidebar and opens that app's start page without a page reload. Buttons with aria-pressed in a
+ * the accent, the sidebar and opens that app's start page without a page reload — on Home it stays on Home, which
+ * swaps its dashboard (Stage 18D). Buttons with aria-pressed in a
  * labelled group, like Segmented. Short labels on phones.
  * @param {{ app: 'tasks' | 'hrms', all: object[] }} props  `all` the pages this person may open (from useNav)
  */
 export function WorkspaceSwitcher({ app, all }) {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   return (
     <div
       role="group"
@@ -34,6 +36,7 @@ export function WorkspaceSwitcher({ app, all }) {
             onClick={() => {
               if (active) return;
               setAppPanel(option.value);
+              if (pathname === '/') return;
               const start = APP_START[option.value];
               navigate(all.some((item) => item.to === start) ? start : '/');
             }}

@@ -2,7 +2,7 @@
 
 Direction: the **Stage 18** redesign, approved 30 November 2026. It replaces Stage 17 (Navy & Gold, cancelled) and
 Grove (Stage 16). Plan, KPI data map and step history: [stage-18-plan.md](stage-18-plan.md). Done: 18A (tokens, motion
-library, rules), 18B (shell: sidebar, header, workspace switch), 18C (fonts, cards, buttons, badges, tabs, tables). Sections below that still describe Grove components are updated as each component is rebuilt in
+library, rules), 18B (shell: sidebar, header, workspace switch), 18C (fonts, cards, buttons, badges, tabs, tables), 18D (admin dashboards). Sections below that still describe Grove components are updated as each component is rebuilt in
 18B–18E.
 
 - **Source of truth:** tokens in [`client/src/styles/index.css`](../../client/src/styles/index.css); components in
@@ -159,6 +159,11 @@ a `label` (screen readers + tooltip).
   workspace glow (`kpi-mesh`), lifts 2px on hover. `value={null}` shows "—": never invent a number. `to` links the
   whole card to the list it counts.
 - **`StatGrid`** — small number tiles, each its own card.
+- **`AttentionStrip`** — "Needs your attention", the first block of every dashboard: one card per waiting thing with
+  its count in the status colour, most urgent first (danger → warning → info), zero counts left out, "All clear" in
+  green when empty; cards come in one after another.
+- **Dashboard order (18D):** greeting → attention strip → 4 KPI cards → main view (work behind the numbers, wide; what
+  is coming, narrow) → trends, teams, people and system. `Board` / `Pane` (features/home) are groups of cards.
 - **Buttons** — primary uses the workspace gradient (`bg-brand-gradient`), every button presses to scale 0.98.
 - **`Badge`** — the pill rule: `*-soft` tint, `*-line` 1px border, `*-text` colour, dot.
 - **`Tabs`** — the accent underline slides to the current tab (`layoutId`).

@@ -4,7 +4,7 @@ Requested 30 Nov 2026. Replaces **Stage 17 Navy & Gold** completely (cancelled) 
 Save point before this stage: commit `708114b`. Routes, permissions, API calls, request bodies, auth and the
 database do not change in 18A–18G.
 
-**Status:** 18A, 18B and 18C done (30 Nov 2026). Fonts changed to Inter + JetBrains Mono (user asked for more professional fonts). The user asked for a completely new design of every screen. Anything that needs server work is in 18H and needs separate approval.
+**Status:** 18A–18D done (30 Nov 2026). Fonts changed to Inter + JetBrains Mono (user asked for more professional fonts). The user asked for a completely new design of every screen. Anything that needs server work is in 18H and needs separate approval.
 
 ## Decisions
 
@@ -79,14 +79,14 @@ will report these; 18F records them in docs/testing/accessibility.md instead of 
 
 | KPI | Source (existing request) | Status |
 |---|---|---|
-| **Admin · Tasks** Completion velocity % | `/reports/dashboard` → `thisWeek.rate` | Ready |
+| **Admin · Tasks** Completion velocity | `/reports/dashboard` → `thisWeek.completed`, change vs `trends[-2]` (18D: `thisWeek.rate` is daily-update compliance, not task completion) | Ready |
 | Overdue bottlenecks | `/reports/dashboard` → `tasks.overdue` | Ready |
-| Active workload ratio | open tasks (`tasks.byStatus`) ÷ active people (employee summary) | Computed |
-| Avg. resolution time | — no completion times reach the browser | **18H** |
+| Active workload ratio | open tasks (`tasks.open`) ÷ active people (employee summary; shown only with ALL data scope) | Computed |
+| Avg. resolution time | — no completion times reach the browser; replaced on the dashboard by **Daily updates this week** (`thisWeek.rate`) | **18H** |
 | **Admin · HR** Live presence (present / late / absent) | `/hrms/dashboard` → `today.*` | Ready |
-| Punctuality rate % | `today.present`, `today.late` | Computed |
+| Punctuality rate % | (present + half day − late) ÷ (present + half day) | Computed |
 | Pending approvals | `waiting.leave + waiting.requests` / my approvals | Ready |
-| Overtime alerts | overtime requests waiting (if that request type exists), else — | Checked in 18D; else **18H** |
+| Overtime alerts | my approvals with `type.kind = OVERTIME` ("Overtime to approve"); people who do not approve see Missing punches instead | Ready |
 | **User** Today's logged hours | my attendance month → today's `workedMinutes` | Ready (device-delayed) |
 | Priority tasks completed | task list, done + high/urgent, this week | Computed |
 | Monthly punctuality streak | my attendance month rows (`lateApplicableMinutes`) | Computed |
