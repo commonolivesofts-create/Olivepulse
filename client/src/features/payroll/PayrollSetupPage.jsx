@@ -506,7 +506,7 @@ function StructureDialog({ entityId, components, structure, onClose, onSaved }) 
         <fieldset className="flex flex-col gap-3">
           <legend className="mb-2 text-small font-semibold text-ink">Components and how they are calculated</legend>
           {lines.map((line, i) => (
-            <div key={i} className="rounded-xl border border-line p-3">
+            <div key={i} className="rounded-xl border border-glass-line bg-surface-alt/40 p-3">
               <FormGrid>
                 <SelectField
                   label={`Component ${i + 1}`}

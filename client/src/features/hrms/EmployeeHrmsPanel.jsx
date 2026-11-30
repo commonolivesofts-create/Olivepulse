@@ -228,7 +228,11 @@ function AddAssignment({ employee, hasPrimary, onCancel, onSaved }) {
   };
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-3 rounded-xl border border-line p-4">
+    <form
+      onSubmit={submit}
+      noValidate
+      className="flex flex-col gap-3 rounded-xl border border-glass-line bg-surface-alt/40 p-4"
+    >
       {(formError || error) && <Alert tone="error">{formError ?? error.message}</Alert>}
       <FormGrid>
         <SelectField

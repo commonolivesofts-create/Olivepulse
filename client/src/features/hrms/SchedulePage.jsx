@@ -107,7 +107,7 @@ function MyMonth({ entityId, month }) {
   return (
     <div className="flex flex-col gap-4 p-4">
       <div
-        className="grid grid-cols-7 gap-px overflow-hidden rounded-xl border border-line bg-line max-md:hidden"
+        className="glass grid grid-cols-7 gap-px overflow-hidden rounded-2xl bg-line max-md:hidden"
         aria-hidden="true"
       >
         {WEEKDAY_SHORT.map((d) => (
@@ -200,7 +200,7 @@ function TeamMonth({ entityId, month }) {
 
   return (
     <div className="flex flex-col gap-4 p-4">
-      <div className="relative overflow-x-auto rounded-xl border border-line">
+      <div className="glass relative overflow-x-auto rounded-2xl">
         <table className="w-full text-left">
           <caption className="sr-only">Shift calendar of the team for {monthLabel(month)}</caption>
           <thead className="bg-surface-alt/60 font-mono text-overline tracking-wider text-ink-muted uppercase">

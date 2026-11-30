@@ -59,16 +59,19 @@ export function ChooseAppPage() {
   };
 
   return (
-    <main className="op-onrail flex min-h-dvh items-center justify-center bg-rail px-4 py-10 text-ink">
-      <div className="flex w-full max-w-3xl flex-col gap-6">
+    <main className="relative flex min-h-dvh items-center justify-center overflow-hidden px-4 py-10 text-ink">
+      <div className="aurora" aria-hidden="true">
+        <span className="aurora-blob" />
+        <span className="aurora-blob" />
+        <span className="aurora-blob" />
+      </div>
+      <div className="relative z-[1] flex w-full max-w-3xl flex-col gap-6">
         <div className="flex flex-col gap-3">
           <Brand />
-          <h1 className="text-[24px] leading-tight font-extrabold tracking-[-0.02em]">
+          <h1 className="text-[28px] leading-tight font-bold tracking-tight">
             {greeting(new Date().getHours())}, {me.employee.displayName.split(' ')[0]}. Where do you want to work?
           </h1>
-          <p className="text-ink-muted">
-            You can switch at any time with the Switch app button at the top of the page.
-          </p>
+          <p className="text-ink-muted">You can switch at any time with the switch at the top of the page.</p>
         </div>
 
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -77,18 +80,18 @@ export function ChooseAppPage() {
               <button
                 type="button"
                 onClick={() => open(value)}
-                className="flex h-full w-full flex-col gap-3 rounded-2xl border border-line bg-surface p-5 text-left transition-colors hover:border-line-strong hover:bg-surface-alt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="glass lift flex h-full w-full flex-col gap-3 rounded-2xl p-6 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
-                <span className="flex size-[42px] items-center justify-center rounded-lg bg-primary-soft text-primary">
+                <span className="flex size-[44px] items-center justify-center rounded-xl border border-primary/15 bg-primary-soft text-primary">
                   <Icon size={22} aria-hidden="true" />
                 </span>
-                <span className="text-[17px] font-extrabold">{title}</span>
+                <span className="text-[18px] font-bold">{title}</span>
                 <span className="flex flex-col gap-0.5 text-small text-ink-muted">
                   {lines.map((line) => (
                     <span key={line}>{line}</span>
                   ))}
                 </span>
-                <span className="mt-auto flex items-center gap-1.5 text-small font-bold text-primary">
+                <span className="mt-auto flex items-center gap-1.5 text-small font-semibold text-primary">
                   Open {title}
                   <ArrowRight size={14} aria-hidden="true" />
                 </span>
@@ -103,7 +106,7 @@ export function ChooseAppPage() {
             type="checkbox"
             checked={remember}
             onChange={(event) => setRemember(event.target.checked)}
-            className="size-4 accent-[var(--color-primary)]"
+            className="size-4 accent-primary"
           />
           Open my last choice next time without asking
         </label>

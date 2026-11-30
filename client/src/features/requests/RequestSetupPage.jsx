@@ -347,7 +347,10 @@ function StepsEditor({ entityId, requestTypeId, canManage }) {
           <p className="text-small text-ink-muted">No steps: the reporting manager approves (default).</p>
         )}
         {list.map((s, i) => (
-          <div key={i} className="flex flex-wrap items-end gap-3 rounded-xl border border-line p-3">
+          <div
+            key={i}
+            className="flex flex-wrap items-end gap-3 rounded-xl border border-glass-line bg-surface-alt/40 p-3"
+          >
             <span className="font-mono text-small text-ink-muted">Step {i + 1}</span>
             <SelectField
               label="Approver"

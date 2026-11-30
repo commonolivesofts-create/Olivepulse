@@ -2,7 +2,7 @@
 
 Direction: the **Stage 18** redesign, approved 30 November 2026. It replaces Stage 17 (Navy & Gold, cancelled) and
 Grove (Stage 16). Plan, KPI data map and step history: [stage-18-plan.md](stage-18-plan.md). Done: 18A (tokens, motion
-library, rules), 18B (shell: sidebar, header, workspace switch), 18C (fonts, cards, buttons, badges, tabs, tables), 18D (admin dashboards), 18E (Aurora Glass), 18F (refinement: rounder cards, soft shadows, pastel colours, floating sidebar), 18G (user panel, skeletons, dropdown). Sections below that still describe Grove components are updated as each component is rebuilt in
+library, rules), 18B (shell: sidebar, header, workspace switch), 18C (fonts, cards, buttons, badges, tabs, tables), 18D (admin dashboards), 18E (Aurora Glass), 18F (refinement: rounder cards, soft shadows, pastel colours, floating sidebar), 18G (user panel, skeletons, dropdown), 18H (every page). Sections below that still describe Grove components are updated as each component is rebuilt in
 18B–18E.
 
 - **Source of truth:** tokens in [`client/src/styles/index.css`](../../client/src/styles/index.css); components in
@@ -150,6 +150,15 @@ a `label` (screen readers + tooltip).
 - **Phones and small windows (< 1024px):** the header gets a ☰ button that opens the same sidebar as a slide-in
   native modal dialog (`MobileSidebar`); rows are 44px.
 - **Skip to content** is the first link on every page; after a page change the focus moves to the page content.
+
+## Every page (Stage 18H)
+
+- **Signed-out pages** (`AuthLayout`): pastel aurora, a welcome panel (logo, headline, three feature cards) on wide
+  screens and the form on a `glass` card with 20px corners. **App chooser:** the same aurora with two `glass lift` cards.
+- **No hand-made boxes:** cards on pages use `glass` (with `lift` when clickable) and 16px corners; wide grids that
+  scroll sideways (attendance month, schedule, leave calendar) sit in a `glass rounded-2xl` frame; repeated form
+  blocks use `border-glass-line bg-surface-alt/40`. Dialogs and pickers float on `bg-raised` with `border-glass-line`.
+- **`Segmented`:** the chosen option sits on a sliding white pill, like the workspace switch.
 
 ## Loading, dropdowns and the user panel (Stage 18G)
 

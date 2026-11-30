@@ -611,7 +611,7 @@ function StatutoryDialog({ api, entityId, item, onClose, onSaved }) {
         <fieldset className="flex flex-col gap-3">
           <legend className="mb-1 text-small font-semibold text-ink">Amount by monthly gross</legend>
           {f.v.slabs.map((s, i) => (
-            <div key={i} className="rounded-xl border border-line p-3">
+            <div key={i} className="rounded-xl border border-glass-line bg-surface-alt/40 p-3">
               <FormGrid>
                 <TextField
                   label="Gross from"

@@ -224,7 +224,7 @@ export function SearchSelect({
             onMouseDown={(event) => {
               if (event.target !== search.current) event.preventDefault();
             }}
-            className={`mt-1 overflow-hidden rounded-xl border border-line-strong bg-surface ${inPlace ? '' : 'absolute inset-x-0 top-full z-30 max-sm:fixed max-sm:inset-x-4 max-sm:top-auto max-sm:bottom-4'}`}
+            className={`op-float mt-1.5 overflow-hidden rounded-xl border border-glass-line bg-raised p-1 ${inPlace ? '' : 'absolute inset-x-0 top-full z-30 max-sm:fixed max-sm:inset-x-4 max-sm:top-auto max-sm:bottom-4'}`}
           >
             <div className="relative border-b border-line p-2">
               <Search

@@ -36,7 +36,7 @@ export function TaskCards({ rows, busy = false, showAssignee = true, showProject
     >
       {rows.map((task) => (
         <li key={task.id}>
-          <article className="relative flex h-full flex-col gap-3 rounded-xl border border-line bg-surface p-4 transition-colors hover:border-line-strong has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-primary">
+          <article className="glass lift relative flex h-full flex-col gap-3 rounded-2xl p-4 hover:border-line-strong has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-primary">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <CodeChip>{task.taskNo}</CodeChip>
               {showProject && task.project && <Tag>{task.project.projectCode}</Tag>}

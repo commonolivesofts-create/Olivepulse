@@ -611,7 +611,7 @@
     animation: op-rise 0.5s var(--op-ease) backwards;
   }
   .op-today-cell {
-    background: var(--color-surface);
+    background: transparent;
   }
 
   /* Today's update still due: a gradient border that runs around the cell */
@@ -902,10 +902,11 @@
 /* ---------- Profile hero: today, rhythm and continuous motion (redesign part 5) ---------- */
 @layer components {
   /* Status mark: a heartbeat ring while today's update is due, calm green once submitted */
+  /* Stage 18H: soft tints instead of the old strong gradients */
   .op-mark-due {
-    color: var(--color-on-hero);
-    background: linear-gradient(135deg, var(--color-fill), var(--color-grad-violet));
-    box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--color-fill) 80%, transparent);
+    color: var(--color-primary);
+    background: var(--color-primary-soft);
+    border: 1px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
   }
   .op-mark-due::before,
   .op-mark-due::after {
@@ -930,8 +931,9 @@
     }
   }
   .op-mark-done {
-    color: var(--color-on-hero);
-    background: linear-gradient(135deg, var(--color-success), var(--color-grad-cyan));
+    color: var(--color-success-text);
+    background: var(--color-success-soft);
+    border: 1px solid var(--color-success-line);
   }
 
   /* Rhythm tiles */
@@ -1066,43 +1068,43 @@ a.op-rtile:hover {
  * ====================================================================================================== */
 
 @layer components {
-/* Glass surfaces: cards (glass) and the sidebar / header (glass-strong). Text stays on a ≥ 62% opaque surface. */
-.glass,
-.glass-strong {
-  border: 1px solid var(--color-glass-line);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  backdrop-filter: blur(18px) saturate(150%);
-}
-.glass {
-  background-color: var(--color-glass);
-  box-shadow:
-    inset 0 1px 0 var(--color-glass-highlight),
-    0 1px 2px color-mix(in srgb, var(--color-glass-shadow) 60%, transparent),
-    0 4px 12px -2px color-mix(in srgb, var(--color-glass-shadow) 70%, transparent),
-    0 18px 36px -16px var(--color-glass-shadow);
-}
-/* Cards that are links or controls rise a little on hover (Stage 18F). */
-.lift {
-  transition:
-    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.lift:hover {
-  transform: translateY(-2px);
-  box-shadow:
-    inset 0 1px 0 var(--color-glass-highlight),
-    0 2px 4px color-mix(in srgb, var(--color-glass-shadow) 60%, transparent),
-    0 12px 24px -6px color-mix(in srgb, var(--color-glass-shadow) 90%, transparent),
-    0 28px 48px -20px var(--color-glass-shadow);
-}
-@media (prefers-reduced-motion: reduce) {
-  .lift:hover {
-    transform: none;
+  /* Glass surfaces: cards (glass) and the sidebar / header (glass-strong). Text stays on a ≥ 62% opaque surface. */
+  .glass,
+  .glass-strong {
+    border: 1px solid var(--color-glass-line);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    backdrop-filter: blur(18px) saturate(150%);
   }
-}
-.glass-strong {
-  background-color: var(--color-glass-strong);
-}
+  .glass {
+    background-color: var(--color-glass);
+    box-shadow:
+      inset 0 1px 0 var(--color-glass-highlight),
+      0 1px 2px color-mix(in srgb, var(--color-glass-shadow) 60%, transparent),
+      0 4px 12px -2px color-mix(in srgb, var(--color-glass-shadow) 70%, transparent),
+      0 18px 36px -16px var(--color-glass-shadow);
+  }
+  /* Cards that are links or controls rise a little on hover (Stage 18F). */
+  .lift {
+    transition:
+      transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .lift:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      inset 0 1px 0 var(--color-glass-highlight),
+      0 2px 4px color-mix(in srgb, var(--color-glass-shadow) 60%, transparent),
+      0 12px 24px -6px color-mix(in srgb, var(--color-glass-shadow) 90%, transparent),
+      0 28px 48px -20px var(--color-glass-shadow);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lift:hover {
+      transform: none;
+    }
+  }
+  .glass-strong {
+    background-color: var(--color-glass-strong);
+  }
 }
 
 /* The aurora: three soft clouds in the workspace colours drifting behind every page. */

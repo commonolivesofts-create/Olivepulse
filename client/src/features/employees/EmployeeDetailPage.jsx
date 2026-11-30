@@ -148,7 +148,7 @@ function EmployeeDetail({ id }) {
       {/* Grove (Stage 16E): who this is at a glance — the same facts as the Details panel, in one line. */}
       <section
         aria-label="At a glance"
-        className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-line bg-surface px-4 py-3"
+        className="glass mb-4 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl px-5 py-4"
       >
         <span className="flex items-center gap-3">
           <Avatar name={employee.displayName} size="lg" muted={employee.status === 'INACTIVE'} />

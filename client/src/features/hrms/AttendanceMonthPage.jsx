@@ -82,7 +82,7 @@ function Grid({ entityId, month }) {
   }
   return (
     <div className="flex flex-col gap-3 p-4">
-      <div className="relative overflow-x-auto rounded-xl border border-line">
+      <div className="glass relative overflow-x-auto rounded-2xl">
         <table className="w-full text-left">
           <caption className="sr-only">Attendance of the team</caption>
           <thead className="bg-surface-alt/60 font-mono text-overline tracking-wider text-ink-muted uppercase">

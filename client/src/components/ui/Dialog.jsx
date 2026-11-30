@@ -56,7 +56,7 @@ export function Dialog({ open, onClose, title, description, children, footer, dr
         drawer
           ? 'mt-0 mr-0 mb-0 ml-auto h-dvh max-h-none w-full max-w-[420px] rounded-l-3xl'
           : 'm-auto w-[calc(100%-2rem)] max-w-md rounded-3xl'
-      } op-float border border-line bg-surface p-0 text-ink open:animate-dialog-in backdrop:bg-scrim/50 backdrop:animate-fade-in`}
+      } op-float border border-glass-line bg-surface p-0 text-ink open:animate-dialog-in backdrop:bg-scrim/50 backdrop:animate-fade-in`}
     >
       {open && (
         <div className={drawer ? 'flex h-full flex-col [&>div]:flex-1 [&>div]:overflow-y-auto' : undefined}>
