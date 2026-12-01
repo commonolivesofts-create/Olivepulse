@@ -1,21 +1,17 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { motion } from 'framer-motion';
-import { ChevronDown, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
-import { useAuth } from '../../features/auth/authContext.js';
-import { Avatar } from '../ui/Avatar.jsx';
+import { ChevronDown, Search, X } from 'lucide-react';
 import { ICON } from '../ui/iconSizes.js';
 import { Brand } from './Brand.jsx';
 import { iconButton } from './shellStyles.js';
 import { useNav } from './useNav.js';
 
 /*
- * Stage 18B sidebar. One level of single links under section headings (sidebar.js places the pages). Sections fold
- * open and closed; the section of the current page always opens. On wide screens (≥ 1024px) it stays on the left and
- * can collapse to icons; on smaller screens the header's ☰ button opens the same list in a slide-in panel.
- * Both preferences are remembered in this browser only (storage can be blocked: then they simply reset).
+ * The phone menu (Stage 18B list, only below 1024px since Stage 18I — wide screens use the top navigation). One level
+ * of single links under section headings (sidebar.js places the pages). Sections fold open and closed; the section of
+ * the current page always opens. Folded sections are remembered in this browser only (storage can be blocked).
  */
-const COLLAPSED_KEY = 'olivepulse.sidebar.collapsed';
 const CLOSED_KEY = 'olivepulse.sidebar.closedSections';
 
 function readJson(key, fallback) {
@@ -151,85 +147,15 @@ function SidebarSections({ collapsed = false, onNavigate, markerId }) {
   );
 }
 
-/** The person signed in: avatar, name and role (the account menu in the header has their pages). */
-function ProfileCard({ collapsed }) {
-  const { me } = useAuth();
-  const name = me.employee.displayName;
-  if (collapsed) {
-    return (
-      <span title={name} className="flex justify-center">
-        <Avatar name={name} size="md" />
-      </span>
-    );
-  }
-  return (
-    <div className="flex min-w-0 items-center gap-2.5 rounded-xl bg-surface-alt px-2.5 py-2">
-      <Avatar name={name} size="md" />
-      <span className="min-w-0 flex-1 leading-tight">
-        <span className="block truncate text-small font-semibold text-ink">{name}</span>
-        <span className="block truncate text-caption text-ink-muted">{me.role.name}</span>
-      </span>
-    </div>
-  );
-}
-
 /**
- * The sidebar on wide screens (Stage 18F): a floating white panel with 20px corners and a soft shadow, 8px from the
- * edges of the window — the logo, the sections, then the person signed in and the collapse button. 256px wide, or
- * 68px when collapsed to icons. Sticky; the list scrolls on its own.
- */
-export function Sidebar() {
-  const [collapsed, setCollapsed] = useState(() => readJson(COLLAPSED_KEY, false) === true);
-  const toggle = () =>
-    setCollapsed((value) => {
-      writeJson(COLLAPSED_KEY, !value);
-      return !value;
-    });
-  const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
-  return (
-    <div
-      className={`sticky top-0 z-[2] hidden h-dvh shrink-0 py-2 pl-2 transition-[width] lg:block ${
-        collapsed ? 'w-[76px]' : 'w-[264px]'
-      }`}
-    >
-      <aside className="glass flex h-full flex-col rounded-3xl">
-        <div className={`flex h-[56px] shrink-0 items-center ${collapsed ? 'justify-center' : 'px-4'}`}>
-          <Link
-            to="/"
-            aria-label="OlivePulse home"
-            className="flex items-center rounded-lg p-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            <Brand compact={collapsed} />
-          </Link>
-        </div>
-        <nav aria-label="Main" className="flex-1 overflow-y-auto px-2.5 pt-1 pb-3">
-          <SidebarSections collapsed={collapsed} markerId="sidebar-active" />
-        </nav>
-        <div className={`flex shrink-0 flex-col gap-2 border-t border-glass-line p-2.5`}>
-          <ProfileCard collapsed={collapsed} />
-          <button
-            type="button"
-            onClick={toggle}
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className={`${iconButton()} ${collapsed ? 'self-center' : 'w-full! justify-start! gap-2 px-2.5! text-small'}`}
-          >
-            <ToggleIcon size={ICON.control} aria-hidden="true" />
-            {!collapsed && <span>Collapse</span>}
-          </button>
-        </div>
-      </aside>
-    </div>
-  );
-}
-
-/**
- * The same sidebar as a slide-in panel below 1024px, opened by the header's ☰ button. A native modal <dialog>:
+ * The menu as a slide-in panel below 1024px (Stage 18I: the only place the grouped list is shown; wide screens use
+ * the top navigation), opened by the header's ☰ button. A native modal <dialog>:
  * the focus stays inside, Escape or a click on the dimmed page closes it, and the focus goes back to the ☰ button.
  * Rendered only while open.
- * @param {{ onClose: () => void }} props
+ * "Search pages" at the top closes the menu and opens the command palette (Stage 18I).
+ * @param {{ onClose: () => void, onOpenPalette: () => void }} props
  */
-export function MobileSidebar({ onClose }) {
+export function MobileSidebar({ onClose, onOpenPalette }) {
   const ref = useRef(null);
   useEffect(() => {
     const dialog = ref.current;
@@ -260,6 +186,19 @@ export function MobileSidebar({ onClose }) {
             <X size={ICON.feature} aria-hidden="true" />
           </button>
           <Brand />
+        </div>
+        <div className="shrink-0 px-2 pt-3">
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onOpenPalette();
+            }}
+            className="flex h-touch w-full items-center gap-2.5 rounded-xl border border-line bg-surface-alt px-3 text-ink-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            <Search className="size-4" aria-hidden="true" />
+            Search pages
+          </button>
         </div>
         <nav aria-label="Main" className="flex-1 overflow-y-auto px-2 py-3">
           <SidebarSections onNavigate={onClose} markerId="sidebar-active-mobile" />

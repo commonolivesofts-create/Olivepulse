@@ -19,6 +19,17 @@ const envSchema = z
     HOST: z.string().trim().default(''),
     CLIENT_ORIGIN: z.url().default('http://localhost:5173'),
     APP_URL: z.url().default('http://localhost:5173'),
+    // More web addresses the app may be opened from (comma-separated), e.g. localhost and the PC's network address.
+    EXTRA_ORIGINS: z
+      .string()
+      .default('')
+      .transform((v) =>
+        v
+          .split(',')
+          .map((s) => s.trim().replace(/\/+$/, ''))
+          .filter(Boolean),
+      )
+      .pipe(z.array(z.url())),
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
     // Set to the number of proxies in front of the API in production (e.g. 1 behind Nginx), so client IPs are correct.
     TRUST_PROXY: z.coerce.number().int().min(0).default(0),
@@ -128,6 +139,7 @@ function loadEnv() {
     host: env.HOST || undefined,
     clientOrigin: env.CLIENT_ORIGIN,
     appUrl: env.APP_URL.replace(/\/+$/, ''),
+    extraOrigins: env.EXTRA_ORIGINS,
     logLevel: env.LOG_LEVEL,
     trustProxy: env.TRUST_PROXY,
     db: Object.freeze({

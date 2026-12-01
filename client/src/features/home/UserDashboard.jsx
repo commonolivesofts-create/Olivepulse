@@ -32,6 +32,7 @@ import { TaskStatusBadge } from '../tasks/TaskBadges.jsx';
 import { listTasks, transitionTask } from '../tasks/tasksApi.js';
 import { formatDue } from '../tasks/taskLabels.js';
 import { Pane } from './Board.jsx';
+import { DeductionCard } from './DeductionCard.jsx';
 import { onTimeStreak, quickMove } from './userPanel.js';
 
 /*
@@ -323,6 +324,7 @@ function Panel({ entityId }) {
         <div className="flex min-w-0 flex-col gap-3">
           {entityId && <RecentAttendance month={month} entityId={entityId} />}
           {canLeave && <LeaveBalances entityId={entityId} employeeId={me.employee.id} />}
+          {entityId && hasPermission('payslips.view_own') && <DeductionCard />}
         </div>
       </div>
     </div>
@@ -602,18 +604,19 @@ function LeaveBalances({ entityId, employeeId }) {
       {types.length > 0 && (
         <ul className="flex flex-col gap-3">
           {types.map((t) => {
-            const total = Math.max(t.balance + t.used, 0);
-            const pct = total > 0 ? Math.min(100, Math.round((t.balance / total) * 100)) : 0;
+            const pct =
+              t.entitlement > 0 ? Math.max(0, Math.min(100, Math.round((t.remaining / t.entitlement) * 100))) : 0;
             return (
               <li key={t.leaveType.id}>
                 <div className="flex items-baseline justify-between gap-2 text-small">
                   <span className="font-medium text-ink">{t.leaveType.name}</span>
                   <span className="font-mono text-ink-muted">
-                    <span className={`font-semibold ${t.balance < 0 ? 'text-danger-text' : 'text-ink'}`}>
-                      {dayCount(t.balance)}
+                    <span className={`font-semibold ${t.remaining < 0 ? 'text-danger-text' : 'text-ink'}`}>
+                      {dayCount(t.remaining)}
                     </span>{' '}
                     left
-                    {t.used ? ` · ${dayCount(t.used)} used` : ''}
+                    {t.usedDays ? ` · ${dayCount(t.usedDays)} used` : ''}
+                    {t.pending ? ` · ${dayCount(t.pending)} pending` : ''}
                   </span>
                 </div>
                 <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-alt" aria-hidden="true">

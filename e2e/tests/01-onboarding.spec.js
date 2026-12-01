@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { PASSWORD } from '../support/env.js';
-import { company, latestEmail, signIn, welcome } from '../support/helpers.js';
+import { company, latestEmail, signIn, welcome, nativeSelect } from '../support/helpers.js';
 
 /**
  * Master prompt acceptance 1 (AC-01, AC-08): the Admin creates an employee with a login invitation, a manager
@@ -16,11 +16,11 @@ test('Admin creates an employee who activates the invitation and signs in', asyn
   await page.getByLabel('First name').fill('Nora');
   await page.getByLabel('Last name').fill('Newhire');
   await page.getByLabel('Work email').fill(email);
-  const manager = page.getByLabel('Reporting manager');
+  const manager = nativeSelect(page.getByLabel('Reporting manager'));
   const option = (await manager.locator('option').allInnerTexts()).find((text) =>
     text.startsWith(`${people.manager.name} ·`),
   );
-  await manager.selectOption({ label: option });
+  await manager.selectOption({ label: option }, { force: true });
   await page.getByRole('radio', { name: /Exempt/ }).check();
   await page.getByRole('button', { name: 'Create and send invitation' }).click();
   await expect(page.getByRole('heading', { name: 'Nora Newhire' })).toBeVisible();
@@ -46,11 +46,10 @@ test('Admin creates an employee who activates the invitation and signs in', asyn
 
   await signIn(employee, email);
   await welcome(employee);
-  // An employee's modules: their own work under Work, no Admin module.
-  const modules = employee.getByRole('navigation', { name: 'Modules' }).first();
-  await modules.getByRole('link', { name: 'Work', exact: true }).click();
-  await expect(
-    employee.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Tasks', exact: true }),
-  ).toBeVisible();
-  await expect(modules.getByRole('link', { name: 'Admin', exact: true })).toHaveCount(0);
+  // An employee's sidebar (Stage 18): their own work under Work, no Administration section.
+  const sidebar = employee.getByRole('navigation', { name: 'Main' });
+  await sidebar.getByRole('link', { name: 'Tasks', exact: true }).click();
+  await expect(employee).toHaveURL(/\/tasks$/);
+  await expect(sidebar.getByRole('button', { name: 'Administration' })).toHaveCount(0);
+  await expect(sidebar.getByRole('link', { name: 'Settings', exact: true })).toHaveCount(0);
 });

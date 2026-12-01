@@ -2,7 +2,8 @@ import { NotebookPen } from 'lucide-react';
 import { Panel } from '../../components/ui/Panel.jsx';
 import { useAuth } from '../auth/authContext.js';
 import { useAppPanel } from '../../components/layout/useAppPanel.js';
-import { HrDashboard, TasksDashboard } from './AdminDashboard.jsx';
+import { TasksDashboard } from './AdminDashboard.jsx';
+import { HrCommandCenter } from './HrCommandCenter.jsx';
 import { useHomeData } from './homeData.js';
 import { UserDashboard } from './UserDashboard.jsx';
 import { Rhythm, TodayUpdate } from './TodayParts.jsx';
@@ -31,7 +32,7 @@ export function HomePage() {
 
   return (
     <>
-      {mode === 'tasks' ? <TasksDashboard /> : <HrDashboard />}
+      {mode === 'tasks' ? <TasksDashboard /> : <HrCommandCenter />}
       {canSubmit && (
         <div className="mt-6">
           <YourDay />

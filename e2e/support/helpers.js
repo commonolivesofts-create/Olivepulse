@@ -16,11 +16,25 @@ export async function signIn(page, email, password = PASSWORD) {
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
 }
-/** Home is shown: its greeting ("Good morning, …" since the 19 Nov Home redesign; "Welcome" before). */
-export const welcome = (page) =>
-  expect(
-    page.locator('main').getByRole('heading', { level: 1, name: /^(Welcome|Good (morning|afternoon|evening))/ }),
-  ).toBeVisible();
+/**
+ * Home is shown: its greeting ("Good morning, …"). People with the workspace switch first see the app chooser
+ * (Stage 17B/18I); this picks Task Operations there, so every test starts on the Tasks Home as before.
+ */
+export async function welcome(page) {
+  const greeting = page.locator('main').getByRole('heading', { level: 1, name: /^(Welcome|Good (morning|afternoon|evening))/ });
+  await expect(greeting).toBeVisible();
+  if (page.url().includes('/choose-app')) {
+    await page.getByRole('button', { name: /Task Operations/ }).click();
+    await expect(page).not.toHaveURL(/choose-app/);
+    await expect(greeting).toBeVisible();
+  }
+}
+
+/**
+ * The real <select> behind a dropdown (Stage 18G SelectMenu): the labelled control is a button, and the hidden native
+ * select with the same name and value sits just before it. Tests set values on it (force: it is visually hidden).
+ */
+export const nativeSelect = (combobox) => combobox.locator('xpath=preceding-sibling::select[1]');
 
 /** Calls the API from inside the page, with the page's session and security token (like the app does). */
 export function api(page, method, url, body, headers = {}) {
@@ -72,6 +86,19 @@ export function workerOnce(pretendNow) {
 }
 
 /** The axe scan (WCAG 2.0–2.2 A/AA): fails on serious or critical problems (D-91). */
+/**
+ * Stage 18 brief colours below WCAG AA that the product owner accepted (docs/architecture/stage-18-plan.md, "Known
+ * contrast failures"): text in these colours, or white text on these fills. Any other contrast failure still fails.
+ */
+const ACCEPTED_TEXT = new Set(['#059669', '#0d9488', '#94a3b8', '#64748b', '#d97706', '#dc2626', '#4f46e5']);
+const ACCEPTED_FILL = new Set(['#059669', '#0d9488']);
+const acceptedContrast = (node) => {
+  const data = node.any?.[0]?.data ?? {};
+  const fg = String(data.fgColor ?? '').toLowerCase();
+  const bg = String(data.bgColor ?? '').toLowerCase();
+  return ACCEPTED_TEXT.has(fg) || (fg === '#ffffff' && ACCEPTED_FILL.has(bg));
+};
+
 export async function expectAccessible(page, name) {
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
@@ -79,6 +106,8 @@ export async function expectAccessible(page, name) {
     .options({ rules: { 'label-content-name-mismatch': { enabled: true } } })
     .analyze();
   const serious = violations
+    .map((v) => (v.id === 'color-contrast' ? { ...v, nodes: v.nodes.filter((n) => !acceptedContrast(n)) } : v))
+    .filter((v) => v.nodes.length > 0)
     .filter((v) => ['serious', 'critical'].includes(v.impact))
     .map((v) => `${v.id}: ${v.help} (${v.nodes[0]?.target?.join(' ')})`);
   expect(serious, `${name} has accessibility problems`).toEqual([]);

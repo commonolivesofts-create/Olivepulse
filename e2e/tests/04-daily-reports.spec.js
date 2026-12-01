@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { api, company, signIn, welcome, workerOnce } from '../support/helpers.js';
+import { api, company, signIn, welcome, workerOnce, nativeSelect } from '../support/helpers.js';
 
 /**
  * Master prompt acceptance 5 and 6 (AC-09, AC-10): a required employee without a daily update gets ONE missing
@@ -48,7 +48,7 @@ test("a submitted daily update shows in the manager's team monitor", async ({ pa
     await page.getByRole('button', { name: 'Add entry' }).click();
   }
   // A new entry starts as a task entry; a meeting needs no task.
-  await page.getByLabel('Type').first().selectOption('MEETING');
+  await nativeSelect(page.getByLabel('Type').first()).selectOption('MEETING', { force: true });
   await page.getByLabel('What did you do?').first().fill('Prepared the demo');
   await page.getByRole('button', { name: 'Submit report' }).click();
   await expect(page.getByText(/Report submitted/)).toBeVisible();

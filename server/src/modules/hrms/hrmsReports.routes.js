@@ -5,6 +5,9 @@ import { validate } from '../../middleware/validate.js';
 import { sendSuccess } from '../../utils/response.js';
 import * as reports from './hrmsReports.service.js';
 import * as monthly from './monthlyReports.service.js';
+import * as summary from './attendanceSummary.service.js';
+import * as deductions from './deductionReport.service.js';
+import * as overview from './monthOverview.service.js';
 import * as pay from '../payroll/payrollReports.service.js';
 import { AppError } from '../../utils/AppError.js';
 import { isValidDate } from '../../utils/workTime.js';
@@ -38,6 +41,23 @@ export function createHrmsReportsRouter() {
     validate({ query: z.object({ entityId: id }).strict() }),
     async (req, res) => {
       sendSuccess(res, { data: await reports.getDashboard(req.auth, v(req).query) });
+    },
+  );
+  // Dashboard enhancement — the selected entity's month (same counting as the reports).
+  router.get(
+    '/hrms/dashboard/month',
+    requirePermission('attendance.view_team'),
+    validate({
+      query: z
+        .object({
+          entityId: id,
+          year: z.coerce.number().int().min(2000).max(2100),
+          month: z.coerce.number().int().min(1).max(12),
+        })
+        .strict(),
+    }),
+    async (req, res) => {
+      sendSuccess(res, { data: await overview.monthOverview(req.auth, v(req).query) });
     },
   );
   router.get(
@@ -78,16 +98,78 @@ export function createHrmsReportsRouter() {
       sendSuccess(res, { data: await monthly.monthlySummary(req.auth, query) });
     },
   );
-  router.get(
-    '/attendance/reports/absent-days',
-    requirePermission('attendance_reports.view'),
-    validate({ query: z.object({ entityId: id, month, format: z.enum(['json', 'xlsx']).optional() }).strict() }),
-    async (req, res) => {
+  // Enhancement stage 1 — attendance summary and detailed daily (admin: one entity; employee: own records only).
+  const year = z.coerce.number().int().min(2000).max(2100);
+  const reportMonth = z.coerce.number().int().min(1).max(12).optional();
+  const fileFormat = z.enum(['json', 'xlsx', 'pdf']).optional();
+  const adminReport = z
+    .object({
+      entityId: id,
+      year,
+      month: reportMonth,
+      employeeId: id.optional(),
+      groupBy: z.enum(['employee', 'month']).optional(),
+      sort: z.enum(['name', 'code']).optional(),
+      order: z.enum(['asc', 'desc']).optional(),
+      page: z.coerce.number().int().min(1).optional(),
+      pageSize: z.coerce.number().int().min(1).max(100).optional(),
+      format: fileFormat,
+    })
+    .strict();
+  const ownReport = z.object({ year, month: reportMonth, format: fileFormat }).strict();
+  const report = (path, permission, schema, data, makeFile) =>
+    router.get(path, permission, validate({ query: schema }), async (req, res) => {
       const { format, ...query } = v(req).query;
-      if (format === 'xlsx') return sendFile(res, await monthly.absentDaysFile(req.auth, query));
-      sendSuccess(res, { data: await monthly.absentDays(req.auth, query) });
+      if (format === 'xlsx' || format === 'pdf') {
+        const made = await makeFile(req.auth, query, format);
+        return sendFile(res, made, made.type);
+      }
+      const { meta, ...result } = await data(req.auth, query);
+      sendSuccess(res, { data: result, meta });
+    });
+  const reportsView = requirePermission('attendance_reports.view');
+  const ownView = requirePermission('attendance.view_own');
+  router.get(
+    '/attendance/reports/employees',
+    reportsView,
+    validate({ query: z.object({ entityId: id, year }).strict() }),
+    async (req, res) => {
+      sendSuccess(res, { data: await summary.reportEmployees(req.auth, v(req).query) });
     },
   );
+  report(
+    '/attendance/reports/summary',
+    reportsView,
+    adminReport,
+    summary.attendanceSummary,
+    summary.attendanceSummaryFile,
+  );
+  report('/attendance/reports/daily', reportsView, adminReport, summary.dailyAttendance, summary.dailyAttendanceFile);
+  report('/me/attendance-reports/summary', ownView, ownReport, summary.mySummary, summary.mySummaryFile);
+  report('/me/attendance-reports/daily', ownView, ownReport, summary.myDaily, summary.myDailyFile);
+
+  // Enhancement stage 2 — deduction report: payroll figures, so payroll users only (files also need export).
+  const exportCheck = (makeFile) => (auth, query, format) => {
+    if (!auth.permissions.has('payroll_runs.export')) {
+      throw new AppError(403, 'FORBIDDEN', 'You do not have permission to export payroll reports.');
+    }
+    return makeFile(auth, query, format);
+  };
+  report(
+    '/attendance/reports/deductions',
+    requirePermission('payroll_runs.view'),
+    adminReport,
+    deductions.deductionReport,
+    exportCheck(deductions.deductionReportFile),
+  );
+  report(
+    '/me/deduction-reports',
+    requirePermission('payslips.view_own'),
+    ownReport,
+    deductions.myDeductions,
+    deductions.myDeductionsFile,
+  );
+
   router.get(
     '/attendance/reports/off-day-work',
     requirePermission('attendance_reports.view'),

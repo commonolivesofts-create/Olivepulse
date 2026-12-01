@@ -5,19 +5,19 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { useAuth } from '../../features/auth/authContext.js';
 import { Brand } from './Brand.jsx';
 import { APP_START, rememberedApp, setRememberedApp } from './appChoice.js';
-import { hasBothApps, visibleNav } from './navItems.js';
 import { setAppPanel } from './useAppPanel.js';
+import { useNav } from './useNav.js';
 
 const APPS = [
   {
     value: 'tasks',
-    title: 'Tasks',
+    title: 'Task Operations',
     icon: ListChecks,
     lines: ['Tasks, projects and daily updates', 'Your work and your team’s work'],
   },
   {
     value: 'hrms',
-    title: 'HRMS',
+    title: 'Attendance & HR',
     icon: Blocks,
     lines: ['Attendance, leave, payroll and people', 'Approvals and HR reports'],
   },
@@ -30,19 +30,19 @@ function greeting(hour) {
 }
 
 /**
- * /choose-app (Stage 17B): shown right after sign-in to people who have both apps, and from the header's Switch app
- * button. Picking one opens it. People with one app never see it (they go straight on). "Open my last choice next
+ * /choose-app (Stage 17B): shown right after sign-in to people who have the workspace switch (Stage 18I: the same
+ * rule as the header switch — they oversee others and have both apps; everyone else goes straight to the user panel). Picking one opens it. People with one app never see it (they go straight on). "Open my last choice next
  * time" skips it at the next sign-in; `?pick=1` (the Switch app button) always shows it.
  */
 export function ChooseAppPage() {
   useDocumentTitle('Choose an app');
-  const { me, hasPermission } = useAuth();
+  const { me } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const remembered = rememberedApp();
   const [remember, setRemember] = useState(Boolean(remembered));
   const rememberId = useId();
-  const both = hasBothApps(visibleNav(me, hasPermission).groups);
+  const both = useNav().canSwitchApp;
   const skip = both && remembered && params.get('pick') !== '1';
   // The remembered app becomes the current one (the menu shows its modules); not during rendering.
   useEffect(() => {

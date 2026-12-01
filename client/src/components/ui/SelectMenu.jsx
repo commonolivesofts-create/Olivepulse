@@ -19,7 +19,10 @@ const valueSetter = () => Object.getOwnPropertyDescriptor(HTMLSelectElement.prot
  *           onChange?: (event: Event) => void, onBlur?: () => void, options: { value: string|number, label: string }[],
  *           placeholder?: string, disabled?: boolean, required?: boolean, className?: string,
  *           'aria-label'?: string, 'aria-labelledby'?: string, 'aria-invalid'?: boolean,
- *           'aria-describedby'?: string }} props  `className` styles the button (the field look).
+ *           'aria-describedby'?: string, renderValue?: (option) => ReactNode,
+ *           renderOption?: (option, state: { selected: boolean }) => ReactNode, align?: 'stretch'|'left'|'right' }} props
+ *   `className` styles the button (the field look). `renderValue` / `renderOption` draw a richer button and rows (the
+ *   entity switcher); `align` places a list wider than its button (Stage 18I).
  */
 export function SelectMenu({
   id,
@@ -33,6 +36,9 @@ export function SelectMenu({
   disabled = false,
   required = false,
   className = '',
+  renderValue,
+  renderOption,
+  align = 'stretch',
   ...aria
 }) {
   const generatedId = useId();
@@ -158,17 +164,25 @@ export function SelectMenu({
         onKeyDown={onKeyDown}
         onBlur={onBlur}
         {...aria}
-        className={`${className} flex items-center gap-2 pr-2.5 text-left`}
+        className={`${className} flex items-center gap-2 pr-2 text-left ${open ? 'border-primary' : ''}`}
       >
+        {renderValue && selected ? (
+          renderValue(selected)
+        ) : (
+          <span
+            className={`min-w-0 flex-1 truncate ${selected && selected.value !== '' ? 'text-ink' : 'text-ink-muted'}`}
+          >
+            {selected?.label ?? placeholder ?? ''}
+          </span>
+        )}
         <span
-          className={`min-w-0 flex-1 truncate ${selected && selected.value !== '' ? 'text-ink' : 'text-ink-muted'}`}
-        >
-          {selected?.label ?? placeholder ?? ''}
-        </span>
-        <ChevronDown
           aria-hidden="true"
-          className={`size-4 shrink-0 text-ink-muted transition-transform duration-200 ${open ? 'rotate-180 text-primary' : ''}`}
-        />
+          className={`ml-auto flex size-[22px] shrink-0 items-center justify-center rounded-md transition-colors ${
+            open ? 'bg-primary-soft text-primary' : 'text-ink-muted'
+          }`}
+        >
+          <ChevronDown className={`size-3.5 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+        </span>
       </button>
 
       <AnimatePresence>
@@ -182,7 +196,11 @@ export function SelectMenu({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.14 }}
-            className="op-float absolute top-full right-0 left-0 z-50 mt-1.5 max-h-64 min-w-[10rem] origin-top overflow-y-auto rounded-xl border border-glass-line bg-raised p-1 text-small"
+            className={`op-float absolute top-full z-50 mt-1.5 max-h-72 min-w-[12rem] origin-top overflow-y-auto rounded-2xl border border-glass-line bg-raised p-1.5 text-small ${
+              { stretch: 'right-0 left-0', left: 'left-0 w-max max-w-[22rem]', right: 'right-0 w-max max-w-[22rem]' }[
+                align
+              ]
+            }`}
           >
             {all.map((option, index) => {
               const isSelected = index === selectedIndex;
@@ -195,12 +213,25 @@ export function SelectMenu({
                   onPointerDown={(event) => event.preventDefault()}
                   onClick={() => choose(index)}
                   onPointerMove={() => setActive(index)}
-                  className={`flex min-h-[32px] cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 max-sm:min-h-touch ${
-                    index === active ? 'bg-surface-alt text-ink' : 'text-ink'
-                  } ${isSelected ? 'font-semibold' : ''} ${option.value === '' ? 'text-ink-muted' : ''}`}
+                  className={`flex min-h-[34px] cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 transition-colors max-sm:min-h-touch ${
+                    isSelected
+                      ? 'bg-primary-soft font-semibold text-primary'
+                      : index === active
+                        ? 'bg-surface-alt text-ink'
+                        : 'text-ink'
+                  } ${option.value === '' && !isSelected ? 'text-ink-muted' : ''} ${
+                    index === active && isSelected ? 'ring-1 ring-primary/30 ring-inset' : ''
+                  }`}
                 >
-                  <span className="min-w-0 flex-1">{option.label}</span>
-                  {isSelected && <Check aria-hidden="true" className="size-4 shrink-0 text-primary" />}
+                  {renderOption ? (
+                    renderOption(option, { selected: isSelected })
+                  ) : (
+                    <span className="min-w-0 flex-1">{option.label}</span>
+                  )}
+                  <Check
+                    aria-hidden="true"
+                    className={`size-4 shrink-0 text-primary transition-opacity ${isSelected ? 'opacity-100' : 'opacity-0'}`}
+                  />
                 </li>
               );
             })}

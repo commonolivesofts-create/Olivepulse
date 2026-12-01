@@ -76,7 +76,7 @@ export function buildTablePdf({ title, subtitle, columns, rows, totals = null, f
         .font('Helvetica')
         .fontSize(9)
         .text('No rows for this selection.', left, doc.y + 6);
-    for (const row of rows) line(row);
+    for (const row of rows) line(row, Boolean(row._bold));
     if (totals) line(totals, true);
     if (footnote)
       doc

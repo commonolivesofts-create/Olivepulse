@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import { SERVER_DIR } from '../support/env.js';
-import { api, company, expectAccessible, signIn, welcome } from '../support/helpers.js';
+import { api, company, expectAccessible, signIn, welcome, nativeSelect } from '../support/helpers.js';
 
 /**
  * "Email report" in a real browser (D-133 … D-141): an Admin sets who can receive reports; the report is sent from
@@ -70,12 +70,12 @@ test('an Admin lists who can receive reports; a report goes out as exactly the d
     await scan(page, 'email report dialog');
 
     // "Other…" outside the allowed domains is refused.
-    await dialog.getByLabel('Send to').selectOption('other');
+    await nativeSelect(dialog.getByLabel('Send to')).selectOption('other', { force: true });
     await dialog.getByLabel('Email address').fill('someone@gmail.com');
     await dialog.getByRole('button', { name: 'Send' }).click();
     await expect(dialog.getByText('Use an address ending in @olivesofts.com or @example.org.')).toBeVisible();
 
-    await dialog.getByLabel('Send to').selectOption(RECIPIENT.email);
+    await nativeSelect(dialog.getByLabel('Send to')).selectOption(RECIPIENT.email, { force: true });
     await dialog.getByRole('button', { name: 'Send' }).click();
     await expect(
       page.getByText(`Report sent to ${RECIPIENT.name} (${RECIPIENT.email}): Task performance, 1 row.`),

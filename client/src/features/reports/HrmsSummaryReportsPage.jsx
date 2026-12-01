@@ -17,6 +17,8 @@ import { formatDate, formatMoney } from '../../utils/format.js';
 import { useAuth } from '../auth/authContext.js';
 import { EntitySwitcher } from '../hrms/EntitySwitcher.jsx';
 import { useActiveEntity } from '../hrms/useActiveEntity.js';
+import { AdminDailyReport, AdminSummaryReport } from './AttendanceReports.jsx';
+import { AdminDeductionReport } from './DeductionReports.jsx';
 
 const thisMonth = () => new Date().toISOString().slice(0, 7);
 const lastMonth = () => {
@@ -38,8 +40,9 @@ const DEDUCTION_TYPES = [
 ];
 
 const SUMMARY_REPORTS = [
-  { tab: 'attendance', title: 'Monthly attendance', permission: 'attendance_reports.view' },
-  { tab: 'absent-days', title: 'Absent days', permission: 'attendance_reports.view' },
+  { tab: 'attendance-summary', title: 'Attendance summary', permission: 'attendance_reports.view', ownFilters: true },
+  { tab: 'daily-attendance', title: 'Daily attendance', permission: 'attendance_reports.view', ownFilters: true },
+  { tab: 'attendance-deductions', title: 'Attendance deductions', permission: 'payroll_runs.view', ownFilters: true },
   { tab: 'off-day-work', title: 'Week-off & holiday work', permission: 'attendance_reports.view' },
   { tab: 'deductions', title: 'Deductions', permission: 'payroll_runs.view' },
   { tab: 'statutory', title: 'Statutory contributions', permission: 'payroll_runs.view' },
@@ -60,7 +63,9 @@ export function HrmsSummaryReportsPage() {
         eyebrow="HRMS · Reports"
         title="Summary reports"
         description="Month summaries from calculated attendance and from approved or locked payroll. Download as Excel or PDF."
-        actions={<EntitySwitcher context={context} entityId={entityId} onChange={setEntityId} />}
+        actions={
+          current.ownFilters ? null : <EntitySwitcher context={context} entityId={entityId} onChange={setEntityId} />
+        }
       />
       <Tabs
         label="Summary reports"
@@ -68,8 +73,9 @@ export function HrmsSummaryReportsPage() {
         className="mb-4"
       />
       {error && <Alert tone="error">{error.message}</Alert>}
-      {entityId && tab === 'attendance' && <MonthlyAttendance key={entityId} entityId={entityId} />}
-      {entityId && tab === 'absent-days' && <AbsentDays key={entityId} entityId={entityId} />}
+      {context && tab === 'attendance-summary' && <AdminSummaryReport entities={context.entities} />}
+      {context && tab === 'daily-attendance' && <AdminDailyReport entities={context.entities} />}
+      {context && tab === 'attendance-deductions' && <AdminDeductionReport entities={context.entities} />}
       {entityId && tab === 'off-day-work' && <OffDayWork key={entityId} entityId={entityId} />}
       {entityId && tab === 'deductions' && <Deductions key={entityId} entityId={entityId} />}
       {entityId && tab === 'statutory' && <Statutory key={entityId} entityId={entityId} />}
@@ -114,60 +120,6 @@ function Shell({ error, loading, data, empty, children }) {
   if (loading && !data) return <Spinner />;
   if (data && empty) return <EmptyState icon={FileText} title="Nothing for this selection" />;
   return children;
-}
-
-function MonthlyAttendance({ entityId }) {
-  const [month, setMonth] = useState(thisMonth());
-  const path = '/attendance/reports/monthly';
-  const { data, error, loading, query } = useReport(path, { entityId, month });
-  return (
-    <>
-      <FilterBar>
-        <TextField label="Month" type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
-        <Downloads path={path} query={query} formats={['xlsx', 'pdf']} />
-      </FilterBar>
-      <Shell error={error} loading={loading} data={data} empty={data?.rows.length === 0}>
-        {data && (
-          <Table busy={loading}>
-            <TableHead>
-              <Th>Employee</Th>
-              <Th>Present</Th>
-              <Th>Half</Th>
-              <Th>Absent</Th>
-              <Th>Leave</Th>
-              <Th>Holiday · week off</Th>
-              <Th>To review</Th>
-              <Th>Worked</Th>
-              <Th>Late · early · short (min)</Th>
-              <Th>Payable days</Th>
-            </TableHead>
-            <TableBody>
-              {data.rows.map((r) => (
-                <Tr key={r.employeeId}>
-                  <Td>
-                    {r.name} <CodeChip>{r.employeeCode}</CodeChip>
-                  </Td>
-                  <Td className="font-mono">{r.present}</Td>
-                  <Td className="font-mono">{r.halfDay}</Td>
-                  <Td className="font-mono">{r.absent}</Td>
-                  <Td className="font-mono">{r.leave}</Td>
-                  <Td className="font-mono">
-                    {r.holiday} · {r.weekOff}
-                  </Td>
-                  <Td className="font-mono">{r.unresolved}</Td>
-                  <Td className="font-mono">{r.workedHours}</Td>
-                  <Td className="font-mono">
-                    {r.lateMinutes} · {r.earlyMinutes} · {r.shortMinutes}
-                  </Td>
-                  <Td className="font-mono">{r.payableDays}</Td>
-                </Tr>
-              ))}
-            </TableBody>
-          </Table>
-        )}
-      </Shell>
-    </>
-  );
 }
 
 function OffDayWork({ entityId }) {
@@ -309,56 +261,6 @@ function Statutory({ entityId }) {
                   <Td className="font-mono">{formatMoney(r.employee)}</Td>
                   <Td className="font-mono">{formatMoney(r.employer)}</Td>
                   <Td className="font-mono font-medium">{formatMoney(r.total)}</Td>
-                </Tr>
-              ))}
-            </TableBody>
-          </Table>
-        )}
-      </Shell>
-    </>
-  );
-}
-
-function AbsentDays({ entityId }) {
-  const [month, setMonth] = useState(thisMonth());
-  const path = '/attendance/reports/absent-days';
-  const { data, error, loading, query } = useReport(path, { entityId, month });
-  const total = data?.rows.reduce((s, r) => s + r.absentDays, 0) ?? 0;
-  return (
-    <>
-      <FilterBar>
-        <TextField label="Month" type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
-        <Downloads path={path} query={query} formats={['xlsx']} />
-      </FilterBar>
-      <p className="mb-3 text-small text-ink-muted">
-        A working day with no punch counts as absent. Weekly offs, holidays, approved leave, future days and days
-        outside the person&apos;s time in this entity are not counted.
-        {data?.countedTo && ` Counted up to ${formatDate(data.countedTo)} · ${total} absent days in total.`}
-      </p>
-      {data?.daysWithoutShift > 0 && (
-        <Alert tone="warning">
-          No shift is set up for some people, so weekly offs are not known and {data.daysWithoutShift} of their days
-          (weekends included) were treated as working days. Set up shifts to make this report exact.
-        </Alert>
-      )}
-      <Shell error={error} loading={loading} data={data} empty={data?.rows.length === 0}>
-        {data && (
-          <Table busy={loading}>
-            <TableHead>
-              <Th>Employee</Th>
-              <Th>Working days</Th>
-              <Th>Absent days</Th>
-              <Th>Absent dates</Th>
-            </TableHead>
-            <TableBody>
-              {data.rows.map((r) => (
-                <Tr key={r.employeeId}>
-                  <Td>
-                    {r.name} <CodeChip>{r.employeeCode}</CodeChip>
-                  </Td>
-                  <Td className="font-mono">{r.workingDays}</Td>
-                  <Td className="font-mono font-medium">{r.absentDays}</Td>
-                  <Td className="text-small text-ink-muted">{r.absentDates || '—'}</Td>
                 </Tr>
               ))}
             </TableBody>

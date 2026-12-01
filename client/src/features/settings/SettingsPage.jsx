@@ -16,6 +16,7 @@ import { LATEST, RecordHistory } from '../audit/RecordHistory.jsx';
 import { fetchReportingPolicy, saveReportingPolicy } from '../dailyReports/dailyReportsApi.js';
 import { fetchTaskSettings, saveTaskSettings } from '../tasks/tasksApi.js';
 import { fetchReportSettings, saveReportSettings } from '../reports/reportsApi.js';
+import { BrandColourForm } from './BrandColourForm.jsx';
 
 const loadPolicy = (signal) => fetchReportingPolicy(signal);
 const loadTaskSettings = (signal) => fetchTaskSettings(signal);
@@ -38,7 +39,7 @@ export function SettingsPage() {
     <>
       <PageHeader
         title="Settings"
-        description="Company-wide rules for daily updates, tasks and reports."
+        description="Company-wide rules for daily updates, tasks and reports, and the company colour."
         actions={
           hasPermission('work_calendar.configure') && (
             <LinkButton to="/admin/work-calendar" icon={CalendarCog}>
@@ -59,6 +60,7 @@ export function SettingsPage() {
               setHistoryVersion((v) => v + 1);
             }}
           />
+          <BrandColourForm canEdit={hasPermission('settings.configure')} />
           <TaskSettingsForm canEdit={hasPermission('settings.configure')} />
           <ReportSettingsForm canEdit={hasPermission('settings.configure')} />
           {hasPermission('audit.view') && (

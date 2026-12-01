@@ -9,6 +9,7 @@ import { createRateLimiters } from './middleware/rateLimits.js';
 import { notFound } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { createSystemRouter } from './modules/system/system.routes.js';
+import { createBrandingAdminRouter, createBrandingPublicRouter } from './modules/system/branding.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { createProfileRouter } from './modules/profile/profile.module.js';
 import { createEmployeesRouter } from './modules/employees/employees.routes.js';
@@ -80,11 +81,13 @@ export function createApp({
   const rateLimiters = createRateLimiters(rateLimits);
   const api = express.Router();
   api.use(createSystemRouter({ checkDatabase }));
+  api.use(createBrandingPublicRouter());
   // Collectors authenticate with their own key and send no cookies, so they come before the browser CSRF check.
   api.use(createCollectorRouter());
   api.use(csrfProtection(allowedOrigins));
   api.use(authenticate);
   api.use(createAuthRouter({ rateLimiters }));
+  api.use(createBrandingAdminRouter());
   api.use(createProfileRouter());
   api.use(createAccessRouter());
   api.use(createAuditRouter());

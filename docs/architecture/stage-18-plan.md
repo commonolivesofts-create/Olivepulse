@@ -4,7 +4,7 @@ Requested 30 Nov 2026. Replaces **Stage 17 Navy & Gold** completely (cancelled) 
 Save point before this stage: commit `708114b`. Routes, permissions, API calls, request bodies, auth and the
 database do not change in 18A–18I except the read-only dashboard fields of 18E.
 
-**Status:** 18A–18H done (30 Nov 2026). 18G also added skeleton loading on every page and a modern dropdown (both asked for by the product owner). 18F (requested after 18E): cards were too flat and heavy and the gradients too strong — rounder corners, soft shadows, light pastel colours, solid buttons and a new floating sidebar. After 18D the product owner asked for a more modern, eye-catching look (glass cards, continuous animation, new KPIs) and allowed backend changes; 18E is that layer, and the later steps moved down one letter. Fonts changed to Inter + JetBrains Mono (user asked for more professional fonts). The user asked for a completely new design of every screen. Anything else that needs server work is in 18J and needs separate approval.
+**Status:** 18A–18H done, 18I in progress (30 Nov 2026). In 18I the product owner asked to remove the sidebar: the shell is now a top navigation. 18G also added skeleton loading on every page and a modern dropdown (both asked for by the product owner). 18F (requested after 18E): cards were too flat and heavy and the gradients too strong — rounder corners, soft shadows, light pastel colours, solid buttons and a new floating sidebar. After 18D the product owner asked for a more modern, eye-catching look (glass cards, continuous animation, new KPIs) and allowed backend changes; 18E is that layer, and the later steps moved down one letter. Fonts changed to Inter + JetBrains Mono (user asked for more professional fonts). The user asked for a completely new design of every screen. Anything else that needs server work is in 18J and needs separate approval.
 
 ## Decisions
 
@@ -51,8 +51,8 @@ Existing token names are kept so pages do not change; values change.
 | `--color-ink-faint` (new) | `#94A3B8` | `#64748B` |
 | Tasks accent `--color-primary` / hover | `#059669` / `#047857` | same |
 | Tasks gradient | `135deg, #059669 → #0D9488` | same |
-| HR accent `--color-primary` / hover | `#4F46E5` / `#4338CA` | same |
-| HR gradient | `135deg, #4F46E5 → #7C3AED` | same |
+| HR accent `--color-primary` / hover | `#1E3A8A` / `#1E40AF` (Deep Navy, changed 1 Dec 2026 from `#4F46E5`) | dark: text `#7DD3FC`, fill `#1D4ED8` |
+| HR gradient | `135deg, #1E3A8A → #0F766E` (navy → teal; was indigo → violet) | same |
 | User portal accent / gradient | `#2563EB → #4F46E5` | same |
 | Success pill | bg `#10B981`/10%, text `#059669`, border `#10B981`/20% | text `#34D399` |
 | Warning pill | bg `#F59E0B`/10%, text `#D97706`, border `#F59E0B`/20% | text `#FBBF24` |
@@ -108,7 +108,7 @@ A KPI without data is not shown (no placeholder).
 | **18F Refinement** | 16px cards with soft layered shadows and hover lift, bright card surfaces, pastel washes instead of strong gradients (aurora and a light hero), solid primary buttons, soft icon tiles, white sliding workspace pill, floating sidebar with icon boxes and profile card | `styles/index.css`, `components/ui/*`, `components/layout/*` | No |
 | **18G Unified user panel** | Hero, Attendance pulse (live timer from device punches) + Urgent focus (one-click Start / Complete), KPIs (logged today, priority done, on-time streak, due in 48h), grouped task list with inline Start / Complete beside recent attendance and leave balances; cobalt accent for people without the switch; **skeleton loading on every page** (Spinner → skeleton rows, PageSkeleton while a page downloads); **modern dropdown** (SelectMenu behind SelectField / FilterSelect, hidden native select keeps name / value / onChange) | `features/home/UserDashboard.jsx`, `userPanel.js`, `components/ui/Spinner.jsx`, `SelectMenu.jsx`, `SelectField.jsx` | No |
 | **18H Every page** | Sign-in pages (aurora, welcome panel, glass form card), app chooser (aurora, glass cards), task cards and board, employee header strip, wide calendar/month grids, form sub-cards, dialogs, search picker, sliding Segmented pill, soft daily-update marks; every other page already uses the restyled shared components | `features/auth/AuthLayout.jsx`, `layout/ChooseAppPage.jsx`, `components/ui/*`, `features/*` | No |
-| **18I Checks & docs** | lint, tests, build; e2e tests updated for the new sidebar; axe scan (only the accepted contrast items allowed); docs and user-guide screenshots | `e2e/*`, `docs/*` | No |
+| **18I Top navigation + checks** | No sidebar: two-row header with TopNav menus and panels; Attendance & HR shows only HR pages (Settings → Task Operations); dropdown polish and new entity switcher; app chooser only for people with the switch; phone search; dark-theme accent text and info text made AA; e2e tests updated (top nav, dropdowns via the hidden select, accepted contrast list); accessibility notes | `components/layout/*`, `components/ui/SelectMenu.jsx`, `features/hrms/EntitySwitcher.jsx`, `styles/index.css`, `e2e/*`, `docs/*` | No |
 | **18J Server extras (separate approval)** | **Web Clock In/Out** (new feature: needs a spec change, new endpoint and probably new columns — not in the blueprint) | server | **Yes** |
 
 ## Testing

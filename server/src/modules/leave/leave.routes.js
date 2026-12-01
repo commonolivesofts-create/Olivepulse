@@ -8,6 +8,7 @@ import { ACCRUAL_CYCLES } from '../../database/models/leave.js';
 import * as setup from './leaveSetup.service.js';
 import * as balances from './leaveBalances.service.js';
 import * as credits from './leaveCredits.service.js';
+import * as annual from './annualLeave.service.js';
 
 const id = z.coerce.number().int().positive();
 const date = z
@@ -227,6 +228,51 @@ export function createLeaveRouter() {
       });
     },
   );
+  // Enhancement stage 3 — Annual Paid Leave: preview, entity-wide allocation, one person's entitlement.
+  const annualManage = requirePermission('leave_balances.view_team', 'leave_balances.adjust', 'leave_setup.manage');
+  router.get(
+    '/leave/annual',
+    annualManage,
+    validate({ query: z.object({ entityId: id, year }).strict() }),
+    async (req, res) => {
+      sendSuccess(res, { data: await annual.previewAllocation(req.auth, v(req).query) });
+    },
+  );
+  router.post(
+    '/leave/annual/allocate',
+    annualManage,
+    validate({ body: z.object({ entityId: id, year, confirm: z.boolean().optional() }).strict() }),
+    async (req, res) => {
+      const data = await annual.allocate(req.auth, v(req).body, req);
+      sendSuccess(res, {
+        data,
+        message: data.applied
+          ? `Annual Paid Leave allocated: ${data.result.credited} credit(s), ${data.result.days} day(s)${data.result.alreadyDone ? `; ${data.result.alreadyDone} already had it` : ''}.`
+          : 'Preview only. Confirm to allocate.',
+      });
+    },
+  );
+  router.post(
+    '/leave/annual/entitlement',
+    annualManage,
+    validate({
+      body: z
+        .object({
+          entityId: id,
+          year,
+          employeeId: id,
+          entitlementDays: days('the days').pipe(z.number().min(0).max(366)),
+          reason,
+          confirm: z.boolean().optional(),
+        })
+        .strict(),
+    }),
+    async (req, res) => {
+      const data = await annual.setEntitlement(req.auth, v(req).body, req);
+      sendSuccess(res, { data, message: data.applied ? 'Entitlement saved.' : 'Preview only. Confirm to save.' });
+    },
+  );
+
   router.get('/leave/credits/settings', adjust, async (req, res) => {
     sendSuccess(res, { data: await credits.getCreditSettings() });
   });

@@ -133,9 +133,11 @@ describe('app switch keeps each workspace to its own pages (Stage 18E)', () => {
     expect(hr).not.toContain('Finished days');
     expect(hr).not.toContain('Reminders');
     expect(hr).not.toContain('Tasks');
-    expect(hr).toEqual(expect.arrayContaining(['Home', 'Employees', 'Settings', 'My attendance']));
+    expect(hr).not.toContain('Settings'); // daily-update, task and report rules (Stage 18I)
+    expect(hr).toEqual(expect.arrayContaining(['Home', 'Employees', 'Permissions', 'Audit log', 'My attendance']));
     const tasks = pages('tasks');
     expect(tasks).toContain('Work calendar');
+    expect(tasks).toContain('Settings');
     expect(tasks).not.toContain('My attendance');
   });
 });

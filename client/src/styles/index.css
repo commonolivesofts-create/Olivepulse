@@ -61,7 +61,7 @@
   --color-neutral-text: #475569; /* Pending, in progress */
   --color-neutral-soft: rgb(100 116 139 / 0.1);
   --color-neutral-line: rgb(100 116 139 / 0.2);
-  --color-info: #2563eb;
+  --color-info: #1d4ed8; /* 18I: was #2563eb, too faint for badge text on glass cards */
   --color-info-soft: rgb(37 99 235 / 0.1);
   --color-info-line: rgb(37 99 235 / 0.2);
 
@@ -244,21 +244,25 @@
   }
 
   /* Workspace accents (Stage 18A). data-workspace is set on <html> by the AppShell: tasks (default), hr, user. */
+  /* Attendance & HR: Deep Navy & Teal (dashboard redesign, 2026-12-01; replaces indigo / violet). */
   :root[data-workspace='hr'] {
-    --color-pastel-1: #c7d2fe; /* periwinkle */
-    --color-pastel-2: #ddd6fe; /* lavender */
-    --color-pastel-3: #fbcfe8; /* blush */
-    --color-aurora-3: #db2777;
-    --color-primary: #4f46e5;
-    --color-primary-hover: #4338ca;
-    --color-primary-press: #3730a3;
-    --color-primary-soft: #eef2ff;
-    --color-fill: #4f46e5;
-    --color-fill-hover: #4338ca;
-    --color-fill-press: #3730a3;
-    --color-grad-from: #4f46e5;
-    --color-grad-to: #7c3aed;
-    --color-pulse: #818cf8;
+    --color-pastel-1: #dbeafe; /* light blue */
+    --color-pastel-2: #ccfbf1; /* light teal */
+    --color-pastel-3: #e0f2fe; /* sky */
+    --color-aurora-3: #0f766e;
+    --color-aurora-strength: 0.4;
+    --color-primary: #1e3a8a;
+    --color-primary-hover: #1e40af;
+    --color-primary-press: #172554;
+    --color-primary-soft: #eff6ff;
+    --color-fill: #1e3a8a;
+    --color-fill-hover: #1e40af;
+    --color-fill-press: #172554;
+    --color-grad-from: #1e3a8a;
+    --color-grad-to: #0f766e;
+    --color-grad-violet: #0e7490;
+    --color-grad-pink: #b45309;
+    --color-pulse: #14b8a6;
   }
   :root[data-workspace='user'] {
     --color-pastel-1: #bfdbfe; /* light blue */
@@ -276,10 +280,31 @@
     --color-grad-to: #4f46e5;
     --color-pulse: #60a5fa;
   }
+  /*
+   * Dark theme, accent as TEXT (links, icons, the current menu, focus ring): a lighter shade of each workspace colour,
+   * because the brief's accents are too dark on dark cards (Stage 18I, found by the accessibility scan). Buttons keep
+   * the brief's colours (fill).
+   */
+  :root[data-theme='dark'] {
+    --color-primary: #34d399;
+    --color-primary-hover: #6ee7b7;
+    --color-primary-press: #10b981;
+  }
   :root[data-theme='dark'][data-workspace='hr'] {
-    --color-primary-soft: #1b1f4c;
+    --color-primary: #7dd3fc;
+    --color-primary-hover: #bae6fd;
+    --color-primary-press: #38bdf8;
+    --color-primary-soft: #0c2340;
+    --color-fill: #1d4ed8;
+    --color-fill-hover: #2563eb;
+    --color-fill-press: #1e40af;
+    --color-grad-violet: #2dd4bf;
+    --color-aurora-strength: 0.12;
   }
   :root[data-theme='dark'][data-workspace='user'] {
+    --color-primary: #60a5fa;
+    --color-primary-hover: #93c5fd;
+    --color-primary-press: #3b82f6;
     --color-primary-soft: #13254d;
   }
 

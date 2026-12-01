@@ -2,47 +2,60 @@ import { expect, test } from '@playwright/test';
 import { company, expectAccessible, signIn, welcome } from '../support/helpers.js';
 
 /**
- * The Grove shell (Stage 16B): the module rail and the sub-menu built from the permissions, the current module and
- * page marked (also on sub-pages), the Ctrl K command palette, the full-screen menu and tab bar on phones, the skip
- * link and Sign out. The shell is scanned for accessibility in both themes.
+ * The Stage 18I shell: the top navigation built from the permissions (short menus; a menu with several pages opens a
+ * panel), the current page marked (also on sub-pages), the workspace switch that keeps the menus to one workspace,
+ * the Ctrl K command palette, the slide-in menu on phones, the skip link and Sign out. The shell is scanned for
+ * accessibility in both themes.
  */
 const THEMES = ['light', 'dark'];
-const mainNav = (page) => page.getByRole('navigation', { name: 'Main' });
-const rail = (page) => page.getByRole('navigation', { name: 'Modules' }).first();
+const mainNav = (page) => page.getByRole('navigation', { name: 'Main' }).first();
 /** Waits until the page's own heading is shown, so every check starts from the loaded page. */
 const pageShown = (page, title) => page.locator('main').getByRole('heading', { name: title, level: 1 }).waitFor();
+/** Opens a top menu and returns the link of a page inside its panel. */
+async function inMenu(page, menu, link) {
+  const button = mainNav(page).getByRole('button', { name: menu, exact: true });
+  if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
+  return mainNav(page).getByRole('link', { name: link, exact: true });
+}
 
-test('the rail and sub-menu follow the permissions and mark the current page', async ({ page }) => {
+test('the top menus follow the permissions and the workspace, and mark the current page', async ({ page }) => {
   await signIn(page, company().people.admin.email);
   await welcome(page);
   const nav = mainNav(page);
-  await expect(rail(page).getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('aria-current', 'true');
   await expect(nav.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('aria-current', 'page');
-  for (const name of ['Work', 'People', 'Reports', 'Admin'])
-    await expect(rail(page).getByRole('link', { name, exact: true })).toBeVisible();
+  for (const name of ['Work', 'People', 'Admin']) await expect(nav.getByRole('button', { name, exact: true })).toBeVisible();
 
-  // A rail button opens the module's first page and its sub-menu.
-  await rail(page).getByRole('link', { name: 'Work', exact: true }).click();
+  await (await inMenu(page, 'Work', 'Tasks')).click();
   await expect(page).toHaveURL(/\/tasks$/);
-  await expect(nav.getByRole('link', { name: 'Tasks', exact: true })).toHaveAttribute('aria-current', 'page');
-  for (const name of ['Daily updates', 'Projects']) await expect(nav.getByRole('link', { name })).toBeVisible();
+  await expect(await inMenu(page, 'Work', 'Tasks')).toHaveAttribute('aria-current', 'page');
+  // Escape closes the panel and gives the focus back to its button.
+  await page.keyboard.press('Escape');
+  await expect(nav.getByRole('link', { name: 'Daily updates' })).toHaveCount(0);
 
   // Sub-pages highlight their item.
   await page.goto('/employees/tree');
   await pageShown(page, 'Reporting tree');
-  await expect(rail(page).getByRole('link', { name: 'People', exact: true })).toHaveAttribute('aria-current', 'true');
-  await expect(nav.getByRole('link', { name: 'Reporting tree' })).toHaveAttribute('aria-current', 'page');
+  await expect(await inMenu(page, 'People', 'Reporting tree')).toHaveAttribute('aria-current', 'page');
   await expect(nav.getByRole('link', { name: 'Employees', exact: true })).not.toHaveAttribute('aria-current');
-  await page.goto('/reports/team-capacity');
-  await expect(page).toHaveTitle(/Team capacity/);
-  await expect(rail(page).getByRole('link', { name: 'Reports', exact: true })).toHaveAttribute('aria-current', 'true');
+  await page.keyboard.press('Escape');
+
+  // Attendance & HR: only HR menus and the shared ones; no Work menu, no task settings.
+  await page.getByRole('group', { name: 'Workspace' }).getByRole('button', { name: /Attendance & HR/ }).click();
+  await expect(nav.getByRole('button', { name: 'Work', exact: true })).toHaveCount(0);
+  await expect(nav.getByRole('button', { name: 'Attendance', exact: true })).toBeVisible();
+  await expect(await inMenu(page, 'Admin', 'Permissions')).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'Settings', exact: true })).toHaveCount(0);
+  await expect(nav.getByRole('link', { name: 'Work calendar' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await page.getByRole('group', { name: 'Workspace' }).getByRole('button', { name: /Task Operations/ }).click();
+  await expect(nav.getByRole('button', { name: 'Work', exact: true })).toBeVisible();
 
   await page.goto('/admin/audit');
   await pageShown(page, 'Audit log');
-  await expect(nav.getByRole('link', { name: 'Audit log' })).toHaveAttribute('aria-current', 'page');
+  await expect(await inMenu(page, 'Admin', 'Audit log')).toHaveAttribute('aria-current', 'page');
   for (const theme of THEMES) {
     await page.emulateMedia({ colorScheme: theme });
-    await expectAccessible(page, `Admin module (${theme})`);
+    await expectAccessible(page, `Admin menu open (${theme})`);
   }
 });
 
@@ -124,7 +137,7 @@ test('on a phone the menu opens full screen, keeps the focus inside and closes w
   await expect(menu).toBeVisible();
 
   // 44px rows.
-  for (const name of ['Tasks', 'Audit log', 'Profile']) {
+  for (const name of ['Tasks', 'Audit log', 'Projects']) {
     const box = await menu.getByRole('link', { name, exact: true }).boundingBox();
     expect(box.height).toBeGreaterThanOrEqual(44);
   }

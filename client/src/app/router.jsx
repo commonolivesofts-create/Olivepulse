@@ -95,6 +95,7 @@ const AttendanceRegisterPage = lazyPage(
 const AttendanceDayPage = lazyPage(() => import('../features/hrms/AttendanceDayPage.jsx'), 'AttendanceDayPage');
 const AttendanceMonthPage = lazyPage(() => import('../features/hrms/AttendanceMonthPage.jsx'), 'AttendanceMonthPage');
 const MyAttendancePage = lazyPage(() => import('../features/hrms/MyAttendancePage.jsx'), 'MyAttendancePage');
+const MyReportsPage = lazyPage(() => import('../features/reports/MyReportsPage.jsx'), 'MyReportsPage');
 const AttendanceImportPage = lazyPage(
   () => import('../features/hrms/AttendanceImportPage.jsx'),
   'AttendanceImportPage',
@@ -111,6 +112,7 @@ const AttendanceReportsPage = lazyPage(
 );
 const LeaveSetupPage = lazyPage(() => import('../features/leave/LeaveSetupPage.jsx'), 'LeaveSetupPage');
 const LeaveBalancesPage = lazyPage(() => import('../features/leave/LeaveBalancesPage.jsx'), 'LeaveBalancesPage');
+const AnnualLeavePage = lazyPage(() => import('../features/leave/AnnualLeavePage.jsx'), 'AnnualLeavePage');
 const PersonLeavePage = lazyPage(() => import('../features/leave/PersonLeavePage.jsx'), 'PersonLeavePage');
 const MyLeavePage = lazyPage(() => import('../features/leave/PersonLeavePage.jsx'), 'MyLeavePage');
 const ApplyLeavePage = lazyPage(() => import('../features/leave/ApplyLeavePage.jsx'), 'ApplyLeavePage');
@@ -253,6 +255,8 @@ export const router = createBrowserRouter([
           // Attendance days (Stage 7D)
           guarded('attendance.view_own', [
             { path: 'hrms/my-attendance', element: <MyAttendancePage /> },
+            { path: 'hrms/my-reports', element: <MyReportsPage /> },
+            { path: 'hrms/my-reports/:tab', element: <MyReportsPage /> },
             // Own day for everyone; others' days need attendance.view_team (the API checks the scope).
             { path: 'hrms/attendance/day', element: <AttendanceDayPage /> },
           ]),
@@ -276,6 +280,7 @@ export const router = createBrowserRouter([
             { path: 'hrms/leave/balances', element: <LeaveBalancesPage /> },
             { path: 'hrms/leave/balances/:employeeId', element: <PersonLeavePage /> },
           ]),
+          guarded('leave_balances.adjust', [{ path: 'hrms/leave/annual', element: <AnnualLeavePage /> }]),
           // Leave requests (Stage 8C); the API decides who may see each request.
           guarded('leave_requests.apply', [{ path: 'hrms/leave/apply', element: <ApplyLeavePage /> }]),
           { path: 'hrms/leave/requests/:id', element: <LeaveRequestPage /> },

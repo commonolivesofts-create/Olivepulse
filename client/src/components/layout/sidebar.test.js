@@ -29,7 +29,7 @@ describe('buildSidebar', () => {
     const sections = buildSidebar(nav.groups);
     expect(sections.map((s) => `${s.label}: ${s.items.map((i) => i.label).join(', ')}`)).toEqual([
       'Overview: Home',
-      'My space: My attendance',
+      'My space: My attendance, My attendance reports',
       'Work: Tasks, Daily updates',
     ]);
   });
@@ -48,5 +48,17 @@ describe('buildSidebar', () => {
     expect(sectionOf(sections, '/hrms/my-attendance')).toBe('mine');
     expect(sectionOf(sections, '/nowhere')).toBeNull();
     expect(sectionOf(sections, null)).toBeNull();
+  });
+});
+
+describe('top navigation menus (Stage 18I)', () => {
+  it('groups the sections into short menus and drops empty ones', async () => {
+    const { buildMenus, menuOf } = await import('./sidebar.js');
+    const hrSections = buildSidebar(groupsOfApp(NAV_GROUPS, 'hrms'));
+    const menus = buildMenus(hrSections);
+    expect(menus.map((m) => m.key)).not.toContain('work');
+    expect(menus.find((m) => m.key === 'time').sections.map((s) => s.key)).toEqual(['attendance', 'shifts']);
+    expect(menuOf(menus, '/hrms/biometric')).toBe('time');
+    expect(menuOf(menus, null)).toBeNull();
   });
 });

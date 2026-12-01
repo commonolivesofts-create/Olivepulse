@@ -120,6 +120,8 @@ function Balances({ entityId, employeeId, year, onYear, withHeader = false }) {
   const [version, setVersion] = useState(0);
   useDocumentTitle(withHeader && data ? `Leave · ${data.employee.displayName}` : 'Leave');
   const canAdjust = hasPermission('leave_balances.adjust') && Number(employeeId) !== Number(me.employee.id);
+  // Own view (My leave): the plain entitlement / used / pending / remaining; HR sees where the days come from.
+  const detailed = withHeader;
 
   return (
     <>
@@ -151,6 +153,12 @@ function Balances({ entityId, employeeId, year, onYear, withHeader = false }) {
         <FilterBar>
           <FilterSelect label="Year" value={year} options={YEAR_OPTIONS} onChange={onYear} />
         </FilterBar>
+        {data?.leaveYear && (
+          <p className="px-3 pt-2 text-small text-ink-muted">
+            Leave year {formatDate(data.leaveYear.from)} – {formatDate(data.leaveYear.to)}.
+            {!detailed && ' Remaining = entitlement − used − pending (days waiting for approval are reserved).'}
+          </p>
+        )}
         {loading && !data && <Spinner className="p-4" />}
         {error && (
           <Alert tone="error" className="m-3">
@@ -162,12 +170,14 @@ function Balances({ entityId, employeeId, year, onYear, withHeader = false }) {
           <Table stack>
             <TableHead>
               <Th>Leave type</Th>
-              <Th className="text-right">Opening + carried</Th>
-              <Th className="text-right">Credited</Th>
-              <Th className="text-right">Adjusted</Th>
-              <Th className="text-right">Taken</Th>
-              <Th className="text-right">Expired</Th>
-              <Th className="text-right">Balance</Th>
+              {detailed && <Th className="text-right">Opening + carried</Th>}
+              {detailed && <Th className="text-right">Credited</Th>}
+              {detailed && <Th className="text-right">Adjusted</Th>}
+              {!detailed && <Th className="text-right">Entitlement</Th>}
+              <Th className="text-right">{detailed ? 'Taken' : 'Used'}</Th>
+              {detailed && <Th className="text-right">Expired</Th>}
+              <Th className="text-right">Pending</Th>
+              <Th className="text-right">{detailed ? 'Balance' : 'Remaining'}</Th>
               <Th>Entries</Th>
             </TableHead>
             <TableBody>
@@ -177,17 +187,23 @@ function Balances({ entityId, employeeId, year, onYear, withHeader = false }) {
                     <span className="font-medium text-ink">{t.leaveType.name}</span>{' '}
                     {!t.leaveType.isPaid && <Badge>Unpaid</Badge>}
                   </Td>
-                  <Td className="text-right font-mono text-ink-muted tabular-nums">
-                    {days(t.opening + t.carriedForward)}
-                  </Td>
-                  <Td className="text-right font-mono text-ink-muted tabular-nums">{days(t.accrued)}</Td>
-                  <Td className="text-right font-mono text-ink-muted tabular-nums">{days(t.adjusted)}</Td>
+                  {detailed && (
+                    <Td className="text-right font-mono text-ink-muted tabular-nums">
+                      {days(t.opening + t.carriedForward)}
+                    </Td>
+                  )}
+                  {detailed && <Td className="text-right font-mono text-ink-muted tabular-nums">{days(t.accrued)}</Td>}
+                  {detailed && <Td className="text-right font-mono text-ink-muted tabular-nums">{days(t.adjusted)}</Td>}
+                  {!detailed && (
+                    <Td className="text-right font-mono text-ink-muted tabular-nums">{days(t.entitlement)}</Td>
+                  )}
                   <Td className="text-right font-mono text-ink-muted tabular-nums">{days(-t.used)}</Td>
-                  <Td className="text-right font-mono text-ink-muted tabular-nums">{days(-t.expired)}</Td>
+                  {detailed && <Td className="text-right font-mono text-ink-muted tabular-nums">{days(-t.expired)}</Td>}
+                  <Td className="text-right font-mono text-ink-muted tabular-nums">{days(t.pending)}</Td>
                   <Td
-                    className={`text-right font-mono font-semibold tabular-nums ${t.balance < 0 ? 'text-danger-text' : 'text-ink'}`}
+                    className={`text-right font-mono font-semibold tabular-nums ${(detailed ? t.balance : t.remaining) < 0 ? 'text-danger-text' : 'text-ink'}`}
                   >
-                    {days(t.balance)}
+                    {days(detailed ? t.balance : t.remaining)}
                   </Td>
                   <Td>
                     <Button

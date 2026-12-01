@@ -3,13 +3,14 @@ import { Outlet, useLocation } from 'react-router';
 import { PageSkeleton } from '../ui/Spinner.jsx';
 import { CommandPalette } from './CommandPalette.jsx';
 import { Header } from './Header.jsx';
-import { MobileSidebar, Sidebar } from './Sidebar.jsx';
+import { MobileSidebar } from './MobileMenu.jsx';
 import { useAppPanel } from './useAppPanel.js';
 import { useNav } from './useNav.js';
 
 /**
- * Signed-in layout (Stage 18B): the grouped sidebar on the left (wide screens; a slide-in panel from the header's ☰
- * button on smaller ones), and the header and the page on the right. Ctrl K opens the command palette.
+ * Signed-in layout (Stage 18I): the two-row header with the top navigation, then the page, centred up to 1600px.
+ * There is no sidebar; below 1024px the header's ☰ button opens the menu as a slide-in panel. Ctrl K opens the
+ * command palette.
  */
 export function AppShell() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -52,7 +53,7 @@ export function AppShell() {
   }, []);
 
   return (
-    <div className="relative flex min-h-screen">
+    <div className="relative min-h-screen">
       {/* Stage 18E: the drifting aurora behind every page (decorative; paused with reduced motion or Ctrl K). */}
       <div className="aurora" aria-hidden="true">
         <span className="aurora-blob" />
@@ -66,14 +67,13 @@ export function AppShell() {
         Skip to content
       </a>
 
-      <Sidebar />
       <div className="relative z-[1] flex min-w-0 flex-1 flex-col">
         <Header onOpenPalette={() => setPaletteOpen(true)} onOpenMenu={() => setMenuOpen(true)} menuOpen={menuOpen} />
         <main
           id="main"
           ref={mainRef}
           tabIndex={-1}
-          className="w-full flex-1 px-4 pt-5 pb-10 outline-none sm:px-6 lg:px-6 2xl:px-10"
+          className="mx-auto w-full max-w-[1600px] flex-1 px-4 pt-6 pb-12 outline-none sm:px-6 xl:px-8"
         >
           {/* Pages are downloaded when first opened (D-87); the menu stays usable meanwhile. */}
           <Suspense fallback={<PageSkeleton />}>
@@ -82,7 +82,7 @@ export function AppShell() {
         </main>
       </div>
 
-      {menuOpen && <MobileSidebar onClose={() => setMenuOpen(false)} />}
+      {menuOpen && <MobileSidebar onClose={() => setMenuOpen(false)} onOpenPalette={() => setPaletteOpen(true)} />}
       {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} />}
     </div>
   );

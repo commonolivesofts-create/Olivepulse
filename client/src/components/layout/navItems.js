@@ -155,6 +155,13 @@ export const NAV_GROUPS = [
     wide: true,
     items: [
       { to: '/hrms/my-attendance', label: 'My attendance', icon: Timer, permission: 'attendance.view_own' },
+      {
+        to: '/hrms/my-reports',
+        label: 'My attendance reports',
+        icon: FileText,
+        permission: 'attendance.view_own',
+        also: ['/hrms/my-reports'],
+      },
       { to: '/hrms/attendance', label: 'Attendance', icon: ClipboardList, permission: 'attendance.view_team' },
       {
         to: '/hrms/attendance/month',
@@ -235,6 +242,12 @@ export const NAV_GROUPS = [
           ),
       },
       { to: '/hrms/leave/balances', label: 'Leave balances', icon: Wallet, permission: 'leave_balances.view_team' },
+      {
+        to: '/hrms/leave/annual',
+        label: 'Annual Paid Leave',
+        icon: CalendarCheck,
+        permission: 'leave_balances.adjust',
+      },
       { to: '/hrms/leave/setup', label: 'Leave setup', icon: Settings2, permission: 'leave_setup.view' },
     ],
   },
@@ -276,7 +289,8 @@ export const NAV_GROUPS = [
     label: 'Admin',
     wide: true,
     items: [
-      { to: '/admin/settings', label: 'Settings', icon: SlidersHorizontal, permission: 'settings.view' },
+      // Settings are the daily-update, task and report rules: Task Operations only (Stage 18I).
+      { to: '/admin/settings', label: 'Settings', icon: SlidersHorizontal, permission: 'settings.view', app: 'tasks' },
       {
         to: '/admin/work-calendar',
         label: 'Work calendar',

@@ -5,7 +5,7 @@ import { createApp } from './app.js';
 
 const app = createApp({
   clientOrigin: env.clientOrigin,
-  allowedOrigins: [...new Set([env.clientOrigin, env.appUrl])],
+  allowedOrigins: [...new Set([env.clientOrigin, env.appUrl, ...env.extraOrigins])],
   trustProxy: env.trustProxy,
   checkDatabase: checkDatabaseConnection,
 });

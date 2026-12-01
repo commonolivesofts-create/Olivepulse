@@ -2,7 +2,7 @@
 
 Direction: the **Stage 18** redesign, approved 30 November 2026. It replaces Stage 17 (Navy & Gold, cancelled) and
 Grove (Stage 16). Plan, KPI data map and step history: [stage-18-plan.md](stage-18-plan.md). Done: 18A (tokens, motion
-library, rules), 18B (shell: sidebar, header, workspace switch), 18C (fonts, cards, buttons, badges, tabs, tables), 18D (admin dashboards), 18E (Aurora Glass), 18F (refinement: rounder cards, soft shadows, pastel colours, floating sidebar), 18G (user panel, skeletons, dropdown), 18H (every page). Sections below that still describe Grove components are updated as each component is rebuilt in
+library, rules), 18B (shell: sidebar, header, workspace switch), 18C (fonts, cards, buttons, badges, tabs, tables), 18D (admin dashboards), 18E (Aurora Glass), 18F (refinement: rounder cards, soft shadows, pastel colours, floating sidebar), 18G (user panel, skeletons, dropdown), 18H (every page), 18I (top navigation, dropdown polish, entity switcher, checks). Sections below that still describe Grove components are updated as each component is rebuilt in
 18B–18E.
 
 - **Source of truth:** tokens in [`client/src/styles/index.css`](../../client/src/styles/index.css); components in
@@ -128,100 +128,27 @@ a `*-line` border.
 `ICON.hero` 28 (full-page messages). Icons sit **before** the label, with `aria-hidden="true"`; icon-only buttons need
 a `label` (screen readers + tooltip).
 
-## Navigation (Stage 18B)
+## Navigation (Stage 18I — top navigation, no sidebar)
 
-- **Sidebar** (`layout/Sidebar.jsx`, navigation named "Main", from 1024px): 240px, the logo at the top, then the
-  sections with **one level of single links** (icon + name, 32px). Section headings fold open and closed (buttons with
-  `aria-expanded`); the section of the current page always opens. The current page — also on its sub-pages — has
-  `aria-current="page"`, the accent colour and a sliding marker (Framer Motion `layoutId`). A button at the bottom
-  collapses it to 60px icons (names stay as `aria-label` and tooltip). Both choices are remembered per browser
-  (`olivepulse.sidebar.*`, in try/catch).
-- **Which page goes where:** pages, permissions and `when` rules stay in `layout/navItems.js`; `layout/sidebar.js`
-  only places each page in a section (Overview, My space, Work, People, Attendance, Shifts & devices, Leave &
-  approvals, Payroll, Reports, Organisation, Setup, Administration). `sidebar.test.js` fails if a page is missing or
-  placed twice. Account pages are in the account menu; Notifications is the bell.
-- **Header** (`layout/Header.jsx`, 48px, 56px on phones): search with **Ctrl K** (⌘ K on a Mac), the
-  **[ Task Operations | Attendance & HR ]** switch (`layout/WorkspaceSwitcher.jsx`, Admins with both apps; sliding
-  gradient pill; switching changes the accent, the sidebar and opens the app's start page), theme switch, bell,
-  account menu.
-- **Command palette** (`layout/CommandPalette.jsx`): native modal dialog with a combobox and a listbox of the pages
-  this person may open (each with its sidebar section) and quick actions (switch workspace, switch theme). ↑ ↓ move,
-  Enter opens, Escape closes and gives the focus back.
-- **Phones and small windows (< 1024px):** the header gets a ☰ button that opens the same sidebar as a slide-in
-  native modal dialog (`MobileSidebar`); rows are 44px.
+- **Header** (`layout/Header.jsx`): one sticky glass bar, content up to 1600px wide. Row 1 (56px): ☰ (below 1024px),
+  logo, the **[ Task Operations | Attendance & HR ]** switch (`WorkspaceSwitcher`, for people who oversee others and have
+  both apps), then search (Ctrl K; an icon on phones), theme switch, bell, account menu. Row 2 (44px, from 1024px): the
+  top navigation.
+- **Top navigation** (`layout/TopNav.jsx`, navigation named "Main"): short menus — Home, My space, Work, People,
+  Attendance, Leave, Payroll, Reports, Admin — only those with pages the person may open. A menu with one page is a link
+  (`aria-current="page"` on its page); a menu with several is a button (`aria-expanded`) opening a floating panel with
+  a column per section (icon box + name, the current page highlighted). ↓ opens and moves into the panel, ↑ ↓ Home End
+  move, Escape closes and returns focus, a click outside or a page change closes it. The menu holding the current page
+  is in the accent colour with an underline that slides between menus.
+- **Which page goes where:** pages, permissions and `when` rules stay in `navItems.js`; `sidebar.js` places each page
+  in a section (`SECTIONS`) and the sections in menus (`MENUS`). `sidebar.test.js` fails if a page is missing or
+  placed twice. In a workspace only that workspace's pages show plus shared ones (item-level `app`): the daily-update
+  admin pages and Settings are Task Operations only.
+- **Phones and small windows (< 1024px):** ☰ opens `MobileMenu` (native modal dialog): "Search pages", then the
+  sections with single 44px links; sections fold.
+- **Command palette** (`layout/CommandPalette.jsx`): pages with their section, plus actions (switch workspace, theme,
+  pause animations).
 - **Skip to content** is the first link on every page; after a page change the focus moves to the page content.
-
-## Every page (Stage 18H)
-
-- **Signed-out pages** (`AuthLayout`): pastel aurora, a welcome panel (logo, headline, three feature cards) on wide
-  screens and the form on a `glass` card with 20px corners. **App chooser:** the same aurora with two `glass lift` cards.
-- **No hand-made boxes:** cards on pages use `glass` (with `lift` when clickable) and 16px corners; wide grids that
-  scroll sideways (attendance month, schedule, leave calendar) sit in a `glass rounded-2xl` frame; repeated form
-  blocks use `border-glass-line bg-surface-alt/40`. Dialogs and pickers float on `bg-raised` with `border-glass-line`.
-- **`Segmented`:** the chosen option sits on a sliding white pill, like the workspace switch.
-
-## Loading, dropdowns and the user panel (Stage 18G)
-
-- **Skeletons everywhere:** `Spinner` now draws shimmering placeholder rows (icon box, two lines, a pill) with an
-  sr-only "Loading…" in `role="status"`; `rows` sets how many. Every page that waits for data uses it. While a page's
-  code downloads, the shell shows `PageSkeleton` (title, four cards, a list card). `FullPageSpinner` stays for app start.
-- **Dropdown (`SelectMenu`):** a button (`role="combobox"`) showing the chosen option and a floating rounded list
-  (`role="listbox"`, check on the chosen option, fade/scale in). Keyboard: Enter / Space / ↓ ↑ open, ↑ ↓ Home End move,
-  Enter / Space choose, Escape closes, a letter jumps. A hidden native `<select>` keeps `name`, `value`, `required` and
-  fires the normal change event, so forms, `onChange` and FormData are unchanged. `SelectField` and `FilterSelect`
-  use it.
-- **Unified user panel** (`features/home/UserDashboard.jsx`): for people without the workspace switch (cobalt accent).
-  Hero → Attendance pulse + Urgent focus → KPIs → grouped tasks (Overdue / Today / Upcoming / No due date, inline Start
-  / Complete through the normal task transition) beside recent attendance and leave balances.
-
-## Refinement (Stage 18F)
-
-- **Shape:** `rounded-sm` 8px controls · `rounded-xl` 12px small tiles · `rounded-2xl` 16px cards (Panel, Pane, KpiCard,
-  attention cards) · `rounded-3xl` 20px dialogs, the hero and the sidebar.
-- **Depth:** `glass` cards are bright (white 90% / slate 88%) with a hairline edge and three soft shadow layers;
-  `lift` raises a clickable card 2px with a deeper shadow on hover (no movement with reduced motion).
-- **Colour:** pastel washes `--color-pastel-1/2/3` per workspace (Tasks mint · sky · light teal, HR periwinkle ·
-  lavender · blush, user light blue · periwinkle · mint) for the aurora and the light hero. Primary buttons are a
-  solid `fill` with a soft shadow; KPI icon tiles are `primary-soft`; the workspace switch is a sliding white pill.
-  Gradients remain only in thin chart lines and rings.
-- **Sidebar:** floating 264px panel (76px collapsed), 8px from the window edge, 20px corners; links 36px with the icon
-  in a 26px box (solid accent box on the current page, plus a light accent background that slides and a dot); the
-  signed-in person's avatar, name and role at the bottom above the Collapse button.
-
-## Aurora Glass (Stage 18E)
-
-- **Surfaces:** `glass` (cards: Panel, Pane, KpiCard, StatGrid, attention cards) and `glass-strong` (sidebar, header) —
-  see-through, blurred (18px), light top edge, soft depth. Tokens `--color-glass*` per theme; text always sits on a
-  ≥ 62% opaque surface.
-- **Aurora** (AppShell): three blurred clouds in `grad-from`, `grad-to` and `aurora-3` drifting slowly (26–38s) behind
-  every page; strength per theme (`--color-aurora-strength`).
-- **`DashboardHero`:** dark banner (rail colour) in both themes with its own aurora, dot grid, light sweep, rotating
-  border, live clock, pulsing live dot, headline from real numbers, stat chips and a `ProgressRing`.
-- **`KpiCard` v2:** `series` → `Sparkline` (draws itself, gradient area, end dot), `delta` → `DeltaChip` (green when the
-  change is good: `goodWhen`), rotating gradient border on hover (`glow-border`).
-- **Charts:** `bar-rise` columns (14-day attendance), `ring-fill`, `spark-draw`.
-- **Stopping motion:** `prefers-reduced-motion` and **Pause animations** in Ctrl K (`lib/motion.js`, `data-motion="off"`
-  on `<html>`, remembered per browser, applied by `public/theme-init.js`) stop every continuous effect (WCAG 2.2.2).
-
-## Cards and effects (Stage 18C)
-
-- **`Panel`** — the standard card: 8px corners, hairline border, icon in a tinted tile, fades in on scroll.
-- **`KpiCard` / `KpiGrid`** — label, big tabular number that counts up (Framer Motion `animate`, aria-hidden; screen
-  readers get the final value), icon tile (`brand` gradient or a status tint), hint line, optional breakdown, faint
-  workspace glow (`kpi-mesh`), lifts 2px on hover. `value={null}` shows "—": never invent a number. `to` links the
-  whole card to the list it counts.
-- **`StatGrid`** — small number tiles, each its own card.
-- **`AttentionStrip`** — "Needs your attention", the first block of every dashboard: one card per waiting thing with
-  its count in the status colour, most urgent first (danger → warning → info), zero counts left out, "All clear" in
-  green when empty; cards come in one after another.
-- **Dashboard order (18D):** greeting → attention strip → 4 KPI cards → main view (work behind the numbers, wide; what
-  is coming, narrow) → trends, teams, people and system. `Board` / `Pane` (features/home) are groups of cards.
-- **Buttons** — primary uses the workspace gradient (`bg-brand-gradient`), every button presses to scale 0.98.
-- **`Badge`** — the pill rule: `*-soft` tint, `*-line` 1px border, `*-text` colour, dot.
-- **`Tabs`** — the accent underline slides to the current tab (`layoutId`).
-- **Tables** — 40px rows (32px compact), header on `surface-alt`, hover row tint.
-- **`scroll-reveal`** (CSS class) — fade and rise as an element scrolls into view; scroll-driven CSS, so no JavaScript
-  and nothing hidden in browsers without support; off with reduced motion.
 
 ## Components
 

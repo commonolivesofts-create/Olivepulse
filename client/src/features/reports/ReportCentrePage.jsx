@@ -44,10 +44,31 @@ const GROUPS = [
     icon: CalendarCheck,
     reports: [
       {
-        title: 'Monthly attendance summary',
-        to: '/hrms/summary-reports/attendance',
+        title: 'Attendance summary',
+        to: '/hrms/summary-reports/attendance-summary',
         any: ['attendance_reports.view'],
-        text: 'Per person: days by status, worked hours, late / early / short minutes, payable days.',
+        text: 'One entity, a month or the whole year: working, present and absent days per person and month, with subtotals.',
+        formats: ['Excel', 'PDF'],
+      },
+      {
+        title: 'Detailed daily attendance',
+        to: '/hrms/summary-reports/daily-attendance',
+        any: ['attendance_reports.view'],
+        text: 'Every day per person: status, punch in and out, hours and missed minutes, with totals.',
+        formats: ['Excel', 'PDF'],
+      },
+      {
+        title: 'My attendance reports',
+        to: '/hrms/my-reports',
+        any: ['attendance.view_own'],
+        text: 'Your own monthly summary, daily attendance and deductions.',
+        formats: ['Excel', 'PDF'],
+      },
+      {
+        title: 'Attendance deductions',
+        to: '/hrms/summary-reports/attendance-deductions',
+        any: ['payroll_runs.view'],
+        text: 'One entity: absent days, missed minutes, absence and time deductions per person and month, with how each was worked out.',
         formats: ['Excel', 'PDF'],
       },
       {

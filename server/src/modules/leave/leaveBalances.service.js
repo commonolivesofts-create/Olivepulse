@@ -4,6 +4,7 @@ import {
   Employee,
   EmployeeEntityAssignment,
   LeaveLedgerEntry,
+  LeaveRequest,
   LeaveType,
   User,
 } from '../../database/models/index.js';
@@ -33,7 +34,15 @@ const BUCKET = {
   REVERSAL: 'used',
   EXPIRY: 'expired',
 };
-const emptyTotals = () => ({ opening: 0, carriedForward: 0, accrued: 0, adjusted: 0, used: 0, expired: 0, balance: 0 });
+export const emptyTotals = () => ({
+  opening: 0,
+  carriedForward: 0,
+  accrued: 0,
+  adjusted: 0,
+  used: 0,
+  expired: 0,
+  balance: 0,
+});
 
 /** Own balances with view_own; others with view_team inside the data scope (out of scope = not found). */
 async function requireVisible(auth, employeeId) {
@@ -69,6 +78,30 @@ export async function yearTotals(entityId, employeeIds, year, { transaction } = 
   return totals;
 }
 
+/** Days that pending requests reserve, per employee and leave type, for requests starting in the year. */
+export async function pendingTotals(entityId, employeeIds, year, { transaction } = {}) {
+  if (employeeIds.length === 0) return new Map();
+  const rows = await LeaveRequest.findAll({
+    attributes: ['employeeId', 'leaveTypeId', [sequelize.fn('SUM', sequelize.col('units')), 'total']],
+    where: { entityId, employeeId: employeeIds, status: 'PENDING', fromDate: { [Op.between]: yearRange(year) } },
+    group: ['employeeId', 'leaveTypeId'],
+    raw: true,
+    transaction,
+  });
+  return new Map(rows.map((r) => [`${r.employeeId}|${r.leaveTypeId}`, round2(Number(r.total))]));
+}
+
+/**
+ * The plain view of a balance (enhancement stage 3): entitlement = opening + carried forward + credited + adjusted;
+ * used = days taken; pending = days waiting for a decision; remaining = what can still be requested.
+ */
+export const summaryOf = (t, pending = 0) => ({
+  entitlement: round2(t.opening + t.carriedForward + t.accrued + t.adjusted),
+  usedDays: round2(-t.used),
+  pending,
+  remaining: round2(t.balance - pending),
+});
+
 /** One person's balances for every active leave type of the entity (row 134 "My balances"). */
 export async function getBalances(auth, { entityId, employeeId, year }) {
   const entity = await requireEntityAccess(auth, entityId);
@@ -78,17 +111,20 @@ export async function getBalances(auth, { entityId, employeeId, year }) {
   if (!employee) throw notFound();
   const types = await LeaveType.findAll({ where: { entityId: entity.id }, order: [['code', 'ASC']] });
   const totals = await yearTotals(entity.id, [target], year);
+  const pending = await pendingTotals(entity.id, [target], year);
   return {
     entity: { id: Number(entity.id), code: entity.code, name: entity.name },
     employee: { id: Number(employee.id), displayName: employee.displayName, employeeCode: employee.employeeCode },
     year,
+    leaveYear: { from: `${year}-01-01`, to: `${year}-12-31` },
     types: types
       .map((t) => ({
         leaveType: { id: Number(t.id), code: t.code, name: t.name, isPaid: t.isPaid, status: t.status },
         ...(totals.get(`${target}|${t.id}`) ?? emptyTotals()),
+        ...summaryOf(totals.get(`${target}|${t.id}`) ?? emptyTotals(), pending.get(`${target}|${t.id}`) ?? 0),
       }))
       // An inactive type is only listed while it still has entries this year.
-      .filter((row) => row.leaveType.status === 'ACTIVE' || row.opening || row.balance || row.used),
+      .filter((row) => row.leaveType.status === 'ACTIVE' || row.opening || row.balance || row.used || row.pending),
   };
 }
 

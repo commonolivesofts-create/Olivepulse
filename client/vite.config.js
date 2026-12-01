@@ -20,6 +20,10 @@ export default defineConfig(({ mode }) => {
         },
       },
     },
+    build: {
+      // Fonts always ship as files: an embedded (data:) font is blocked by the security policy (font-src 'self').
+      assetsInlineLimit: (file) => (/\.(woff2?|ttf|otf)$/.test(file) ? false : undefined),
+    },
     // npm run preview serves the built app like production, with the security headers (5D-2).
     preview: {
       headers: SECURITY_HEADERS,

@@ -57,3 +57,8 @@ export const fetchLeaveBalanceReport = (params, signal) =>
 export const downloadLeaveBalanceReport = (params) =>
   downloadFile(`/leave/reports/balances?${q({ ...params, format: 'xlsx' })}`);
 export const downloadLeaveRegister = (params) => downloadFile(`/leave/reports/register?${q(params)}`);
+
+/* Enhancement stage 3 — Annual Paid Leave (every write previews unless `confirm: true`). */
+export const fetchAnnualLeave = (params, signal) => apiRequest(`/leave/annual?${q(params)}`, { signal });
+export const allocateAnnualLeave = (body) => apiRequest('/leave/annual/allocate', { method: 'POST', body });
+export const setAnnualEntitlement = (body) => apiRequest('/leave/annual/entitlement', { method: 'POST', body });

@@ -22,7 +22,7 @@ test('the theme is set before the app runs, so it never flashes', async ({ page 
   await page.goto('/login');
   expect(await themeOf(page)).toBe('dark');
   const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(background).toBe('rgb(11, 15, 22)'); // --color-app in the dark theme (#0b0f16, Navy & Gold)
+  expect(background).toBe('rgb(9, 13, 22)'); // --color-app in the dark theme (#090d16, Stage 18)
 });
 
 test('the sun/moon button switches at once and the choice is remembered', async ({ page }) => {

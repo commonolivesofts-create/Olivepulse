@@ -39,21 +39,27 @@ function periodRange(period) {
 }
 
 /** First day of the period on which the person belongs to the entity, or null. */
-function firstDayIn(ranges, from, to) {
+export function firstDayIn(ranges, from, to) {
   const starts = ranges
     .filter((r) => r.effectiveFrom <= to && (r.effectiveTo === null || r.effectiveTo >= from))
     .map((r) => (r.effectiveFrom > from ? r.effectiveFrom : from));
   return starts.length ? starts.sort()[0] : null;
 }
 
+/** A yearly credit for someone whose first day in the entity that year is `start` (pro-rata, half days). */
+export const yearlyUnits = (entitlementDays, start) =>
+  floorHalf((entitlementDays * (12 - Number(start.slice(5, 7)) + 1)) / 12);
+
 /**
  * Posts the credits of one period for everyone of the entity: 'YYYY' = yearly policies, 'YYYY-MM' = monthly ones.
- * The maximum balance of the policy caps the credit.
+ * The maximum balance of the policy caps the credit. `leaveTypeId` limits it to one leave type.
  */
-export async function creditPeriod(entity, period, { actorUserId = null } = {}) {
+export async function creditPeriod(entity, period, { actorUserId = null, leaveTypeId = null } = {}) {
   const { cycle, from, to } = periodRange(period);
   const totals = { credited: 0, days: 0, alreadyDone: 0, capped: 0, noPolicy: 0 };
-  const types = await LeaveType.findAll({ where: { entityId: entity.id, status: 'ACTIVE' } });
+  const types = await LeaveType.findAll({
+    where: { entityId: entity.id, status: 'ACTIVE', ...(leaveTypeId ? { id: leaveTypeId } : {}) },
+  });
   const people = await entityEmployees(SYSTEM_AUTH, entity, from, to);
   for (const { employee, ranges } of people) {
     const start = firstDayIn(ranges, from, to);
@@ -65,9 +71,7 @@ export async function creditPeriod(entity, period, { actorUserId = null } = {}) 
         continue;
       }
       let units =
-        cycle === 'MONTHLY'
-          ? round2(policy.entitlementDays / 12)
-          : floorHalf((policy.entitlementDays * (12 - Number(start.slice(5, 7)) + 1)) / 12);
+        cycle === 'MONTHLY' ? round2(policy.entitlementDays / 12) : yearlyUnits(policy.entitlementDays, start);
       try {
         await sequelize.transaction(async (transaction) => {
           const year = Number(start.slice(0, 4));

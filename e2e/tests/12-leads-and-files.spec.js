@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { api, company, expectAccessible, signIn, welcome, workerOnce } from '../support/helpers.js';
+import { api, company, expectAccessible, signIn, welcome, workerOnce, nativeSelect } from '../support/helpers.js';
 
 /**
  * Stage 6 in a real browser: an Employee who leads a project gives a task to a Manager from another team, who is
@@ -13,7 +13,10 @@ const PNG = Buffer.from(
 );
 
 /** Picks the option whose text contains `text` (the list loads a moment after the page). */
-async function choose(select, text) {
+async function choose(control, text) {
+  // A dropdown (Stage 18G): use the hidden native select behind it.
+  const native = nativeSelect(control);
+  const select = (await native.count()) > 0 ? native : control;
   if ((await select.evaluate((el) => el.tagName)) !== 'SELECT') {
     // A SearchSelect (D-113): open it, type into the search box inside the list, click the option.
     if ((await select.getAttribute('aria-expanded')) !== 'true') await select.click();
@@ -26,7 +29,7 @@ async function choose(select, text) {
   }
   const option = select.locator('option', { hasText: text }).first();
   await option.waitFor({ state: 'attached' });
-  await select.selectOption(await option.getAttribute('value'));
+  await select.selectOption(await option.getAttribute('value'), { force: true });
 }
 
 async function ledProject(page, people) {

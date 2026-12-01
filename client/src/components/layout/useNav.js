@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { useLocation } from 'react-router';
 import { useAuth } from '../../features/auth/authContext.js';
 import { activeItem, appOf, groupsOfApp, hasBothApps, visibleNav } from './navItems.js';
-import { SECTION_OF, buildSidebar, sectionOf } from './sidebar.js';
+import { SECTION_OF, buildMenus, buildSidebar, menuOf, sectionOf } from './sidebar.js';
 import { setAppPanel, useAppPanel } from './useAppPanel.js';
 
 /**
@@ -12,7 +12,7 @@ import { setAppPanel, useAppPanel } from './useAppPanel.js';
  * plus the shared ones. Everyone else sees all their pages (the unified user panel).
  * @returns {{ groups: object[], notifications: object | null, account: object[], all: object[],
  *             activePath: string | null, canSwitchApp: boolean, app: 'tasks' | 'hrms',
- *             sections: object[], sectionKey: string | null }}
+ *             sections: object[], sectionKey: string | null, menus: object[], menuKey: string | null }}
  *   `all` is every visible page of both apps, flat, each with its `section` name (the command palette searches
  *   all of them); `activePath` is the address of the menu item the current page belongs to; `sections` the sidebar
  *   sections (Stage 18B) and `sectionKey` the one holding the current page.
@@ -51,5 +51,15 @@ export function useNav() {
   const groups = nav.canSwitchApp ? groupsOfApp(nav.groups, app) : nav.groups;
   const activePath = current?.to ?? null;
   const sections = useMemo(() => buildSidebar(groups), [groups]);
-  return { ...nav, groups, app, activePath, sections, sectionKey: sectionOf(sections, activePath) };
+  const menus = useMemo(() => buildMenus(sections), [sections]);
+  return {
+    ...nav,
+    groups,
+    app,
+    activePath,
+    sections,
+    sectionKey: sectionOf(sections, activePath),
+    menus,
+    menuKey: menuOf(menus, activePath),
+  };
 }

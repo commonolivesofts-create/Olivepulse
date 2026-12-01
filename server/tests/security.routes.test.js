@@ -17,6 +17,7 @@ const app = buildApp({
 const PUBLIC = new Set([
   'GET /health',
   'GET /ready',
+  'GET /branding',
   'GET /auth/csrf',
   'POST /auth/login',
   'POST /auth/activate',
