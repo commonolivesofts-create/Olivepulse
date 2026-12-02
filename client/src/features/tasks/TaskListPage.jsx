@@ -67,7 +67,7 @@ const SORT_OPTIONS = Object.entries(SORTS).map(([value, { label }]) => ({ value,
 const DATE_FILTERS = ['dueFrom', 'dueTo', 'createdFrom', 'createdTo'];
 
 const loadProjects = (signal) => fetchTaskProjectOptions(signal);
-const loadPeople = (signal) => apiRequest('/employees/options', { signal });
+const loadPeople = (signal) => apiRequest('/employees/options?workspace=tasks', { signal });
 // Employees have no team, so they skip loading the people list.
 const loadNothing = () => Promise.resolve({ data: [] });
 

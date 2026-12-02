@@ -9,6 +9,7 @@ import {
 } from '../../database/models/index.js';
 import { AppError } from '../../utils/AppError.js';
 import { recordAudit } from '../../services/audit.service.js';
+import { getTaskPeopleIds } from '../../services/scope.service.js';
 import { addDays, datesBetween, daysBetween } from '../../utils/workTime.js';
 import { employeeContext, frozenRules, loadDayRecords } from './compliance.js';
 import { getCalendar, getPolicy } from './policy.service.js';
@@ -91,9 +92,11 @@ export async function freezeFinishedDays({ now = new Date(), maxRows = MAX_ROWS_
     { replacements: { first, last }, type: QueryTypes.SELECT },
   );
   const done = new Map(counts.map((row) => [Number(row.id), Number(row.n)]));
-  const employees = (await Employee.findAll({ order: [['id', 'ASC']] })).filter(
-    (e) => (done.get(Number(e.id)) ?? 0) < total,
-  );
+  // Only Task Operations people have daily updates to save (product owner, 2026-12-02).
+  const taskPeople = await getTaskPeopleIds();
+  const employees = (
+    await Employee.findAll({ where: { id: taskPeople.length ? taskPeople : [0] }, order: [['id', 'ASC']] })
+  ).filter((e) => (done.get(Number(e.id)) ?? 0) < total);
 
   let saved = 0;
   let more = false;

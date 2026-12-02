@@ -42,7 +42,8 @@ const include = () => [
 export async function listAssignments(auth, { entityId, employeeId, current }) {
   const entity = await requireEntityAccess(auth, entityId);
   const scope = await getEmployeeScope(auth);
-  const where = { entityId: entity.id, endedAt: null };
+  // Inactive people's assignments are not listed (2026-12-02: they appear only in the Employees module).
+  const where = { entityId: entity.id, endedAt: null, '$employee.status$': 'ACTIVE' };
   if (employeeId) where.employeeId = employeeId;
   else if (!scope.all) where.employeeId = scope.employeeIds;
   if (employeeId && !isInScope(scope, employeeId)) throw new AppError(404, 'NOT_FOUND', 'Employee not found.');

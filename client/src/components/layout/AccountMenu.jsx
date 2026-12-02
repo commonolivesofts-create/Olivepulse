@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LoaderCircle, LogOut } from 'lucide-react';
+import { ChevronDown, LoaderCircle, LogOut } from 'lucide-react';
 import { useAuth } from '../../features/auth/authContext.js';
 import { Avatar } from '../ui/Avatar.jsx';
 import { initialsOf } from '../../utils/initials.js';
@@ -32,8 +32,8 @@ export function SignOutButton({ tall = false }) {
 }
 
 /**
- * The avatar button at the right of the top bar: the person's name and role, the "My account" pages and Sign out.
- * Amber ring while one of the account pages is open.
+ * The account button at the right of the header (Stage 19: avatar, name and role): the "My account" pages and
+ * Sign out. Accent ring while one of the account pages is open.
  * @param {{ items: object[], activePath: string | null }} props
  */
 export function AccountMenu({ items, activePath }) {
@@ -46,11 +46,21 @@ export function AccountMenu({ items, activePath }) {
       // The name starts with the visible initials, so voice control ("click TP") works (WCAG 2.5.3).
       buttonLabel={`${initialsOf(me.employee.displayName)}, account menu for ${me.employee.displayName}`}
       buttonClassName={(open) =>
-        `flex size-control items-center justify-center rounded-full transition-colors hover:bg-surface-alt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+        `flex h-[40px] items-center gap-2.5 rounded-xl px-1 transition-colors hover:bg-surface-alt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:pr-2 ${
           onAccountPage || open ? 'outline-2 -outline-offset-1 outline-primary' : ''
         }`
       }
-      label={<Avatar name={me.employee.displayName} size="md" />}
+      label={
+        <>
+          <Avatar name={me.employee.displayName} size="md" />
+          {/* Stage 19: name and role beside the avatar on wide screens */}
+          <span className="hidden max-w-[11rem] min-w-0 text-left leading-tight md:block" aria-hidden="true">
+            <span className="block truncate text-small font-semibold text-ink">{me.employee.displayName}</span>
+            <span className="block truncate text-caption text-ink-muted">{me.role.name}</span>
+          </span>
+          <ChevronDown className="hidden size-3.5 text-ink-muted md:block" aria-hidden="true" />
+        </>
+      }
     >
       {(close) => (
         <>

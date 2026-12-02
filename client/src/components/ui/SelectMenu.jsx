@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, ChevronDown } from 'lucide-react';
+import { useFloating } from './floating.js';
 
 const valueSetter = () => Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
 
@@ -52,6 +54,8 @@ export function SelectMenu({
   const current = String(controlled ? (value ?? '') : inner);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
+  // Stage 19: the list floats on top of the page (portal), so cards and scroll areas never cover or clip it.
+  const { style: floatStyle, placement, target } = useFloating(buttonRef, open, { align, minWidth: 192 });
 
   const all = placeholder !== undefined ? [{ value: '', label: placeholder }, ...options] : options;
   const selectedIndex = all.findIndex((o) => String(o.value) === current);
@@ -185,59 +189,61 @@ export function SelectMenu({
         </span>
       </button>
 
-      <AnimatePresence>
-        {open && (
-          <motion.ul
-            ref={listRef}
-            id={listId}
-            role="listbox"
-            aria-labelledby={aria['aria-labelledby'] ?? buttonId}
-            initial={{ opacity: 0, y: -4, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -4, scale: 0.98 }}
-            transition={{ duration: 0.14 }}
-            className={`op-float absolute top-full z-50 mt-1.5 max-h-72 min-w-[12rem] origin-top overflow-y-auto rounded-2xl border border-glass-line bg-raised p-1.5 text-small ${
-              { stretch: 'right-0 left-0', left: 'left-0 w-max max-w-[22rem]', right: 'right-0 w-max max-w-[22rem]' }[
-                align
-              ]
-            }`}
-          >
-            {all.map((option, index) => {
-              const isSelected = index === selectedIndex;
-              return (
-                <li
-                  key={option.value}
-                  id={`${listId}-${index}`}
-                  role="option"
-                  aria-selected={isSelected}
-                  onPointerDown={(event) => event.preventDefault()}
-                  onClick={() => choose(index)}
-                  onPointerMove={() => setActive(index)}
-                  className={`flex min-h-[34px] cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 transition-colors max-sm:min-h-touch ${
-                    isSelected
-                      ? 'bg-primary-soft font-semibold text-primary'
-                      : index === active
-                        ? 'bg-surface-alt text-ink'
-                        : 'text-ink'
-                  } ${option.value === '' && !isSelected ? 'text-ink-muted' : ''} ${
-                    index === active && isSelected ? 'ring-1 ring-primary/30 ring-inset' : ''
-                  }`}
-                >
-                  {renderOption ? (
-                    renderOption(option, { selected: isSelected })
-                  ) : (
-                    <span className="min-w-0 flex-1">{option.label}</span>
-                  )}
-                  <Check
-                    aria-hidden="true"
-                    className={`size-4 shrink-0 text-primary transition-opacity ${isSelected ? 'opacity-100' : 'opacity-0'}`}
-                  />
-                </li>
-              );
-            })}
-          </motion.ul>
-        )}
-      </AnimatePresence>
+      {createPortal(
+        <AnimatePresence>
+          {open && floatStyle && (
+            <motion.ul
+              ref={listRef}
+              id={listId}
+              role="listbox"
+              aria-labelledby={aria['aria-labelledby'] ?? buttonId}
+              initial={{ opacity: 0, y: placement === 'below' ? -4 : 4, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: placement === 'below' ? -4 : 4, scale: 0.98 }}
+              transition={{ duration: 0.14 }}
+              style={floatStyle}
+              className={`op-float overflow-y-auto rounded-2xl border border-line bg-raised p-1.5 text-small text-ink ${
+                placement === 'below' ? 'origin-top' : 'origin-bottom'
+              } ${align === 'stretch' ? '' : 'w-max min-w-[12rem] max-w-[22rem]'}`}
+            >
+              {all.map((option, index) => {
+                const isSelected = index === selectedIndex;
+                return (
+                  <li
+                    key={option.value}
+                    id={`${listId}-${index}`}
+                    role="option"
+                    aria-selected={isSelected}
+                    onPointerDown={(event) => event.preventDefault()}
+                    onClick={() => choose(index)}
+                    onPointerMove={() => setActive(index)}
+                    className={`flex min-h-[34px] cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 transition-colors max-sm:min-h-touch ${
+                      isSelected
+                        ? 'bg-primary-soft font-semibold text-primary'
+                        : index === active
+                          ? 'bg-surface-alt text-ink'
+                          : 'text-ink'
+                    } ${option.value === '' && !isSelected ? 'text-ink-muted' : ''} ${
+                      index === active && isSelected ? 'ring-1 ring-primary/30 ring-inset' : ''
+                    }`}
+                  >
+                    {renderOption ? (
+                      renderOption(option, { selected: isSelected })
+                    ) : (
+                      <span className="min-w-0 flex-1">{option.label}</span>
+                    )}
+                    <Check
+                      aria-hidden="true"
+                      className={`size-4 shrink-0 text-primary transition-opacity ${isSelected ? 'opacity-100' : 'opacity-0'}`}
+                    />
+                  </li>
+                );
+              })}
+            </motion.ul>
+          )}
+        </AnimatePresence>,
+        target ?? document.body,
+      )}
     </div>
   );
 }

@@ -394,6 +394,8 @@ export async function listMappings(auth, { entityId, deviceId, employeeId }) {
         { effectiveTo: { [Op.gte]: asOf } },
       ],
     },
+    // Inactive people are not listed (2026-12-02: they appear only in the Employees module).
+    include: [{ model: Employee, as: 'employee', attributes: [], where: { status: 'ACTIVE' } }],
     raw: true,
   });
 

@@ -1,14 +1,14 @@
 import { QueryTypes } from 'sequelize';
 import { sequelize } from '../../database/models/index.js';
 import { CLOSED_STATUSES } from '../../database/models/tasks.js';
-import { getEmployeeScope } from '../../services/scope.service.js';
+import { getTaskScope } from '../../services/scope.service.js';
 import { reportedTaskSql, visibleTasksCondition } from '../tasks/tasks.repository.js';
 
 const CLOSED_SQL = `('${CLOSED_STATUSES.join("', '")}')`;
 
 /** Visible-task SQL helpers for one viewer. */
 async function forViewer(auth) {
-  const scope = await getEmployeeScope(auth);
+  const scope = await getTaskScope(auth);
   const seen = visibleTasksCondition(scope, auth.employee.id, 't');
   // Visible, and not waiting for approval or rejected (D-125).
   const visible = { ...seen, sql: `${seen.sql} AND ${reportedTaskSql('t')}` };

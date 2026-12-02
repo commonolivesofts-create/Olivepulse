@@ -76,7 +76,6 @@ import { ConfirmPasswordDialog } from '../auth/ConfirmPasswordDialog.jsx';
 import { TextField } from '../../components/ui/TextField.jsx';
 import { useApiData } from '../../hooks/useApiData.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
-import { useTheme } from '../../hooks/useTheme.js';
 import { EmployeeStatusBadge, RoleBadge } from '../employees/EmployeeBadges.jsx';
 import { ReportingPolicyField } from '../employees/ReportingPolicyField.jsx';
 import { listEmployees } from '../employees/employeesApi.js';
@@ -186,8 +185,6 @@ const EXAMPLE_FILES = [
 
 export function StyleGuidePage() {
   useDocumentTitle('Style guide');
-  // Re-draws the colour values when the theme changes.
-  useTheme();
   const { data: rows } = useApiData(loadRows);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [policy, setPolicy] = useState('INHERIT');

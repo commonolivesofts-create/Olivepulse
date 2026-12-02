@@ -234,9 +234,11 @@ export async function getOverview(auth) {
              WHERE a.entity_id = :entityId AND a.effective_from <= :date
                AND (a.effective_to IS NULL OR a.effective_to >= :date)) AS headcount,
            (SELECT COUNT(*) FROM attendance_days d
+              JOIN employees de ON de.id = d.employee_id AND de.status = 'ACTIVE'
              WHERE d.entity_id = :entityId AND d.attendance_date = :date
                AND d.status_code IN ('PRESENT', 'HALF_DAY')) AS present,
            (SELECT COUNT(DISTINCT r.employee_id) FROM leave_requests r
+              JOIN employees le ON le.id = r.employee_id AND le.status = 'ACTIVE'
              WHERE r.entity_id = :entityId AND r.status = 'APPROVED'
                AND r.from_date <= :date AND r.to_date >= :date) AS onLeave`,
       { replacements, type: QueryTypes.SELECT },

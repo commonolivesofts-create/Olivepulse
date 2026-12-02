@@ -1,7 +1,7 @@
 import { QueryTypes } from 'sequelize';
 import { sequelize } from '../../database/models/index.js';
 import { CLOSED_STATUSES, TASK_STATUSES } from '../../database/models/tasks.js';
-import { getEmployeeScope } from '../../services/scope.service.js';
+import { getTaskScope } from '../../services/scope.service.js';
 import { reportedTaskSql, visibleTasksCondition } from '../tasks/tasks.repository.js';
 
 /**
@@ -21,7 +21,7 @@ export const isOpen = (status) => !CLOSED_STATUSES.includes(status);
  *   activeIn ({ startAt, endAt }: tasks active in that period)
  */
 export async function loadReportTasks(auth, filters = {}, now = new Date()) {
-  const scope = await getEmployeeScope(auth);
+  const scope = await getTaskScope(auth);
   const visible = visibleTasksCondition(scope, auth.employee.id, 't');
   const conditions = [visible.sql, reportedTaskSql('t')];
   const replacements = { ...visible.replacements, now, weekLater: new Date(now.getTime() + WEEK_MS) };

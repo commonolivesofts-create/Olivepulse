@@ -4,9 +4,9 @@ import { themeByKey } from './themes.js';
 /**
  * Company colour (2026-12-01): the admin's chosen accent for the whole app (Admin → Settings → Company colour).
  * Applied as CSS custom properties on <html> through the DOM (allowed by the Content-Security-Policy, unlike an
- * injected <style>), with a light and a dark set; re-applied when the theme changes. The last colour is kept in this
- * browser so public/theme-init.js can paint it before the page draws (no flash). DEFAULT removes the overrides, so
- * the design's per-workspace colours in index.css apply again.
+ * injected <style>). Stage 19 (1 Dec 2026) is light only: one set, which also colours the sidebar and the welcome
+ * banner. The last colour is kept in this browser so public/theme-init.js can paint it before the page draws (no
+ * flash). DEFAULT removes the overrides, so the design's Lavender colours in index.css apply again.
  */
 
 const STORAGE_KEY = 'op_brand';
@@ -37,11 +37,27 @@ const VARS = [
   '--color-grad-cyan',
   '--color-grad-pink',
   '--color-aurora-strength',
+  // Stage 19: themes also colour the sidebar and the welcome banner gradients.
+  '--color-side-1',
+  '--color-side-2',
+  '--color-side-3',
+  '--color-hero-1',
+  '--color-hero-2',
+  '--color-hero-3',
+  '--color-hero-4',
+  // Themes also colour the cards, header and menus (glass), the secondary tint and the KPI glow.
+  '--color-glass',
+  '--color-glass-strong',
+  '--color-glass-line',
+  '--color-glass-shadow',
+  '--color-glass-highlight',
+  '--color-teal-soft',
+  '--color-mesh',
 ];
 const PERSONAL_KEY = 'op_palette';
 const PERSONAL_SETS_KEY = 'op_palette_sets';
 
-/** [name, light: primary hover press soft gradTo pastel1-3 pulse, dark: text hover press soft fill] */
+/** [name, light: primary hover press soft gradTo pastel1-3 pulse, (unused since Stage 19) dark values] */
 const DEFS = {
   NAVY: [
     'Deep navy',
@@ -99,38 +115,35 @@ function mix(a, b, t) {
   return `#${pa.map((v, i) => hex2(v + (pb[i] - v) * t)).join('')}`;
 }
 
-function setsFor(light, dark) {
+/**
+ * The variables of a company colour (Stage 19: light only). The pastels also make the sidebar and banner
+ * gradients, so the whole frame follows the company colour.
+ */
+function setsFor(light) {
   const [p, hover, press, soft, gradTo, p1, p2, p3, pulse] = light;
-  const [text, textHover, textPress, darkSoft, fill] = dark;
-  return {
-    light: {
-      '--color-primary': p,
-      '--color-primary-hover': hover,
-      '--color-primary-press': press,
-      '--color-primary-soft': soft,
-      '--color-fill': p,
-      '--color-fill-hover': hover,
-      '--color-fill-press': press,
-      '--color-grad-from': p,
-      '--color-grad-to': gradTo,
-      '--color-pulse': pulse,
-      '--color-pastel-1': p1,
-      '--color-pastel-2': p2,
-      '--color-pastel-3': p3,
-    },
-    dark: {
-      '--color-primary': text,
-      '--color-primary-hover': textHover,
-      '--color-primary-press': textPress,
-      '--color-primary-soft': darkSoft,
-      '--color-fill': fill,
-      '--color-fill-hover': mix(fill, '#ffffff', 0.12),
-      '--color-fill-press': mix(fill, '#000000', 0.15),
-      '--color-grad-from': fill,
-      '--color-grad-to': gradTo,
-      '--color-pulse': pulse,
-    },
+  const set = {
+    '--color-primary': p,
+    '--color-primary-hover': hover,
+    '--color-primary-press': press,
+    '--color-primary-soft': soft,
+    '--color-fill': p,
+    '--color-fill-hover': hover,
+    '--color-fill-press': press,
+    '--color-grad-from': p,
+    '--color-grad-to': gradTo,
+    '--color-pulse': pulse,
+    '--color-pastel-1': p1,
+    '--color-pastel-2': p2,
+    '--color-pastel-3': p3,
+    '--color-side-1': mix(p1, '#ffffff', 0.15),
+    '--color-side-2': mix(p2, '#ffffff', 0.25),
+    '--color-side-3': mix(p3, '#ffffff', 0.3),
+    '--color-hero-1': mix(p1, '#ffffff', 0.6),
+    '--color-hero-2': mix(p2, '#ffffff', 0.6),
+    '--color-hero-3': mix(p3, '#ffffff', 0.6),
+    '--color-hero-4': mix(p1, '#ffffff', 0.75),
   };
+  return { light: set, dark: set };
 }
 
 /** The light and dark variable sets of a brand setting, or null for DEFAULT. */
@@ -138,47 +151,49 @@ export function brandSets(brand) {
   if (!brand || brand.preset === 'DEFAULT') return null;
   if (brand.preset === 'CUSTOM' && /^#[0-9a-fA-F]{6}$/.test(brand.color ?? '')) {
     const c = brand.color.toLowerCase();
-    return setsFor(
-      [
-        c,
-        mix(c, '#000000', 0.15),
-        mix(c, '#000000', 0.3),
-        mix(c, '#ffffff', 0.92),
-        mix(c, '#ffffff', 0.3),
-        mix(c, '#ffffff', 0.75),
-        mix(c, '#ffffff', 0.82),
-        mix(c, '#ffffff', 0.88),
-        mix(c, '#ffffff', 0.4),
-      ],
-      [mix(c, '#ffffff', 0.55), mix(c, '#ffffff', 0.7), mix(c, '#ffffff', 0.4), mix(c, '#000000', 0.72), c],
-    );
+    return setsFor([
+      c,
+      mix(c, '#000000', 0.15),
+      mix(c, '#000000', 0.3),
+      mix(c, '#ffffff', 0.92),
+      mix(c, '#ffffff', 0.3),
+      mix(c, '#ffffff', 0.75),
+      mix(c, '#ffffff', 0.82),
+      mix(c, '#ffffff', 0.88),
+      mix(c, '#ffffff', 0.4),
+    ]);
   }
   const def = DEFS[brand.preset];
-  return def ? setsFor(def[1], def[2]) : null;
+  return def ? setsFor(def[1]) : null;
 }
 
 let current = null; // the company colour
 let personal = null; // this person's own theme (wins over the company colour)
 let personalKey = null;
-let observer = null;
+
+let painted = new Set(); // every variable the last paint set, so a switch removes all of them
 
 function paint() {
   const root = document.documentElement;
-  for (const name of VARS) root.style.removeProperty(name);
+  for (const name of new Set([...VARS, ...painted])) root.style.removeProperty(name);
+  painted = new Set();
   const active = personal ?? current;
+  // Dark themes (Black & Gold, Midnight) put data-theme="dark" on <html>; everything else is light.
+  const mode = active?.mode === 'dark' ? 'dark' : 'light';
+  root.setAttribute('data-theme', mode);
+  root.style.colorScheme = mode;
   if (!active) return;
-  const set = root.getAttribute('data-theme') === 'dark' ? active.dark : active.light;
-  for (const [name, value] of Object.entries(set)) root.style.setProperty(name, value);
+  for (const [name, value] of Object.entries(active.light)) {
+    root.style.setProperty(name, value);
+    painted.add(name);
+  }
 }
 
 /**
  * Applies a brand setting now. `persist` keeps it for the next page load (false = a preview while choosing).
  */
 function watchTheme() {
-  if (!observer && typeof MutationObserver !== 'undefined') {
-    observer = new MutationObserver(paint);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  }
+  // Stage 19: the theme itself sets data-theme, so nothing needs watching any more.
 }
 
 export function applyBrand(brand, { persist = true } = {}) {
@@ -195,7 +210,9 @@ export function applyBrand(brand, { persist = true } = {}) {
   }
 }
 
-/** On start: paint the remembered colour at once, then ask the server for the current one. */
+/** True when the admin has set a company colour (the theme menu then offers "Company"). */
+export const hasCompanyColour = () => current !== null;
+
 /** The personal theme on now ('ocean', …) or null for "Company". */
 export const personalTheme = () => personalKey;
 
@@ -209,7 +226,7 @@ export function onPersonalThemeChange(listener) {
 export function setPersonalTheme(key) {
   const theme = key ? themeByKey(key) : null;
   personalKey = theme ? theme.key : null;
-  personal = theme ? { light: theme.light, dark: theme.dark } : null;
+  personal = theme ? { light: theme.light, mode: theme.mode } : null;
   paint();
   watchTheme();
   try {
@@ -231,7 +248,13 @@ export function initBrand() {
     const mine = themeByKey(window.localStorage.getItem(PERSONAL_KEY));
     if (mine) {
       personalKey = mine.key;
-      personal = { light: mine.light, dark: mine.dark };
+      personal = { light: mine.light, mode: mine.mode };
+      // Always the current values of the theme (a saved copy may be from an older version).
+      window.localStorage.setItem(PERSONAL_SETS_KEY, JSON.stringify(personal));
+    } else {
+      // A theme that no longer exists (Stage 19 kept five): back to the company colour.
+      window.localStorage.removeItem(PERSONAL_KEY);
+      window.localStorage.removeItem(PERSONAL_SETS_KEY);
     }
   } catch {
     // nothing remembered

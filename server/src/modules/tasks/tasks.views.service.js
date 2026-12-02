@@ -1,5 +1,5 @@
 import { AppError } from '../../utils/AppError.js';
-import { getEmployeeScope } from '../../services/scope.service.js';
+import { getTaskScope } from '../../services/scope.service.js';
 import { isProjectVisible } from '../projects/projects.repository.js';
 import { findTaskPage, loadTasks, presentTaskRow } from './tasks.repository.js';
 import { assigneesForView, listTasks } from './tasks.service.js';
@@ -15,7 +15,7 @@ const NEXT_DUE = 5;
  * the last 14 days (newest first); Cancelled is not on the board. Same views and filters as the list.
  */
 export async function getBoard(auth, { view, ...filters }) {
-  const scope = await getEmployeeScope(auth);
+  const scope = await getTaskScope(auth);
   const assigneeIds = await assigneesForView(auth, view);
   const now = new Date();
   const completedFrom = new Date(now.getTime() - COMPLETED_DAYS * 86400000);
@@ -47,7 +47,7 @@ export async function getBoard(auth, { view, ...filters }) {
  * Every number matches a list filter (see countTasks), so the home page and the lists always agree.
  */
 export async function getSummary(auth) {
-  const scope = await getEmployeeScope(auth);
+  const scope = await getTaskScope(auth);
   const now = new Date();
   const base = { scope, viewerEmployeeId: auth.employee.id, now };
   const mineIds = await assigneesForView(auth, 'mine');
@@ -83,7 +83,7 @@ export async function getSummary(auth) {
 /** Projects need both their own visibility (D-27, D-41) and projects.view. */
 async function assertProjectVisible(auth, projectId) {
   if (!auth.permissions.has('projects.view')) throw new AppError(403, 'FORBIDDEN', 'You cannot view projects.');
-  const scope = await getEmployeeScope(auth);
+  const scope = await getTaskScope(auth);
   if (!(await isProjectVisible(scope, projectId))) throw new AppError(404, 'NOT_FOUND', 'Project not found.');
   return scope;
 }

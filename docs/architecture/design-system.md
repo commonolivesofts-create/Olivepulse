@@ -1,3 +1,9 @@
+> **Stage 19 (1 Dec 2026) replaces the look described below.** Pastel gradient sidebar, frosted cards, seven
+> per-person colour themes (five light, two dark: Black & Gold, Midnight), Plus Jakarta Sans, modern tables and the
+> overview dashboard. See [stage-19-plan.md](stage-19-plan.md) and the rule in CLAUDE.md. The component rules below
+> (use shared components, tokens only, pills for status, skeletons, SelectField) still apply; the Stage 18 colour,
+> theme-switch, workspace-accent and top-navigation sections are history.
+
 # OlivePulse design system — Stage 18 (Slate, Emerald & Indigo)
 
 Direction: the **Stage 18** redesign, approved 30 November 2026. It replaces Stage 17 (Navy & Gold, cancelled) and

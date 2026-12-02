@@ -9,7 +9,7 @@ import {
   EmployeeModuleAccess,
 } from '../../database/models/index.js';
 import { recordAudit, auditContext } from '../../services/audit.service.js';
-import { getEmployeeScope, isInScope } from '../../services/scope.service.js';
+import { getEmployeeScope, isInScope, isSchoolOnly } from '../../services/scope.service.js';
 import { AppError } from '../../utils/AppError.js';
 import { localDate } from '../../utils/workTime.js';
 import { activeOn, findEntity, presentEntity } from './entities.service.js';
@@ -148,13 +148,16 @@ export async function getEmployeeHrms(auth, employeeId) {
       ['id', 'DESC'],
     ],
   });
+  // Product owner 2026-12-02: people who work only for a school never have Tasks (session.service.js).
+  const schoolOnly = !isAdmin && !staff && (await isSchoolOnly(employee.id));
   return {
     employeeId: Number(employee.id),
     modules: {
-      tasks: isAdmin || (!staff && (access ? access.tasksEnabled : true)),
-      hrms: isAdmin || staff || (access ? access.hrmsEnabled : false),
+      tasks: isAdmin || (!staff && !schoolOnly && (access ? access.tasksEnabled : true)),
+      hrms: isAdmin || staff || schoolOnly || (access ? access.hrmsEnabled : false),
       // Admins always have both; HR and Payroll Admins always HRMS only (session.service.js loadModuleAccess).
-      fixed: isAdmin || staff,
+      fixed: isAdmin || staff || schoolOnly,
+      schoolOnly,
       effectiveFrom: access?.effectiveFrom ?? null,
     },
     assignments: assignments.map((row) => presentAssignment(row)),

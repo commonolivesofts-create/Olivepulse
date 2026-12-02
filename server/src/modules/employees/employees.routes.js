@@ -17,6 +17,7 @@ import {
   reportsPolicySchema,
   statusSchema,
   updateSchema,
+  workspaceSchema,
 } from './employees.validators.js';
 
 /**
@@ -32,8 +33,8 @@ export function createEmployeesRouter() {
     sendSuccess(res, { data: items, meta });
   });
 
-  router.get('/employees/summary', requirePermission('employees.view'), async (req, res) => {
-    sendSuccess(res, { data: await service.getSummary(req.auth) });
+  router.get('/employees/summary', requirePermission('employees.view'), validate(workspaceSchema), async (req, res) => {
+    sendSuccess(res, { data: await service.getSummary(req.auth, v(req).query) });
   });
 
   router.get('/employees/options', requirePermission('employees.view'), validate(optionsSchema), async (req, res) => {
@@ -44,9 +45,14 @@ export function createEmployeesRouter() {
     sendSuccess(res, { data: await service.getFormOptions(req.auth) });
   });
 
-  router.get('/employees/tree', requirePermission('employees.view_tree'), async (req, res) => {
-    sendSuccess(res, { data: await service.getReportingTree(req.auth) });
-  });
+  router.get(
+    '/employees/tree',
+    requirePermission('employees.view_tree'),
+    validate(workspaceSchema),
+    async (req, res) => {
+      sendSuccess(res, { data: await service.getReportingTree(req.auth, v(req).query) });
+    },
+  );
 
   router.get('/employees/:id', requirePermission('employees.view'), validate(idParams), async (req, res) => {
     sendSuccess(res, { data: await service.getEmployee(req.auth, v(req).params.id) });

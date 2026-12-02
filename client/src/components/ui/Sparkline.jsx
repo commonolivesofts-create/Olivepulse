@@ -1,6 +1,6 @@
 import { useId } from 'react';
 
-const W = 120;
+const W = 260; // Stage 19: wide and low, so KPI cards stay compact
 const H = 36;
 const PAD = 3;
 

@@ -11,8 +11,9 @@ const toQuery = (params) => {
 
 export const listEmployees = (params, signal) => apiRequest(`/employees${toQuery(params)}`, { signal });
 export const fetchEmployee = (id, signal) => apiRequest(`/employees/${id}`, { signal });
-export const fetchSummary = (signal) => apiRequest('/employees/summary', { signal });
-export const fetchTree = (signal) => apiRequest('/employees/tree', { signal });
+/** `filter`: { workspace: 'tasks' } or { entityId } (usePeopleFilter), so counts follow the workspace. */
+export const fetchSummary = (signal, filter = {}) => apiRequest(`/employees/summary${toQuery(filter)}`, { signal });
+export const fetchTree = (signal, filter = {}) => apiRequest(`/employees/tree${toQuery(filter)}`, { signal });
 export const fetchManagerOptions = (signal) => apiRequest('/employees/options?managersOnly=true', { signal });
 export const fetchFormOptions = (signal) => apiRequest('/employees/form-options', { signal });
 

@@ -60,18 +60,18 @@ export function Dialog({ open, onClose, title, description, children, footer, dr
     >
       {open && (
         <div className={drawer ? 'flex h-full flex-col [&>div]:flex-1 [&>div]:overflow-y-auto' : undefined}>
-          <header className="flex items-start justify-between gap-3 border-b border-line px-4 py-3">
+          <header className="flex items-start justify-between gap-3 border-b border-line/70 px-5 pt-4 pb-3">
             <div>
-              <h2 id={titleId} className="text-heading font-semibold">
+              <h2 id={titleId} className="text-[17px] font-bold tracking-tight">
                 {title}
               </h2>
               {description && <p className="mt-0.5 text-small text-ink-muted">{description}</p>}
             </div>
             <Button variant="ghost" icon={X} iconOnly label="Close" onClick={onClose} className="-mt-1 -mr-2" />
           </header>
-          <div className="px-4 py-4">{children}</div>
+          <div className="px-5 py-4">{children}</div>
           {footer && (
-            <footer className="flex flex-wrap justify-end gap-2 border-t border-line bg-surface-alt/60 px-4 py-3">
+            <footer className="flex flex-wrap justify-end gap-2 border-t border-line/70 bg-surface-alt/50 px-5 py-3">
               {footer}
             </footer>
           )}

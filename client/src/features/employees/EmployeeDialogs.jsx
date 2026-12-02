@@ -163,14 +163,14 @@ export function StatusDialog({ employee, open, onClose, onSaved }) {
     <Dialog
       open={open}
       onClose={onClose}
-      title={deactivating ? `Deactivate ${employee.displayName}?` : `Reactivate ${employee.displayName}?`}
+      title={deactivating ? `Make ${employee.displayName} inactive?` : `Reactivate ${employee.displayName}?`}
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={saving}>
             Cancel
           </Button>
           <Button variant={deactivating ? 'danger' : 'primary'} onClick={save} loading={saving}>
-            {deactivating ? 'Deactivate' : 'Reactivate'}
+            {deactivating ? 'Make inactive' : 'Reactivate'}
           </Button>
         </>
       }
@@ -179,7 +179,7 @@ export function StatusDialog({ employee, open, onClose, onSaved }) {
         {formError && <Alert tone="error">{formError}</Alert>}
         <p className="text-ink-muted">
           {deactivating
-            ? 'They will be signed out on every device and cannot sign in. Their history (tasks, reports, audit) is kept.'
+            ? 'Nothing is deleted. They will be signed out on every device and cannot sign in, and from now on they appear only in the Employees module (no lists, pickers, dashboards, attendance or payroll runs). Their history (tasks, reports, audit) is kept, and you can reactivate them at any time.'
             : employee.account?.status === 'DISABLED' && !employee.account?.emailVerifiedAt
               ? 'They have not activated their account yet. Send a new invitation after reactivating.'
               : 'They will be able to sign in again with their existing password.'}

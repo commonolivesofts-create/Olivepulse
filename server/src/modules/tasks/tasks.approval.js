@@ -2,6 +2,7 @@ import { QueryTypes } from 'sequelize';
 import { sequelize, Employee, SystemSetting } from '../../database/models/index.js';
 import { TASK_APPROVAL_SETTING as APPROVAL_SETTING } from '../../database/models/tasks.js';
 import { recordAudit } from '../../services/audit.service.js';
+import { taskPeopleSql } from '../../services/scope.service.js';
 
 /**
  * Approval for tasks created by Employees (decisions D-119 … D-131): the company setting, who needs approval and who
@@ -43,7 +44,7 @@ async function activePeople(ids, transaction) {
   const rows = await sequelize.query(
     `SELECT e.id, e.display_name AS displayName, e.employee_code AS employeeCode, e.job_title AS jobTitle
      FROM employees e JOIN users u ON u.employee_id = e.id AND u.status = 'ACTIVE'
-     WHERE e.id IN (:ids) AND e.status = 'ACTIVE'`,
+     WHERE e.id IN (:ids) AND e.status = 'ACTIVE' AND ${taskPeopleSql('e')}`,
     { replacements: { ids }, type: QueryTypes.SELECT, transaction },
   );
   const byId = new Map(rows.map((row) => [Number(row.id), { ...row, id: Number(row.id) }]));

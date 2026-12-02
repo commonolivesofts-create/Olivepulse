@@ -1,22 +1,81 @@
 /**
- * Personal themes (2026-12-01): each person may pick a colour theme for themselves, in light or dark, remembered in
- * this browser. A theme sets the accent and tints the page background, panels and borders; text colours are the
- * design's own, so contrast stays as tested (accent: white on the fill ≥ 4.5:1; dark-theme accent text is a light
- * shade). "Company" (no personal theme) follows the admin's company colour or the design default.
+ * Stage 19 colour themes (1 Dec 2026): five light pastel themes and two dark ones (Black & Gold, Midnight). Each
+ * person may pick one for themselves, remembered in this browser (lib/brand.js). With no choice, the admin's company
+ * colour applies, or Lavender (the design default in styles/index.css).
+ *
+ * A theme is a COMPLETE set of colour tokens: page, cards (glass), menus, borders, text, the accent, status colours,
+ * chart track, the sidebar and banner gradients. So everything on screen follows the theme, not just the frame.
+ * Light themes give the cards and menus a faint trace of their accent. Dark themes set `mode: 'dark'`, which puts
+ * data-theme="dark" on <html> (native controls and scrollbars follow).
+ *
+ * Checked in themes.test.js for WCAG AA: accent text, body text and muted text on the cards, text on the accent
+ * fill, and the sidebar text on every sidebar colour.
  */
 
+const hex2 = (n) =>
+  Math.round(Math.max(0, Math.min(255, n)))
+    .toString(16)
+    .padStart(2, '0');
+/** Mixes colour `a` with `b`: t = 0 gives a, 1 gives b. */
+export function mix(a, b, t) {
+  const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
+  const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
+  return `#${pa.map((v, i) => hex2(v + (pb[i] - v) * t)).join('')}`;
+}
+
+/** The light status colours (the same in every light theme, so a status always looks the same). */
+const LIGHT_STATUS = {
+  '--color-ink': '#141b34',
+  '--color-ink-muted': '#475569',
+  '--color-ink-faint': '#94a3b8',
+  '--color-on-fill': '#ffffff',
+  '--color-success': '#059669',
+  '--color-success-text': '#047857',
+  '--color-success-soft': 'rgb(16 185 129 / 0.1)',
+  '--color-success-line': 'rgb(16 185 129 / 0.22)',
+  '--color-warning': '#d97706',
+  '--color-warning-text': '#b45309',
+  '--color-warning-soft': 'rgb(245 158 11 / 0.1)',
+  '--color-warning-line': 'rgb(245 158 11 / 0.24)',
+  '--color-danger': '#dc2626',
+  '--color-danger-text': '#be123c',
+  '--color-danger-soft': 'rgb(239 68 68 / 0.1)',
+  '--color-danger-line': 'rgb(239 68 68 / 0.22)',
+  '--color-on-danger': '#ffffff',
+  '--color-neutral-text': '#475569',
+  '--color-neutral-soft': 'rgb(100 116 139 / 0.1)',
+  '--color-neutral-line': 'rgb(100 116 139 / 0.22)',
+  '--color-info': '#1d4ed8',
+  '--color-info-soft': 'rgb(37 99 235 / 0.1)',
+  '--color-info-line': 'rgb(37 99 235 / 0.22)',
+  '--color-field': '#64748b',
+  '--color-scrim': '#0f172a',
+  '--color-chart-track': '#eef0f7',
+  '--color-mint': '#a7f3d0',
+  '--color-peach': '#fed7aa',
+  '--color-lilac': '#ddd6fe',
+  '--color-blush': '#fbcfe8',
+};
+
 /**
- * Compact definition → the CSS variables of one theme.
- * light: [primary, hover, press, soft, gradTo, pastel1, pastel2, pastel3, pulse, app, surfaceAlt, line, lineStrong]
- * dark:  [text, textHover, textPress, soft, fill, app, surface, surfaceAlt, line, lineStrong]
+ * A light theme.
+ * @param {object} t
+ * @param {[string, string, string, string]} t.accent   primary (text-safe), hover, press, soft tint
+ * @param {[string, string]} t.grad                      the vivid brand colour and its partner (chart lines, rings)
+ * @param {[string, string, string]} t.pastels           light washes (tiles, background)
+ * @param {[string, string, string]} t.side              sidebar gradient, top → bottom
+ * @param {[string, string, string, string]} t.hero      welcome banner gradient, left → right
+ * @param {[string, string, string, string]} t.page      page canvas, alt surface, line, strong line
  */
-function build(light, dark) {
-  const [p, hover, press, soft, gradTo, p1, p2, p3, pulse, app, alt, line, strong] = light;
-  const [text, tHover, tPress, dSoft, fill, dApp, dSurface, dAlt, dLine, dStrong] = dark;
-  const accent = { '--color-grad-to': gradTo, '--color-pulse': pulse };
+function light({ accent, grad, pastels, side, hero, page }) {
+  const [p, hover, press, soft] = accent;
+  const [app, alt, line, strong] = page;
+  const card = mix(p, '#ffffff', 0.975);
+  const raised = mix(p, '#ffffff', 0.985);
   return {
+    mode: 'light',
     light: {
-      ...accent,
+      ...LIGHT_STATUS,
       '--color-primary': p,
       '--color-primary-hover': hover,
       '--color-primary-press': press,
@@ -24,431 +83,227 @@ function build(light, dark) {
       '--color-fill': p,
       '--color-fill-hover': hover,
       '--color-fill-press': press,
-      '--color-grad-from': p,
-      '--color-pastel-1': p1,
-      '--color-pastel-2': p2,
-      '--color-pastel-3': p3,
+      '--color-grad-from': grad[0],
+      '--color-grad-to': grad[1],
+      '--color-pulse': grad[0],
+      '--color-pastel-1': pastels[0],
+      '--color-pastel-2': pastels[1],
+      '--color-pastel-3': pastels[2],
+      '--color-side-1': side[0],
+      '--color-side-2': side[1],
+      '--color-side-3': side[2],
+      '--color-hero-1': hero[0],
+      '--color-hero-2': hero[1],
+      '--color-hero-3': hero[2],
+      '--color-hero-4': hero[3],
       '--color-app': app,
+      '--color-surface': card,
+      '--color-raised': raised,
       '--color-surface-alt': alt,
       '--color-line': line,
       '--color-line-strong': strong,
+      '--color-glass': `color-mix(in srgb, ${card} 84%, transparent)`,
+      '--color-glass-strong': `color-mix(in srgb, ${raised} 76%, transparent)`,
+      '--color-glass-line': `color-mix(in srgb, ${p} 10%, rgb(255 255 255 / 0.7))`,
+      '--color-glass-highlight': 'rgb(255 255 255 / 0.9)',
+      '--color-glass-shadow': `color-mix(in srgb, ${p} 13%, transparent)`,
     },
-    dark: {
-      ...accent,
-      '--color-primary': text,
-      '--color-primary-hover': tHover,
-      '--color-primary-press': tPress,
-      '--color-primary-soft': dSoft,
-      '--color-fill': fill,
-      '--color-fill-hover': hover,
-      '--color-fill-press': press,
-      '--color-grad-from': fill,
-      '--color-app': dApp,
-      '--color-surface': dSurface,
-      '--color-raised': dSurface,
-      '--color-surface-alt': dAlt,
-      '--color-line': dLine,
-      '--color-line-strong': dStrong,
-      '--color-rail': dApp,
+  };
+}
+
+/**
+ * A dark theme: every token given explicitly.
+ * @param {object} t
+ * @param {{ app: string, surface: string, alt: string, raised: string, line: string, strong: string }} t.base
+ * @param {{ ink: string, muted: string, faint: string }} t.text
+ * @param {[string, string, string, string]} t.accent   accent as text (light shade), hover, press, soft background
+ * @param {[string, string, string, string]} t.fill     button fill, hover, press, text on it
+ * @param {[string, string]} t.grad
+ * @param {[string, string, string]} t.pastels          dark washes
+ * @param {[string, string, string]} t.side
+ * @param {[string, string, string, string]} t.hero
+ */
+function dark({ base, text, accent, fill, grad, pastels, side, hero }) {
+  const [p, hover, press, soft] = accent;
+  return {
+    mode: 'dark',
+    light: {
+      '--color-ink': text.ink,
+      '--color-ink-muted': text.muted,
+      '--color-ink-faint': text.faint,
+      '--color-primary': p,
+      '--color-primary-hover': hover,
+      '--color-primary-press': press,
+      '--color-primary-soft': soft,
+      '--color-fill': fill[0],
+      '--color-fill-hover': fill[1],
+      '--color-fill-press': fill[2],
+      '--color-on-fill': fill[3],
+      '--color-grad-from': grad[0],
+      '--color-grad-to': grad[1],
+      '--color-pulse': grad[0],
+      '--color-pastel-1': pastels[0],
+      '--color-pastel-2': pastels[1],
+      '--color-pastel-3': pastels[2],
+      '--color-side-1': side[0],
+      '--color-side-2': side[1],
+      '--color-side-3': side[2],
+      '--color-hero-1': hero[0],
+      '--color-hero-2': hero[1],
+      '--color-hero-3': hero[2],
+      '--color-hero-4': hero[3],
+      '--color-app': base.app,
+      '--color-surface': base.surface,
+      '--color-raised': base.raised,
+      '--color-surface-alt': base.alt,
+      '--color-line': base.line,
+      '--color-line-strong': base.strong,
+      '--color-field': text.faint,
+      '--color-scrim': '#000000',
+      '--color-glass': `color-mix(in srgb, ${base.surface} 88%, transparent)`,
+      '--color-glass-strong': `color-mix(in srgb, ${base.raised} 84%, transparent)`,
+      '--color-glass-line': `color-mix(in srgb, ${p} 14%, transparent)`,
+      '--color-glass-highlight': 'rgb(255 255 255 / 0.05)',
+      '--color-glass-shadow': 'rgb(0 0 0 / 0.42)',
+      '--color-chart-track': base.alt,
+      '--color-success': '#34d399',
+      '--color-success-text': '#4ade80',
+      '--color-success-soft': 'rgb(52 211 153 / 0.12)',
+      '--color-success-line': 'rgb(52 211 153 / 0.28)',
+      '--color-warning': '#fbbf24',
+      '--color-warning-text': '#fcd34d',
+      '--color-warning-soft': 'rgb(251 191 36 / 0.12)',
+      '--color-warning-line': 'rgb(251 191 36 / 0.28)',
+      '--color-danger': '#f87171',
+      '--color-danger-text': '#fda4af',
+      '--color-danger-soft': 'rgb(248 113 113 / 0.12)',
+      '--color-danger-line': 'rgb(248 113 113 / 0.28)',
+      '--color-on-danger': base.app,
+      '--color-neutral-text': text.muted,
+      '--color-neutral-soft': 'rgb(148 163 184 / 0.12)',
+      '--color-neutral-line': 'rgb(148 163 184 / 0.26)',
+      '--color-info': '#93c5fd',
+      '--color-info-soft': 'rgb(96 165 250 / 0.12)',
+      '--color-info-line': 'rgb(96 165 250 / 0.28)',
+      // Status tiles mix these with the dark card, giving deep tinted tiles.
+      '--color-mint': '#34d399',
+      '--color-peach': '#fb923c',
+      '--color-lilac': '#a78bfa',
+      '--color-blush': '#f472b6',
     },
   };
 }
 
 export const THEMES = [
   {
+    key: 'lavender',
+    name: 'Lavender',
+    note: 'Soft violet with sky blue and rose',
+    ...light({
+      accent: ['#6b4ee6', '#5b3fd9', '#4c32bf', '#efebfe'],
+      grad: ['#7c5cfc', '#76b9f5'],
+      pastels: ['#ddd6fe', '#bfdbfe', '#fbcfe8'],
+      side: ['#a3cff8', '#d9d2fc', '#f3d5ec'],
+      hero: ['#e3ecfd', '#ece3fe', '#ddf7ee', '#ffe9dd'],
+      page: ['#f6f7fc', '#f1f2f9', '#e8eaf3', '#d9dceb'],
+    }),
+  },
+  {
     key: 'ocean',
     name: 'Ocean',
-    note: 'Calm blue and cyan, cool surfaces',
-    ...build(
-      [
-        '#2563eb',
-        '#1d4ed8',
-        '#1e40af',
-        '#eff6ff',
-        '#0891b2',
-        '#dbeafe',
-        '#cffafe',
-        '#e0e7ff',
-        '#60a5fa',
-        '#f5f8fc',
-        '#eef3fa',
-        '#dde6f2',
-        '#c3d2e6',
-      ],
-      ['#93c5fd', '#bfdbfe', '#60a5fa', '#0f2246', '#2563eb', '#070d1a', '#0c1424', '#15213a', '#1c2a45', '#2a3b5c'],
-    ),
+    note: 'Sky blue and aqua',
+    ...light({
+      accent: ['#1c68b8', '#17579a', '#12467d', '#e6f1fc'],
+      grad: ['#3b8fe8', '#2bb5c9'],
+      pastels: ['#bfdbfe', '#a5f3fc', '#ddd6fe'],
+      side: ['#9ad6f5', '#bcd9fa', '#d9e2fd'],
+      hero: ['#ddeeff', '#e0f4fb', '#ddf7f1', '#ece7fe'],
+      page: ['#f2f7fc', '#eaf1f9', '#dde7f2', '#cbd8e8'],
+    }),
   },
   {
-    key: 'aurora',
-    name: 'Aurora',
-    note: 'Fresh teal with a mint tint',
-    ...build(
-      [
-        '#0f766e',
-        '#115e59',
-        '#134e4a',
-        '#f0fdfa',
-        '#0891b2',
-        '#ccfbf1',
-        '#cffafe',
-        '#ecfccb',
-        '#2dd4bf',
-        '#f4faf9',
-        '#ebf5f3',
-        '#d6e9e5',
-        '#b6d6cf',
-      ],
-      ['#5eead4', '#99f6e4', '#2dd4bf', '#062a27', '#0f766e', '#05110f', '#0a1a18', '#112725', '#183330', '#24453f'],
-    ),
-  },
-  {
-    key: 'midnight',
-    name: 'Midnight',
-    note: 'Indigo and violet, deep night surfaces',
-    ...build(
-      [
-        '#4f46e5',
-        '#4338ca',
-        '#3730a3',
-        '#eef2ff',
-        '#9333ea',
-        '#c7d2fe',
-        '#e9d5ff',
-        '#fae8ff',
-        '#a78bfa',
-        '#f6f6fd',
-        '#efeffb',
-        '#e0e0f5',
-        '#c9c9ec',
-      ],
-      ['#a5b4fc', '#c7d2fe', '#818cf8', '#1a1b45', '#4f46e5', '#08081a', '#0e0f26', '#181a3a', '#22244a', '#33366a'],
-    ),
-  },
-  {
-    key: 'forest',
-    name: 'Forest',
-    note: 'Deep green on soft sage',
-    ...build(
-      [
-        '#15803d',
-        '#166534',
-        '#14532d',
-        '#f0fdf4',
-        '#0f766e',
-        '#bbf7d0',
-        '#d9f99d',
-        '#ccfbf1',
-        '#4ade80',
-        '#f6faf6',
-        '#edf5ee',
-        '#dbe9dd',
-        '#bdd6c1',
-      ],
-      ['#86efac', '#bbf7d0', '#4ade80', '#0a2a15', '#15803d', '#07110a', '#0c1a10', '#142619', '#1b3322', '#284831'],
-    ),
-  },
-  {
-    key: 'sandstone',
-    name: 'Sandstone',
-    note: 'Warm terracotta on stone neutrals',
-    ...build(
-      [
-        '#c2410c',
-        '#9a3412',
-        '#7c2d12',
-        '#fff7ed',
-        '#b45309',
-        '#fed7aa',
-        '#fde68a',
-        '#fecdd3',
-        '#fb923c',
-        '#faf8f5',
-        '#f4efe8',
-        '#e9e1d6',
-        '#d6c9b8',
-      ],
-      ['#fdba74', '#fed7aa', '#fb923c', '#3a1a0a', '#c2410c', '#120d09', '#1b1510', '#271f18', '#332920', '#4a3c2f'],
-    ),
+    key: 'mint',
+    name: 'Mint',
+    note: 'Fresh green and light sky',
+    ...light({
+      accent: ['#0a7559', '#08624a', '#064f3c', '#e4f6ef'],
+      grad: ['#10b981', '#38bdf8'],
+      pastels: ['#a7f3d0', '#bae6fd', '#ccfbf1'],
+      side: ['#a3e8cd', '#c0e7ef', '#dde9fb'],
+      hero: ['#ddf7ee', '#e1f3fb', '#eaf2ff', '#fff3d9'],
+      page: ['#f2f9f6', '#e9f4ef', '#dbebe4', '#c8ddd4'],
+    }),
   },
   {
     key: 'rose',
-    name: 'Rosé',
-    note: 'Berry rose with a blush tint',
-    ...build(
-      [
-        '#be123c',
-        '#9f1239',
-        '#881337',
-        '#fff1f2',
-        '#c026d3',
-        '#fecdd3',
-        '#f5d0fe',
-        '#fce7f3',
-        '#fb7185',
-        '#fdf8f9',
-        '#f9eff2',
-        '#f0dde3',
-        '#e2c1cc',
-      ],
-      ['#fda4af', '#fecdd3', '#fb7185', '#3b0a18', '#be123c', '#13080b', '#1d0e13', '#2a151c', '#371c25', '#502a37'],
-    ),
+    name: 'Rose',
+    note: 'Pastel pink with lilac',
+    ...light({
+      accent: ['#b8306a', '#9c2859', '#802149', '#fdecf4'],
+      grad: ['#ec4899', '#a78bfa'],
+      pastels: ['#fbcfe8', '#ddd6fe', '#fed7aa'],
+      side: ['#f6c6dc', '#e5d4fb', '#fbe0d2'],
+      hero: ['#fde4ef', '#efe5fe', '#ffebdd', '#e5f0fd'],
+      page: ['#fbf5f8', '#f6ecf2', '#eddde6', '#e0cad6'],
+    }),
   },
   {
     key: 'sunset',
     name: 'Sunset',
-    note: 'Amber and coral on warm cream',
-    ...build(
-      [
-        '#b45309',
-        '#92400e',
-        '#78350f',
-        '#fffbeb',
-        '#e11d48',
-        '#fde68a',
-        '#fecdd3',
-        '#fed7aa',
-        '#fbbf24',
-        '#fffcf7',
-        '#fbf4e8',
-        '#f1e4cc',
-        '#e3cfa8',
-      ],
-      ['#fcd34d', '#fde68a', '#fbbf24', '#3a2408', '#b45309', '#120c05', '#1c140a', '#2a1e10', '#362716', '#4f3a20'],
-    ),
+    note: 'Warm peach and coral',
+    ...light({
+      accent: ['#b0500c', '#94430a', '#783608', '#fff0e3'],
+      grad: ['#f97316', '#f472b6'],
+      pastels: ['#fed7aa', '#fbcfe8', '#fde68a'],
+      side: ['#fdd3a8', '#fbd0df', '#e5d7fc'],
+      hero: ['#ffebd9', '#fde4ee', '#fff6d6', '#ece6fe'],
+      page: ['#fbf7f3', '#f6efe8', '#ece2d8', '#dfcfc0'],
+    }),
   },
   {
-    key: 'graphite',
-    name: 'Graphite',
-    note: 'Minimal monochrome, crisp and neutral',
-    ...build(
-      [
-        '#18181b',
-        '#27272a',
-        '#09090b',
-        '#f4f4f5',
-        '#52525b',
-        '#e4e4e7',
-        '#e7e5e4',
-        '#f4f4f5',
-        '#a1a1aa',
-        '#fafafa',
-        '#f4f4f5',
-        '#e4e4e7',
-        '#d4d4d8',
-      ],
-      ['#e4e4e7', '#fafafa', '#d4d4d8', '#27272a', '#3f3f46', '#09090b', '#111113', '#1c1c1f', '#27272a', '#3f3f46'],
-    ),
+    key: 'noir-gold',
+    name: 'Black & Gold',
+    note: 'Deep black with warm gold',
+    ...dark({
+      base: {
+        app: '#0a0a0b',
+        surface: '#141414',
+        alt: '#1d1c1a',
+        raised: '#181817',
+        line: '#2b2925',
+        strong: '#3d3a33',
+      },
+      text: { ink: '#f6f1e3', muted: '#bdb5a2', faint: '#8c8574' },
+      accent: ['#e6c15a', '#f0d27f', '#d4a93a', '#2a2412'],
+      fill: ['#d9ae45', '#e6c15a', '#c09432', '#17120a'],
+      grad: ['#e6c15a', '#b8862b'],
+      pastels: ['#3a2f12', '#2b2416', '#33270f'],
+      side: ['#1a1710', '#121212', '#1c1810'],
+      hero: ['#1f1b11', '#161615', '#1c1912', '#251e0f'],
+    }),
+  },
+  {
+    key: 'midnight',
+    name: 'Midnight',
+    note: 'Night blue with soft violet',
+    ...dark({
+      base: {
+        app: '#0a0c18',
+        surface: '#121526',
+        alt: '#1a1e34',
+        raised: '#161a2d',
+        line: '#262b46',
+        strong: '#363c5e',
+      },
+      text: { ink: '#eef0fb', muted: '#a8aecb', faint: '#7c82a2' },
+      accent: ['#b3a6ff', '#cbc2ff', '#9a89ff', '#221d4a'],
+      fill: ['#6b4ee6', '#5b3fd9', '#4c32bf', '#ffffff'],
+      grad: ['#8f74ff', '#76b9f5'],
+      pastels: ['#2a2350', '#1c2b4a', '#3a1f3a'],
+      side: ['#161b38', '#1a1638', '#221734'],
+      hero: ['#171c3a', '#1d1840', '#13283a', '#2a1a2e'],
+    }),
   },
 ];
 
 export const themeByKey = (key) => THEMES.find((t) => t.key === key) ?? null;
-
-/**
- * Colourful themes (2026-12-01): two contrasting hues in the gradient, stronger background washes and their own
- * chart colours (violet / cyan / pink tokens), still with the design's text colours and AA-checked accents.
- */
-function vivid(light, dark, chart, strength = [0.85, 0.3]) {
-  const t = build(light, dark);
-  const [one, two, three] = chart;
-  const charts = { '--color-grad-violet': one, '--color-grad-cyan': two, '--color-grad-pink': three };
-  return {
-    group: 'colourful',
-    light: { ...t.light, ...charts, '--color-aurora-strength': String(strength[0]) },
-    dark: { ...t.dark, ...charts, '--color-aurora-strength': String(strength[1]) },
-  };
-}
-
-THEMES.push(
-  {
-    key: 'tropical',
-    name: 'Tropical',
-    note: 'Fuchsia, aqua and sunshine yellow',
-    ...vivid(
-      [
-        '#a21caf',
-        '#86198f',
-        '#701a75',
-        '#fdf4ff',
-        '#0891b2',
-        '#f5d0fe',
-        '#a5f3fc',
-        '#fef08a',
-        '#e879f9',
-        '#fdf6fe',
-        '#f8ecfa',
-        '#efd9f3',
-        '#e2bde9',
-      ],
-      ['#f0abfc', '#f5d0fe', '#e879f9', '#3b0a3f', '#a21caf', '#12061a', '#1c0b24', '#2a1233', '#371a42', '#4f2860'],
-      ['#a21caf', '#0891b2', '#eab308'],
-    ),
-  },
-  {
-    key: 'electric',
-    name: 'Electric',
-    note: 'Ultraviolet, cyan and hot pink',
-    ...vivid(
-      [
-        '#6d28d9',
-        '#5b21b6',
-        '#4c1d95',
-        '#f5f3ff',
-        '#0891b2',
-        '#ddd6fe',
-        '#a5f3fc',
-        '#fbcfe8',
-        '#a78bfa',
-        '#f8f6ff',
-        '#f1edfe',
-        '#e3dcfb',
-        '#cdc1f6',
-      ],
-      ['#c4b5fd', '#ddd6fe', '#a78bfa', '#2a1659', '#6d28d9', '#0a0718', '#120d26', '#1c1538', '#261d4a', '#3a2d6b'],
-      ['#7c3aed', '#06b6d4', '#ec4899'],
-    ),
-  },
-  {
-    key: 'coral',
-    name: 'Coral reef',
-    note: 'Coral, tangerine and turquoise',
-    ...vivid(
-      [
-        '#e11d48',
-        '#be123c',
-        '#9f1239',
-        '#fff1f2',
-        '#f97316',
-        '#fecdd3',
-        '#fed7aa',
-        '#99f6e4',
-        '#fb7185',
-        '#fff8f7',
-        '#fdeeec',
-        '#f7dcd8',
-        '#efc1bb',
-      ],
-      ['#fda4af', '#fecdd3', '#fb7185', '#3f0d18', '#e11d48', '#14080a', '#1f0e12', '#2c151b', '#3a1c24', '#562a35'],
-      ['#f97316', '#14b8a6', '#e11d48'],
-    ),
-  },
-  {
-    key: 'lagoon',
-    name: 'Lagoon',
-    note: 'Sky blue, emerald and gold',
-    ...vivid(
-      [
-        '#0369a1',
-        '#075985',
-        '#0c4a6e',
-        '#f0f9ff',
-        '#059669',
-        '#bae6fd',
-        '#a7f3d0',
-        '#fde68a',
-        '#38bdf8',
-        '#f3faff',
-        '#e9f5fd',
-        '#d3e9f7',
-        '#b2d6ef',
-      ],
-      ['#7dd3fc', '#bae6fd', '#38bdf8', '#082b44', '#0369a1', '#04101a', '#081a28', '#0e2638', '#153248', '#21486a'],
-      ['#0ea5e9', '#10b981', '#f59e0b'],
-    ),
-  },
-  {
-    key: 'galaxy',
-    name: 'Galaxy',
-    note: 'Deep indigo with magenta and cyan',
-    ...vivid(
-      [
-        '#3730a3',
-        '#312e81',
-        '#1e1b4b',
-        '#eef2ff',
-        '#c026d3',
-        '#c7d2fe',
-        '#f5d0fe',
-        '#bae6fd',
-        '#818cf8',
-        '#f5f5fe',
-        '#ececfb',
-        '#d9daf5',
-        '#bdbfee',
-      ],
-      ['#a5b4fc', '#c7d2fe', '#818cf8', '#1e1b4b', '#4338ca', '#06061a', '#0c0c28', '#15153b', '#1f1f4e', '#30306f'],
-      ['#6366f1', '#d946ef', '#06b6d4'],
-    ),
-  },
-  {
-    key: 'citrus',
-    name: 'Citrus',
-    note: 'Lime, lemon and orange',
-    ...vivid(
-      [
-        '#4d7c0f',
-        '#3f6212',
-        '#365314',
-        '#f7fee7',
-        '#ca8a04',
-        '#d9f99d',
-        '#fef08a',
-        '#fed7aa',
-        '#a3e635',
-        '#fafdf3',
-        '#f2f8e4',
-        '#e2edcb',
-        '#cbdda8',
-      ],
-      ['#bef264', '#d9f99d', '#a3e635', '#1f2e08', '#4d7c0f', '#0b0f04', '#121a07', '#1b260d', '#243313', '#36491e'],
-      ['#65a30d', '#eab308', '#f97316'],
-    ),
-  },
-  {
-    key: 'peacock',
-    name: 'Peacock',
-    note: 'Teal, royal purple and green',
-    ...vivid(
-      [
-        '#0e7490',
-        '#155e75',
-        '#164e63',
-        '#ecfeff',
-        '#7e22ce',
-        '#a5f3fc',
-        '#e9d5ff',
-        '#bbf7d0',
-        '#22d3ee',
-        '#f3fcfd',
-        '#e7f6f9',
-        '#cfeaf0',
-        '#acd9e3',
-      ],
-      ['#67e8f9', '#a5f3fc', '#22d3ee', '#06303b', '#0e7490', '#041114', '#081b20', '#0e282f', '#15353e', '#21505c'],
-      ['#0891b2', '#9333ea', '#16a34a'],
-    ),
-  },
-  {
-    key: 'candy',
-    name: 'Candy',
-    note: 'Pink, lilac and baby blue',
-    ...vivid(
-      [
-        '#be185d',
-        '#9d174d',
-        '#831843',
-        '#fdf2f8',
-        '#8b5cf6',
-        '#fbcfe8',
-        '#ddd6fe',
-        '#bae6fd',
-        '#f472b6',
-        '#fff7fb',
-        '#fdedf5',
-        '#f6d9e8',
-        '#ecbdd5',
-      ],
-      ['#f9a8d4', '#fbcfe8', '#f472b6', '#3b0a24', '#be185d', '#14060d', '#200b16', '#2e1220', '#3c192c', '#582743'],
-      ['#ec4899', '#8b5cf6', '#38bdf8'],
-    ),
-  },
-);

@@ -10,6 +10,7 @@ import {
 } from '../database/models/index.js';
 import { MAX_ENTRIES } from '../database/models/dailyReports.js';
 import { recordAudit } from '../services/audit.service.js';
+import { getTaskPeopleIds } from '../services/scope.service.js';
 import { addDays, zonedToUtc } from '../utils/workTime.js';
 import { buildAutoEntries, capDay, fillWorkday } from '../modules/dailyReports/autofill.js';
 import { dayInfo, employeeContext, loadDayRecords } from '../modules/dailyReports/compliance.js';
@@ -33,7 +34,9 @@ export async function runAutoReports({ now = new Date() } = {}) {
 
   const today = todayIn(calendar, now);
   const dates = [addDays(today, -2), addDays(today, -1), today];
-  const employees = await Employee.findAll({ where: { status: 'ACTIVE' } });
+  // Only active Task Operations people send daily updates (product owner, 2026-12-02).
+  const taskPeople = await getTaskPeopleIds({ activeOnly: true });
+  const employees = await Employee.findAll({ where: { id: taskPeople.length ? taskPeople : [0] } });
   const records = await loadDayRecords(
     employees.map((e) => Number(e.id)),
     dates[0],

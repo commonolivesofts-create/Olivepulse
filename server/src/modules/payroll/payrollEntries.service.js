@@ -512,7 +512,10 @@ export async function importAdjustments(auth, { entityId, adjustmentTypeId, peri
   if (raw.length > 2000) throw new AppError(400, 'FILE_TOO_LONG', 'At most 2,000 rows per file.');
 
   const scope = await getEmployeeScope(auth);
-  const people = await Employee.findAll({ where: { employeeCode: [...new Set(raw.map((r) => r.code))] } });
+  // Inactive people cannot get new adjustments (2026-12-02): their codes are reported as unknown.
+  const people = await Employee.findAll({
+    where: { employeeCode: [...new Set(raw.map((r) => r.code))], status: 'ACTIVE' },
+  });
   const byCode = new Map(people.map((p) => [p.employeeCode, p]));
   const members = await EmployeeEntityAssignment.findAll({
     where: { entityId: entity.id, employeeId: people.map((p) => p.id) },

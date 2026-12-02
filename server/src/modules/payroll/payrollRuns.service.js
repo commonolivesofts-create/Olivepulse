@@ -137,7 +137,16 @@ export async function loadContext(run, transaction, { leaveOutSettled = true } =
         effectiveFrom: { [Op.lte]: toDate },
         [Op.or]: [{ effectiveTo: null }, { effectiveTo: { [Op.gte]: fromDate } }],
       },
-      include: [{ model: Employee, as: 'employee', attributes: ['id', 'displayName', 'employeeCode'] }],
+      include: [
+        {
+          model: Employee,
+          as: 'employee',
+          attributes: ['id', 'displayName', 'employeeCode'],
+          // A regular run pays active people only (product owner, 2026-12-02); a full and final settlement
+          // (leaveOutSettled false) is for people who left, so it keeps inactive people.
+          ...(leaveOutSettled ? { where: { status: 'ACTIVE' } } : {}),
+        },
+      ],
       transaction,
     }),
     SalaryComponent.findAll({ where: { entityId }, transaction }),

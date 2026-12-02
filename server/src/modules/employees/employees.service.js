@@ -78,16 +78,16 @@ export async function getEmployee(auth, id) {
   return buildDetail(employee);
 }
 
-export async function getEmployeeOptions(auth, { q, managersOnly }) {
+export async function getEmployeeOptions(auth, { q, managersOnly, workspace, entityId }) {
   const scope = await getEmployeeScope(auth);
-  const rows = await findEmployeeOptions({ scope, q, managersOnly });
+  const rows = await findEmployeeOptions({ scope, q, managersOnly, workspace, entityId });
   return rows.map((row) => ({ ...row, id: Number(row.id) }));
 }
 
 /** Everyone in scope as a flat list; nodes whose manager is outside the scope become roots. */
-export async function getReportingTree(auth) {
+export async function getReportingTree(auth, filters = {}) {
   const scope = await getEmployeeScope(auth);
-  const nodes = await findTreeNodes({ scope });
+  const nodes = await findTreeNodes({ scope, ...filters });
   const visible = new Set(nodes.map((node) => Number(node.id)));
   return nodes.map((node) => ({
     ...node,
@@ -97,9 +97,12 @@ export async function getReportingTree(auth) {
 }
 
 /** Real numbers for the home page (decision D-11): counts in scope plus the caller's direct reports. */
-export async function getSummary(auth) {
+export async function getSummary(auth, filters = {}) {
   const scope = await getEmployeeScope(auth);
-  const [counts, directReports] = await Promise.all([countSummary({ scope }), findDirectReports(auth.employee.id)]);
+  const [counts, directReports] = await Promise.all([
+    countSummary({ scope, ...filters }),
+    findDirectReports(auth.employee.id),
+  ]);
   return {
     counts,
     directReports: directReports

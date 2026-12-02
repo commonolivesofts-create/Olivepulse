@@ -1,7 +1,9 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Check, ChevronDown, Search, X } from 'lucide-react';
 import { FieldError, FieldHint, inputClassName, labelClassName } from './TextField.jsx';
 import { ICON } from './iconSizes.js';
+import { useFloating } from './floating.js';
 
 /** Lower case without accents, so "zoe" finds "Zoë". */
 const fold = (text) =>
@@ -76,6 +78,11 @@ export function SearchSelect({
   const [active, setActive] = useState(0);
   // Inside a dialog (which scrolls its own content) the list opens in place and the dialog grows; elsewhere it floats.
   const [inPlace, setInPlace] = useState(false);
+  const panel = useRef(null);
+  // Stage 19: elsewhere the panel floats on top of the page (portal), so cards and tables never cover or clip it.
+  const { style: floatStyle } = useFloating(field, open && !inPlace, { maxHeight: 380, minWidth: 240 });
+  // React events (focus, keys) still bubble to the wrapper through the portal.
+  const floatPanel = (node) => (inPlace ? node : createPortal(node, document.body));
 
   const chosen = useMemo(() => new Set(multiple ? (value ?? []) : value ? [value] : []), [multiple, value]);
   const all = useMemo(() => groups.flatMap((group) => group.options), [groups]);
@@ -174,7 +181,9 @@ export function SearchSelect({
 
   // Clicking or tabbing outside closes the panel.
   const onBlur = (event) => {
-    if (open && !wrapper.current?.contains(event.relatedTarget)) close({ refocus: false });
+    if (open && !wrapper.current?.contains(event.relatedTarget) && !panel.current?.contains(event.relatedTarget)) {
+      close({ refocus: false });
+    }
   };
 
   const selected = multiple ? [...chosen].map((v) => byValue.get(v)).filter(Boolean) : [];
@@ -218,108 +227,112 @@ export function SearchSelect({
           />
         </button>
 
-        {open && (
-          <div
-            // A click anywhere in the panel (a group heading, the gaps) keeps the focus in the search box.
-            onMouseDown={(event) => {
-              if (event.target !== search.current) event.preventDefault();
-            }}
-            className={`op-float mt-1.5 overflow-hidden rounded-xl border border-glass-line bg-raised p-1 ${inPlace ? '' : 'absolute inset-x-0 top-full z-30 max-sm:fixed max-sm:inset-x-4 max-sm:top-auto max-sm:bottom-4'}`}
-          >
-            <div className="relative border-b border-line p-2">
-              <Search
-                size={ICON.inline}
-                className="pointer-events-none absolute top-1/2 left-5 -translate-y-1/2 text-ink-muted"
-                aria-hidden="true"
-              />
-              <input
-                ref={search}
-                type="search"
-                value={query}
-                onChange={(event) => {
-                  setQuery(event.target.value);
-                  setActive(0);
-                }}
-                onKeyDown={onSearchKeyDown}
-                aria-label={`Search ${label}`}
-                aria-controls={listId}
-                aria-activedescendant={activeId}
-                aria-autocomplete="list"
-                placeholder="Type to search…"
-                className={`${inputClassName} border-field rounded-full pl-9 [&::-webkit-search-cancel-button]:appearance-none`}
-              />
-            </div>
-            <ul
-              ref={list}
-              id={listId}
-              role="listbox"
-              aria-labelledby={labelId}
-              aria-multiselectable={multiple || undefined}
-              className={`overflow-y-auto py-1 ${inPlace ? 'max-h-60' : 'max-h-72 max-sm:max-h-[50vh]'}`}
+        {open &&
+          floatPanel(
+            <div
+              ref={panel}
+              // Hidden for its first frame, until it is placed (it exists at once, so the search box gets the focus).
+              style={inPlace ? undefined : (floatStyle ?? { position: 'fixed', opacity: 0 })}
+              // A click anywhere in the panel (a group heading, the gaps) keeps the focus in the search box.
+              onMouseDown={(event) => {
+                if (event.target !== search.current) event.preventDefault();
+              }}
+              className={`op-float flex flex-col overflow-hidden rounded-xl border border-line bg-raised p-1 text-ink ${inPlace ? 'mt-1.5' : ''}`}
             >
-              {shown.map((group, g) => {
-                const groupLabelId = `${generated}-group-${g}`;
-                const options = group.options.map((option) => {
-                  const i = option.position;
-                  const isChosen = chosen.has(option.value);
-                  return (
-                    <li
-                      key={option.value}
-                      id={optionId(i)}
-                      role="option"
-                      aria-selected={isChosen}
-                      // mousedown, not click: the search box keeps the focus.
-                      onMouseDown={(event) => {
-                        event.preventDefault();
-                        choose(option);
-                      }}
-                      onMouseMove={() => setActive(i)}
-                      className={`flex cursor-pointer items-center gap-2 px-3 py-2 max-sm:min-h-touch ${i === current ? 'bg-primary-soft' : ''}`}
-                    >
-                      <span
-                        className={`flex size-4 shrink-0 items-center justify-center ${isChosen ? 'text-primary' : 'text-transparent'}`}
-                        aria-hidden="true"
+              <div className="relative border-b border-line p-2">
+                <Search
+                  size={ICON.inline}
+                  className="pointer-events-none absolute top-1/2 left-5 -translate-y-1/2 text-ink-muted"
+                  aria-hidden="true"
+                />
+                <input
+                  ref={search}
+                  type="search"
+                  value={query}
+                  onChange={(event) => {
+                    setQuery(event.target.value);
+                    setActive(0);
+                  }}
+                  onKeyDown={onSearchKeyDown}
+                  aria-label={`Search ${label}`}
+                  aria-controls={listId}
+                  aria-activedescendant={activeId}
+                  aria-autocomplete="list"
+                  placeholder="Type to search…"
+                  className={`${inputClassName} border-field rounded-full pl-9 [&::-webkit-search-cancel-button]:appearance-none`}
+                />
+              </div>
+              <ul
+                ref={list}
+                id={listId}
+                role="listbox"
+                aria-labelledby={labelId}
+                aria-multiselectable={multiple || undefined}
+                className={`min-h-0 flex-1 overflow-y-auto py-1 ${inPlace ? 'max-h-60' : ''}`}
+              >
+                {shown.map((group, g) => {
+                  const groupLabelId = `${generated}-group-${g}`;
+                  const options = group.options.map((option) => {
+                    const i = option.position;
+                    const isChosen = chosen.has(option.value);
+                    return (
+                      <li
+                        key={option.value}
+                        id={optionId(i)}
+                        role="option"
+                        aria-selected={isChosen}
+                        // mousedown, not click: the search box keeps the focus.
+                        onMouseDown={(event) => {
+                          event.preventDefault();
+                          choose(option);
+                        }}
+                        onMouseMove={() => setActive(i)}
+                        className={`flex cursor-pointer items-center gap-2 px-3 py-2 max-sm:min-h-touch ${i === current ? 'bg-primary-soft' : ''}`}
                       >
-                        <Check size={ICON.inline} />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className={`block truncate ${isChosen ? 'font-medium text-ink' : 'text-ink'}`}>
-                          {option.label}
+                        <span
+                          className={`flex size-4 shrink-0 items-center justify-center ${isChosen ? 'text-primary' : 'text-transparent'}`}
+                          aria-hidden="true"
+                        >
+                          <Check size={ICON.inline} />
                         </span>
-                        {option.description && (
-                          <span className="block truncate text-small text-ink-muted">{option.description}</span>
-                        )}
-                      </span>
+                        <span className="min-w-0 flex-1">
+                          <span className={`block truncate ${isChosen ? 'font-medium text-ink' : 'text-ink'}`}>
+                            {option.label}
+                          </span>
+                          {option.description && (
+                            <span className="block truncate text-small text-ink-muted">{option.description}</span>
+                          )}
+                        </span>
+                      </li>
+                    );
+                  });
+                  return group.label ? (
+                    <li key={group.label} role="presentation">
+                      <div
+                        id={groupLabelId}
+                        className="px-3 pt-2 pb-1 font-mono text-overline tracking-wide text-ink-muted uppercase"
+                      >
+                        {group.label}
+                      </div>
+                      <ul role="group" aria-labelledby={groupLabelId}>
+                        {options}
+                      </ul>
                     </li>
+                  ) : (
+                    options
                   );
-                });
-                return group.label ? (
-                  <li key={group.label} role="presentation">
-                    <div
-                      id={groupLabelId}
-                      className="px-3 pt-2 pb-1 font-mono text-overline tracking-wide text-ink-muted uppercase"
-                    >
-                      {group.label}
-                    </div>
-                    <ul role="group" aria-labelledby={groupLabelId}>
-                      {options}
-                    </ul>
-                  </li>
-                ) : (
-                  options
-                );
-              })}
-            </ul>
-            {flat.length === 0 && (
-              <p className="px-3 py-3 text-small text-ink-muted">
-                {query ? 'Nobody matches the search.' : 'Nothing to choose from.'}
+                })}
+              </ul>
+              {flat.length === 0 && (
+                <p className="px-3 py-3 text-small text-ink-muted">
+                  {query ? 'Nobody matches the search.' : 'Nothing to choose from.'}
+                </p>
+              )}
+              <p className="sr-only" role="status" aria-live="polite">
+                {query ? `${flat.length} of ${all.length} results` : ''}
               </p>
-            )}
-            <p className="sr-only" role="status" aria-live="polite">
-              {query ? `${flat.length} of ${all.length} results` : ''}
-            </p>
-          </div>
-        )}
+            </div>,
+          )}
       </div>
 
       {multiple && selected.length > 0 && (

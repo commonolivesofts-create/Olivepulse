@@ -138,7 +138,7 @@ function EmployeeDetail({ id }) {
                 icon={Power}
                 onClick={() => setDialog('status')}
               >
-                {employee.status === 'ACTIVE' ? 'Deactivate' : 'Reactivate'}
+                {employee.status === 'ACTIVE' ? 'Make inactive' : 'Reactivate'}
               </Button>
             )}
           </>

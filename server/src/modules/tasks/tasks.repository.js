@@ -1,5 +1,6 @@
 import { QueryTypes } from 'sequelize';
 import { sequelize, Employee, Project, Task, User } from '../../database/models/index.js';
+import { taskPeopleSql } from '../../services/scope.service.js';
 import { CLOSED_STATUSES, INACTIVE_STATUSES, UNREPORTED_STATUSES } from '../../database/models/tasks.js';
 import { readJsonValue as parse } from '../../database/jsonValue.js';
 
@@ -190,7 +191,7 @@ export const latestBlockReason = (taskId) => latestReason(taskId, 'BLOCKED');
  * (`projectId`) or only the people who are not (`notMemberOf`, for a Lead's "All employees" group, D-93).
  */
 export function findAssigneeOptions({ scope, projectId, notMemberOf, limit = 500 }) {
-  const conditions = ["e.status = 'ACTIVE'"];
+  const conditions = ["e.status = 'ACTIVE'", taskPeopleSql('e')];
   const replacements = { limit };
   if (!scope.all) {
     conditions.push('e.id IN (:scopeIds)');

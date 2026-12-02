@@ -1,5 +1,6 @@
 import { QueryTypes } from 'sequelize';
 import { sequelize, Employee, Project, ProjectMember } from '../../database/models/index.js';
+import { taskPeopleSql } from '../../services/scope.service.js';
 
 const PREFIX = 'PRJ-';
 const SORT_COLUMNS = { name: 'p.name', code: 'p.project_code', dueOn: 'p.due_on', createdAt: 'p.created_at' };
@@ -133,6 +134,7 @@ export async function isProjectLead(projectId, employeeId, options) {
 export function findMemberCandidates(projectId, scope) {
   const conditions = [
     "e.status = 'ACTIVE'",
+    taskPeopleSql('e'),
     'NOT EXISTS (SELECT 1 FROM project_members m WHERE m.project_id = :projectId AND m.employee_id = e.id)',
   ];
   const replacements = { projectId };
@@ -151,7 +153,8 @@ export function findMemberCandidates(projectId, scope) {
 export function findActiveEmployees() {
   return sequelize.query(
     `SELECT e.id, e.display_name AS displayName, e.employee_code AS employeeCode, e.job_title AS jobTitle
-     FROM employees e WHERE e.status = 'ACTIVE' ORDER BY e.display_name ASC, e.id ASC LIMIT 1000`,
+     FROM employees e WHERE e.status = 'ACTIVE' AND ${taskPeopleSql('e')}
+     ORDER BY e.display_name ASC, e.id ASC LIMIT 1000`,
     { type: QueryTypes.SELECT },
   );
 }

@@ -5,6 +5,7 @@ import { dayInfo, employeeContext, loadDayRecords } from '../modules/dailyReport
 import { getCalendar, getPolicy } from '../modules/dailyReports/policy.service.js';
 import { cutoffFor, isWorkingDay, todayIn } from '../modules/dailyReports/workdays.js';
 import { getRules, notifyOnce } from '../services/notifications.service.js';
+import { getTaskPeopleIds } from '../services/scope.service.js';
 import { addDays, formatInstant, formatWorkDate, localDate } from '../utils/workTime.js';
 
 /**
@@ -113,7 +114,9 @@ async function dailyReports({ now, missingRule, escalationRule }) {
 
   const today = todayIn(calendar, now);
   const first = addDays(today, -2);
-  const employees = await Employee.findAll({ where: { status: 'ACTIVE' } });
+  // Only active Task Operations people send daily updates (product owner, 2026-12-02).
+  const taskPeople = await getTaskPeopleIds({ activeOnly: true });
+  const employees = await Employee.findAll({ where: { id: taskPeople.length ? taskPeople : [0] } });
   const records = await loadDayRecords(
     employees.map((e) => Number(e.id)),
     first,

@@ -5,7 +5,7 @@ import { CLOSED_STATUSES } from '../../database/models/tasks.js';
 import { AppError } from '../../utils/AppError.js';
 import { recordAudit } from '../../services/audit.service.js';
 import { enqueueEvent } from '../../services/outbox.service.js';
-import { getEmployeeScope, isInScope } from '../../services/scope.service.js';
+import { getTaskScope, isInScope, isTaskPerson } from '../../services/scope.service.js';
 import { MANAGER_ROLES, getRoleCode } from '../employees/hierarchy.service.js';
 import {
   findActiveEmployees,
@@ -93,7 +93,7 @@ function abilities(auth, project, relation) {
 
 /** Loads a project the caller may see; otherwise 404 (no hint that it exists). */
 async function loadVisible(auth, id, options) {
-  const scope = await getEmployeeScope(auth);
+  const scope = await getTaskScope(auth);
   if (!(await isProjectVisible(scope, id))) throw notFound();
   const project = await loadProject(id, options);
   if (!project) throw notFound();
@@ -115,6 +115,8 @@ async function assertValidOwner(employeeId, { transaction, field = 'ownerEmploye
   const employee = await Employee.findByPk(employeeId, { transaction });
   if (!employee) throw fieldError(field, 'Choose an existing employee.');
   if (employee.status !== 'ACTIVE') throw fieldError(field, 'This person is inactive.');
+  if (!(await isTaskPerson(employee.id, { transaction })))
+    throw fieldError(field, 'This person does not work in Task Operations.');
   if (!MANAGER_ROLES.includes(await getRoleCode(employee.id, { transaction }))) {
     throw fieldError(field, 'The owner must have the Manager or Admin role.');
   }
@@ -138,7 +140,7 @@ async function visibleSubProjects(scope, auth, projectId) {
 }
 
 async function buildDetail(auth, id) {
-  const [project, scope] = await Promise.all([loadProject(id), getEmployeeScope(auth)]);
+  const [project, scope] = await Promise.all([loadProject(id), getTaskScope(auth)]);
   const [members, info, relation, subProjects] = await Promise.all([
     loadMembers(id),
     membershipInfo([Number(id)], auth.employee.id),
@@ -156,7 +158,7 @@ async function buildDetail(auth, id) {
 // ---------- Reading ----------
 
 export async function listProjects(auth, query) {
-  const scope = await getEmployeeScope(auth);
+  const scope = await getTaskScope(auth);
   const { page, limit, sort, order, mine, ...filters } = query;
   const { ids, total } = await findProjectPage(
     { scope, ...filters, memberId: mine ? auth.employee.id : undefined },
@@ -278,6 +280,11 @@ export async function createSubProject(auth, parentId, { leadEmployeeIds, ...inp
     const people = await Employee.findAll({ where: { id: chosen }, transaction });
     if (people.length !== chosen.length || people.some((person) => person.status !== 'ACTIVE')) {
       throw fieldError('leadEmployeeIds', 'Choose active employees only.');
+    }
+    for (const person of people) {
+      if (!(await isTaskPerson(person.id, { transaction }))) {
+        throw fieldError('leadEmployeeIds', `${person.displayName}: This person does not work in Task Operations.`);
+      }
     }
     const owner = await assertValidOwner(parent.ownerEmployeeId, { transaction, field: 'leadEmployeeIds' }).catch(
       () => {
@@ -446,6 +453,8 @@ export async function addMember(auth, id, { employeeId, memberRole }, req) {
 
   const employee = await Employee.findByPk(employeeId);
   if (!employee || employee.status !== 'ACTIVE') throw fieldError('employeeId', 'Choose an active employee.');
+  if (!(await isTaskPerson(employee.id)))
+    throw fieldError('employeeId', 'This person does not work in Task Operations.');
   const anyone = isAdmin(auth) || relation.lead || relation.parentLead;
   if (!anyone && !isInScope(scope, employeeId)) {
     throw fieldError('employeeId', 'You can only add people from your own team.');

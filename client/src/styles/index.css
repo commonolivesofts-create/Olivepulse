@@ -1,45 +1,45 @@
 @import 'tailwindcss';
 
 /*
- * OlivePulse design tokens — Stage 18A "Slate, Emerald & Indigo" (30 Nov 2026; replaces Stage 17 Navy & Gold and
- * Grove). Neutral slate surfaces; the accent follows the workspace: emerald/teal for Task Operations, indigo/violet
- * for Attendance & HR, cobalt for the unified user panel. Inter for text and JetBrains Mono for codes and numbers (Stage 18C).
- * Plan: docs/architecture/stage-18-plan.md. The brief's exact hex values are used on purpose; the pairs below AA are
- * listed in that plan and in docs/testing/accessibility.md (accepted by the product owner).
+ * OlivePulse design tokens — Stage 19 "Pastel Aurora" (1 Dec 2026; replaces Stage 18 Slate/Aurora Glass, its dark
+ * theme and the per-workspace accents). One light design: Cloud White page, frosted white cards, a pastel gradient
+ * sidebar and welcome banner, and a soft violet accent. Plus Jakarta Sans for text, JetBrains Mono for codes.
+ * Plan: docs/architecture/stage-19-plan.md.
  *
  * Everything in @theme becomes both a CSS variable (var(--color-primary)) and a Tailwind utility
- * (bg-primary, text-ink, border-line, rounded-lg ...). The values here are the LIGHT theme and the TASKS workspace;
- * the dark theme redefines the same variables under :root[data-theme='dark'], and the HR / user workspaces under
- * :root[data-workspace='hr' | 'user'] (below). public/theme-init.js sets data-theme before the page is drawn;
- * the AppShell sets data-workspace.
+ * (bg-primary, text-ink, border-line, rounded-lg ...). The values here are the Lavender theme; the other four
+ * themes (src/lib/themes.js) and the admin's company colour (src/lib/brand.js) override the accent, pastel, sidebar,
+ * banner and page variables on <html>.
  */
 @theme static {
-  /* Stage 18C: Inter (the professional SaaS standard) for all text, JetBrains Mono for codes and numbers */
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-heading: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  /* Stage 19: Plus Jakarta Sans for all text, JetBrains Mono for codes */
+  --font-sans:
+    'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+    sans-serif;
+  --font-heading: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
   /* Codes (TSK-0001), numbers, tags and small labels */
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
-  /* Workspace accent as text: links, icons, the active item and the focus ring (Tasks = emerald by default) */
-  --color-primary: #059669;
-  --color-primary-hover: #047857;
-  --color-primary-press: #065f46;
-  --color-primary-soft: #ecfdf5; /* Background of the active item */
-  /* Workspace accent as a fill: primary buttons, a checked box, the highlighted chart value — with on-fill text */
-  --color-fill: #059669;
-  --color-fill-hover: #047857;
-  --color-fill-press: #065f46;
+  /* Accent as text: links, icons, the active item and the focus ring (Lavender; 5.4:1 on white) */
+  --color-primary: #6b4ee6;
+  --color-primary-hover: #5b3fd9;
+  --color-primary-press: #4c32bf;
+  --color-primary-soft: #efebfe; /* Background of the active item */
+  /* Accent as a fill: primary buttons, a checked box, the highlighted chart value — with on-fill text */
+  --color-fill: #6b4ee6;
+  --color-fill-hover: #5b3fd9;
+  --color-fill-press: #4c32bf;
   --color-on-fill: #ffffff;
-  /* The workspace gradient (bg-brand-gradient): primary buttons and hero KPI accents */
-  --color-grad-from: #059669;
-  --color-grad-to: #0d9488;
+  /* The brand pair: chart lines, rings and the logo mark (#7C5CFC soft violet, #76B9F5 sky blue) */
+  --color-grad-from: #7c5cfc;
+  --color-grad-to: #76b9f5;
   --color-accent: #f59e0b; /* Small highlights (the "changed" dot), never text */
   /* Slate: secondary data (normal chart bars, progress, balances) */
   --color-teal: #64748b;
   --color-teal-soft: #f1f5f9;
 
   /* Text */
-  --color-ink: #0f172a; /* Headings, KPIs and body text */
+  --color-ink: #141b34; /* Midnight navy: headings, KPIs and body text */
   --color-ink-muted: #475569; /* Secondary metadata and labels */
   --color-ink-faint: #94a3b8; /* Placeholders and timestamps (brief value: 2.56:1 on white, below AA — accepted) */
 
@@ -65,37 +65,57 @@
   --color-info-soft: rgb(37 99 235 / 0.1);
   --color-info-line: rgb(37 99 235 / 0.2);
 
-  /* Surfaces (slate) */
-  --color-app: #f8fafc; /* App background canvas */
+  /* Surfaces (Cloud White) */
+  --color-app: #f6f7fc; /* App background canvas */
   --color-surface: #ffffff; /* Elevated cards, tables, dialogs */
-  --color-surface-alt: #f1f5f9; /* Hover rows, table headers, secondary panels */
+  --color-surface-alt: #f1f2f9; /* Hover rows, table headers, secondary panels */
   --color-raised: #ffffff; /* Menus, command palette */
-  --color-line: #e2e8f0; /* Hairline borders and dividers */
-  --color-line-strong: #cbd5e1; /* Stronger dividers */
+  --color-line: #e8eaf3; /* Hairline borders and dividers */
+  --color-line-strong: #d9dceb; /* Stronger dividers */
   --color-field: #64748b; /* Input and control borders (4.8:1, WCAG 1.4.11) */
   --color-grid-line: rgb(15 23 42 / 0); /* Graph-paper texture: off */
   --color-paper: #ffffff; /* Always white in both themes: only behind the QR code, so phones can scan it */
 
   --color-scrim: #0f172a; /* Dims the page behind dialogs and the command palette (used at 50%) */
 
-  /* Aurora Glass (Stage 18E): see-through blurred surfaces over the drifting aurora background */
-  --color-glass: rgb(255 255 255 / 0.9); /* Cards (Stage 18F: bright white) */
-  --color-glass-strong: rgb(255 255 255 / 0.86); /* Sidebar and header */
-  --color-glass-line: rgb(15 23 42 / 0.06); /* Card edge */
-  --color-glass-highlight: rgb(255 255 255 / 1); /* 1px light along the top edge */
-  --color-glass-shadow: rgb(15 23 42 / 0.08); /* Soft card shadow */
-  /* Pastel washes (Stage 18F): light, professional colour behind the page and in the hero */
-  --color-pastel-1: #a7f3d0; /* mint */
-  --color-pastel-2: #bae6fd; /* sky */
-  --color-pastel-3: #ccfbf1; /* light teal */
-  --color-aurora-3: #2563eb; /* (legacy, unused since 18F) */
-  --color-aurora-strength: 0.55; /* How strong the pastel washes are */
+  /* Frosted glass (Stage 19): white cards at 82% with a 16px blur, a light edge and one soft violet shadow */
+  --color-glass: rgb(255 255 255 / 0.82); /* Cards */
+  --color-glass-strong: rgb(255 255 255 / 0.74); /* Header */
+  --color-glass-line: rgb(255 255 255 / 0.65); /* Card edge */
+  --color-glass-highlight: rgb(255 255 255 / 0.9); /* 1px light along the top edge */
+  --color-glass-shadow: rgb(76 62 150 / 0.09); /* Soft card shadow (layered, see Stage 19 motion and depth) */
+  /* Pastel washes: lavender, sky and rose behind the page and in tiles (themes replace them) */
+  --color-pastel-1: #ddd6fe; /* lavender */
+  --color-pastel-2: #bfdbfe; /* sky */
+  --color-pastel-3: #fbcfe8; /* rose */
+  /* Fixed pastels of the status tiles and chart series (the same in every theme, so status colours never change) */
+  --color-mint: #a7f3d0;
+  --color-peach: #fed7aa;
+  --color-lilac: #ddd6fe;
+  --color-blush: #fbcfe8;
+  /* Chart series: completed / present, in progress, pending / late, overdue / absent, on leave */
+  --color-chart-success: #34d399;
+  --color-chart-info: #60a5fa;
+  --color-chart-warning: #fb923c;
+  --color-chart-danger: #f472b6;
+  --color-chart-leave: #a78bfa;
+  --color-chart-track: #eef0f7;
+  --color-aurora-3: #2563eb; /* (legacy, unused) */
+  --color-aurora-strength: 0.5; /* How strong the background washes are */
+  /* The sidebar gradient (top to bottom) and the welcome banner gradient (left to right); themes replace them */
+  --color-side-1: #a3cff8;
+  --color-side-2: #d9d2fc;
+  --color-side-3: #f3d5ec;
+  --color-hero-1: #e3ecfd;
+  --color-hero-2: #ece3fe;
+  --color-hero-3: #ddf7ee;
+  --color-hero-4: #ffe9dd;
 
   /* The dark band (header, menu, app chooser): slate-900 in both themes; pulse = the workspace accent on it */
   --color-rail: #0f172a;
   --color-on-rail: #f8fafc;
   --color-on-rail-muted: #94a3b8;
-  --color-pulse: #34d399;
+  --color-pulse: #7c5cfc;
 
   /* Legacy tokens still read by older Home styles (removed as those components are rebuilt in 18B–18E) */
   --color-hero-from: #0f172a;
@@ -199,120 +219,9 @@
   :root {
     color-scheme: light;
   }
-
-  /* Dark theme: the same tokens with dark values (Stage 18A, brief values). */
+  /* Black & Gold and Midnight (lib/themes.js) set every colour on <html>; this only switches native controls. */
   :root[data-theme='dark'] {
     color-scheme: dark;
-    --color-primary-soft: #0d2e35; /* emerald 18% on the dark card */
-    --color-accent: #fbbf24;
-    --color-teal: #94a3b8;
-    --color-teal-soft: #1e293b;
-
-    --color-ink: #f8fafc;
-    --color-ink-muted: #94a3b8;
-    --color-ink-faint: #64748b; /* 3.75:1 on a dark card, below AA — accepted (brief value) */
-
-    --color-success: #34d399;
-    --color-success-text: #34d399;
-    --color-warning: #fbbf24;
-    --color-warning-text: #fbbf24;
-    --color-danger: #f87171;
-    --color-danger-text: #f87171;
-    --color-on-danger: #0f172a;
-    --color-neutral-text: #cbd5e1;
-    --color-info: #60a5fa;
-
-    --color-app: #090d16;
-    --color-surface: #0f172a;
-    --color-surface-alt: #1e293b;
-    --color-raised: #0f172a;
-    --color-line: #1e293b;
-    --color-line-strong: #334155;
-    --color-field: #64748b; /* 3.75:1 on a dark card (≥ 3:1, WCAG 1.4.11) */
-    --color-grid-line: rgb(248 250 252 / 0);
-
-    --color-scrim: #000000;
-    --color-glass: rgb(17 24 39 / 0.88);
-    --color-glass-strong: rgb(15 23 42 / 0.86);
-    --color-glass-line: rgb(148 163 184 / 0.12);
-    --color-glass-highlight: rgb(255 255 255 / 0.05);
-    --color-glass-shadow: rgb(0 0 0 / 0.5);
-    --color-aurora-strength: 0.12;
-    --color-rail: #090d16;
-    --color-on-rail: #f8fafc;
-    --color-on-rail-muted: #94a3b8;
-  }
-
-  /* Workspace accents (Stage 18A). data-workspace is set on <html> by the AppShell: tasks (default), hr, user. */
-  /* Attendance & HR: Deep Navy & Teal (dashboard redesign, 2026-12-01; replaces indigo / violet). */
-  :root[data-workspace='hr'] {
-    --color-pastel-1: #dbeafe; /* light blue */
-    --color-pastel-2: #ccfbf1; /* light teal */
-    --color-pastel-3: #e0f2fe; /* sky */
-    --color-aurora-3: #0f766e;
-    --color-aurora-strength: 0.4;
-    --color-primary: #1e3a8a;
-    --color-primary-hover: #1e40af;
-    --color-primary-press: #172554;
-    --color-primary-soft: #eff6ff;
-    --color-fill: #1e3a8a;
-    --color-fill-hover: #1e40af;
-    --color-fill-press: #172554;
-    --color-grad-from: #1e3a8a;
-    --color-grad-to: #0f766e;
-    --color-grad-violet: #0e7490;
-    --color-grad-pink: #b45309;
-    --color-pulse: #14b8a6;
-  }
-  :root[data-workspace='user'] {
-    --color-pastel-1: #bfdbfe; /* light blue */
-    --color-pastel-2: #c7d2fe; /* periwinkle */
-    --color-pastel-3: #a7f3d0; /* mint */
-    --color-aurora-3: #0d9488;
-    --color-primary: #2563eb;
-    --color-primary-hover: #1d4ed8;
-    --color-primary-press: #1e40af;
-    --color-primary-soft: #eff6ff;
-    --color-fill: #2563eb;
-    --color-fill-hover: #1d4ed8;
-    --color-fill-press: #1e40af;
-    --color-grad-from: #2563eb;
-    --color-grad-to: #4f46e5;
-    --color-pulse: #60a5fa;
-  }
-  /*
-   * Dark theme, accent as TEXT (links, icons, the current menu, focus ring): a lighter shade of each workspace colour,
-   * because the brief's accents are too dark on dark cards (Stage 18I, found by the accessibility scan). Buttons keep
-   * the brief's colours (fill).
-   */
-  :root[data-theme='dark'] {
-    --color-primary: #34d399;
-    --color-primary-hover: #6ee7b7;
-    --color-primary-press: #10b981;
-  }
-  :root[data-theme='dark'][data-workspace='hr'] {
-    --color-primary: #7dd3fc;
-    --color-primary-hover: #bae6fd;
-    --color-primary-press: #38bdf8;
-    --color-primary-soft: #0c2340;
-    --color-fill: #1d4ed8;
-    --color-fill-hover: #2563eb;
-    --color-fill-press: #1e40af;
-    --color-grad-violet: #2dd4bf;
-    --color-aurora-strength: 0.12;
-  }
-  :root[data-theme='dark'][data-workspace='user'] {
-    --color-primary: #60a5fa;
-    --color-primary-hover: #93c5fd;
-    --color-primary-press: #3b82f6;
-    --color-primary-soft: #13254d;
-  }
-
-  /* The theme switch is instant: no colour transitions while data-theme changes (lib/theme.js). */
-  :root[data-theme-switching] *,
-  :root[data-theme-switching] *::before,
-  :root[data-theme-switching] *::after {
-    transition: none !important;
   }
 
   html {
@@ -321,8 +230,7 @@
 
   body {
     @apply bg-app bg-grid font-sans text-ink antialiased;
-    /* Inter's clearer letter shapes (open 4 and 6/9, single-storey a off, distinct l and I) */
-    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    font-feature-settings: normal;
   }
 
   code,
@@ -389,12 +297,6 @@
     --op-float:
       0 2px 6px color-mix(in srgb, var(--color-scrim) 8%, transparent),
       0 24px 48px -20px color-mix(in srgb, var(--color-scrim) 35%, transparent);
-  }
-  :root[data-theme='dark'] {
-    --op-elev: none;
-    --op-float:
-      0 2px 8px color-mix(in srgb, var(--color-scrim) 45%, transparent),
-      0 28px 56px -22px color-mix(in srgb, var(--color-scrim) 85%, transparent);
   }
 
   /* A calm backdrop: one soft brand wash at the top, the grid fading out downwards */
@@ -1052,7 +954,7 @@ a.op-rtile:hover {
   --color-primary: var(--color-pulse);
   --color-primary-soft: color-mix(in srgb, var(--color-pulse) 18%, var(--color-rail));
   --color-fill: var(--color-pulse);
-  --color-fill-hover: color-mix(in srgb, var(--color-pulse) 85%, white);
+  --color-fill-hover: color-mix(in srgb, var(--color-pulse) 85%, var(--color-surface));
   --color-fill-press: color-mix(in srgb, var(--color-pulse) 85%, black);
   --color-on-fill: var(--color-rail);
 }
@@ -1083,8 +985,16 @@ a.op-rtile:hover {
 /* KPI cards: a faint workspace-colour glow in the top-right corner (the brief's 4% radial mesh) */
 .kpi-mesh {
   background-image:
-    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--color-grad-to) 7%, transparent), transparent 60%),
-    radial-gradient(90% 80% at 0% 100%, color-mix(in srgb, var(--color-grad-from) 4%, transparent), transparent 60%);
+    radial-gradient(
+      120% 90% at 100% 0%,
+      color-mix(in srgb, var(--color-grad-to) var(--color-mesh, 7%), transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      90% 80% at 0% 100%,
+      color-mix(in srgb, var(--color-grad-from) calc(var(--color-mesh, 7%) * 0.6), transparent),
+      transparent 60%
+    );
 }
 
 /* ======================================================================================================
@@ -1097,16 +1007,12 @@ a.op-rtile:hover {
   .glass,
   .glass-strong {
     border: 1px solid var(--color-glass-line);
-    -webkit-backdrop-filter: blur(18px) saturate(150%);
-    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
   }
   .glass {
     background-color: var(--color-glass);
-    box-shadow:
-      inset 0 1px 0 var(--color-glass-highlight),
-      0 1px 2px color-mix(in srgb, var(--color-glass-shadow) 60%, transparent),
-      0 4px 12px -2px color-mix(in srgb, var(--color-glass-shadow) 70%, transparent),
-      0 18px 36px -16px var(--color-glass-shadow);
+    box-shadow: 0 8px 24px var(--color-glass-shadow);
   }
   /* Cards that are links or controls rise a little on hover (Stage 18F). */
   .lift {
@@ -1117,10 +1023,8 @@ a.op-rtile:hover {
   .lift:hover {
     transform: translateY(-2px);
     box-shadow:
-      inset 0 1px 0 var(--color-glass-highlight),
-      0 2px 4px color-mix(in srgb, var(--color-glass-shadow) 60%, transparent),
-      0 12px 24px -6px color-mix(in srgb, var(--color-glass-shadow) 90%, transparent),
-      0 28px 48px -20px var(--color-glass-shadow);
+      0 2px 6px var(--color-glass-shadow),
+      0 14px 30px var(--color-glass-shadow);
   }
   @media (prefers-reduced-motion: reduce) {
     .lift:hover {
@@ -1132,124 +1036,79 @@ a.op-rtile:hover {
   }
 }
 
-/* The aurora: three soft clouds in the workspace colours drifting behind every page. */
+/*
+ * Stage 19 background: the brief's soft multi-colour wash (lavender, sky, mint, rose), static with no drifting.
+ * Three large pastel glows sit behind every page at low strength, so cards keep a calm Cloud White ground.
+ */
 .aurora {
   position: fixed;
   inset: 0;
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
+  background:
+    radial-gradient(60vw 45vh at 100% 0%, color-mix(in srgb, var(--color-pastel-1) 45%, transparent), transparent 70%),
+    radial-gradient(50vw 40vh at 10% 100%, color-mix(in srgb, var(--color-pastel-2) 30%, transparent), transparent 70%),
+    radial-gradient(40vw 30vh at 60% 55%, color-mix(in srgb, var(--color-pastel-3) 16%, transparent), transparent 70%);
 }
 .aurora-blob {
-  position: absolute;
-  border-radius: 9999px;
-  filter: blur(90px);
-  opacity: var(--color-aurora-strength);
-  will-change: transform;
-}
-.aurora-blob:nth-child(1) {
-  top: -18%;
-  left: -8%;
-  width: 52vw;
-  height: 52vw;
-  background: var(--color-pastel-1);
-  animation: aurora-a 26s ease-in-out infinite alternate;
-}
-.aurora-blob:nth-child(2) {
-  top: -12%;
-  right: -12%;
-  width: 46vw;
-  height: 46vw;
-  background: var(--color-pastel-2);
-  animation: aurora-b 32s ease-in-out infinite alternate;
-}
-.aurora-blob:nth-child(3) {
-  bottom: -28%;
-  left: 28%;
-  width: 50vw;
-  height: 50vw;
-  background: var(--color-pastel-3);
-  opacity: calc(var(--color-aurora-strength) * 0.8);
-  animation: aurora-c 38s ease-in-out infinite alternate;
-}
-@keyframes aurora-a {
-  to {
-    transform: translate(14vw, 10vh) scale(1.15);
-  }
-}
-@keyframes aurora-b {
-  to {
-    transform: translate(-12vw, 14vh) scale(0.9);
-  }
-}
-@keyframes aurora-c {
-  to {
-    transform: translate(-10vw, -12vh) scale(1.2);
-  }
+  display: none;
 }
 
-/* Hero banner: dark surface with its own clouds, a faint dot grid and a light sweep every few seconds. */
+/* Welcome banner (Stage 19): the theme's four-colour pastel gradient, a light edge and the card shadow. */
 .hero-surface {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background-color: var(--color-surface);
-  background-image: radial-gradient(color-mix(in srgb, var(--color-ink) 6%, transparent) 1px, transparent 1px);
-  background-size: 20px 20px;
+  background-image: linear-gradient(
+    115deg,
+    var(--color-hero-1) 0%,
+    var(--color-hero-2) 32%,
+    var(--color-hero-3) 66%,
+    var(--color-hero-4) 100%
+  );
   border: 1px solid var(--color-glass-line);
-  box-shadow:
-    0 1px 2px color-mix(in srgb, var(--color-glass-shadow) 60%, transparent),
-    0 20px 40px -20px var(--color-glass-shadow);
+  box-shadow: 0 8px 24px var(--color-glass-shadow);
 }
 .hero-surface .aurora-blob {
-  filter: blur(50px);
-  opacity: 0.7;
-  z-index: -1;
+  display: none;
 }
-:root[data-theme='dark'] .hero-surface .aurora-blob {
-  opacity: 0.16;
+
+/* The pastel sidebar (Stage 19): the theme's three-colour gradient, top to bottom. */
+.side-surface {
+  background-image: linear-gradient(180deg, var(--color-side-1) 0%, var(--color-side-2) 55%, var(--color-side-3) 100%);
+  border: 1px solid var(--color-glass-line);
+  box-shadow: 0 8px 24px var(--color-glass-shadow);
 }
-.hero-surface .aurora-blob:nth-child(1) {
-  top: -60%;
-  left: -10%;
-  width: 55%;
-  height: 180%;
-}
-.hero-surface .aurora-blob:nth-child(2) {
-  top: -50%;
-  right: -15%;
-  width: 50%;
-  height: 170%;
-}
-.hero-surface .aurora-blob:nth-child(3) {
-  bottom: -90%;
-  left: 35%;
-  width: 40%;
-  height: 160%;
-  opacity: 0.35;
-}
-.hero-shine::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(
-    105deg,
-    transparent 35%,
-    color-mix(in srgb, var(--color-surface) 55%, transparent) 50%,
-    transparent 65%
+
+/* Soft status tiles (Stage 19): a light diagonal wash of the status pastel. Text on them stays ink (at least 12:1). */
+.tile-success {
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-mint) 22%, var(--color-surface)),
+    color-mix(in srgb, var(--color-mint) 55%, var(--color-surface))
   );
-  transform: translateX(-100%);
-  animation: hero-shine 7s ease-in-out infinite;
 }
-@keyframes hero-shine {
-  0%,
-  55% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(100%);
-  }
+.tile-warning {
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-peach) 22%, var(--color-surface)),
+    color-mix(in srgb, var(--color-peach) 60%, var(--color-surface))
+  );
+}
+.tile-info {
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-lilac) 25%, var(--color-surface)),
+    color-mix(in srgb, var(--color-lilac) 70%, var(--color-surface))
+  );
+}
+.tile-danger {
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-blush) 22%, var(--color-surface)),
+    color-mix(in srgb, var(--color-blush) 65%, var(--color-surface))
+  );
 }
 
 /* A "live" dot: a soft ring keeps pulsing out of it. */
@@ -1309,13 +1168,12 @@ a.op-rtile:hover {
   mask-composite: exclude;
   opacity: 0;
   transition: opacity 0.3s;
-  animation: glow-spin 4s linear infinite;
   pointer-events: none;
 }
+/* Stage 19: no rotating borders (the brief asks for calm motion); a still accent edge on hover only. */
 .glow-border:hover::before,
-.glow-border:focus-within::before,
-.glow-border-live::before {
-  opacity: 1;
+.glow-border:focus-within::before {
+  opacity: 0.6;
 }
 @keyframes glow-spin {
   to {
@@ -1402,7 +1260,211 @@ a.op-rtile:hover {
   opacity: 1;
 }
 
-/* The hero clips its overflow, so its rotating border sits just inside the edge. */
-.hero-surface.glow-border-live::before {
-  inset: 0;
+/* Stage 19: in the dark themes the status tiles take a quieter tint, so they stay calm on black. */
+:root[data-theme='dark'] :is(.tile-success, .tile-warning, .tile-info, .tile-danger) {
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--tile-color) 8%, var(--color-surface)),
+    color-mix(in srgb, var(--tile-color) 18%, var(--color-surface))
+  );
+}
+.tile-success {
+  --tile-color: var(--color-mint);
+}
+.tile-warning {
+  --tile-color: var(--color-peach);
+}
+.tile-info {
+  --tile-color: var(--color-lilac);
+}
+.tile-danger {
+  --tile-color: var(--color-blush);
+}
+
+/* ======================================================================================================
+ * Stage 19 motion and depth (product owner, 1 Dec 2026: "continuous animations and box shadows" on the dashboards).
+ * Every continuous effect runs only when the system allows motion and "Pause animations" (Ctrl K) is off
+ * (data-motion="off"), so WCAG 2.2.2 still holds.
+ * ====================================================================================================== */
+
+/* Deeper, layered card shadows (all themes; the shadow colour is the theme's). */
+.glass {
+  box-shadow:
+    0 1px 2px var(--color-glass-shadow),
+    0 10px 28px var(--color-glass-shadow),
+    0 28px 56px -32px var(--color-glass-shadow);
+}
+.hero-surface {
+  box-shadow:
+    0 2px 6px var(--color-glass-shadow),
+    0 18px 40px -12px var(--color-glass-shadow);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='off']) .aurora {
+    background-size: 140% 140%;
+    animation: aurora-drift 40s ease-in-out infinite alternate;
+  }
+  /* The banner's pastel gradient flows slowly, and a soft light sweeps across it now and then. */
+  :root:not([data-motion='off']) .hero-animated {
+    background-size: 220% 220%;
+    animation: hero-flow 16s ease-in-out infinite alternate;
+  }
+  :root:not([data-motion='off']) .hero-animated::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      105deg,
+      transparent 35%,
+      color-mix(in srgb, var(--color-surface) 45%, transparent) 50%,
+      transparent 65%
+    );
+    transform: translateX(-100%);
+    animation: hero-sweep 9s ease-in-out infinite;
+  }
+  /* A gradient border that keeps turning around the KPI panel. */
+  :root:not([data-motion='off']) .glow-border-live::before {
+    opacity: 1;
+    animation: glow-spin 6s linear infinite;
+  }
+  :root:not([data-motion='off']) .float-slow {
+    animation: float-slow 6s ease-in-out infinite;
+  }
+  :root:not([data-motion='off']) .icon-breathe {
+    animation: icon-breathe 3.2s ease-in-out infinite;
+  }
+  :root:not([data-motion='off']) .halo-pulse {
+    animation: halo-pulse 2.8s ease-out infinite;
+  }
+  :root:not([data-motion='off']) .marker-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: marker-pulse 2s ease-out infinite;
+  }
+}
+@keyframes aurora-drift {
+  from {
+    background-position: 0% 0%;
+  }
+  to {
+    background-position: 100% 100%;
+  }
+}
+@keyframes hero-flow {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+@keyframes hero-sweep {
+  0%,
+  60% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes icon-breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 0%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, currentColor 14%, transparent);
+  }
+}
+@keyframes halo-pulse {
+  from {
+    transform: scale(0.85);
+    opacity: 0.55;
+  }
+  to {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+@keyframes marker-pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+/* Stage 19 "modern" banner: three soft colour glows inside the welcome banner, drifting slowly. */
+.hero-glow {
+  position: absolute;
+  z-index: 0;
+  border-radius: 9999px;
+  filter: blur(42px);
+  opacity: 0.6;
+  pointer-events: none;
+}
+.hero-glow-a {
+  top: -45%;
+  left: 28%;
+  width: 260px;
+  height: 260px;
+  background: var(--color-pastel-1);
+}
+.hero-glow-b {
+  right: 18%;
+  bottom: -55%;
+  width: 300px;
+  height: 300px;
+  background: var(--color-pastel-2);
+}
+.hero-glow-c {
+  top: -20%;
+  right: -6%;
+  width: 220px;
+  height: 220px;
+  background: var(--color-pastel-3);
+}
+:root[data-theme='dark'] .hero-glow {
+  opacity: 0.35;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='off']) .hero-glow-a {
+    animation: glow-drift-a 18s ease-in-out infinite alternate;
+  }
+  :root:not([data-motion='off']) .hero-glow-b {
+    animation: glow-drift-b 22s ease-in-out infinite alternate;
+  }
+  :root:not([data-motion='off']) .hero-glow-c {
+    animation: glow-drift-c 26s ease-in-out infinite alternate;
+  }
+}
+@keyframes glow-drift-a {
+  to {
+    transform: translate(120px, 40px) scale(1.2);
+  }
+}
+@keyframes glow-drift-b {
+  to {
+    transform: translate(-140px, -30px) scale(0.9);
+  }
+}
+@keyframes glow-drift-c {
+  to {
+    transform: translate(-80px, 60px) scale(1.15);
+  }
 }

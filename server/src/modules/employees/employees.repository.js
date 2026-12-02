@@ -1,5 +1,6 @@
 import { QueryTypes } from 'sequelize';
 import { sequelize, Employee, User, Role } from '../../database/models/index.js';
+import { inEntitySql, taskPeopleSql } from '../../services/scope.service.js';
 
 const SORT_COLUMNS = {
   name: 'e.display_name',
@@ -20,7 +21,7 @@ const likePattern = (text) => `%${String(text).replace(/[\\%_]/g, (ch) => `\\${c
  * Builds the WHERE clause shared by lists, counts, dropdowns and the tree,
  * so every one of them applies the same data scope (ACC-03).
  */
-function buildWhere({ scope, q, status, role, managerId, account, noManager, managersOnly }) {
+function buildWhere({ scope, q, status, role, managerId, account, noManager, managersOnly, workspace, entityId }) {
   const conditions = [];
   const replacements = {};
 
@@ -53,6 +54,12 @@ function buildWhere({ scope, q, status, role, managerId, account, noManager, man
     replacements.account = account;
   }
   if (noManager) conditions.push('e.manager_employee_id IS NULL');
+  // The workspace the list is opened from (product owner, 2026-12-02).
+  if (workspace === 'tasks') conditions.push(taskPeopleSql('e'));
+  if (entityId) {
+    conditions.push(inEntitySql('e', 'entityId'));
+    replacements.entityId = entityId;
+  }
 
   return { sql: conditions.length ? `WHERE ${conditions.join(' AND ')}` : '', replacements };
 }
@@ -79,8 +86,8 @@ export async function findEmployeePage(filters, { sort = 'name', order = 'asc', 
 
 /** Lightweight list for dropdowns (manager picker). Active employees only. */
 // Up to 500 rows: the spec's baseline company size (10.2), so every person can be picked.
-export function findEmployeeOptions({ scope, q, managersOnly, limit = 500 }) {
-  const where = buildWhere({ scope, q, managersOnly, status: 'ACTIVE' });
+export function findEmployeeOptions({ scope, q, managersOnly, workspace, entityId, limit = 500 }) {
+  const where = buildWhere({ scope, q, managersOnly, workspace, entityId, status: 'ACTIVE' });
   return sequelize.query(
     `SELECT e.id, e.display_name AS displayName, e.employee_code AS employeeCode, e.job_title AS jobTitle,
             r.code AS roleCode
@@ -92,8 +99,8 @@ export function findEmployeeOptions({ scope, q, managersOnly, limit = 500 }) {
 }
 
 /** Flat list of every employee in scope, for building the reporting tree on the client. */
-export function findTreeNodes({ scope }) {
-  const where = buildWhere({ scope });
+export function findTreeNodes({ scope, workspace, entityId }) {
+  const where = buildWhere({ scope, workspace, entityId });
   return sequelize.query(
     `SELECT e.id, e.display_name AS displayName, e.employee_code AS employeeCode, e.job_title AS jobTitle,
             e.status, e.manager_employee_id AS managerId, r.code AS roleCode, u.status AS accountStatus
@@ -104,8 +111,8 @@ export function findTreeNodes({ scope }) {
 }
 
 /** Counts for the home page, within scope. */
-export async function countSummary({ scope }) {
-  const where = buildWhere({ scope });
+export async function countSummary({ scope, workspace, entityId }) {
+  const where = buildWhere({ scope, workspace, entityId });
   const [row] = await sequelize.query(
     `SELECT
        COALESCE(SUM(e.status = 'ACTIVE'), 0) AS active,

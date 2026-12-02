@@ -143,8 +143,10 @@ async function recoveryProblems(t, now) {
 async function backlogProblems(t, now) {
   const cutoff = new Date(now.getTime() - t.backlogDays * 86400000);
   const rows = await HrRequest.findAll({
-    attributes: ['entityId', [sequelize.fn('COUNT', sequelize.col('id')), 'n']],
+    attributes: ['entityId', [sequelize.fn('COUNT', sequelize.col('HrRequest.id')), 'n']],
     where: { status: 'PENDING', createdAt: { [Op.lte]: cutoff } },
+    // Requests of inactive people do not count (2026-12-02).
+    include: [{ model: Employee, as: 'employee', attributes: [], where: { status: 'ACTIVE' } }],
     group: ['entityId'],
     raw: true,
   });

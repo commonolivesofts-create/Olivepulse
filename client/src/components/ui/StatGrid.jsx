@@ -15,13 +15,13 @@ export function StatGrid({ items, columns = 2 }) {
   return (
     <dl className={`grid ${cols} gap-2`}>
       {items.map(({ label, value, to, tone = 'default' }) => {
-        const valueClass = `font-mono text-figure font-semibold tracking-tight tabular-nums ${
+        const valueClass = `text-[22px] leading-tight font-extrabold tracking-tight tabular-nums ${
           value > 0 ? VALUE_TONES[tone] : 'text-ink'
         }`;
         return (
           <div
             key={label}
-            className={`glass relative rounded-xl px-3.5 py-3 transition-colors ${
+            className={`glass relative rounded-2xl px-4 py-3 transition-[box-shadow,transform] ${to ? 'lift ' : ''}${
               to
                 ? 'has-[a:hover]:border-line-strong has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-primary'
                 : ''

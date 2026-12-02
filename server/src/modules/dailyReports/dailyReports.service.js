@@ -16,7 +16,7 @@ import {
 import { MAX_DAY_MINUTES } from '../../database/models/dailyReports.js';
 import { AppError } from '../../utils/AppError.js';
 import { recordAudit } from '../../services/audit.service.js';
-import { getEmployeeScope } from '../../services/scope.service.js';
+import { getTaskScope } from '../../services/scope.service.js';
 import { addDays, daysBetween } from '../../utils/workTime.js';
 import { isProjectVisible } from '../projects/projects.repository.js';
 import { findTaskPage, isTaskVisible, loadTasks } from '../tasks/tasks.repository.js';
@@ -332,7 +332,7 @@ export async function getAuthorTaskOptions(auth, id) {
  * approval: nobody works on them yet (D-122).
  */
 export async function getTaskOptions(auth) {
-  const scope = await getEmployeeScope(auth);
+  const scope = await getTaskScope(auth);
   const now = new Date();
   const base = { scope, viewerEmployeeId: auth.employee.id, assigneeIds: [Number(auth.employee.id)], now };
   const [open, done] = await Promise.all([
@@ -356,7 +356,7 @@ export async function getTaskOptions(auth) {
 
 /** Checks every entry and fills in the project of task entries (D-48, D-52). */
 async function resolveEntries(auth, entries, { transaction }) {
-  const scope = await getEmployeeScope(auth);
+  const scope = await getTaskScope(auth);
   const resolved = [];
   for (const [index, entry] of entries.entries()) {
     const field = (name) => `entries.${index}.${name}`;

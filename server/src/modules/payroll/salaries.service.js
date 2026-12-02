@@ -49,7 +49,15 @@ export async function listSalaries(auth, { entityId, date: day }) {
   const scope = await getEmployeeScope(auth);
   const members = await EmployeeEntityAssignment.findAll({
     where: { entityId: entity.id, ...(scope.all ? {} : { employeeId: scope.employeeIds }) },
-    include: [{ model: Employee, as: 'employee', attributes: ['id', 'displayName', 'employeeCode', 'status'] }],
+    // Inactive people are not listed (2026-12-02: they appear only in the Employees module).
+    include: [
+      {
+        model: Employee,
+        as: 'employee',
+        attributes: ['id', 'displayName', 'employeeCode', 'status'],
+        where: { status: 'ACTIVE' },
+      },
+    ],
   });
   const ids = [...new Set(members.map((m) => Number(m.employeeId)))];
   const [assignments, holds, profiles] = await Promise.all([
@@ -325,7 +333,13 @@ export async function listPending(auth, { entityId }) {
       ...(scope.all ? {} : { employeeId: { [Op.in]: scope.employeeIds } }),
     },
     include: [
-      { model: Employee, as: 'employee', attributes: ['id', 'displayName', 'employeeCode'] },
+      // Inactive people are not listed (2026-12-02).
+      {
+        model: Employee,
+        as: 'employee',
+        attributes: ['id', 'displayName', 'employeeCode'],
+        where: { status: 'ACTIVE' },
+      },
       { model: SalaryStructure, as: 'structure', attributes: ['id', 'code', 'name'] },
       userWithName('createdBy'),
     ],

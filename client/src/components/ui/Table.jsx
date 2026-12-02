@@ -4,7 +4,8 @@ import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 import { useTableDensity } from './tableDensity.js';
 
 /**
- * Table building blocks (Stage 18C): a small uppercase header on a hairline, hairline rows, a hover tint;
+ * Table building blocks (Stage 19 modern look): the header is a soft rounded band with sentence-case labels, rows are
+ * split by faint lines with no outer borders, and a row takes a light accent tint on hover;
  * codes in monospace, numbers with even-width digits. Rows are 40px (comfortable) or 32px (compact), the reader's
  * choice from <DensityToggle>; 44px on phones. `maxHeight` (e.g. 'max-h-[560px]') scrolls the table inside itself
  * with the header kept in view.
@@ -17,6 +18,9 @@ import { useTableDensity } from './tableDensity.js';
  * Do not stack a table with SortTh: on phones the header row is hidden, so its sort buttons would be too.
  */
 const TableContext = createContext({ stack: false, columns: [], density: 'comfortable', sticky: false });
+
+/** Header cells: a soft band (rounded at both ends) with sentence-case labels. */
+const HEAD_CELL = 'bg-surface-alt px-3 py-2.5 font-semibold whitespace-nowrap first:rounded-l-xl last:rounded-r-xl';
 
 const ROW_HEIGHT = { comfortable: 'h-[40px]', compact: 'h-[32px]' };
 const CELL_PADDING = { comfortable: 'py-1.5', compact: 'py-0.5' };
@@ -43,7 +47,7 @@ export function Table({ children, minWidth = 'min-w-160', busy = false, stack = 
       <TableContext.Provider value={{ stack, columns, density, sticky }}>
         <table
           role={stack ? 'table' : undefined}
-          className={`w-full ${minWidth} text-left ${stack ? 'max-sm:block max-sm:min-w-0' : ''}`}
+          className={`w-full border-separate border-spacing-0 ${minWidth} text-left ${stack ? 'max-sm:block max-sm:min-w-0' : ''}`}
         >
           {children}
         </table>
@@ -57,7 +61,7 @@ export function TableHead({ children }) {
   return (
     <thead
       role={stack ? 'rowgroup' : undefined}
-      className={`bg-surface-alt text-overline font-semibold tracking-wider text-ink-muted uppercase ${sticky ? 'sticky top-0 z-10' : ''} ${stack ? 'max-sm:sr-only' : ''}`}
+      className={`text-caption font-semibold text-ink-muted ${sticky ? 'sticky top-0 z-10' : ''} ${stack ? 'max-sm:sr-only' : ''}`}
     >
       <tr role={stack ? 'row' : undefined}>{children}</tr>
     </thead>
@@ -68,11 +72,7 @@ export function TableHead({ children }) {
 export function Th({ children, className = '' }) {
   const { stack } = useContext(TableContext);
   return (
-    <th
-      scope="col"
-      role={stack ? 'columnheader' : undefined}
-      className={`border-b border-line px-3 py-2 font-bold whitespace-nowrap ${className}`}
-    >
+    <th scope="col" role={stack ? 'columnheader' : undefined} className={`${HEAD_CELL} ${className}`}>
       {children}
     </th>
   );
@@ -81,7 +81,7 @@ export function Th({ children, className = '' }) {
 export function TableBody({ children }) {
   const { stack } = useContext(TableContext);
   return (
-    <tbody role={stack ? 'rowgroup' : undefined} className={`divide-y divide-line ${stack ? 'max-sm:block' : ''}`}>
+    <tbody role={stack ? 'rowgroup' : undefined} className={stack ? 'max-sm:block' : ''}>
       {children}
     </tbody>
   );
@@ -102,8 +102,10 @@ export function Tr({ children }) {
   return (
     <tr
       role={stack ? 'row' : undefined}
-      className={`${ROW_HEIGHT[density]} transition-colors duration-150 hover:bg-surface-alt max-sm:h-touch ${
-        stack ? 'max-sm:flex max-sm:h-auto max-sm:flex-col max-sm:gap-1.5 max-sm:px-4 max-sm:py-3' : ''
+      className={`group/row ${ROW_HEIGHT[density]} transition-colors duration-150 hover:bg-primary-soft/45 max-sm:h-touch ${
+        stack
+          ? 'max-sm:flex max-sm:h-auto max-sm:flex-col max-sm:gap-1.5 max-sm:border-b max-sm:border-line/70 max-sm:px-4 max-sm:py-3'
+          : ''
       }`}
     >
       {cells}
@@ -117,7 +119,7 @@ export function Td({ children, className = '', column }) {
   return (
     <td
       role={stack ? 'cell' : undefined}
-      className={`px-3 ${CELL_PADDING[density]} ${className} ${stack ? 'max-sm:flex max-sm:items-center max-sm:gap-3 max-sm:p-0 max-sm:[&:has(>div:empty)]:hidden' : ''}`}
+      className={`border-b border-line/70 px-3 group-last/row:border-b-0 ${CELL_PADDING[density]} ${className} ${stack ? 'max-sm:flex max-sm:items-center max-sm:gap-3 max-sm:border-0 max-sm:p-0 max-sm:[&:has(>div:empty)]:hidden' : ''}`}
     >
       {label && (
         // Screen readers already hear the column header; this copy is for sighted phone users only.
@@ -138,11 +140,11 @@ export function Td({ children, className = '', column }) {
 export function TableGroupRow({ colSpan, children }) {
   const { stack } = useContext(TableContext);
   return (
-    <tr role={stack ? 'row' : undefined} className={`bg-surface-alt/70 ${stack ? 'max-sm:block' : ''}`}>
+    <tr role={stack ? 'row' : undefined} className={stack ? 'max-sm:block' : ''}>
       <td
         colSpan={colSpan}
         role={stack ? 'cell' : undefined}
-        className={`px-3 py-1.5 font-heading font-bold text-ink ${stack ? 'max-sm:block' : ''}`}
+        className={`border-b border-line/70 bg-surface-alt/60 px-3 py-1.5 font-heading font-bold text-ink ${stack ? 'max-sm:block' : ''}`}
       >
         {children}
       </td>
@@ -174,15 +176,11 @@ export function SortTh({ column, sort, order, onSort, firstOrder = 'asc', align 
   let ariaSort;
   if (active) ariaSort = order === 'asc' ? 'ascending' : 'descending';
   return (
-    <th
-      scope="col"
-      aria-sort={ariaSort}
-      className={`border-b border-line px-3 py-2 font-bold whitespace-nowrap ${align === 'right' ? 'text-right' : ''}`}
-    >
+    <th scope="col" aria-sort={ariaSort} className={`${HEAD_CELL} ${align === 'right' ? 'text-right' : ''}`}>
       <button
         type="button"
         onClick={() => onSort(column, active ? flipped : firstOrder)}
-        className={`group inline-flex items-center gap-1 rounded-sm uppercase transition-colors max-sm:min-h-touch hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+        className={`group inline-flex items-center gap-1 rounded-sm transition-colors max-sm:min-h-touch hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
           active ? 'text-ink' : ''
         }`}
       >

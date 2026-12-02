@@ -37,12 +37,19 @@ export function AnimatedNumber({ value, format }) {
   );
 }
 
+/* Stage 19: a solid gradient tile with a soft glow in the tone's colour (the icon is decorative; the label carries
+   the meaning). */
 const TILES = {
-  brand: 'border border-primary/15 bg-primary-soft text-primary',
-  success: 'border border-success-line bg-success-soft text-success-text',
-  warning: 'border border-warning-line bg-warning-soft text-warning-text',
-  danger: 'border border-danger-line bg-danger-soft text-danger-text',
-  neutral: 'border border-neutral-line bg-neutral-soft text-neutral-text',
+  brand:
+    'bg-[linear-gradient(135deg,var(--color-grad-from),var(--color-fill-hover))] text-on-fill shadow-[0_8px_18px_color-mix(in_srgb,var(--color-grad-from)_38%,transparent)]',
+  success:
+    'bg-[linear-gradient(135deg,var(--color-chart-success),var(--color-success))] text-on-fill shadow-[0_8px_18px_color-mix(in_srgb,var(--color-chart-success)_38%,transparent)]',
+  warning:
+    'bg-[linear-gradient(135deg,var(--color-peach),var(--color-chart-warning))] text-on-fill shadow-[0_8px_18px_color-mix(in_srgb,var(--color-chart-warning)_38%,transparent)]',
+  danger:
+    'bg-[linear-gradient(135deg,var(--color-blush),var(--color-chart-danger))] text-on-fill shadow-[0_8px_18px_color-mix(in_srgb,var(--color-chart-danger)_38%,transparent)]',
+  neutral:
+    'bg-[linear-gradient(135deg,var(--color-lilac),var(--color-chart-leave))] text-on-fill shadow-[0_8px_18px_color-mix(in_srgb,var(--color-chart-leave)_38%,transparent)]',
 };
 const VALUE = {
   brand: 'text-ink',
@@ -70,7 +77,7 @@ export function DeltaChip({ value, unit = '%', goodWhen = 'up', label = 'vs last
   return (
     <span className="inline-flex items-center gap-1.5 text-caption text-ink-muted">
       <span
-        className={`inline-flex items-center gap-0.5 rounded-full border px-1.5 py-px font-mono font-semibold ${tone}`}
+        className={`inline-flex items-center gap-0.5 rounded-full border px-1.5 py-px font-semibold tabular-nums ${tone}`}
       >
         <Icon className="size-3" aria-hidden="true" />
         {value > 0 ? '+' : ''}
@@ -110,7 +117,7 @@ export function KpiCard({
   const valueTone = value ? VALUE[tone] : 'text-ink';
   return (
     <div
-      className={`scroll-reveal glass lift kpi-mesh group relative flex flex-col rounded-2xl p-5 ${
+      className={`scroll-reveal glass lift kpi-mesh glow-border group relative flex flex-col overflow-hidden rounded-2xl p-5 ${
         to
           ? 'has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-primary'
           : ''
@@ -127,12 +134,14 @@ export function KpiCard({
           )}
         </p>
         {Icon && (
-          <span className={`flex size-[32px] shrink-0 items-center justify-center rounded-lg ${TILES[tone]} ${''}`}>
+          <span
+            className={`flex size-[40px] shrink-0 items-center justify-center rounded-xl transition-transform group-hover:scale-105 ${TILES[tone]}`}
+          >
             <Icon size={ICON.inline} aria-hidden="true" />
           </span>
         )}
       </div>
-      <p className={`mt-1 font-mono text-kpi font-semibold tracking-tight tabular-nums ${valueTone}`}>
+      <p className={`mt-1 text-[28px] leading-tight font-extrabold tracking-tight tabular-nums ${valueTone}`}>
         {value === null || value === undefined ? (
           <span aria-label="Not available">—</span>
         ) : (

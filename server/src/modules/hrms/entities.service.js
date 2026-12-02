@@ -1,5 +1,5 @@
 import { Op } from 'sequelize';
-import { sequelize, Entity, EmployeeEntityAssignment } from '../../database/models/index.js';
+import { sequelize, Employee, Entity, EmployeeEntityAssignment } from '../../database/models/index.js';
 import { recordAudit, auditContext } from '../../services/audit.service.js';
 import { AppError } from '../../utils/AppError.js';
 import { localDate } from '../../utils/workTime.js';
@@ -38,6 +38,8 @@ async function assignedCounts(entities) {
   for (const entity of entities) {
     counts[entity.id] = await EmployeeEntityAssignment.count({
       where: { entityId: entity.id, ...activeOn(localDate(new Date(), entity.timezone)) },
+      // Inactive people are counted nowhere outside the Employees module (product owner, 2026-12-02).
+      include: [{ model: Employee, as: 'employee', attributes: [], where: { status: 'ACTIVE' } }],
       distinct: true,
       col: 'employee_id',
     });

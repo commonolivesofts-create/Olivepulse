@@ -1,6 +1,6 @@
 import { QueryTypes } from 'sequelize';
 import { sequelize } from '../../database/models/index.js';
-import { getEmployeeScope } from '../../services/scope.service.js';
+import { getTaskScope } from '../../services/scope.service.js';
 import { zonedToUtc, addDays } from '../../utils/workTime.js';
 import { getCalendar } from '../dailyReports/policy.service.js';
 import { visibleProjectsCondition } from '../projects/projects.repository.js';
@@ -158,7 +158,7 @@ export async function taskPerformance(auth, query) {
 // ---------- Project progress (D-82) ----------
 
 async function visibleProjects(auth, query) {
-  const scope = await getEmployeeScope(auth);
+  const scope = await getTaskScope(auth);
   const visible = visibleProjectsCondition(scope, 'p');
   const conditions = [visible.sql];
   const replacements = { ...visible.replacements };

@@ -29,7 +29,7 @@ export function Pagination({ page, limit, total, onPageChange }) {
       aria-label="Pagination"
       className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-small text-ink-muted"
     >
-      <p aria-live="polite" className="font-mono text-caption">
+      <p aria-live="polite" className="text-caption tabular-nums">
         <span className="text-ink">
           {first}–{last}
         </span>{' '}
@@ -61,8 +61,10 @@ export function Pagination({ page, limit, total, onPageChange }) {
                     onClick={() => onPageChange(p)}
                     aria-current={p === page ? 'page' : undefined}
                     aria-label={`Page ${p}`}
-                    className={`flex h-[28px] min-w-[28px] items-center justify-center rounded-sm px-2 font-mono text-caption font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary ${
-                      p === page ? 'bg-fill text-on-fill' : 'text-ink-muted hover:bg-surface-alt hover:text-ink'
+                    className={`flex h-[30px] min-w-[30px] items-center justify-center rounded-lg px-2 text-caption font-semibold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary ${
+                      p === page
+                        ? 'bg-fill text-on-fill shadow-[0_4px_10px_color-mix(in_srgb,var(--color-fill)_28%,transparent)]'
+                        : 'text-ink-muted hover:bg-surface-alt hover:text-ink'
                     }`}
                   >
                     {p}

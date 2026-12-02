@@ -101,14 +101,13 @@ describe('who is in a report (D-75)', () => {
     expect((await get(employee, `/employees?${custom()}&format=csv`)).status).toBe(403);
   });
 
-  it('keeps inactive people in past periods', async () => {
+  it('leaves inactive people out, also in past periods (product owner, 2026-12-02)', async () => {
     await freezeFinishedDays(); // the past is saved while peerReport is still active
     await send(admin, 'patch', `/api/v1/employees/${eid(c.peerReport)}/status`).send({ status: 'INACTIVE' });
-    const past = await get(admin, `/daily-compliance?${custom(day(-10), day(-1))}`);
-    expect(rowOf(past, c.peerReport)).toMatchObject({ expected: 10, missing: 10, employee: { status: 'INACTIVE' } });
-    // Today alone: nothing to count for an inactive person, so they are left out.
+    // An inactive person is shown only in the Employees module: not in reports or their filters.
+    expect(rowOf(await get(admin, `/daily-compliance?${custom(day(-10), day(-1))}`), c.peerReport)).toBeUndefined();
     expect(rowOf(await get(admin, '/daily-compliance?period=today'), c.peerReport)).toBeUndefined();
-    expect((await get(admin, '/options')).body.data.people.some((p) => p.id === eid(c.peerReport))).toBe(true);
+    expect((await get(admin, '/options')).body.data.people.some((p) => p.id === eid(c.peerReport))).toBe(false);
   });
 
   it('says when daily reporting is not set up', async () => {

@@ -11,7 +11,7 @@ import {
 import { AppError } from '../../utils/AppError.js';
 import { recordAudit } from '../../services/audit.service.js';
 import { enqueueEvent } from '../../services/outbox.service.js';
-import { getEmployeeScope, getSelfAndDescendantIds } from '../../services/scope.service.js';
+import { getTaskScope, getSelfAndDescendantIds, isTaskPerson } from '../../services/scope.service.js';
 import { isProjectLead, isProjectVisible, visibleProjectsCondition } from '../projects/projects.repository.js';
 import { addMemberForTask } from '../projects/projects.service.js';
 import {
@@ -166,7 +166,7 @@ async function leadsProjectOf(auth, task) {
 
 /** Loads a task the caller may see; otherwise 404 (no hint that it exists). */
 export async function loadVisible(auth, id) {
-  const scope = await getEmployeeScope(auth);
+  const scope = await getTaskScope(auth);
   if (!(await isTaskVisible(scope, auth.employee.id, id))) throw notFound();
   const task = await loadTask(id);
   if (!task) throw notFound();
@@ -221,6 +221,9 @@ async function assertAssignable(
     throw forbidden(field === 'assigneeEmployeeIds' ? `${employee.displayName}: ${rule}` : rule);
   }
   if (employee.status !== 'ACTIVE') throw fieldError(field, `${employee.displayName} is inactive.`);
+  if (!(await isTaskPerson(employee.id, { transaction }))) {
+    throw fieldError(field, `${employee.displayName} does not work in Task Operations.`);
+  }
   if (!project || (await isProjectMember(project.id, employeeId, { transaction }))) {
     return { employee, addedToProject: false };
   }
@@ -249,7 +252,7 @@ function assertDates(startOn, dueAt) {
 }
 
 async function buildDetail(auth, id) {
-  const [task, scope] = await Promise.all([loadTask(id), getEmployeeScope(auth)]);
+  const [task, scope] = await Promise.all([loadTask(id), getTaskScope(auth)]);
   const [blockedReason, rejectedReason, lead, copies] = await Promise.all([
     task.status === 'BLOCKED' ? latestBlockReason(id) : null,
     task.status === 'REJECTED' ? latestReason(id, 'REJECTED') : null,
@@ -275,7 +278,7 @@ export async function assigneesForView(auth, view) {
 
 /** My tasks / Team tasks / All tasks (sitemap) with the filters of TSK-005. */
 export async function listTasks(auth, query) {
-  const scope = await getEmployeeScope(auth);
+  const scope = await getTaskScope(auth);
   const { page, limit, sort, order, view, ...filters } = query;
   const assigneeIds = await assigneesForView(auth, view);
   // D-127: "Waiting for my approval".
@@ -305,7 +308,7 @@ export async function getActivity(auth, id) {
  * `addsToProject`: choosing them adds them to the project, D-95). Without a project: the matrix (3.3), no groups.
  */
 export async function getAssigneeOptions(auth, { projectId }) {
-  const scope = await getEmployeeScope(auth);
+  const scope = await getTaskScope(auth);
   const assignable = auth.permissions.has('tasks.assign')
     ? scope
     : { all: false, employeeIds: [Number(auth.employee.id)] };
@@ -333,7 +336,7 @@ export async function getAssigneeOptions(auth, { projectId }) {
 export async function getApproverOptions(auth, { projectId }) {
   let lead = false;
   if (projectId) {
-    const scope = await getEmployeeScope(auth);
+    const scope = await getTaskScope(auth);
     if (!(await isProjectVisible(scope, projectId))) throw new AppError(404, 'NOT_FOUND', 'Project not found.');
     lead = await isProjectLead(projectId, auth.employee.id);
   }
@@ -343,7 +346,7 @@ export async function getApproverOptions(auth, { projectId }) {
 
 /** Projects a task can be linked to: visible to the caller and not archived. */
 export async function getProjectOptions(auth) {
-  const scope = await getEmployeeScope(auth);
+  const scope = await getTaskScope(auth);
   const visible = visibleProjectsCondition(scope);
   const rows = await sequelize.query(
     `SELECT p.id, p.project_code AS projectCode, p.name FROM projects p
@@ -370,7 +373,7 @@ export async function createTask(auth, input, req) {
     throw forbidden('You can only assign tasks to yourself.');
   }
   assertDates(input.startOn, input.dueAt);
-  const scope = await getEmployeeScope(auth);
+  const scope = await getTaskScope(auth);
   const field = several ? 'assigneeEmployeeIds' : 'assigneeEmployeeId';
 
   const addedToProject = [];

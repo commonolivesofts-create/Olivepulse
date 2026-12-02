@@ -67,7 +67,7 @@ export function createHrmsReportsRouter() {
       query: z
         .object({
           entityId: id,
-          status: z.enum(['ACTIVE', 'INACTIVE', 'ALL']).optional(),
+          status: z.enum(['ACTIVE']).optional(), // kept for old links; only active people are listed
           departmentId: id.optional(),
           locationId: id.optional(),
           designationId: id.optional(),

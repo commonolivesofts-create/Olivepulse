@@ -2,14 +2,16 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
+import { MENU_ICONS } from './menuIcons.js';
 import { useNav } from './useNav.js';
 
 /**
- * The main navigation (Stage 18I, replaces the sidebar): one row of short menus under the header — Home, My space,
+ * The main navigation (Stage 19, back by the product owner's choice on 1 Dec 2026, replacing the sidebar): one row of
+ * short menus with icons in the header's second row — Home, My space,
  * Work, People, Attendance, Leave, Payroll, Reports, Admin — only those with pages this person may open, and in a
  * workspace only that workspace's pages. A menu with one page is a plain link; a menu with more is a button that
- * opens a panel with a column per section (icon, name). The menu holding the current page is in the accent colour
- * with an underline that slides between menus.
+ * opens a panel with a column per section (icon, name). The menu holding the current page sits on a white pill with
+ * a soft shadow, in the accent colour; the pill slides between menus (spring 400 / 30).
  *
  * A disclosure menu (the pattern for site navigation): Enter / Space or ↓ opens, Escape closes and gives the focus
  * back, a click outside or choosing a page closes it. Shown from 1024px; smaller screens use the ☰ menu.
@@ -37,12 +39,18 @@ export function TopNav() {
   }, [open]);
 
   return (
-    <nav ref={navRef} aria-label="Main" className="hidden h-[44px] items-stretch gap-0.5 px-3 lg:flex xl:px-5">
-      <ul className="flex items-stretch gap-0.5">
+    <nav ref={navRef} aria-label="Main" className="hidden h-[46px] items-center px-2 lg:flex">
+      <ul className="flex items-center gap-1">
         {menus.map((menu, index) => (
           <li key={menu.key} className="relative flex items-stretch">
             {menu.items.length === 1 ? (
-              <MenuLink item={menu.items[0]} label={menu.label} current={menu.key === menuKey} active={activePath} />
+              <MenuLink
+                item={menu.items[0]}
+                label={menu.label}
+                current={menu.key === menuKey}
+                active={activePath}
+                menuKey={menu.key}
+              />
             ) : (
               <MenuButton
                 menu={menu}
@@ -62,26 +70,34 @@ export function TopNav() {
 }
 
 const ITEM =
-  'relative flex items-center gap-1.5 rounded-lg px-3 text-small font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary';
+  'relative flex h-[34px] items-center gap-2 rounded-xl px-3 text-small font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary';
 
-/** The sliding underline under the current menu. */
+/** The white pill behind the current menu; it slides between menus. */
 function Underline() {
   return (
     <motion.span
       layoutId="topnav-current"
+      transition={{ type: 'spring', stiffness: 400, damping: 30 }}
       aria-hidden="true"
-      className="absolute inset-x-3 -bottom-px h-[2px] rounded-full bg-primary"
+      className="absolute inset-0 -z-[1] rounded-xl border border-primary/15 bg-surface shadow-[0_4px_14px_var(--color-glass-shadow),0_1px_2px_var(--color-glass-shadow)]"
     />
   );
 }
 
-function MenuLink({ item, label, current, active }) {
+/** The menu's icon. */
+function MenuIcon({ menuKey }) {
+  const Icon = MENU_ICONS[menuKey];
+  return Icon ? <Icon className="size-4" aria-hidden="true" /> : null;
+}
+
+function MenuLink({ item, label, current, active, menuKey }) {
   return (
     <Link
       to={item.to}
       aria-current={item.to === active ? 'page' : undefined}
-      className={`${ITEM} my-1.5 ${current ? 'text-primary' : 'text-ink-muted hover:bg-surface-alt hover:text-ink'}`}
+      className={`${ITEM} isolate ${current ? 'text-primary' : 'text-ink-muted hover:bg-surface-alt hover:text-ink'}`}
     >
+      <MenuIcon menuKey={menuKey} />
       {label}
       {current && <Underline />}
     </Link>
@@ -140,10 +156,11 @@ function MenuButton({ menu, current, activePath, open, onToggle, onClose, alignR
             onClose();
           }
         }}
-        className={`${ITEM} my-1.5 ${
+        className={`${ITEM} isolate ${
           current || open ? 'text-primary' : 'text-ink-muted hover:bg-surface-alt hover:text-ink'
-        } ${open ? 'bg-primary-soft' : ''}`}
+        } ${open && !current ? 'bg-primary-soft' : ''}`}
       >
+        <MenuIcon menuKey={menu.key} />
         {menu.label}
         <ChevronDown
           aria-hidden="true"
@@ -161,7 +178,7 @@ function MenuButton({ menu, current, activePath, open, onToggle, onClose, alignR
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.98 }}
             transition={{ duration: 0.16 }}
-            className={`op-float absolute top-full z-50 mt-1 origin-top rounded-2xl border border-glass-line bg-raised p-2 ${
+            className={`op-float absolute top-full z-50 mt-2 origin-top rounded-2xl border border-line bg-raised p-2 shadow-[0_24px_48px_-12px_var(--color-glass-shadow),0_8px_20px_var(--color-glass-shadow)] ${
               alignRight ? 'right-0' : 'left-0'
             }`}
             style={{ width: columns > 1 ? 'min(560px, 90vw)' : '280px' }}

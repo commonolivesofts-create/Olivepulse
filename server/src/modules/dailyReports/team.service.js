@@ -1,7 +1,7 @@
 import { Op, QueryTypes } from 'sequelize';
 import { sequelize, Employee } from '../../database/models/index.js';
 import { AppError } from '../../utils/AppError.js';
-import { getSelfAndDescendantIds } from '../../services/scope.service.js';
+import { getSelfAndDescendantIds, getTaskPeopleIds } from '../../services/scope.service.js';
 import { addDays, daysBetween } from '../../utils/workTime.js';
 import { dayInfo, daysOf, employeeContext, loadDayRecords, summarize } from './compliance.js';
 import { getCalendar, getPolicy } from './policy.service.js';
@@ -27,20 +27,20 @@ const fieldError = (field, message) =>
 const likePattern = (text) => `%${String(text).replace(/[\\%_]/g, (ch) => `\\${ch}`)}%`;
 
 /**
- * IDs of the people whose daily updates the caller oversees (decision D-53): Admins everyone, Managers
- * everyone below them in the reporting tree. Never the caller (their own days are in My history).
+ * IDs of the people whose daily updates the caller oversees (decision D-53): Admins every Task Operations person,
+ * Managers everyone below them in the reporting tree. Never the caller (their own days are in My history).
  */
 export async function overseenIds(auth) {
-  if (auth.role.dataScope === 'ALL') return null; // everyone
-  const ids = await getSelfAndDescendantIds(auth.employee.id);
-  return ids.filter((id) => id !== Number(auth.employee.id));
+  // Only Task Operations people have daily updates (product owner, 2026-12-02), so the list is always explicit.
+  const taskPeople = new Set(await getTaskPeopleIds());
+  const ids = auth.role.dataScope === 'ALL' ? [...taskPeople] : await getSelfAndDescendantIds(auth.employee.id);
+  return ids.filter((id) => id !== Number(auth.employee.id) && taskPeople.has(id));
 }
 
 /** Active people in the caller's oversight, with what the rules need, optionally filtered by name or code. */
 async function loadPeople(auth, { q } = {}) {
   const ids = await overseenIds(auth);
-  const where = { status: 'ACTIVE', id: { [Op.ne]: auth.employee.id } };
-  if (ids) where.id = { [Op.in]: ids.length ? ids : [0] };
+  const where = { status: 'ACTIVE', id: { [Op.in]: ids.length ? ids : [0] } };
   if (q) {
     where[Op.or] = [{ displayName: { [Op.like]: likePattern(q) } }, { employeeCode: { [Op.like]: likePattern(q) } }];
   }

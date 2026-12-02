@@ -512,7 +512,6 @@ export function PeopleCards({ showCounts }) {
                     value: data.counts.awaitingActivation,
                     to: '/employees?account=INVITED',
                   },
-                  { label: 'Inactive', value: data.counts.inactive, to: '/employees?status=INACTIVE' },
                   { label: 'Without a manager', value: data.counts.withoutManager, to: '/employees?noManager=true' },
                 ]}
               />

@@ -540,6 +540,8 @@ export async function remindPending({ now = new Date() } = {}) {
   const day = `p${Math.floor(now.getTime() / intervalMs)}`;
   const waiting = await HrRequest.findAll({
     where: { status: 'PENDING', updatedAt: { [Op.lte]: cutoff } },
+    // No reminders about inactive people (2026-12-02).
+    include: [{ model: Employee, as: 'employee', attributes: [], where: { status: 'ACTIVE' } }],
     limit: 2000,
   });
   let reminded = 0;
@@ -616,6 +618,7 @@ export async function listApprovals(auth, { entityId, kind } = {}) {
       where: {
         status: 'PENDING',
         employeeId: { [Op.ne]: auth.employee.id },
+        '$employee.status$': 'ACTIVE', // inactive people are not shown (2026-12-02)
         ...(entityId ? { entityId } : {}),
       },
       include: listInclude(),

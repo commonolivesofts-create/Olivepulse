@@ -6,7 +6,7 @@
  */
 export function FilterBar({ children, extra }) {
   return (
-    <div className="flex flex-col gap-2 border-b border-line p-3">
+    <div className="flex flex-col gap-2 border-b border-line/70 px-4 pt-3.5 pb-3">
       <div className="grid grid-cols-2 items-end gap-2 sm:flex sm:flex-wrap [&>*:has(input[type=search])]:col-span-2 sm:[&>*:has(input[type=search])]:min-w-64 sm:[&>*:has(input[type=search])]:flex-1">
         {children}
       </div>

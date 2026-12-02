@@ -548,7 +548,12 @@ export async function listMine(auth, { entityId, year }) {
 export async function listApprovals(auth, { entityId }) {
   const entity = await requireEntityAccess(auth, entityId);
   const rows = await LeaveRequest.findAll({
-    where: { entityId: entity.id, status: 'PENDING', employeeId: { [Op.ne]: auth.employee.id } },
+    where: {
+      entityId: entity.id,
+      status: 'PENDING',
+      employeeId: { [Op.ne]: auth.employee.id },
+      '$employee.status$': 'ACTIVE', // inactive people are not shown (2026-12-02)
+    },
     include: listInclude(),
     order: [['fromDate', 'ASC']],
   });

@@ -7,6 +7,7 @@ import {
   BiometricDevice,
   BiometricRawPunch,
   BiometricUploadBatch,
+  Employee,
   EmployeeBiometricId,
   EmployeeEntityAssignment,
   Entity,
@@ -174,6 +175,11 @@ async function match(device, entity, { deviceUserId, punchAt, excludeRawId, serv
   });
   if (!mapping) return { result: 'UNMAPPED', note: `No employee has user ${deviceUserId} on this device on ${local}.` };
   const employeeId = Number(mapping.employeeId);
+  // An inactive person gets no attendance; the raw punch is kept as evidence only (2026-12-02).
+  const owner = await Employee.findByPk(employeeId, { attributes: ['status'], transaction });
+  if (owner?.status !== 'ACTIVE') {
+    return { result: 'CONFLICT', employeeId, note: 'The employee is inactive; the punch is stored only.' };
+  }
 
   const tolerance = (await repeatMinutes()) * MINUTE;
   if (tolerance > 0) {

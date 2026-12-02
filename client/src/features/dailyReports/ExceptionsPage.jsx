@@ -23,7 +23,7 @@ import { EXCUSE_REASONS, excuseLabel } from './dailyReportLabels.js';
 import { addExceptions, listExceptions, removeException } from './dailyReportsApi.js';
 
 const PAGE_SIZE = 25;
-const loadPeople = (signal) => apiRequest('/employees/options', { signal });
+const loadPeople = (signal) => apiRequest('/employees/options?workspace=tasks', { signal });
 
 /** /daily-updates/exceptions — excused days (D-51). Admins; Managers only if granted, for their team. */
 export function ExceptionsPage() {

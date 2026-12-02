@@ -180,3 +180,15 @@ Stage 4 then moves SMTP settings into the Admin screen (encrypted) and adds queu
 - `system_settings` is created in Stage 2 (spec lists it without a stage) so the effective reporting requirement can be shown on the employee screens.
 
 **Decision:** ✅ Approved 15 Oct 2026 — recommended default.
+
+## Later decisions
+
+<a id="people-visibility-2026-12-02"></a>
+### 2 Dec 2026 · Who appears where (Task Operations, entity switch, inactive people)
+Approved by the product owner on 2 Dec 2026 (all three recommended options). No table or column was added.
+
+1. **Task Operations is for the company's own staff.** People whose only entities are schools (`entities.entity_type = 'SCHOOL'`, today Olive English School) never appear in Tasks, Projects, Daily updates, task reports, the Task Operations home or its reminders and jobs. Someone in both a school and a company stays. Admins always count; HR / Payroll Admins never (they have no Tasks module). People with the Tasks module turned off are left out too. School-only people never get the Tasks module at sign-in, even if it is switched on. One rule for all of it: `taskPeopleSql` / `getTaskScope` in `server/src/services/scope.service.js`.
+2. **One global entity switch in Attendance & HR.** It sits in the header (from 1024px) and every attendance, leave, payroll and employee screen follows it. On phones each page keeps its own copy of the same switch. The choice is one value for the whole app, remembered per browser (`client/src/features/hrms/useActiveEntity.js`).
+3. **Employees are made inactive, never deleted.** The Employees list has a "Make inactive" / "Reactivate" button on each row. An inactive person appears **only in the Employees module** (list with the status filter, profile, reporting tree). They are not in any other list, picker, count, dashboard, register, approval inbox, reminder, biometric attendance or **new** payroll run. Their history is kept (old tasks, past attendance and payroll runs, audit), and Full & final settlement can still choose them.
+
+The Employees list, its counts and the reporting tree follow the workspace: Task Operations people in Task Operations, and the people of the chosen entity in Attendance & HR (`?workspace=tasks` / `?entityId=` on `/employees`, `/employees/summary`, `/employees/tree`, `/employees/options`).

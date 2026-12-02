@@ -1,96 +1,73 @@
 import { useSyncExternalStore } from 'react';
-import { Building2, Check, Moon, Palette, Sun } from 'lucide-react';
-import { useTheme } from '../../hooks/useTheme.js';
-import { onPersonalThemeChange, personalTheme, setPersonalTheme } from '../../lib/brand.js';
-import { setTheme } from '../../lib/theme.js';
+import { Building2, Check, Palette } from 'lucide-react';
+import { hasCompanyColour, onPersonalThemeChange, personalTheme, setPersonalTheme } from '../../lib/brand.js';
 import { THEMES } from '../../lib/themes.js';
 import { ICON } from '../ui/iconSizes.js';
 import { NavMenu } from './NavMenu.jsx';
 import { iconButton } from './shellStyles.js';
 
 /**
- * Theme menu in the top bar (2026-12-01): Light / Dark, and a personal colour theme for this browser. Each card
- * previews the theme in the current mode with its own colours (they are the theme's values, shown as samples).
- * "Company" follows the admin's company colour, or the design colours when none is set.
+ * Theme picker in the header (Stage 19, 1 Dec 2026): five pastel colour themes, only for this person in this browser.
+ * Each card previews the theme with its own colours (the sidebar gradient, a card and the accent). When the admin has
+ * set a company colour, "Company" goes back to it; otherwise no choice means Lavender, the design default.
  */
 export function ThemeMenu() {
-  const { theme } = useTheme();
   const chosen = useSyncExternalStore(onPersonalThemeChange, personalTheme, () => null);
+  // Read when the menu opens: the company colour arrives from the server after the first paint.
+  const company = () => hasCompanyColour();
   return (
     <NavMenu
       align="right"
-      panelClassName="w-[26rem] max-w-[calc(100vw-1rem)] max-h-[calc(100vh-5rem)] overflow-y-auto"
-      buttonLabel="Theme and colours"
+      panelClassName="w-[22rem] max-w-[calc(100vw-1rem)]"
+      buttonLabel="Colour theme"
       buttonClassName={(open) => iconButton(open)}
       label={<Palette size={ICON.nav} aria-hidden="true" />}
     >
-      {() => (
-        <div className="flex flex-col gap-3 p-1.5">
-          <div>
-            <p className="mb-1.5 text-caption font-semibold tracking-wide text-ink-muted uppercase">Mode</p>
-            <div className="grid grid-cols-2 gap-1.5" role="radiogroup" aria-label="Mode">
-              {[
-                { value: 'light', label: 'Light', icon: Sun },
-                { value: 'dark', label: 'Dark', icon: Moon },
-              ].map(({ value, label, icon: Icon }) => (
-                <button
-                  key={value}
-                  type="button"
-                  role="radio"
-                  aria-checked={theme === value}
-                  onClick={() => setTheme(value)}
-                  className={`flex h-item items-center justify-center gap-2 rounded-full border text-small font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-                    theme === value
-                      ? 'border-primary bg-primary-soft text-primary'
-                      : 'border-line text-ink hover:bg-surface-alt'
-                  }`}
-                >
-                  <Icon size={ICON.inline} aria-hidden="true" />
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div>
+      {() => {
+        const hasCompany = company();
+        const selected = chosen ?? (hasCompany ? null : 'lavender');
+        return (
+          <div className="flex flex-col gap-2 p-1.5">
             {[
-              { label: 'Calm', items: THEMES.filter((t) => t.group !== 'colourful'), company: true },
-              { label: 'Colourful', items: THEMES.filter((t) => t.group === 'colourful') },
-            ].map((section) => (
-              <div key={section.label} className="mb-2">
+              { mode: 'light', label: 'Light themes' },
+              { mode: 'dark', label: 'Dark themes' },
+            ].map((group) => (
+              <div key={group.mode}>
                 <p className="mb-1.5 text-caption font-semibold tracking-wide text-ink-muted uppercase">
-                  {section.label}
+                  {group.label}
                 </p>
-                <div
-                  className="grid grid-cols-3 gap-1.5 sm:grid-cols-4"
-                  role="radiogroup"
-                  aria-label={`${section.label} themes`}
-                >
-                  {section.company && (
-                    <ThemeCard name="Company" on={!chosen} onPick={() => setPersonalTheme(null)} icon={Building2} />
+                <div className="grid grid-cols-3 gap-1.5" role="radiogroup" aria-label={group.label}>
+                  {group.mode === 'light' && hasCompany && (
+                    <ThemeCard
+                      name="Company"
+                      note="Your company's colour"
+                      on={!chosen}
+                      onPick={() => setPersonalTheme(null)}
+                    />
                   )}
-                  {section.items.map((t) => (
+                  {THEMES.filter((t) => t.mode === group.mode).map((t) => (
                     <ThemeCard
                       key={t.key}
                       name={t.name}
                       note={t.note}
-                      colours={theme === 'dark' ? t.dark : t.light}
-                      on={chosen === t.key}
+                      colours={t.light}
+                      on={selected === t.key}
                       onPick={() => setPersonalTheme(t.key)}
                     />
                   ))}
                 </div>
               </div>
             ))}
-            <p className="mt-2 text-caption text-ink-muted">Only for you, in this browser.</p>
+            <p className="text-caption text-ink-muted">Only for you, in this browser.</p>
           </div>
-        </div>
-      )}
+        );
+      }}
     </NavMenu>
   );
 }
 
-/** A small preview: page background, a panel with a line, and the accent as a button. */
-function ThemeCard({ name, note, colours, on, onPick, icon: Icon }) {
+/** A small preview: the sidebar gradient, a white card with a line, and the accent as a button. */
+function ThemeCard({ name, note, colours, on, onPick }) {
   return (
     <button
       type="button"
@@ -104,25 +81,27 @@ function ThemeCard({ name, note, colours, on, onPick, icon: Icon }) {
     >
       <span
         aria-hidden="true"
-        className="relative flex h-12 w-full items-end gap-1 overflow-hidden rounded-lg border border-line bg-app p-1"
-        style={colours ? { backgroundColor: colours['--color-app'], borderColor: colours['--color-line'] } : undefined}
+        className="relative flex h-12 w-full gap-1 overflow-hidden rounded-lg border border-line bg-app p-1"
+        style={colours ? { backgroundColor: colours['--color-app'] } : undefined}
       >
-        {Icon ? (
-          <Icon className="m-auto size-5 text-primary" />
-        ) : (
+        {colours ? (
           <>
             <span
-              className="h-full flex-1 rounded bg-surface"
-              style={colours['--color-surface'] ? { backgroundColor: colours['--color-surface'] } : undefined}
+              className="h-full w-3 rounded"
+              style={{
+                backgroundImage: `linear-gradient(180deg, ${colours['--color-side-1']}, ${colours['--color-side-2']}, ${colours['--color-side-3']})`,
+              }}
             />
-            <span className="flex h-full w-5 flex-col justify-end gap-0.5">
-              <span
-                className="h-1.5 rounded-full"
-                style={{ backgroundColor: colours['--color-pastel-1'] ?? colours['--color-primary-soft'] }}
-              />
-              <span className="h-3 rounded" style={{ backgroundColor: colours['--color-fill'] }} />
+            <span
+              className="flex h-full flex-1 flex-col justify-between rounded p-1"
+              style={{ backgroundColor: colours['--color-surface'] }}
+            >
+              <span className="h-1 w-3/4 rounded-full" style={{ backgroundColor: colours['--color-pastel-1'] }} />
+              <span className="h-2 w-6 rounded-sm" style={{ backgroundColor: colours['--color-fill'] }} />
             </span>
           </>
+        ) : (
+          <Building2 className="m-auto size-5 text-primary" />
         )}
         {on && (
           <span className="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-fill text-on-fill">

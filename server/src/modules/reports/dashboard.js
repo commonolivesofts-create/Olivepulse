@@ -1,7 +1,7 @@
 import { Op, QueryTypes } from 'sequelize';
 import { sequelize, Employee } from '../../database/models/index.js';
 import { CLOSED_STATUSES } from '../../database/models/tasks.js';
-import { getEmployeeScope, getSelfAndDescendantIds } from '../../services/scope.service.js';
+import { getTaskScope, getTaskPeopleIds, getSelfAndDescendantIds } from '../../services/scope.service.js';
 import { addDays, weekdayIso } from '../../utils/workTime.js';
 import { getCalendar, getPolicy } from '../dailyReports/policy.service.js';
 import { todayIn } from '../dailyReports/workdays.js';
@@ -63,13 +63,15 @@ function trends(weeks, people, daysByPerson, events, calendar) {
  * people instead.
  */
 async function teams(auth, people, daysByPerson, month) {
+  const taskPeople = (await getTaskPeopleIds({ activeOnly: true })).filter((id) => id !== Number(auth.employee.id));
+  const onlyTaskPeople = { [Op.in]: taskPeople.length ? taskPeople : [0] };
   let leads = await Employee.findAll({
-    where: { managerEmployeeId: auth.employee.id, status: 'ACTIVE' },
+    where: { managerEmployeeId: auth.employee.id, status: 'ACTIVE', id: onlyTaskPeople },
     order: [['displayName', 'ASC']],
   });
   if (leads.length === 0 && auth.role.dataScope === 'ALL') {
     leads = await Employee.findAll({
-      where: { managerEmployeeId: null, status: 'ACTIVE', id: { [Op.ne]: auth.employee.id } },
+      where: { managerEmployeeId: null, status: 'ACTIVE', id: onlyTaskPeople },
       order: [['displayName', 'ASC']],
     });
   }
@@ -113,7 +115,7 @@ const toHours = (minutes) => (minutes === null || minutes === undefined ? null :
  * rule as task performance ("any time"), so each number equals that report filtered by status or overdue.
  */
 async function taskOverview(auth) {
-  const scope = await getEmployeeScope(auth);
+  const scope = await getTaskScope(auth);
   const visible = reportedTasks(scope, auth.employee.id);
   const now = new Date();
   const recentFrom = new Date(now.getTime() - RESOLUTION_DAYS * DAY_MS);
@@ -175,7 +177,7 @@ async function taskOverview(auth) {
  * same rules as project progress (only visible tasks; completion = completed ÷ not cancelled).
  */
 async function projects(auth) {
-  const scope = await getEmployeeScope(auth);
+  const scope = await getTaskScope(auth);
   const visibleProjects = visibleProjectsCondition(scope, 'p');
   const visibleTasks = reportedTasks(scope, auth.employee.id);
   const rows = await sequelize.query(

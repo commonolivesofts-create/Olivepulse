@@ -36,6 +36,17 @@ const override = z.enum(['INHERIT', 'REQUIRED', 'EXEMPT'], { message: 'Choose In
 
 export const idParams = { params: z.object({ id }) };
 
+/**
+ * Which people a list shows (product owner, 2026-12-02): `workspace=tasks` only Task Operations people (never
+ * school-only people); `entityId` only the people of that entity (the Attendance & HR entity switch).
+ */
+const workspaceFilter = {
+  workspace: z.enum(['tasks']).optional(),
+  entityId: id.optional(),
+};
+
+export const workspaceSchema = { query: z.object(workspaceFilter) };
+
 export const listSchema = {
   query: z.object({
     page: z.coerce.number().int().min(1).default(1),
@@ -48,6 +59,7 @@ export const listSchema = {
     noManager: z.stringbool().optional(),
     sort: z.enum(['name', 'code', 'hiredOn', 'createdAt']).default('name'),
     order: z.enum(['asc', 'desc']).default('asc'),
+    ...workspaceFilter,
   }),
 };
 
@@ -55,6 +67,7 @@ export const optionsSchema = {
   query: z.object({
     q: z.string().trim().max(100).optional(),
     managersOnly: z.stringbool().optional(),
+    ...workspaceFilter,
   }),
 };
 

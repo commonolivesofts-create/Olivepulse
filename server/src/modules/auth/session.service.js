@@ -4,6 +4,7 @@ import { sequelize, AuthSession, User, Employee, Role, EmployeeModuleAccess } fr
 import { HRMS_STAFF_ROLES, MODULE_GROUPS } from '../../database/accessCatalog.js';
 import { generateToken, hashToken, hashPersonalData } from '../../services/token.service.js';
 import { deviceLabel } from '../../utils/deviceLabel.js';
+import { isSchoolOnly } from '../../services/scope.service.js';
 
 export const SESSION_COOKIE = 'op_session';
 
@@ -86,7 +87,10 @@ export async function loadModuleAccess(employeeId, roleCode, { transaction } = {
   // Stage 15A: the HRMS staff roles always have HRMS and never Tasks (their data is company-wide).
   if (HRMS_STAFF_ROLES.includes(roleCode)) return { tasks: false, hrms: true };
   const row = await EmployeeModuleAccess.findByPk(employeeId, { transaction });
-  return row ? { tasks: row.tasksEnabled, hrms: row.hrmsEnabled } : { tasks: true, hrms: false };
+  const access = row ? { tasks: row.tasksEnabled, hrms: row.hrmsEnabled } : { tasks: true, hrms: false };
+  // Product owner 2026-12-02: Task Operations is not for people who work only for a school entity. They keep HRMS.
+  if (access.tasks && (await isSchoolOnly(employeeId, { transaction }))) return { tasks: false, hrms: true };
+  return access;
 }
 
 /**

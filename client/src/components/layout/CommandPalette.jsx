@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { ArrowLeftRight, CornerDownLeft, Moon, Pause, Play, Search, Sun } from 'lucide-react';
-import { useTheme } from '../../hooks/useTheme.js';
+import { ArrowLeftRight, CornerDownLeft, Pause, Play, Search } from 'lucide-react';
 import { motionPaused, setMotionPaused } from '../../lib/motion.js';
 import { APP_START } from './appChoice.js';
 import { APPS } from './navItems.js';
@@ -30,7 +29,7 @@ export function SearchButton({ onOpen }) {
 
 /**
  * Ctrl K command palette: type to find a page and press Enter to open it. Lists only the pages this person may
- * open (the same list as the menu), plus quick actions: switch the theme and, for Admins with both apps, switch the
+ * open (the same list as the menu), plus quick actions: for Admins with both apps, switch the
  * workspace (Stage 18B) and pause or resume the moving background effects (Stage 18E). A combobox with a listbox in a native <dialog>:
  * focus stays inside, ↑ ↓ move, Enter opens, Escape closes and gives the focus back.
  * Rendered only while open (each opening starts empty).
@@ -38,7 +37,6 @@ export function SearchButton({ onOpen }) {
  */
 export function CommandPalette({ onClose }) {
   const { all, app, canSwitchApp } = useNav();
-  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const ref = useRef(null);
   const listId = useId();
@@ -57,12 +55,6 @@ export function CommandPalette({ onClose }) {
     };
   }, []);
 
-  const themeAction = {
-    to: '#theme',
-    label: `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`,
-    section: 'Action',
-    icon: theme === 'dark' ? Sun : Moon,
-  };
   const otherApp = APPS.find((option) => option.value !== app);
   const workspaceAction = canSwitchApp
     ? { to: '#workspace', label: `Switch to ${otherApp.label}`, section: 'Action', icon: ArrowLeftRight }
@@ -74,7 +66,7 @@ export function CommandPalette({ onClose }) {
     section: 'Action',
     icon: paused ? Play : Pause,
   };
-  const actions = [...(workspaceAction ? [workspaceAction] : []), themeAction, motionAction];
+  const actions = [...(workspaceAction ? [workspaceAction] : []), motionAction];
   const words = query.trim().toLowerCase();
   const results = [...all, ...actions].filter(
     (item) => !words || `${item.label} ${item.section}`.toLowerCase().includes(words),
@@ -84,8 +76,7 @@ export function CommandPalette({ onClose }) {
   const choose = (item) => {
     if (!item) return;
     onClose();
-    if (item === themeAction) toggleTheme();
-    else if (item === motionAction) setMotionPaused(!paused);
+    if (item === motionAction) setMotionPaused(!paused);
     else if (item === workspaceAction) {
       setAppPanel(otherApp.value);
       const start = APP_START[otherApp.value];

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { ChevronDown, ChevronRight, Network } from 'lucide-react';
 import { BackLink } from '../../components/ui/BackLink.jsx';
@@ -13,12 +13,21 @@ import { useApiData } from '../../hooks/useApiData.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { buildTree, countDescendants } from './buildTree.js';
 import { fetchTree } from './employeesApi.js';
+import { usePeopleFilter } from './usePeopleFilter.js';
 
-const loadTree = (signal) => fetchTree(signal);
+// Until the workspace's entity is known nothing is shown (the request waits).
+const waiting = () => new Promise(() => {});
 
 /** Who reports to whom. Admins see the whole company; managers see their own team (ACC-04). */
 export function ReportingTreePage() {
   useDocumentTitle('Reporting tree');
+  // Follows the workspace: Task Operations people, or the entity chosen in Attendance & HR (2026-12-02).
+  const { filter, ready } = usePeopleFilter();
+  const filterKey = JSON.stringify(filter);
+  const loadTree = useCallback(
+    (signal) => (ready ? fetchTree(signal, JSON.parse(filterKey)) : waiting()),
+    [ready, filterKey],
+  );
   const { data, error, loading } = useApiData(loadTree);
   const roots = useMemo(() => (data ? buildTree(data) : []), [data]);
   const [collapsed, setCollapsed] = useState(() => new Set());

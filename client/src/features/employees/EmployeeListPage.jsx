@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { Eye, Network, UserPlus, Users } from 'lucide-react';
+import { Eye, Network, UserCheck, UserPlus, UserX, Users } from 'lucide-react';
 import { FilterBar } from '../../components/ui/FilterBar.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Avatar } from '../../components/ui/Avatar.jsx';
@@ -23,7 +23,12 @@ import { useApiData } from '../../hooks/useApiData.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { useAuth } from '../auth/authContext.js';
 import { EmployeeStatusBadge, RoleBadge } from './EmployeeBadges.jsx';
-import { listEmployees } from './employeesApi.js';
+import { StatusDialog } from './EmployeeDialogs.jsx';
+import { fetchEmployee, listEmployees } from './employeesApi.js';
+import { usePeopleFilter } from './usePeopleFilter.js';
+
+// Until the workspace's entity is known nothing is shown (the request waits).
+const waiting = () => new Promise(() => {});
 
 const STATUS_OPTIONS = [
   { value: 'ACTIVE', label: 'Active' },
@@ -58,11 +63,20 @@ export function EmployeeListPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const queryKey = searchParams.toString();
 
+  // Follows the workspace: Task Operations people, or the entity chosen in Attendance & HR (2026-12-02).
+  const { filter, ready, entity } = usePeopleFilter();
+  const filterKey = JSON.stringify(filter);
   const load = useCallback(
-    (signal) => listEmployees({ ...Object.fromEntries(new URLSearchParams(queryKey)), limit: PAGE_SIZE }, signal),
-    [queryKey],
+    (signal) =>
+      ready
+        ? listEmployees(
+            { ...Object.fromEntries(new URLSearchParams(queryKey)), ...JSON.parse(filterKey), limit: PAGE_SIZE },
+            signal,
+          )
+        : waiting(),
+    [queryKey, ready, filterKey],
   );
-  const { data: rows, meta, error, loading } = useApiData(load);
+  const { data: rows, meta, error, loading, reload } = useApiData(load);
 
   const update = useCallback(
     (changes) =>
@@ -81,6 +95,19 @@ export function EmployeeListPage() {
   const onSearch = useCallback((q) => update({ q }), [update]);
   const columns = useColumnVisibility('employees', COLUMNS);
   const [looking, setLooking] = useState(null);
+  // Employees are never deleted: they are made inactive (and can be reactivated) right from the list (2026-12-02).
+  const canChangeStatus = hasPermission('employees.change_status');
+  const [statusFor, setStatusFor] = useState(null);
+  const [flash, setFlash] = useState(null);
+  const openStatus = async (row) => {
+    setFlash(null);
+    try {
+      const { data } = await fetchEmployee(row.id);
+      setStatusFor(data);
+    } catch (err) {
+      setFlash({ tone: 'error', message: err.message });
+    }
+  };
 
   const status = searchParams.get('status') ?? 'ACTIVE';
   const special = [
@@ -102,7 +129,11 @@ export function EmployeeListPage() {
     <>
       <PageHeader
         title="Employees"
-        description="People in OlivePulse that you are allowed to see."
+        description={
+          entity
+            ? `People of ${entity.name} that you are allowed to see.`
+            : 'Task Operations people that you are allowed to see.'
+        }
         actions={
           <>
             {hasPermission('employees.view_tree') && (
@@ -159,6 +190,11 @@ export function EmployeeListPage() {
           </div>
         )}
 
+        {flash && (
+          <Alert tone={flash.tone} className="m-3">
+            {flash.message}
+          </Alert>
+        )}
         {error && (
           <Alert tone="error" className="m-3">
             {error.message}
@@ -172,7 +208,13 @@ export function EmployeeListPage() {
         )}
         {rows && rows.length > 0 && (
           <>
-            <EmployeeTable rows={rows} loading={loading} isShown={columns.isShown} onLook={setLooking} />
+            <EmployeeTable
+              rows={rows}
+              loading={loading}
+              isShown={columns.isShown}
+              onLook={setLooking}
+              onStatus={canChangeStatus ? openStatus : null}
+            />
             <div className="border-t border-line">
               <Pagination
                 page={meta.page}
@@ -186,6 +228,18 @@ export function EmployeeListPage() {
       </Panel>
 
       <QuickLook person={looking} onClose={() => setLooking(null)} />
+      {statusFor && (
+        <StatusDialog
+          employee={statusFor}
+          open
+          onClose={() => setStatusFor(null)}
+          onSaved={(_data, message) => {
+            setStatusFor(null);
+            setFlash({ tone: 'success', message });
+            reload();
+          }}
+        />
+      )}
     </>
   );
 }
@@ -233,7 +287,7 @@ function QuickLook({ person, onClose }) {
   );
 }
 
-function EmployeeTable({ rows, loading, isShown, onLook }) {
+function EmployeeTable({ rows, loading, isShown, onLook, onStatus }) {
   return (
     <Table stack busy={loading}>
       <TableHead>
@@ -244,7 +298,7 @@ function EmployeeTable({ rows, loading, isShown, onLook }) {
         {isShown('role') && <Th>Role</Th>}
         <Th>Status</Th>
         <Th>
-          <span className="sr-only">Quick look</span>
+          <span className="sr-only">Actions</span>
         </Th>
       </TableHead>
       <TableBody>
@@ -277,13 +331,24 @@ function EmployeeTable({ rows, loading, isShown, onLook }) {
               <EmployeeStatusBadge status={row.status} accountStatus={row.accountStatus} />
             </Td>
             <Td className="text-right">
-              <Button
-                variant="ghost"
-                icon={Eye}
-                iconOnly
-                label={`Quick look: ${row.displayName}`}
-                onClick={() => onLook(row)}
-              />
+              <span className="inline-flex items-center gap-1">
+                <Button
+                  variant="ghost"
+                  icon={Eye}
+                  iconOnly
+                  label={`Quick look: ${row.displayName}`}
+                  onClick={() => onLook(row)}
+                />
+                {onStatus && (
+                  <Button
+                    variant="ghost"
+                    icon={row.status === 'ACTIVE' ? UserX : UserCheck}
+                    iconOnly
+                    label={`${row.status === 'ACTIVE' ? 'Make inactive' : 'Reactivate'}: ${row.displayName}`}
+                    onClick={() => onStatus(row)}
+                  />
+                )}
+              </span>
             </Td>
           </Tr>
         ))}

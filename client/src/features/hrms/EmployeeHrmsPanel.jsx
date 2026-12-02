@@ -58,6 +58,10 @@ function ModuleAccess({ data, employee, canEdit, onSaved }) {
   const [flash, setFlash] = useState(null);
   const [saving, setSaving] = useState(false);
   const locked = !canEdit || data.modules.fixed;
+  // Product owner 2026-12-02: Task Operations is only for the company's own staff, never for school-only people.
+  const fixedReason = data.modules.schoolOnly
+    ? 'Task Operations is not used by people who work only for a school. They use HRMS only.'
+    : 'Admins always have both modules.';
   const changed = tasks !== data.modules.tasks || hrms !== data.modules.hrms;
 
   const save = async () => {
@@ -85,7 +89,7 @@ function ModuleAccess({ data, employee, canEdit, onSaved }) {
           checked={tasks}
           onChange={setTasks}
           locked={locked}
-          lockedReason={data.modules.fixed ? 'Admins always have both modules.' : undefined}
+          lockedReason={data.modules.fixed ? fixedReason : undefined}
           changed={tasks !== data.modules.tasks}
         />
         <Checkbox
@@ -93,12 +97,12 @@ function ModuleAccess({ data, employee, canEdit, onSaved }) {
           checked={hrms}
           onChange={setHrms}
           locked={locked}
-          lockedReason={data.modules.fixed ? 'Admins always have both modules.' : undefined}
+          lockedReason={data.modules.fixed ? fixedReason : undefined}
           changed={hrms !== data.modules.hrms}
         />
       </div>
       {!tasks && !hrms && <FieldError>Keep at least one module on.</FieldError>}
-      {data.modules.fixed && <p className="text-small text-ink-muted">Admins always have both modules.</p>}
+      {data.modules.fixed && <p className="text-small text-ink-muted">{fixedReason}</p>}
       {!locked && !tasks && data.modules.tasks && (
         <p className="text-small text-ink-muted">
           Without Tasks this person is also exempted from daily updates. Turning Tasks on again later does not undo

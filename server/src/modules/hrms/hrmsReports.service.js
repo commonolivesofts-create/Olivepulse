@@ -38,16 +38,7 @@ export async function getDashboard(auth, { entityId }) {
   const active = await entityEmployees(auth, entity, today, today);
   const ids = active.map((p) => Number(p.employee.id));
 
-  // Inactive: people of this entity in scope who are no longer active (assigned within the last year).
-  const inactiveRows = await EmployeeEntityAssignment.findAll({
-    where: {
-      entityId: entity.id,
-      [Op.or]: [{ effectiveTo: null }, { effectiveTo: { [Op.gte]: addDays(today, -365) } }],
-    },
-    include: [{ model: Employee, as: 'employee', attributes: ['id'], where: { status: 'INACTIVE' } }],
-  });
-  const inactive = new Set(inactiveRows.map((r) => Number(r.employeeId)).filter((id) => isInScope(scope, id)));
-
+  // Inactive people are no longer counted here: they appear only in the Employees module (2026-12-02).
   const days = ids.length
     ? await AttendanceDay.findAll({
         where: { entityId: entity.id, attendanceDate: today, employeeId: ids },
@@ -69,7 +60,7 @@ export async function getDashboard(auth, { entityId }) {
   const dashboard = {
     entity: { id: Number(entity.id), code: entity.code, name: entity.name },
     date: today,
-    people: { active: ids.length, inactive: inactive.size },
+    people: { active: ids.length },
     today: {
       recorded: days.length,
       present: status(['PRESENT']),
@@ -166,9 +157,9 @@ export const PEOPLE_COLUMNS = [
 
 /**
  * People of an entity with their organisation details from the employment record in force (11B). Only work
- * information: no personal details, statutory numbers or salary (row 172). `status` ACTIVE (default), INACTIVE, ALL.
+ * information: no personal details, statutory numbers or salary (row 172). Active people only (2026-12-02).
  */
-export async function peopleReport(auth, { entityId, status = 'ACTIVE', departmentId, locationId, designationId }) {
+export async function peopleReport(auth, { entityId, departmentId, locationId, designationId }) {
   const entity = await requireEntityAccess(auth, entityId);
   const today = localDate(new Date(), entity.timezone);
   const scope = await getEmployeeScope(auth);
@@ -179,7 +170,8 @@ export async function peopleReport(auth, { entityId, status = 'ACTIVE', departme
         model: Employee,
         as: 'employee',
         attributes: ['id', 'displayName', 'employeeCode', 'status', 'hiredOn', 'managerEmployeeId'],
-        ...(status === 'ALL' ? {} : { where: { status } }),
+        // Only active people (product owner, 2026-12-02: inactive people appear only in the Employees module).
+        where: { status: 'ACTIVE' },
       },
     ],
     order: [['effectiveFrom', 'DESC']],

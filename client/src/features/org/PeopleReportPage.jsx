@@ -43,7 +43,7 @@ const useMaster = (kind, entityId) => {
 };
 
 function Report({ entityId }) {
-  const [f, setF] = useState({ status: 'ACTIVE', departmentId: '', locationId: '', designationId: '' });
+  const [f, setF] = useState({ departmentId: '', locationId: '', designationId: '' });
   const params = { entityId, ...f };
   const query = q(params);
   const load = useCallback((signal) => apiRequest(`/hrms/reports/people?${query}`, { signal }), [query]);
@@ -58,16 +58,6 @@ function Report({ entityId }) {
   return (
     <>
       <FilterBar>
-        <FilterSelect
-          label="Status"
-          value={f.status}
-          onChange={set('status')}
-          options={[
-            { value: 'ACTIVE', label: 'Active' },
-            { value: 'INACTIVE', label: 'Inactive' },
-            { value: 'ALL', label: 'All' },
-          ]}
-        />
         <FilterSelect
           label="Department"
           value={f.departmentId}

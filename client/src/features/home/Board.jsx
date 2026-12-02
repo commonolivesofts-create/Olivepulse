@@ -51,7 +51,7 @@ export function Pane({
               </span>
             )}
             <div className="min-w-0">
-              <h3 className="text-small font-semibold text-ink">{title}</h3>
+              <h3 className="text-[15px] font-bold tracking-tight text-ink">{title}</h3>
               {description && <p className="text-caption text-ink-muted">{description}</p>}
             </div>
           </div>

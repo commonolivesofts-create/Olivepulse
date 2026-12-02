@@ -14,7 +14,8 @@ const loaders = {
   days: (signal) => fetchMyDays({}, signal),
   team: (signal) => fetchTeamSummary(signal),
   tasks: (signal) => fetchTaskSummary(signal),
-  employees: (signal) => fetchEmployeeSummary(signal),
+  // Home is Task Operations: only its people are counted (product owner, 2026-12-02).
+  employees: (signal) => fetchEmployeeSummary(signal, { workspace: 'tasks' }),
   worker: (signal) => fetchWorkerStatus(signal),
   email: (signal) => fetchEmailStatus(signal),
   sessions: () => fetchSessions(),

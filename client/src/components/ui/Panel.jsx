@@ -1,7 +1,7 @@
 import { ICON } from './iconSizes.js';
 
 /**
- * Card (Stage 18C, glass since 18E): 8px corners, a see-through blurred glass surface with a light edge, a compact header with an optional icon in a tinted
+ * Card (Stage 19): 16px corners, frosted glass with a soft shadow, a borderless header (bold title, optional icon in a tinted
  * tile. It fades in as it scrolls into view (`scroll-reveal`, CSS only, off with reduced motion). `.op-card` is
  * kept only for its focus rule (an open dropdown inside sits above the next card).
  * @param {{ title?: string, description?: string, icon?: import('react').ElementType, actions?: import('react').ReactNode,
@@ -11,7 +11,7 @@ export function Panel({ title, description, icon: Icon, actions, children, class
   return (
     <section className={`op-card scroll-reveal glass rounded-2xl ${className}`}>
       {(title || actions) && (
-        <header className="flex min-h-[44px] flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line px-4 py-2">
+        <header className="flex min-h-[44px] flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 pt-3 pb-0">
           <div className="flex min-w-0 items-center gap-2.5">
             {Icon && (
               <span className="flex size-[26px] shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary">
@@ -19,7 +19,7 @@ export function Panel({ title, description, icon: Icon, actions, children, class
               </span>
             )}
             <div className="min-w-0">
-              {title && <h2 className="text-small font-semibold text-ink">{title}</h2>}
+              {title && <h2 className="text-[15px] font-bold tracking-tight text-ink">{title}</h2>}
               {description && <p className="mt-0.5 text-small text-ink-muted">{description}</p>}
             </div>
           </div>

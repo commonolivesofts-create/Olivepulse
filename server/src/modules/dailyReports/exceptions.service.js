@@ -2,7 +2,7 @@ import { Op } from 'sequelize';
 import { sequelize, DailyReportException, Employee, User } from '../../database/models/index.js';
 import { AppError } from '../../utils/AppError.js';
 import { recordAudit } from '../../services/audit.service.js';
-import { getEmployeeScope } from '../../services/scope.service.js';
+import { getTaskScope } from '../../services/scope.service.js';
 import { datesBetween, daysBetween } from '../../utils/workTime.js';
 import { refreshSavedDays } from './freeze.service.js';
 import { getCalendar } from './policy.service.js';
@@ -19,7 +19,7 @@ const isAdmin = (auth) => auth.role.code === 'ADMIN';
  */
 async function excusableIds(auth) {
   if (isAdmin(auth)) return null;
-  const scope = await getEmployeeScope(auth);
+  const scope = await getTaskScope(auth);
   return scope.all ? null : scope.employeeIds.filter((id) => id !== Number(auth.employee.id));
 }
 
