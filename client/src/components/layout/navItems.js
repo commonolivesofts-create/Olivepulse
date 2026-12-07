@@ -56,7 +56,7 @@ import {
   SlidersHorizontal,
   UserRound,
   Users,
-} from 'lucide-react';
+} from '../ui/symbols.jsx';
 
 /** People whose role only lets them see themselves get their own profile instead of an employee list. */
 const seesOthers = (me) => me.role.dataScope !== 'SELF';

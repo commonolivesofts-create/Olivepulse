@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import { SERVER_DIR } from '../support/env.js';
-import { api, company, expectAccessible, signIn, welcome, nativeSelect } from '../support/helpers.js';
+import { api, company, expectAccessible, signIn, welcome, nativeSelect, useMode } from '../support/helpers.js';
 
 /**
  * "Email report" in a real browser (D-133 … D-141): an Admin sets who can receive reports; the report is sent from
@@ -14,7 +14,7 @@ const RECIPIENT = { name: 'Report Reader', email: `report.reader.${Date.now()}@e
 
 async function scan(page, name) {
   for (const theme of THEMES) {
-    await page.emulateMedia({ colorScheme: theme });
+    await useMode(page, theme);
     await expectAccessible(page, `${name} (${theme})`);
   }
 }

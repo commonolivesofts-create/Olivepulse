@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { Building2 } from 'lucide-react';
+import { Building2 } from '../../components/ui/symbols.jsx';
 import { SelectMenu } from '../../components/ui/SelectMenu.jsx';
 import { useHeaderEntitySwitch } from './useActiveEntity.js';
 

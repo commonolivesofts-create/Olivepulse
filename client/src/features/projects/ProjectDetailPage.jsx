@@ -12,7 +12,7 @@ import {
   UserMinus,
   UserPlus,
   Users,
-} from 'lucide-react';
+} from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Avatar } from '../../components/ui/Avatar.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
@@ -111,7 +111,7 @@ function ProjectDetail({ id }) {
         actions={
           <>
             {hasPermission('tasks.create') && !project.archived && (
-              <LinkButton to={`/tasks/new?projectId=${project.id}`} variant="primary" icon={ListPlus}>
+              <LinkButton to={`/tasks/new?projectId=${project.id}`} variant="ink" icon={ListPlus}>
                 New task
               </LinkButton>
             )}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Download, FileSpreadsheet, Upload } from 'lucide-react';
+import { Download, FileSpreadsheet, Upload } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { FilePicker } from '../../components/ui/Attachments.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';

@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { CircleAlert } from 'lucide-react';
+import { CircleAlert } from './symbols.jsx';
 import { ICON } from './iconSizes.js';
 
 /**
@@ -9,23 +9,23 @@ import { ICON } from './iconSizes.js';
  * A field with an error keeps a red border and gets a red ring.
  */
 const fieldClassName =
-  'peer w-full border bg-surface px-3 text-ink placeholder:text-ink-muted ' +
+  'peer w-full border bg-surface-alt px-3 text-[13px] text-ink placeholder:text-ink-faint ' +
   'transition-[border-color,outline-color,background-color,box-shadow] duration-200 hover:border-ink-muted ' +
   'focus-visible:border-primary focus-visible:outline-1 focus-visible:outline-offset-0 focus-visible:outline-primary ' +
   'aria-invalid:hover:border-danger aria-invalid:focus-visible:border-danger aria-invalid:focus-visible:outline-danger ' +
   'disabled:cursor-not-allowed disabled:border-line-strong disabled:bg-surface-alt disabled:text-ink-muted';
 
 /** Single-line inputs and selects: 32px high (44px on phones). */
-export const inputClassName = `h-control max-sm:h-touch rounded-sm ${fieldClassName}`;
+export const inputClassName = `h-control max-sm:h-touch rounded-[10px] ${fieldClassName}`;
 
 /** The search box: a pill, like the search in the top bar. */
-export const searchInputClassName = `h-control max-sm:h-touch rounded-full ${fieldClassName}`;
+export const searchInputClassName = `h-control max-sm:h-touch rounded-[12px] ${fieldClassName}`;
 
 /** Multi-line text areas: grow with their rows instead of the fixed control height. */
 const textareaClassName = `${fieldClassName} min-h-16 resize-y rounded-sm py-2 leading-relaxed`;
 
 /** Label above a field (13px, medium). */
-export const labelClassName = 'mb-1 block text-small font-medium text-ink';
+export const labelClassName = 'mb-1.5 block text-[12.5px] font-medium text-ink-muted';
 
 /** Help text under a field. */
 export function FieldHint({ id, children }) {

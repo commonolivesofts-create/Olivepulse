@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
-import { X } from 'lucide-react';
+import { X } from './symbols.jsx';
 import { Button } from './Button.jsx';
 
 /**
@@ -54,15 +54,15 @@ export function Dialog({ open, onClose, title, description, children, footer, dr
       aria-labelledby={titleId}
       className={`${
         drawer
-          ? 'mt-0 mr-0 mb-0 ml-auto h-dvh max-h-none w-full max-w-[420px] rounded-l-3xl'
-          : 'm-auto w-[calc(100%-2rem)] max-w-md rounded-3xl'
-      } op-float border border-glass-line bg-surface p-0 text-ink open:animate-dialog-in backdrop:bg-scrim/50 backdrop:animate-fade-in`}
+          ? 'mt-0 mr-0 mb-0 ml-auto h-dvh max-h-none w-full max-w-[420px] rounded-l-[22px]'
+          : 'm-auto w-[calc(100%-2rem)] max-w-md rounded-[22px]'
+      } op-float border border-line-strong bg-surface p-0 text-ink open:animate-dialog-in backdrop:bg-scrim/50 backdrop:animate-fade-in`}
     >
       {open && (
         <div className={drawer ? 'flex h-full flex-col [&>div]:flex-1 [&>div]:overflow-y-auto' : undefined}>
           <header className="flex items-start justify-between gap-3 border-b border-line/70 px-5 pt-4 pb-3">
             <div>
-              <h2 id={titleId} className="text-[17px] font-bold tracking-tight">
+              <h2 id={titleId} className="font-heading text-[20px] leading-tight font-bold tracking-[-0.03em]">
                 {title}
               </h2>
               {description && <p className="mt-0.5 text-small text-ink-muted">{description}</p>}
@@ -71,9 +71,7 @@ export function Dialog({ open, onClose, title, description, children, footer, dr
           </header>
           <div className="px-5 py-4">{children}</div>
           {footer && (
-            <footer className="flex flex-wrap justify-end gap-2 border-t border-line/70 bg-surface-alt/50 px-5 py-3">
-              {footer}
-            </footer>
+            <footer className="flex flex-wrap justify-end gap-2 border-t border-line/70 px-5 py-3">{footer}</footer>
           )}
         </div>
       )}

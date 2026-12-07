@@ -1,4 +1,4 @@
-import { Activity, CalendarClock, Clock3 } from 'lucide-react';
+import { Activity, CalendarClock, Clock3 } from '../../components/ui/symbols.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Pane } from './Board.jsx';
 

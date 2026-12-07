@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { api, company, expectAccessible, signIn, welcome, nativeSelect } from '../support/helpers.js';
+import { api, company, expectAccessible, signIn, welcome, nativeSelect, useMode } from '../support/helpers.js';
 
 /**
  * Approval for tasks created by Employees in a real browser (D-119 … D-131): the Employee chooses "Assigned by", the
@@ -10,7 +10,7 @@ const THEMES = ['light', 'dark'];
 
 async function scan(page, name) {
   for (const theme of THEMES) {
-    await page.emulateMedia({ colorScheme: theme });
+    await useMode(page, theme);
     await expectAccessible(page, `${name} (${theme})`);
   }
 }

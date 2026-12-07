@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { Download, FileText, ReceiptText } from 'lucide-react';
+import { Download, FileText, ReceiptText } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { BackLink } from '../../components/ui/BackLink.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';

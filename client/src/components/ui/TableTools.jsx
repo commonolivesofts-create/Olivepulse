@@ -1,4 +1,4 @@
-import { Columns3, Rows3 } from 'lucide-react';
+import { Columns3, Rows3 } from './symbols.jsx';
 import { NavMenu } from '../layout/NavMenu.jsx';
 import { buttonClasses } from './buttonStyles.js';
 import { Checkbox } from './Checkbox.jsx';

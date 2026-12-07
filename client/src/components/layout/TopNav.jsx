@@ -1,11 +1,14 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronDown } from 'lucide-react';
+import { Icon } from '../ui/Icon.jsx';
 import { MENU_ICONS } from './menuIcons.js';
 import { useNav } from './useNav.js';
 
 /**
+ * Stage 20 (mockup v2): underlined tabs — icon and label, the current menu in ink with its icon in the accent and a
+ * 2px accent line under it that slides between tabs (spring 400 / 30). Dropdown panels unchanged in behaviour.
+ *
  * The main navigation (Stage 19, back by the product owner's choice on 1 Dec 2026, replacing the sidebar): one row of
  * short menus with icons in the header's second row — Home, My space,
  * Work, People, Attendance, Leave, Payroll, Reports, Admin — only those with pages this person may open, and in a
@@ -39,8 +42,8 @@ export function TopNav() {
   }, [open]);
 
   return (
-    <nav ref={navRef} aria-label="Main" className="hidden h-[46px] items-center px-2 lg:flex">
-      <ul className="flex items-center gap-1">
+    <nav ref={navRef} aria-label="Main" className="hidden items-end lg:flex">
+      <ul className="flex items-end gap-0.5">
         {menus.map((menu, index) => (
           <li key={menu.key} className="relative flex items-stretch">
             {menu.items.length === 1 ? (
@@ -70,24 +73,24 @@ export function TopNav() {
 }
 
 const ITEM =
-  'relative flex h-[34px] items-center gap-2 rounded-xl px-3 text-small font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary';
+  'relative flex items-center gap-2 rounded-t-[10px] px-3 pt-2.5 pb-3 text-[13.5px] leading-none font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary';
 
-/** The white pill behind the current menu; it slides between menus. */
+/** The 2px accent line under the current tab; it slides between tabs. */
 function Underline() {
   return (
     <motion.span
       layoutId="topnav-current"
       transition={{ type: 'spring', stiffness: 400, damping: 30 }}
       aria-hidden="true"
-      className="absolute inset-0 -z-[1] rounded-xl border border-primary/15 bg-surface shadow-[0_4px_14px_var(--color-glass-shadow),0_1px_2px_var(--color-glass-shadow)]"
+      className="absolute inset-x-0 -bottom-px h-[2px] rounded-full bg-fill"
     />
   );
 }
 
-/** The menu's icon. */
-function MenuIcon({ menuKey }) {
-  const Icon = MENU_ICONS[menuKey];
-  return Icon ? <Icon className="size-4" aria-hidden="true" /> : null;
+/** The menu's icon (accent on the current tab). */
+function MenuIcon({ menuKey, current }) {
+  const name = MENU_ICONS[menuKey];
+  return name ? <Icon name={name} size={19} fill={current} className={current ? 'text-primary' : ''} /> : null;
 }
 
 function MenuLink({ item, label, current, active, menuKey }) {
@@ -95,9 +98,9 @@ function MenuLink({ item, label, current, active, menuKey }) {
     <Link
       to={item.to}
       aria-current={item.to === active ? 'page' : undefined}
-      className={`${ITEM} isolate ${current ? 'text-primary' : 'text-ink-muted hover:bg-surface-alt hover:text-ink'}`}
+      className={`${ITEM} ${current ? 'text-ink' : 'text-ink-muted hover:text-ink'}`}
     >
-      <MenuIcon menuKey={menuKey} />
+      <MenuIcon menuKey={menuKey} current={current} />
       {label}
       {current && <Underline />}
     </Link>
@@ -156,15 +159,16 @@ function MenuButton({ menu, current, activePath, open, onToggle, onClose, alignR
             onClose();
           }
         }}
-        className={`${ITEM} isolate ${
-          current || open ? 'text-primary' : 'text-ink-muted hover:bg-surface-alt hover:text-ink'
-        } ${open && !current ? 'bg-primary-soft' : ''}`}
+        className={`${ITEM} ${current || open ? 'text-ink' : 'text-ink-muted hover:text-ink'} ${
+          open ? 'bg-surface-alt' : ''
+        }`}
       >
-        <MenuIcon menuKey={menu.key} />
+        <MenuIcon menuKey={menu.key} current={current} />
         {menu.label}
-        <ChevronDown
-          aria-hidden="true"
-          className={`size-3.5 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+        <Icon
+          name="expand_more"
+          size={16}
+          className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
         />
         {current && <Underline />}
       </button>
@@ -178,7 +182,7 @@ function MenuButton({ menu, current, activePath, open, onToggle, onClose, alignR
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.98 }}
             transition={{ duration: 0.16 }}
-            className={`op-float absolute top-full z-50 mt-2 origin-top rounded-2xl border border-line bg-raised p-2 shadow-[0_24px_48px_-12px_var(--color-glass-shadow),0_8px_20px_var(--color-glass-shadow)] ${
+            className={`op-float absolute top-full z-50 mt-2 origin-top rounded-[20px] border border-line bg-raised p-2 shadow-[0_24px_48px_-12px_var(--color-glass-shadow),0_8px_20px_var(--color-glass-shadow)] ${
               alignRight ? 'right-0' : 'left-0'
             }`}
             style={{ width: columns > 1 ? 'min(560px, 90vw)' : '280px' }}

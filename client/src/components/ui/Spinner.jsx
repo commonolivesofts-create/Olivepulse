@@ -1,4 +1,4 @@
-import { LoaderCircle } from 'lucide-react';
+import { LoaderCircle } from './symbols.jsx';
 import { Skeleton } from './Skeleton.jsx';
 import { ICON } from './iconSizes.js';
 

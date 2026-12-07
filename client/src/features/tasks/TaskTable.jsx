@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { ListPlus } from 'lucide-react';
+import { ListPlus } from '../../components/ui/symbols.jsx';
 import { Avatar } from '../../components/ui/Avatar.jsx';
 import { LinkButton } from '../../components/ui/LinkButton.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
@@ -71,7 +71,7 @@ export function TasksHeader() {
         title="Tasks"
         actions={
           hasPermission('tasks.create') && (
-            <LinkButton to="/tasks/new" variant="primary" icon={ListPlus}>
+            <LinkButton to="/tasks/new" variant="ink" icon={ListPlus}>
               New task
             </LinkButton>
           )

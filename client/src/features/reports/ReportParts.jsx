@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Download, Info, Mail } from 'lucide-react';
+import { Download, Info, Mail } from '../../components/ui/symbols.jsx';
 import { FilterBar } from '../../components/ui/FilterBar.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Avatar } from '../../components/ui/Avatar.jsx';

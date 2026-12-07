@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { Link } from 'react-router';
-import { ListChecks, Newspaper } from 'lucide-react';
+import { ListChecks, Newspaper } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { LinkButton } from '../../components/ui/LinkButton.jsx';
 import { Panel } from '../../components/ui/Panel.jsx';

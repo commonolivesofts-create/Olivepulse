@@ -1,4 +1,4 @@
-import { AlarmClock, ArrowRight, CalendarDays, Check, Plane, X } from 'lucide-react';
+import { AlarmClock, ArrowRight, CalendarDays, Check, Plane, X } from '../../../components/ui/symbols.jsx';
 import { Link } from 'react-router';
 import { AreaChart } from '../../../components/ui/AreaChart.jsx';
 import { Avatar } from '../../../components/ui/Avatar.jsx';

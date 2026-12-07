@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { Fingerprint, History, Pencil, Plus, Save, Timer, Trash2 } from 'lucide-react';
+import { Fingerprint, History, Pencil, Plus, Save, Timer, Trash2 } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { BackLink } from '../../components/ui/BackLink.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';

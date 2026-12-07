@@ -15,7 +15,7 @@ import {
   UserPlus,
   Users,
   Wallet,
-} from 'lucide-react';
+} from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
@@ -23,7 +23,8 @@ import { LinkButton } from '../../components/ui/LinkButton.jsx';
 import { Panel } from '../../components/ui/Panel.jsx';
 import { ProgressBar } from '../../components/ui/ProgressBar.jsx';
 import { Skeleton } from '../../components/ui/Skeleton.jsx';
-import { WelcomeBanner } from '../../components/ui/WelcomeBanner.jsx';
+import { KpiCard, KpiGrid } from '../../components/ui/KpiCard.jsx';
+import { PageHeader } from '../../components/ui/PageHeader.jsx';
 import { useApiData } from '../../hooks/useApiData.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { formatDate } from '../../utils/format.js';
@@ -36,6 +37,8 @@ import { entityTypeLabel } from './hrmsLabels.js';
 import { useActiveEntity } from './useActiveEntity.js';
 
 /**
+ * Stage 20: the page title (HRMS · code · type · time zone · local date eyebrow, the entity name) and KPI cards
+ * replace the pastel banner; the same numbers.
  * /hrms — the HRMS home for the active entity (spreadsheet rows 1, 4, 5; Stage 19 redesign). A pastel banner with the
  * entity (name, code, type, time zone, its local date) and four live numbers; then today's attendance and the
  * 14-day trend, what waits for approval, holidays and payroll (team attendance viewers); then quick links, how far
@@ -161,22 +164,26 @@ function EntityHome({ entityId, switcher }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <WelcomeBanner
-        eyebrow={`HRMS · ${entity.code}`}
+      <PageHeader
+        eyebrow={[`HRMS · ${entity.code}`, ...facts.map((f) => f.text)].join(' · ')}
         title={entity.name}
-        description={
-          <span className="flex flex-wrap gap-x-3 gap-y-1">
-            {facts.map((f) => (
-              <span key={f.text} className="inline-flex items-center gap-1.5">
-                <f.icon className="size-3.5" aria-hidden="true" />
-                {f.text}
-              </span>
-            ))}
-          </span>
-        }
-        kpis={kpis}
         actions={switcher}
       />
+      {kpis.length > 0 && (
+        <KpiGrid>
+          {kpis.map((k) => (
+            <KpiCard
+              key={k.key}
+              label={k.label}
+              value={k.value}
+              icon={k.icon}
+              tone={k.tone === 'info' ? 'brand' : (k.tone ?? 'brand')}
+              to={k.to}
+              hint={k.chip ? `${k.chip} of active people` : undefined}
+            />
+          ))}
+        </KpiGrid>
+      )}
       {dash.error && <Alert tone="error">{dash.error.message}</Alert>}
 
       {canTeam && (d ? <EntityDashboard d={d} entityId={entityId} /> : <Skeleton className="h-[220px] rounded-2xl" />)}

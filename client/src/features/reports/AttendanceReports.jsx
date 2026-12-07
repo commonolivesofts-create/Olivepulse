@@ -1,5 +1,14 @@
 import { Fragment, useCallback, useState } from 'react';
-import { CalendarCheck, CalendarX, Clock, Download, FileText, Printer, RotateCcw, Search } from 'lucide-react';
+import {
+  CalendarCheck,
+  CalendarX,
+  Clock,
+  Download,
+  FileText,
+  Printer,
+  RotateCcw,
+  Search,
+} from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';

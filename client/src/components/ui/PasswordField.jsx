@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff } from './symbols.jsx';
 import { TextField } from './TextField.jsx';
 
 /** TextField for passwords with a show/hide button. */

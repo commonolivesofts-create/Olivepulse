@@ -1,4 +1,12 @@
-import { CalendarCog, CircleCheck, Clock3, Flame, NotebookPen, TimerOff, TriangleAlert } from 'lucide-react';
+import {
+  CalendarCog,
+  CircleCheck,
+  Clock3,
+  Flame,
+  NotebookPen,
+  TimerOff,
+  TriangleAlert,
+} from '../../components/ui/symbols.jsx';
 import { Link } from 'react-router';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { LinkButton } from '../../components/ui/LinkButton.jsx';

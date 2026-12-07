@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { Save, UserPlus } from 'lucide-react';
+import { Save, UserPlus } from '../../components/ui/symbols.jsx';
 import { BackLink } from '../../components/ui/BackLink.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Button } from '../../components/ui/Button.jsx';

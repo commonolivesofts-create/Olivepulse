@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router';
-import { ArrowRight, Blocks, ListChecks } from 'lucide-react';
+import { ArrowRight, Blocks, ListChecks } from '../ui/symbols.jsx';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { useAuth } from '../../features/auth/authContext.js';
 import { Brand } from './Brand.jsx';
@@ -60,15 +60,10 @@ export function ChooseAppPage() {
 
   return (
     <main className="relative flex min-h-dvh items-center justify-center overflow-hidden px-4 py-10 text-ink">
-      <div className="aurora" aria-hidden="true">
-        <span className="aurora-blob" />
-        <span className="aurora-blob" />
-        <span className="aurora-blob" />
-      </div>
       <div className="relative z-[1] flex w-full max-w-3xl flex-col gap-6">
         <div className="flex flex-col gap-3">
           <Brand />
-          <h1 className="text-[28px] leading-tight font-bold tracking-tight">
+          <h1 className="font-heading text-[clamp(26px,3.4vw,36px)] leading-[1.1] font-bold tracking-[-0.035em]">
             {greeting(new Date().getHours())}, {me.employee.displayName.split(' ')[0]}. Where do you want to work?
           </h1>
           <p className="text-ink-muted">You can switch at any time with the switch at the top of the page.</p>
@@ -80,12 +75,12 @@ export function ChooseAppPage() {
               <button
                 type="button"
                 onClick={() => open(value)}
-                className="glass lift flex h-full w-full flex-col gap-3 rounded-2xl p-6 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="flex h-full w-full flex-col gap-3 rounded-[20px] border border-line bg-surface p-6 text-left shadow-[0_14px_34px_-22px_var(--color-glass-shadow)] transition-[border-color,transform] hover:-translate-y-px hover:border-line-strong motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
-                <span className="flex size-[44px] items-center justify-center rounded-xl border border-primary/15 bg-primary-soft text-primary">
+                <span className="flex size-[44px] items-center justify-center rounded-[12px] bg-surface-alt text-primary">
                   <Icon size={22} aria-hidden="true" />
                 </span>
-                <span className="text-[18px] font-bold">{title}</span>
+                <span className="font-heading text-[22px] font-bold tracking-[-0.03em]">{title}</span>
                 <span className="flex flex-col gap-0.5 text-small text-ink-muted">
                   {lines.map((line) => (
                     <span key={line}>{line}</span>

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Search } from 'lucide-react';
+import { Icon } from '../ui/Icon.jsx';
 import { Sidebar } from './Sidebar.jsx';
 
 /**
@@ -43,7 +43,7 @@ export function MobileSidebar({ onClose, onOpenPalette }) {
           }}
           className="glass flex h-touch w-full shrink-0 items-center gap-2.5 rounded-xl px-3 text-ink-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
-          <Search className="size-4" aria-hidden="true" />
+          <Icon name="search" size={18} />
           Search pages
         </button>
         <div className="min-h-0 flex-1">

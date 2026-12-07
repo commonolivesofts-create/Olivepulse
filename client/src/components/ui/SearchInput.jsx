@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Search } from 'lucide-react';
+import { Search } from './symbols.jsx';
 import { searchInputClassName } from './TextField.jsx';
 
 /**

@@ -1,51 +1,39 @@
-import { describe, expect, it } from 'vitest';
-import { BRAND_PRESETS, applyBrand, brandSets } from './brand.js';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { colourMode, initTheme, setThemeApp, toggleColourMode } from './brand.js';
 
-describe('company colour', () => {
-  it('DEFAULT keeps the design colours; a preset gives one light set (Stage 19)', () => {
-    expect(brandSets({ preset: 'DEFAULT' })).toBeNull();
-    const navy = brandSets({ preset: 'NAVY' });
-    expect(navy.light['--color-primary']).toBe('#1e3a8a');
-    expect(navy.light['--color-side-1']).toMatch(/^#[0-9a-f]{6}$/);
-    expect(navy.dark).toEqual(navy.light);
-    expect(BRAND_PRESETS).toHaveLength(8);
+describe('Stage 20 colour mode', () => {
+  beforeEach(() => window.localStorage.clear());
+
+  it('starts dark and paints the tokens on <html>', () => {
+    initTheme();
+    const root = document.documentElement;
+    expect(colourMode()).toBe('dark');
+    expect(root.getAttribute('data-theme')).toBe('dark');
+    expect(root.style.getPropertyValue('--color-app')).toBe('#0d0e11');
   });
 
-  it('a custom colour derives a darker hover and the sidebar and banner gradients', () => {
-    const sets = brandSets({ preset: 'CUSTOM', color: '#0B5394' });
-    expect(sets.light['--color-primary']).toBe('#0b5394');
-    expect(sets.light['--color-primary-hover']).not.toBe('#0b5394');
-    expect(sets.light['--color-hero-1']).toMatch(/^#[0-9a-f]{6}$/);
+  it('the sun/moon toggle switches to light and is remembered', () => {
+    initTheme();
+    toggleColourMode();
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+    expect(window.localStorage.getItem('op_mode')).toBe('light');
+    toggleColourMode();
+    expect(colourMode()).toBe('dark');
   });
 
-  it('paints the variables and removes them again for DEFAULT', () => {
-    applyBrand({ preset: 'TEAL' }, { persist: false });
-    expect(document.documentElement.style.getPropertyValue('--color-primary')).toBe('#0f766e');
-    applyBrand({ preset: 'DEFAULT' }, { persist: false });
-    expect(document.documentElement.style.getPropertyValue('--color-primary')).toBe('');
+  it('the accent follows the workspace: lime for HR, violet for Tasks', () => {
+    initTheme();
+    const root = document.documentElement;
+    setThemeApp('hrms');
+    expect(root.getAttribute('data-app')).toBe('hrms');
+    expect(root.style.getPropertyValue('--color-fill')).toBe('#b3ee55');
+    setThemeApp('tasks');
+    expect(root.style.getPropertyValue('--color-fill')).toBe('#c4acff');
   });
-});
 
-describe('personal themes', () => {
-  it('a personal theme wins over the company colour; "Company" goes back to it', async () => {
-    const { setPersonalTheme, personalTheme } = await import('./brand.js');
-    applyBrand({ preset: 'CRIMSON' }, { persist: false });
-    setPersonalTheme('ocean');
-    expect(personalTheme()).toBe('ocean');
-    expect(document.documentElement.style.getPropertyValue('--color-primary')).toBe('#1c68b8');
-    expect(document.documentElement.style.getPropertyValue('--color-app')).toBe('#f2f7fc');
-    expect(document.documentElement.style.getPropertyValue('--color-side-1')).toBe('#9ad6f5');
-    expect(document.documentElement.dataset.theme).toBe('light');
-    // A dark theme switches the mode and paints every colour, cards and text included.
-    setPersonalTheme('noir-gold');
-    expect(document.documentElement.dataset.theme).toBe('dark');
-    expect(document.documentElement.style.getPropertyValue('--color-surface')).toBe('#141414');
-    expect(document.documentElement.style.getPropertyValue('--color-ink')).toBe('#f6f1e3');
-    setPersonalTheme(null);
-    expect(document.documentElement.dataset.theme).toBe('light');
-    expect(document.documentElement.style.getPropertyValue('--color-ink')).toBe('');
-    expect(document.documentElement.style.getPropertyValue('--color-primary')).toBe('#b91c1c');
-    expect(document.documentElement.style.getPropertyValue('--color-app')).toBe('');
-    applyBrand({ preset: 'DEFAULT' }, { persist: false });
+  it('removes the old Stage 19 theme keys', () => {
+    window.localStorage.setItem('op_palette', 'ocean');
+    initTheme();
+    expect(window.localStorage.getItem('op_palette')).toBeNull();
   });
 });

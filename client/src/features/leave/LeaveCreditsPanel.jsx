@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CalendarClock, CalendarCheck2, Coins } from 'lucide-react';
+import { CalendarClock, CalendarCheck2, Coins } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';

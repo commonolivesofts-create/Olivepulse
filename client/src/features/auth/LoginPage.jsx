@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router';
-import { KeyRound, LogIn } from 'lucide-react';
+import { KeyRound, LogIn } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { TextButton } from '../../components/ui/TextButton.jsx';

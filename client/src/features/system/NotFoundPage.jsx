@@ -1,4 +1,4 @@
-import { House, SearchX } from 'lucide-react';
+import { House, SearchX } from '../../components/ui/symbols.jsx';
 import { LinkButton } from '../../components/ui/LinkButton.jsx';
 import { StatusMessage } from '../../components/ui/StatusMessage.jsx';
 

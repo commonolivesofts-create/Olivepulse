@@ -13,7 +13,7 @@ import {
   ShieldCheck,
   UserCog,
   Users,
-} from 'lucide-react';
+} from '../../components/ui/symbols.jsx';
 import { PersonList } from '../../components/ui/PersonList.jsx';
 import { BackLink } from '../../components/ui/BackLink.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';

@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from './symbols.jsx';
 import { Button } from './Button.jsx';
 
 /** The page numbers to show: always the first and last, the current one with a neighbour on each side, and "…". */

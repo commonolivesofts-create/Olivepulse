@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { company, expectAccessible, signIn, welcome } from '../support/helpers.js';
+import { company, expectAccessible, signIn, welcome, useMode } from '../support/helpers.js';
 
 /**
  * The Stage 18I shell: the top navigation built from the permissions (short menus; a menu with several pages opens a
@@ -23,7 +23,8 @@ test('the top menus follow the permissions and the workspace, and mark the curre
   await welcome(page);
   const nav = mainNav(page);
   await expect(nav.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('aria-current', 'page');
-  for (const name of ['Work', 'People', 'Admin']) await expect(nav.getByRole('button', { name, exact: true })).toBeVisible();
+  for (const name of ['Work', 'People', 'Admin'])
+    await expect(nav.getByRole('button', { name, exact: true })).toBeVisible();
 
   await (await inMenu(page, 'Work', 'Tasks')).click();
   await expect(page).toHaveURL(/\/tasks$/);
@@ -40,21 +41,27 @@ test('the top menus follow the permissions and the workspace, and mark the curre
   await page.keyboard.press('Escape');
 
   // Attendance & HR: only HR menus and the shared ones; no Work menu, no task settings.
-  await page.getByRole('group', { name: 'Workspace' }).getByRole('button', { name: /Attendance & HR/ }).click();
+  await page
+    .getByRole('group', { name: 'Workspace' })
+    .getByRole('button', { name: /Attendance & HR/ })
+    .click();
   await expect(nav.getByRole('button', { name: 'Work', exact: true })).toHaveCount(0);
   await expect(nav.getByRole('button', { name: 'Attendance', exact: true })).toBeVisible();
   await expect(await inMenu(page, 'Admin', 'Permissions')).toBeVisible();
   await expect(nav.getByRole('link', { name: 'Settings', exact: true })).toHaveCount(0);
   await expect(nav.getByRole('link', { name: 'Work calendar' })).toHaveCount(0);
   await page.keyboard.press('Escape');
-  await page.getByRole('group', { name: 'Workspace' }).getByRole('button', { name: /Task Operations/ }).click();
+  await page
+    .getByRole('group', { name: 'Workspace' })
+    .getByRole('button', { name: /Task Operations/ })
+    .click();
   await expect(nav.getByRole('button', { name: 'Work', exact: true })).toBeVisible();
 
   await page.goto('/admin/audit');
   await pageShown(page, 'Audit log');
   await expect(await inMenu(page, 'Admin', 'Audit log')).toHaveAttribute('aria-current', 'page');
   for (const theme of THEMES) {
-    await page.emulateMedia({ colorScheme: theme });
+    await useMode(page, theme);
     await expectAccessible(page, `Admin menu open (${theme})`);
   }
 });
@@ -67,7 +74,7 @@ test('Ctrl K lists only the pages the person may open', async ({ page }) => {
   const search = page.getByRole('combobox', { name: 'Search pages' });
   await expect(search).toBeFocused();
   for (const theme of THEMES) {
-    await page.emulateMedia({ colorScheme: theme });
+    await useMode(page, theme);
     await expectAccessible(page, `command palette (${theme})`);
   }
   await search.fill('audit');
@@ -136,6 +143,13 @@ test('on a phone the menu opens full screen, keeps the focus inside and closes w
   const menu = page.getByRole('dialog', { name: 'Menu' });
   await expect(menu).toBeVisible();
 
+  // The menu groups pages under folding headings (Stage 19/20); open the two we measure (it remembers open ones).
+  const openGroup = async (name) => {
+    const heading = menu.getByRole('button', { name, exact: true });
+    if ((await heading.getAttribute('aria-expanded')) !== 'true') await heading.click();
+  };
+  await openGroup('Work');
+  await openGroup('Admin');
   // 44px rows.
   for (const name of ['Tasks', 'Audit log', 'Projects']) {
     const box = await menu.getByRole('link', { name, exact: true }).boundingBox();
@@ -146,7 +160,7 @@ test('on a phone the menu opens full screen, keeps the focus inside and closes w
   expect(await menu.evaluate((dialog) => dialog.contains(document.activeElement))).toBe(true);
 
   for (const theme of THEMES) {
-    await page.emulateMedia({ colorScheme: theme });
+    await useMode(page, theme);
     await expectAccessible(page, `phone menu (${theme})`);
   }
   await page.keyboard.press('Escape');
@@ -154,6 +168,7 @@ test('on a phone the menu opens full screen, keeps the focus inside and closes w
   await expect(open).toBeFocused();
 
   await open.click();
+  await openGroup('Work');
   await menu.getByRole('link', { name: 'Projects', exact: true }).click();
   await expect(page).toHaveURL(/\/projects$/);
   await expect(menu).toHaveCount(0);
@@ -196,7 +211,7 @@ test('Employees: filter pills, and a quick look in a drawer that gives the focus
   const drawer = page.getByRole('dialog', { name: people.manager.name });
   await expect(drawer.getByRole('link', { name: 'Open profile' })).toBeVisible();
   for (const theme of THEMES) {
-    await page.emulateMedia({ colorScheme: theme });
+    await useMode(page, theme);
     await expectAccessible(page, `employee quick look (${theme})`);
   }
   await page.keyboard.press('Escape');

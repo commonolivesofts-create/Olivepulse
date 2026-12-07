@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { AlarmClock, FolderKanban, NotebookPen, TrendingUp } from 'lucide-react';
+import { AlarmClock, FolderKanban, NotebookPen, TrendingUp } from '../../../components/ui/symbols.jsx';
 import { AreaChart } from '../../../components/ui/AreaChart.jsx';
 import { Avatar } from '../../../components/ui/Avatar.jsx';
 import { EmptyState } from '../../../components/ui/EmptyState.jsx';

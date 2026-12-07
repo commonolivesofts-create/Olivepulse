@@ -12,7 +12,7 @@ import {
   ThumbsDown,
   UserRoundCog,
   Users,
-} from 'lucide-react';
+} from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { AttachmentsEditor } from '../../components/ui/Attachments.jsx';
 import { Avatar } from '../../components/ui/Avatar.jsx';

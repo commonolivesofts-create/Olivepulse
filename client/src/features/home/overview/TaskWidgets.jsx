@@ -1,6 +1,14 @@
 import { useCallback, useState } from 'react';
 import { Link } from 'react-router';
-import { CalendarClock, CalendarDays, ClipboardList, Eye, Flag, ListChecks, SearchX } from 'lucide-react';
+import {
+  CalendarClock,
+  CalendarDays,
+  ClipboardList,
+  Eye,
+  Flag,
+  ListChecks,
+  SearchX,
+} from '../../../components/ui/symbols.jsx';
 import { Avatar } from '../../../components/ui/Avatar.jsx';
 import { Badge } from '../../../components/ui/Badge.jsx';
 import { DonutChart } from '../../../components/ui/DonutChart.jsx';

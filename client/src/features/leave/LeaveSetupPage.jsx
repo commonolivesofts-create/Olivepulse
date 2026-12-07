@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { CalendarPlus, Pencil, Plus, Save, Scale, Tags } from 'lucide-react';
+import { CalendarPlus, Pencil, Plus, Save, Scale, Tags } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';

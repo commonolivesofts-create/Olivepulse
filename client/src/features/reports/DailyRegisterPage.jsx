@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { Link } from 'react-router';
-import { ClipboardCheck } from 'lucide-react';
+import { ClipboardCheck } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { BackLink } from '../../components/ui/BackLink.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';

@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { Link, useParams } from 'react-router';
-import { ListChecks, MessageSquareWarning, UsersRound } from 'lucide-react';
+import { ListChecks, MessageSquareWarning, UsersRound } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { BackLink } from '../../components/ui/BackLink.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';

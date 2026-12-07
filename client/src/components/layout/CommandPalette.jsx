@@ -1,9 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { ArrowLeftRight, CornerDownLeft, Pause, Play, Search } from 'lucide-react';
+import { ArrowLeftRight, CornerDownLeft, Pause, Play, Search } from '../ui/symbols.jsx';
 import { motionPaused, setMotionPaused } from '../../lib/motion.js';
 import { APP_START } from './appChoice.js';
 import { APPS } from './navItems.js';
+import { Icon } from '../ui/Icon.jsx';
 import { setAppPanel } from './useAppPanel.js';
 import { useNav } from './useNav.js';
 
@@ -11,17 +12,18 @@ const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigat
 
 /** The search box of the top bar: opens the command palette and shows its shortcut (Ctrl K, ⌘ K on a Mac). */
 export function SearchButton({ onOpen }) {
+  // Stage 20 (mockup v2): a bordered panel box, "Search anything…" and the shortcut in mono.
   return (
     <button
       type="button"
       onClick={onOpen}
       aria-keyshortcuts={isMac ? 'Meta+K' : 'Control+K'}
-      className="flex h-control w-[260px] items-center gap-2 rounded-sm border border-line bg-surface-alt pr-1.5 pl-2.5 text-ink-muted transition-colors hover:border-line-strong hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      className="flex h-[40px] w-[230px] items-center gap-2.5 rounded-[12px] border border-line bg-surface px-3 text-[13px] text-ink-faint transition-colors hover:border-line-strong hover:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
     >
-      <Search aria-hidden="true" />
-      <span className="flex-1 text-left">Search or jump to…</span>
-      <kbd className="rounded-sm border border-line bg-surface px-1.5 py-0.5 text-overline leading-none text-ink-muted">
-        {isMac ? '⌘ K' : 'Ctrl K'}
+      <Icon name="search" size={18} />
+      <span className="flex-1 truncate text-left">Search anything…</span>
+      <kbd className="rounded-[6px] border border-line px-1.5 py-1 font-mono text-[10.5px] leading-none text-ink-faint">
+        {isMac ? '⌘K' : 'Ctrl K'}
       </kbd>
     </button>
   );

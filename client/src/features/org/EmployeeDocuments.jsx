@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Check, Download, FileText, RefreshCw, Trash2, Upload, X } from 'lucide-react';
+import { Check, Download, FileText, RefreshCw, Trash2, Upload, X } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';

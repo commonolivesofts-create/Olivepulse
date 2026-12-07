@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Link } from 'react-router';
-import { Clock, Plus, Star } from 'lucide-react';
+import { Clock, Plus, Star } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';
@@ -35,7 +35,7 @@ export function ShiftListPage() {
           <>
             <EntitySwitcher context={context} entityId={entityId} onChange={setEntityId} />
             {canManage && entityId && (
-              <LinkButton to={`/hrms/shifts/new?entityId=${entityId}`} variant="primary" icon={Plus}>
+              <LinkButton to={`/hrms/shifts/new?entityId=${entityId}`} variant="ink" icon={Plus}>
                 New shift
               </LinkButton>
             )}

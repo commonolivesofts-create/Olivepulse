@@ -1,5 +1,16 @@
 import { useCallback, useState } from 'react';
-import { Check, FileUp, HandCoins, Pencil, Plus, Receipt, Save, ShieldAlert, Undo2, X } from 'lucide-react';
+import {
+  Check,
+  FileUp,
+  HandCoins,
+  Pencil,
+  Plus,
+  Receipt,
+  Save,
+  ShieldAlert,
+  Undo2,
+  X,
+} from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { FileList } from '../../components/ui/Attachments.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';

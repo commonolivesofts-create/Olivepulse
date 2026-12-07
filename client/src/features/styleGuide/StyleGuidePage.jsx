@@ -25,7 +25,7 @@ import {
   Trash2,
   Type,
   Users,
-} from 'lucide-react';
+} from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { AttachmentsEditor } from '../../components/ui/Attachments.jsx';
 import { Avatar } from '../../components/ui/Avatar.jsx';
@@ -34,7 +34,7 @@ import { Button } from '../../components/ui/Button.jsx';
 import { Dialog } from '../../components/ui/Dialog.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
 import { Illustration } from '../../components/ui/Illustration.jsx';
-import { ICON } from '../../components/ui/iconSizes.js';
+import { Icon } from '../../components/ui/Icon.jsx';
 import { KpiCard, KpiGrid } from '../../components/ui/KpiCard.jsx';
 import { LinkButton } from '../../components/ui/LinkButton.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
@@ -207,7 +207,9 @@ export function StyleGuidePage() {
   return (
     <>
       <PageHeader
+        eyebrow="Admin · Design system"
         title="Style guide"
+        scope="Stage 20 · Olive Pulse v2"
         description="The OlivePulse design system, drawn with the real shared components. Build new screens from these parts."
       />
 
@@ -234,8 +236,9 @@ export function StyleGuidePage() {
           </div>
           <p className="mt-4 text-small text-ink-muted">
             Use <code>*-text</code> for small status text on <code>*-soft</code> backgrounds (WCAG AA). The base status
-            colours are for icons, borders and dots. Blue text is always <code>primary</code>; anything on the blue
-            <code>fill</code> uses <code>on-fill</code>. <code>accent</code> is for small highlights only, never text.
+            colours are for icons, borders and dots. The workspace accent is lime in Attendance &amp; HR and violet in
+            Task Operations: accent text is always <code>primary</code>; anything on the accent <code>fill</code> uses
+            the dark <code>on-fill</code>. Switch dark / light with the sun/moon button to check both sets.
           </p>
         </Panel>
 
@@ -253,31 +256,41 @@ export function StyleGuidePage() {
               ))}
             </dl>
             <div>
-              <p className="mb-2 text-small text-ink-muted">Icon scale (lucide, stroke 1.75)</p>
-              <ul className="flex flex-col gap-2 text-small">
-                {Object.entries(ICON).map(([name, size]) => (
-                  <li key={name} className="flex items-center gap-3">
-                    <Users size={size} aria-hidden="true" />
-                    <span>
-                      <strong>{name}</strong> · {size}px
-                    </span>
-                  </li>
-                ))}
+              <p className="mb-2 text-small text-ink-muted">
+                Fonts: <span className="font-heading font-bold">Bricolage Grotesque</span> (headings, big numbers) ·
+                Geist (text) · <span className="font-mono">Geist Mono</span> (codes, times, labels)
+              </p>
+              <p className="mb-2 text-small text-ink-muted">
+                Icons: Material Symbols Rounded — <code>{'<Icon name="fingerprint" />'}</code>, or an <code>icon</code>{' '}
+                prop with the symbol name
+              </p>
+              <ul className="flex flex-wrap gap-3 text-small">
+                {['fingerprint', 'view_kanban', 'event', 'group', 'monitoring', 'notifications', 'settings'].map(
+                  (name) => (
+                    <li key={name} className="flex flex-col items-center gap-1">
+                      <span className="flex size-[30px] items-center justify-center rounded-[9px] bg-surface-alt text-primary">
+                        <Icon name={name} size={18} />
+                      </span>
+                      <span className="font-mono text-[10.5px] text-ink-faint">{name}</span>
+                    </li>
+                  ),
+                )}
               </ul>
             </div>
             <div className="flex flex-col gap-3 text-small">
               <p className="text-ink-muted">
-                Shape: buttons, tabs, the search box, badges and initials are round · inputs 10 · choice cards 12
+                Shape: controls 10 (34px high) · small cards 12–14 · cards 20 · dialogs 22 · badges and initials are
+                round
               </p>
               <div className="flex items-center gap-2">
-                <span className="size-10 rounded-sm border border-field bg-surface" />
-                <span className="size-10 rounded-md border border-field bg-surface" />
-                <span className="size-10 rounded-lg border border-field bg-surface" />
+                <span className="size-10 rounded-[10px] border border-line-strong bg-surface" />
+                <span className="size-10 rounded-[14px] border border-line-strong bg-surface" />
+                <span className="size-10 rounded-[20px] border border-line-strong bg-surface" />
                 <Badge tone="primary">Pill</Badge>
                 <Avatar name="Ada Lovelace" size="md" />
               </div>
               <p className="text-ink-muted">
-                Soft elevation: thin borders with a quiet resting shadow; menus and dialogs float higher.
+                Flat panels: a hairline border and a deep soft shadow; the border brightens on hover.
               </p>
             </div>
           </div>
@@ -295,6 +308,9 @@ export function StyleGuidePage() {
                 <div className="flex flex-wrap gap-2">
                   <Button icon={Plus} data-force={force}>
                     Primary
+                  </Button>
+                  <Button variant="ink" icon="add" data-force={force}>
+                    Page action
                   </Button>
                   <Button variant="secondary" icon={Pencil} data-force={force}>
                     Secondary
@@ -810,11 +826,10 @@ export function StyleGuidePage() {
 
         <Panel title="Navigation" description="The sidebar and header around this page are the real components.">
           <p className="text-small text-ink-muted">
-            The sidebar lists your pages as single links under section headings; a heading folds its section, and the
-            section of the current page always opens. The current page has the accent colour and a sliding marker. The
-            button at the bottom collapses the sidebar to icons. The header holds search (Ctrl K / ⌘ K), the Task
-            Operations / Attendance &amp; HR switch for Admins with both apps, the theme switch, the bell and the
-            account menu. Below 1024px the ☰ button opens the sidebar as a slide-in panel with 44px rows.
+            The header holds the logo, the sliding Attendance &amp; HR / Task Operations switch (Alt+1 / Alt+2) for
+            people with both workspaces, search (Ctrl K / ⌘ K), the sun/moon button, the bell and the account avatar.
+            Its second row is the tab navigation: the current menu has its icon in the accent and a sliding underline.
+            Below 1024px the ☰ button opens the menu as a slide-in panel with 44px rows.
           </p>
         </Panel>
       </div>

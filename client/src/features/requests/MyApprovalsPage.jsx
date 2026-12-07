@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Check, CheckCheck, X } from 'lucide-react';
+import { Check, CheckCheck, X } from '../../components/ui/symbols.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Dialog } from '../../components/ui/Dialog.jsx';
 import { TextAreaField } from '../../components/ui/TextAreaField.jsx';

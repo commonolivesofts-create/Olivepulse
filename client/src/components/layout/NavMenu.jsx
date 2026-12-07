@@ -28,7 +28,15 @@ export function MenuLink({ item, active, onNavigate, tall = false }) {
  *           children: (close: () => void) => import('react').ReactNode }} props
  *   `children` gets `close`, to call after a link is chosen.
  */
-export function NavMenu({ label, buttonLabel, buttonClassName, align = 'left', panelClassName = 'w-60', children }) {
+export function NavMenu({
+  label,
+  buttonLabel,
+  buttonClassName,
+  align = 'left',
+  panelClassName = 'w-60',
+  title,
+  children,
+}) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
   const buttonRef = useRef(null);
@@ -104,6 +112,7 @@ export function NavMenu({ label, buttonLabel, buttonClassName, align = 'left', p
         aria-expanded={open}
         aria-controls={panelId}
         aria-label={buttonLabel}
+        title={title}
         onClick={() => setOpen((value) => !value)}
         onKeyDown={onButtonKeyDown}
         className={buttonClassName(open)}

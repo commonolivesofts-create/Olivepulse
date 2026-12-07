@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { LayoutGrid, Table2 } from 'lucide-react';
+import { LayoutGrid, Table2 } from '../../components/ui/symbols.jsx';
 import { Avatar } from '../../components/ui/Avatar.jsx';
 import { Segmented } from '../../components/ui/Segmented.jsx';
 import { CodeChip } from '../../components/ui/Table.jsx';
@@ -36,7 +36,7 @@ export function TaskCards({ rows, busy = false, showAssignee = true, showProject
     >
       {rows.map((task) => (
         <li key={task.id}>
-          <article className="glass lift relative flex h-full flex-col gap-3 rounded-2xl p-4 hover:border-line-strong has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-primary">
+          <article className="relative flex h-full flex-col gap-3 rounded-[16px] border border-line bg-surface p-4 shadow-[0_14px_34px_-22px_var(--color-glass-shadow)] transition-[border-color,transform] hover:-translate-y-px hover:border-line-strong motion-reduce:hover:translate-y-0 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-primary">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <CodeChip>{task.taskNo}</CodeChip>
               {showProject && task.project && <Tag>{task.project.projectCode}</Tag>}

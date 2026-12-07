@@ -1,4 +1,4 @@
-import { CircleAlert, CircleCheck, Info, TriangleAlert } from 'lucide-react';
+import { CircleAlert, CircleCheck, Info, TriangleAlert } from './symbols.jsx';
 
 const TONES = {
   error: { icon: CircleAlert, box: 'border-danger/35 bg-danger-soft', title: 'text-danger-text', role: 'alert' },

@@ -1,220 +1,162 @@
-> **Stage 19 (1 Dec 2026) replaces the look described below.** Pastel gradient sidebar, frosted cards, seven
-> per-person colour themes (five light, two dark: Black & Gold, Midnight), Plus Jakarta Sans, modern tables and the
-> overview dashboard. See [stage-19-plan.md](stage-19-plan.md) and the rule in CLAUDE.md. The component rules below
-> (use shared components, tokens only, pills for status, skeletons, SelectField) still apply; the Stage 18 colour,
-> theme-switch, workspace-accent and top-navigation sections are history.
+# OlivePulse design system — Stage 20 "Olive Pulse v2"
 
-# OlivePulse design system — Stage 18 (Slate, Emerald & Indigo)
+Approved 7 December 2026; replaces Stage 19 "Pastel Aurora" (and Stage 18 before it). Source design: the mockup
+`HR and Task Management System/Olive Pulse v2.dc.html`. Plan and step history (20A–20Z): [stage-20-plan.md](stage-20-plan.md).
 
-Direction: the **Stage 18** redesign, approved 30 November 2026. It replaces Stage 17 (Navy & Gold, cancelled) and
-Grove (Stage 16). Plan, KPI data map and step history: [stage-18-plan.md](stage-18-plan.md). Done: 18A (tokens, motion
-library, rules), 18B (shell: sidebar, header, workspace switch), 18C (fonts, cards, buttons, badges, tabs, tables), 18D (admin dashboards), 18E (Aurora Glass), 18F (refinement: rounder cards, soft shadows, pastel colours, floating sidebar), 18G (user panel, skeletons, dropdown), 18H (every page), 18I (top navigation, dropdown polish, entity switcher, checks). Sections below that still describe Grove components are updated as each component is rebuilt in
-18B–18E.
-
-- **Source of truth:** tokens in [`client/src/styles/index.css`](../../client/src/styles/index.css); components in
-  [`client/src/components/ui`](../../client/src/components/ui) and
-  [`components/layout`](../../client/src/components/layout).
-- **Live reference:** the Admin-only style guide at `/style-guide` (Admin module → System → Style guide, or Ctrl K
-  “style”). It renders the real components and reads token values from the live CSS, for the theme on screen.
+- **Source of truth:** colour tokens in [`client/src/lib/themes.js`](../../client/src/lib/themes.js) (dark and light,
+  per workspace accent) with first-paint fallbacks, shape, type and motion in
+  [`client/src/styles/index.css`](../../client/src/styles/index.css); components in
+  [`client/src/components/ui`](../../client/src/components/ui) and [`components/layout`](../../client/src/components/layout).
+- **Live reference:** the Admin-only style guide at `/style-guide` (Ctrl K "style"). It renders the real components
+  and reads token values from the live CSS — switch dark / light and the workspace to see every set.
 - **Rule for new screens:** build them from the shared components. Do not hand-style buttons, inputs, tables or panels
-  inside a page, and never name a colour (no hex values, no `text-white`, no Tailwind palette colours): use the tokens
-  below. If something is missing, add it to `components/ui` and show it in the style guide.
+  inside a page, and never name a colour (no hex values, no `text-white`, no Tailwind palette colours): use the
+  tokens. If something is missing, add it to `components/ui` and show it in the style guide.
 
 ## Character
 
-"Quiet chrome, high density" (in the spirit of Linear, Raycast, Stripe): neutral slate surfaces, hairline borders,
-compact padding, no heavy shadows. The accent tells you where you are: **emerald/teal** in Task Operations,
-**indigo/violet** in Attendance & HR, **cobalt** in the unified user panel. Status is always a translucent pill with a
-1px border, never a solid block. Numbers use tabular figures so timers and columns never jitter.
+Dark first, calm and dense: charcoal page, flat panels with hairline borders and a deep soft shadow, big confident
+numbers in Bricolage Grotesque, small mono uppercase labels. Colour means something: the **workspace accent** (lime
+in Attendance & HR, violet in Task Operations) marks where you are and the main action; status colours mark state.
+Status is a pill with a hairline border and a dot, never a solid block. Numbers use tabular figures.
 
-## Themes (light and dark)
+## Modes and accents
 
-- The theme is the `data-theme` attribute on `<html>` (`light` or `dark`). `index.css` holds the light values in
-  `@theme` and the dark values under `:root[data-theme='dark']`, with the **same token names**, so every utility
-  (`bg-surface`, `text-ink` …) follows the theme by itself.
-- **Choosing:** the sun/moon button in the header switches at once. Until a person chooses, the theme follows their
-  system setting, live. The choice is saved in this browser only (`localStorage` key `op_theme`, in try/catch).
-- **No flash:** `client/public/theme-init.js` sets `data-theme` before anything is drawn.
-- **Tests:** `src/lib/theme.test.js`; the browser tests scan every main page in both themes
-  (`e2e/tests/07-accessibility.spec.js`) and check the system default, the remembered choice and the no-flash start
-  (`08-theme.spec.js`).
+- **Dark** (default) and **light**, chosen with the sun/moon button in the header, remembered per browser
+  (`localStorage` `op_mode`; the full token set is saved as `op_theme_set` for the no-flash start in
+  `client/public/theme-init.js`). Dark sets `data-theme="dark"`, light `data-theme="light"` on `<html>`.
+- **Accent** follows the header's workspace switch (`data-app` on `<html>`): `hrms` = lime `#B3EE55`, `tasks` =
+  violet `#C4ACFF` as fills (with dark text `#0F190C` on them); as text the accent is `#B3EE55` / `#CAB4FF` in dark
+  and `#2E5F00` / `#6346A3` in light.
+- `lib/brand.js` paints the tokens on `<html>` (`initTheme`, `setColourMode`, `toggleColourMode`, `setThemeApp`).
+  There are no personal themes and no company colour any more.
+- **Checked:** `lib/themes.test.js` tests all four combinations for WCAG 2.2 AA (text ≥ 4.5:1 on every surface,
+  ink ≥ 7:1, control borders ≥ 3:1, text on the accent fill, and every badge colour on its tint over every surface). Do not add new failing pairs.
+
+## Colours (tokens)
+
+| Token | Dark | Light | Use |
+|---|---|---|---|
+| `app` | `#0D0E11` | `#F1F0EB` | Page |
+| `surface` / `surface-alt` / `raised` | `#16171A` / `#202226` / `#1B1C20` | `#FEFDFC` / `#EBE9E4` / `#FFFFFF` | Panels / inputs, hover rows, icon tiles / menus |
+| `line` / `line-strong` | `#24262A` / `#313337` | `#DCDBD6` / `#CCCAC5` | Hairlines / strong hairlines, outlined buttons |
+| `ink` / `ink-muted` / `ink-faint` | `#F4F5F8` / `#A8ABB1` / `#8A8D93` | `#16181D` / `#52555B` / `#606369` | Text / labels / eyebrows, placeholders |
+| `primary` (+ `-hover`, `-press`, `-soft`) | accent text | accent text | Links, current tab icon, focus ring |
+| `fill` (+ `-hover`, `-press`), `on-fill` | accent fill, dark text | same | Primary buttons, hero tile, tab underline, checked boxes |
+| `success` / `warning` / `danger` / `info` (dots, bars, borders) | `#5FD37F` / `#F9BB51` / `#FD7273` / `#71C1F7` | `#18703A` / `#8F5600` / `#B42A29` / `#1666AA` | Status colour |
+| `success-text` / `warning-text` / `danger-text` / `info` (text) | `#5FD37F` / `#F9BB51` / `#FF9494` / `#71C1F7` | `#125E2F` / `#764700` / `#9C2322` / `#104F86` | Status text: AA on every surface and on its own 12–18% tint (badges, tiles) |
+| `neutral-text` / `-soft` / `-line` | muted | muted | Pending, in progress |
+| `chart-*`, `chart-track` | status colours, `surface-alt` | same | Chart series |
+| `scrim` | `#000000` | `#121418` | Behind dialogs (`bg-scrim/50`) |
+| `paper` | `#FFFFFF` | `#FFFFFF` | Only behind the two-step QR code |
+
+Older token names (`glass*`, `pastel-*`, `side-*`, `hero-*`, `grad-*`) still exist so older styles keep working;
+they map to the flat panel colours. Do not use them in new screens.
 
 ## Fonts (self-hosted)
 
 | Use | Font | Package | Tailwind |
 |---|---|---|---|
-| Headings and all interface text | Inter (variable) | `@fontsource-variable/inter` | `font-sans` (default), `font-heading` |
-| Codes (TSK-0001), times, money, numbers, `code`/`kbd` | JetBrains Mono (variable) | `@fontsource-variable/jetbrains-mono` | `font-mono` |
+| Interface text | Geist (variable) | `@fontsource-variable/geist` | `font-sans` (default) |
+| Headings, page titles, big numbers | Bricolage Grotesque (variable, opsz) | `@fontsource-variable/bricolage-grotesque` | `font-heading` |
+| Codes (TSK-0001), times, eyebrows, table headers | Geist Mono (variable) | `@fontsource-variable/geist-mono` | `font-mono` |
 
-Stage 18C replaced Manrope and Spline Sans Mono. Inter uses its clearer letter shapes (`cv02 cv03 cv04 cv11`); `td`,
-`dd`, `time` and `font-mono` use tabular figures.
-Both are bundled with the app; there are no requests to outside font services.
+Page titles: Bricolage 700, 24–32px (`clamp`), tracking −0.035em. KPI numbers 44px, hero number 60px, tracking
+−0.04em. Eyebrows and table headers: Geist Mono 10.5–11px, uppercase, tracking 0.1em, `ink-faint`. Panel titles:
+Geist 600 15px with a 12.5px muted description. `td`, `dd`, `time` and `font-mono` use tabular figures; add
+`tabular-nums` to every timer, KPI and number column.
 
-**Type scale.** Screens name the kind of text, never a pixel size.
+## Icons (Material Symbols Rounded)
 
-| Token | Size / line height | Use |
-|---|---|---|
-| `text-title` | 21 / 1.2, tracking −0.02em | Page titles (extra-bold, from `PageHeader`) |
-| `text-headline` | 20 / 1.25 | Sign-in card title, a day's heading |
-| `text-kpi` | 26 / 1.15 | KPI card numbers (tabular, `KpiCard`) |
-| `text-figure` | 22 / 1.1 | Big numbers in counters (tabular) |
-| `text-heading` | 16 / 1.35 | Dialog and empty-state titles, sub-menu module name |
-| `text-body` | 14 / 1.5 | Default text |
-| `text-small` | 13 / 1.45 | Field labels, table cells, panel titles (bold), secondary text |
-| `text-caption` | 12 / 1.35 | Badges, help under choices, meta lines |
-| `text-overline` | 11 / 1.3 | Table headers and section labels (bold, `uppercase tracking-wider`) |
-
-## Colours
-
-Values come from the Stage 18 brief **exactly**, including pairs below WCAG AA (see "Known contrast failures" in
-[stage-18-plan.md](stage-18-plan.md), accepted by the product owner). Do not add new failing pairs.
-
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| `app` | `#F8FAFC` | `#090D16` | App background canvas |
-| `surface` / `surface-alt` | `#FFFFFF` / `#F1F5F9` | `#0F172A` / `#1E293B` | Cards, tables, dialogs / hover rows, table headers, secondary panels |
-| `raised` | `#FFFFFF` | `#0F172A` | Menus, command palette |
-| `line` / `line-strong` | `#E2E8F0` / `#CBD5E1` | `#1E293B` / `#334155` | Hairlines / stronger dividers |
-| `field` | `#64748B` | `#64748B` | Input and control borders (4.8 / 3.75:1, ≥ 3:1) |
-| `ink` / `ink-muted` / `ink-faint` | `#0F172A` / `#475569` / `#94A3B8` | `#F8FAFC` / `#94A3B8` / `#64748B` | Headings and KPIs / labels and metadata / placeholders and timestamps |
-| `primary` (+ `-hover`, `-press`, `-soft`) and `fill` | see workspace table | same | Links, icons, current item, focus ring / primary buttons |
-| `on-fill` | `#FFFFFF` | `#FFFFFF` | Text on primary buttons |
-| `grad-from` → `grad-to` | see workspace table | same | The workspace gradient (`bg-brand-gradient`, 135°) |
-| `teal` / `teal-soft` | `#64748B` / `#F1F5F9` | `#94A3B8` / `#1E293B` | Slate: secondary data (chart bars, balances, progress) |
-| `accent` | `#F59E0B` | `#FBBF24` | Small highlights only (the "changed" dot) — never text |
-| `rail` / `on-rail` / `on-rail-muted` | `#0F172A` / `#F8FAFC` / `#94A3B8` | `#090D16` / same / same | The dark band (header, menu, app chooser) |
-| `pulse` | workspace light accent | same | Accent marks on the dark band |
-| `success` / `-text` | `#059669` | `#34D399` | Completed, on time, present |
-| `warning` / `-text` | `#D97706` | `#FBBF24` | Late, due soon |
-| `danger` / `-text` | `#DC2626` | `#F87171` | Overdue, absent, errors, destructive |
-| `neutral-text` | `#475569` | `#CBD5E1` | Pending, in progress |
-| `info` | `#2563EB` | `#60A5FA` | Information, holidays |
-| `*-soft` / `*-line` | status colour at 10% / 20% | same | Pill background / pill border (success #10B981, warning #F59E0B, danger #EF4444, neutral #64748B, info #2563EB) |
-| `paper` | `#FFFFFF` | `#FFFFFF` | Always white: only behind the two-step QR code |
-| `scrim` | `#0F172A` | `#000000` | Dims the page behind dialogs (`bg-scrim/50`) |
-
-**Workspace accents** (`data-workspace` on `<html>`, set by the AppShell from the Tasks/HRMS switch):
-
-| Workspace | `primary` / `fill` | hover | press | soft (light / dark) | gradient | `pulse` |
-|---|---|---|---|---|---|---|
-| `tasks` (default) | `#059669` | `#047857` | `#065F46` | `#ECFDF5` / `#0D2E35` | `#059669 → #0D9488` | `#34D399` |
-| `hr` | `#4F46E5` | `#4338CA` | `#3730A3` | `#EEF2FF` / `#1B1F4C` | `#4F46E5 → #7C3AED` | `#818CF8` |
-| `user` | `#2563EB` | `#1D4ED8` | `#1E40AF` | `#EFF6FF` / `#13254D` | `#2563EB → #4F46E5` | `#60A5FA` |
-
-The `hero-*` and `grad-violet/-cyan/-pink/-emerald/-orange` tokens remain only for older Home styles and are
-removed as those components are rebuilt. Do not use them in new screens.
-
-**Contrast rules:** never lower a text colour with opacity. Pills use the `*-text` shade on the `*-soft` tint with
-a `*-line` border.
+- `<Icon name="fingerprint" size={20} fill={false} label? />` (`ui/Icon.jsx`). Decorative unless `label` is given.
+  The glyph is drawn by CSS from `data-icon`, so the name never becomes page text.
+- `icon` props on Button, LinkButton, Panel, KpiCard, Segmented take a symbol name (`icon="add"`) or a named icon
+  component from `ui/symbols.jsx` (`import { Plus } from '…/ui/symbols.jsx'`; same names the app used before).
+- Sizes: `ICON` in `ui/iconSizes.js` (14 / 16 default / 18 / 20 / 28); header buttons 20, icon tiles 18.
+- **The font is a subset** (`src/assets/fonts/material-symbols-rounded-subset.woff2`, ~245 KB, list in `icons.txt`).
+  A new icon name makes `src/styles/icons.test.js` fail until the font is rebuilt: see
+  [`client/scripts/subset-icons.md`](../../client/scripts/subset-icons.md).
 
 ## Shape, size, motion
 
-- **Radius:** controls (buttons, inputs, selects, menu links) `rounded-sm` 6px · cards and panels `rounded-xl` /
-  `rounded-2xl` 8px · dialogs, drawers and the command palette `rounded-3xl` 8px (Stage 18) · **pills** (`rounded-full`) for
-  badges, tags, filter pills, the search box and Segmented switches; initials are circles.
-- **Exact sizes come from px tokens.** The root text size is 14px, so Tailwind's numbered sizes are 12.5% smaller than
-  their usual px (`h-8` = 28px, `size-10` = 35px). Wherever a size is promised, use a token or an exact value:
-  `h-control` 32px (buttons, inputs) · `h-item` 32px (tabs, sub-menu links) · `h-segment` 26px (Segmented buttons) ·
-  `h-touch` / `size-touch` 44px (every tap target on phones, `max-sm:`) · `size-check` 20px (checkbox) · rail buttons
-  40px · header 48px (56px on phones) · table rows 38px comfortable / 30px compact (44px on phones).
-  `e2e/tests/11-sizes.spec.js` measures these on the style guide.
-- **Motion (Stage 18):** Framer Motion (`framer-motion`) inside `MotionConfig reducedMotion="user"` in
-  `main.jsx`, default spring stiffness 400 / damping 30: shared-element tab and switch indicators (`layoutId`),
-  drawers, button press `whileTap={{ scale: 0.98 }}`, staggered list entrances and animated KPI numbers (added with
-  the components in 18B). CSS state changes (hover, focus) keep one 150 ms curve. `prefers-reduced-motion` turns
-  everything off.
-- **Elevation:** resting surfaces have no shadow (Tailwind's shadow utilities are removed; `--op-elev` is `none` since 18A). Floating layers (menus,
-  dialogs, the command palette) keep `op-float`.
+- **Radius:** controls 10px (`rounded-sm`/`-md`) · small cards 12–14px (`rounded-lg`/`-xl`) · panels, KPI cards and
+  the hero 20px (`rounded-2xl`) · dialogs 22px (`rounded-3xl`) · pills and initials round.
+- **Sizes:** the root text size is 14px, so use the px tokens: `h-control` 34px (buttons, inputs) · header buttons
+  40px · `h-touch` 44px on phones (`max-sm:`) · `size-check` 20px · table rows 40 / 32px.
+- **Panels:** `border-line bg-surface` with `shadow-[0_14px_34px_-22px_var(--color-glass-shadow)]`; the border
+  brightens to `line-strong` on hover. No glass blur except the header.
+- **Motion:** Framer Motion inside `MotionConfig reducedMotion="user"` (spring 400 / 30): the sliding tab underline,
+  the workspace pill (CSS, small overshoot), animated numbers, chart drawing, rise-in entrances, the logo pulse and
+  the sun/moon pop. Buttons lift 1px on hover and press to 0.98. Everything stops with reduced motion and with
+  "Pause animations" (Ctrl K, `data-motion="off"`).
 
-## Icons (lucide-react)
+## Buttons
 
-`LucideProvider` in `App.jsx` sets **stroke 1.75** and **16px** for every icon. Sizes come from
-[`iconSizes.js`](../../client/src/components/ui/iconSizes.js): `ICON.inline` 14 · `ICON.control` 16 (default) ·
-`ICON.nav` 18 (rail and header buttons) · `ICON.feature` 20 (empty states, the menu button, the logo tile) ·
-`ICON.hero` 28 (full-page messages). Icons sit **before** the label, with `aria-hidden="true"`; icon-only buttons need
-a `label` (screen readers + tooltip).
+| Variant | Look | Use |
+|---|---|---|
+| `primary` | accent fill, dark text | Save, submit, approve — the action of a form or dialog |
+| `ink` | ink fill, page-coloured text | The page's main call to action in the PageHeader ("New task", "New employee") |
+| `secondary` | transparent, `line-strong` border | Other actions |
+| `ghost` | text only | Close, small inline actions |
+| `danger` | outlined, red text | Destructive actions |
 
-## Navigation (Stage 18I — top navigation, no sidebar)
+## Layout and navigation
 
-- **Header** (`layout/Header.jsx`): one sticky glass bar, content up to 1600px wide. Row 1 (56px): ☰ (below 1024px),
-  logo, the **[ Task Operations | Attendance & HR ]** switch (`WorkspaceSwitcher`, for people who oversee others and have
-  both apps), then search (Ctrl K; an icon on phones), theme switch, bell, account menu. Row 2 (44px, from 1024px): the
-  top navigation.
-- **Top navigation** (`layout/TopNav.jsx`, navigation named "Main"): short menus — Home, My space, Work, People,
-  Attendance, Leave, Payroll, Reports, Admin — only those with pages the person may open. A menu with one page is a link
-  (`aria-current="page"` on its page); a menu with several is a button (`aria-expanded`) opening a floating panel with
-  a column per section (icon box + name, the current page highlighted). ↓ opens and moves into the panel, ↑ ↓ Home End
-  move, Escape closes and returns focus, a click outside or a page change closes it. The menu holding the current page
-  is in the accent colour with an underline that slides between menus.
-- **Which page goes where:** pages, permissions and `when` rules stay in `navItems.js`; `sidebar.js` places each page
-  in a section (`SECTIONS`) and the sections in menus (`MENUS`). `sidebar.test.js` fails if a page is missing or
-  placed twice. In a workspace only that workspace's pages show plus shared ones (item-level `app`): the daily-update
-  admin pages and Settings are Task Operations only.
-- **Phones and small windows (< 1024px):** ☰ opens `MobileMenu` (native modal dialog): "Search pages", then the
-  sections with single 44px links; sections fold.
-- **Command palette** (`layout/CommandPalette.jsx`): pages with their section, plus actions (switch workspace, theme,
-  pause animations).
-- **Skip to content** is the first link on every page; after a page change the focus moves to the page content.
+- **Header** (`layout/Header.jsx`): sticky, frosted, full width with a hairline; content centred at most 1560px.
+  Row 1: ☰ (below 1024px) · logo (accent tile with a pulsing dot, "Olive**Pulse**") · the workspace switch in the
+  middle (`WorkspaceSwitcher`: Attendance & HR / Task Operations, sliding accent pill, Alt+1 / Alt+2) · search
+  (Ctrl K) · sun/moon · bell · round avatar (account menu; name and role in its tooltip and menu). Row 2 (from
+  1024px): `TopNav` underlined tabs with icons; the HR entity switch at its right in Attendance & HR.
+- **Menus:** pages, permissions and `when` rules in `navItems.js`; sections and menus in `sidebar.js`
+  (`sidebar.test.js` fails if a page is missing or placed twice). Below 1024px ☰ opens `MobileMenu` (the
+  `Sidebar` in a modal dialog, 44px rows).
+- **Page content:** centred, at most 1560px (`AppShell`), 28px side padding (16px on phones).
+- **Command palette** (Ctrl K): pages, switch workspace, pause animations. **Skip to content** is the first link;
+  after a page change the focus moves to the page content.
 
 ## Components
 
 | Component | File | Notes |
 |---|---|---|
-| Button, LinkButton | `ui/Button.jsx`, `ui/LinkButton.jsx`, `ui/buttonStyles.js` | 7px corners, flat: `primary` (olive fill) / `secondary` (thin border) / `ghost` / `danger`. `icon`, `iconOnly` + `label` (square), `loading`, `disabled`. Hover darkens, pressed nudges 1px, olive focus ring |
-| TextField, PasswordField, SelectField, FilterSelect, SearchInput, TextAreaField | `ui/*` | 7px corners, `field` border, olive focus ring (red with an error), no glow. SearchInput is a pill. Label, hint and error wired for screen readers |
-| Checkbox, RadioCards, Segmented | `ui/*` | Real inputs/buttons; Segmented is a pill row with `aria-pressed` |
-| Panel, DetailList | `ui/Panel.jsx` | 10px corners, thin border, no shadow; compact header (44px) with a small olive icon and a bold 13px title |
-| Table, TableHead, Th, Tr, Td, SortTh, CountLink, CodeChip, TableGroupRow | `ui/Table.jsx` | Bold uppercase 11px header on `surface-alt`; rows 38px or 30px (`useTableDensity`), 44px on phones; hover tint. `maxHeight` (e.g. `max-h-[70vh]`) scrolls the table inside itself with a **sticky header**. `stack` turns rows into cards on phones (lists whose first column names the row). Hide optional columns by rendering `{isShown('key') && <Th>…}` |
-| DensityToggle, ColumnChooser | `ui/TableTools.jsx` | Comfortable / Compact rows for every table (remembered per browser, `olivepulse.tableDensity`); a Columns menu of checkboxes. Place them at the right of a FilterBar |
-| useColumnVisibility | `ui/columnVisibility.js` | Which optional columns a list shows, remembered per browser under `olivepulse.columns.<list>`; `required` columns are always shown |
-| FilterBar, FilterPill | `ui/FilterBar.jsx`, `ui/FilterPill.jsx` | The filter row above a list; the filters that are on, as removable pills ("Role  Manager  ×") under it |
-| Badge | `ui/Badge.jsx` | Status pill with a dot in the status colour (shape + colour); tones `success`, `warning`, `danger`, `info`, `primary`, `neutral` |
-| Tag, CodeChip | `ui/Tag.jsx`, `ui/Table.jsx` | Monospace pills for short labels and record numbers |
-| Tabs | `ui/Tabs.jsx` | Page tabs that are links: underline style, current tab bold with an olive line; 32px (44px on phones) |
-| Dialog (and drawer) | `ui/Dialog.jsx` | Native modal dialog, 14px corners, `bg-scrim/50`. **`drawer`** makes it a full-height panel on the right (the Employees quick look). Starts in its first field; gives focus back to the opener |
-| PulseStrip | `ui/PulseStrip.jsx` | **Grove signature.** One person's day: grey shift band, olive worked bar (amber when late), punch dots (red when a punch is missing). Times are minutes after midnight; overnight shifts pass `dayEnd` above 1440. `role="img"` with the facts in words. Used in the attendance register |
-| EvidenceLine | `ui/EvidenceLine.jsx` | Where a finding comes from, in monospace, with an optional "See the rows" link. Every insight, briefing or forecast shows one |
-| StatGrid | `ui/StatGrid.jsx` | Numbers with labels (monospace); each links to the list it counts; a tone colours only non-zero values |
-| TrendBars, ComboChart, StackedBar, ProgressBar | `ui/*` | Charts without a library; bars in slate, the highlighted value olive; every point is a link to its report and its name contains its visible text |
-| Avatar, PersonList | `ui/*` | Round initials (`sm`, `md`, `lg` 48px, `xl`); decorative |
-| Alert, EmptyState, StatusMessage, Spinner, Skeleton, Illustration | `ui/*` | Messages, empty lists (line-and-node Illustration), page-level errors, loading |
-| Board, InboxList, Attachments, PersonPicker, SearchSelect, Pagination, PageHeader, BackLink, TextButton | `ui/*` | As before; restyled by the tokens |
-| AppShell, ModuleRail, SubNav, Header, BottomBar, MobileMenu, CommandPalette, AccountMenu, NavMenu, NotificationBell, ThemeToggle, AppSwitch, Brand | `layout/*` | See **Navigation** |
-
-## Screen patterns
-
-- **Home (16D):** greeting · for people who look after attendance: *Today in brief* (one sentence from today's numbers
-  by a fixed template, with its EvidenceLine), today's counts, *Needs attention* (critical alerts → your approvals →
-  other alerts → attendance gaps) and *Coming up* · *Your day* (daily update and rhythm) · the work boards. Real data
-  only; nothing is predicted.
-- **Lists (16E):** a Panel holding FilterBar (filters left, DensityToggle and ColumnChooser right) → FilterPills →
-  a bar for chosen rows (`bg-primary-soft`) → the Table → Pagination. Quick looks open in a drawer.
-- **Profiles (16E):** PageHeader, then an "At a glance" strip (avatar, status and role badges, a few key facts), then
-  the detail panels.
+| PageHeader | `ui/PageHeader.jsx` | Mono eyebrow, Bricolage title, optional `scope` pill (accent dot), description, actions (bottom-aligned) |
+| HeroStat, HeroKpiRow | `ui/HeroStat.jsx` | Dashboard headline tile on the accent: label + chip, 60px number (`/ total`), segmented bar, legend. Row = hero 1.35fr + three cards |
+| KpiCard, KpiGrid, DeltaChip, AnimatedNumber | `ui/KpiCard.jsx` | Icon tile + label, 44px number, hint, optional sparkline and change chip; `to` links the card |
+| Panel, DetailList | `ui/Panel.jsx` | Flat 20px panel; title 15px, optional icon tile |
+| Button, LinkButton | `ui/Button.jsx`, `ui/LinkButton.jsx`, `ui/buttonStyles.js` | See **Buttons**. `icon`, `iconOnly` + `label`, `loading`, `disabled` |
+| TextField, PasswordField, SelectField, FilterSelect, SearchInput, TextAreaField | `ui/*` | 34px, 10px corners, `surface-alt` fill, `field` border, accent focus ring; muted 12.5px labels |
+| Checkbox, RadioCards, Segmented | `ui/*` | Segmented: panel box, the chosen option an ink pill |
+| Tabs | `ui/Tabs.jsx` | Underlined tabs on a hairline; 2px accent line slides to the current tab |
+| Table (+ Th, Tr, Td, SortTh, CountLink, CodeChip, TableGroupRow), DensityToggle, ColumnChooser | `ui/Table.jsx`, `ui/TableTools.jsx` | Mono uppercase headers on a hairline, faint row lines, `surface-alt` hover; sticky header with `maxHeight`; `stack` turns rows into cards on phones |
+| Badge, Tag | `ui/Badge.jsx`, `ui/Tag.jsx` | Pills with a hairline and dot / mono pills |
+| Dialog (and drawer) | `ui/Dialog.jsx` | Native modal, 22px corners, Bricolage title; starts in its first field and returns focus |
+| DashboardHero | `ui/DashboardHero.jsx` | The employee home's greeting panel (mono live line, Bricolage greeting, ring) |
+| Charts: TrendBars, ComboChart, AreaChart, DonutChart, StackedBar, ProgressBar, ProgressRing, Sparkline | `ui/*` | No chart library; every point links to its report |
+| Alert, EmptyState, StatusMessage, Spinner, Skeleton | `ui/*` | Messages and loading (skeletons, never spinners for page loads) |
+| SelectMenu / FilterSelect / SearchSelect | `ui/*` | Never a bare `<select>`; lists float in a portal (`ui/floating.js`) |
+| Icon, symbols, renderIcon | `ui/Icon.jsx`, `ui/symbols.jsx`, `ui/renderIcon.jsx` | See **Icons** |
 
 ## Built-in accessibility of the shared components
 
 - **Dialog/drawer** starts in its first field (or `data-autofocus`) and gives focus back to its opener.
-- **PulseStrip** says the day in words; **charts** name each point with its visible text; **chart week links** keep a
-  space between label and value so the visible text matches the name.
-- **Definition lists** contain only `<dt>`/`<dd>` (icons go inside the `<dt>`).
+- **Charts** name each point with its visible text; the hero and KPI numbers give screen readers the final value.
+- **Definition lists** contain only `<dt>`/`<dd>`.
 - **AppShell** moves focus to the page content after a page change.
 - Responsive grids start with `grid-cols-1`, so a wide child can never stretch the page on phones.
 
 ## Accessibility checklist for new screens
 
-- Keyboard: every action reachable with Tab; visible 2px olive focus ring.
+- Keyboard: every action reachable with Tab; visible 2px focus ring in the accent.
 - Touch: 44px targets on phones (built into the shared components).
-- Motion: no essential animation; reduced motion disables everything.
-- Text contrast ≥ 4.5:1 and control borders ≥ 3:1 — use the tokens, never opacity on text.
+- Motion: no essential animation; reduced motion and "Pause animations" stop everything.
+- Text contrast ≥ 4.5:1 and control borders ≥ 3:1 in both modes and both accents — use the tokens, never opacity on text.
 - A control's accessible name contains its visible text (WCAG 2.5.3).
 - Errors use `role="alert"`; loading uses `role="status"` / `aria-busy`.
 
 ## Page and form layout
 
-- **Forms** (`<form className="op-form">`): full width; from 1280px the cards sit two per row, the first card takes the
-  whole row; the Save bar stays at the bottom of the screen.
+- **Forms** (`<form className="op-form">`): from 1280px the cards sit two per row, the first takes the whole row; the
+  Save bar stays at the bottom of the screen.
 - **Fields** inside a card: `FormGrid`, columns follow the card's width (1 → 2 → 3 → 4).
-- **Settings-style pages** (`op-page`): cards 1 per row on small screens, 2 from 1280px, 3 from 1800px.
-- **View pages:** `DetailList` shows label-over-value tiles in 1–4 columns by card width; `wide: true` for long text.
-- Never cap a page with `max-w-*`. Tables scroll sideways inside their card on phones.
+- **Dashboards:** PageHeader → HeroKpiRow → detail cards in a 2 : 1 grid (1 column below 1180px).
+- **View pages:** `DetailList` label-over-value tiles in 1–4 columns by card width; `wide: true` for long text.
+- Tables scroll sideways inside their card on phones.

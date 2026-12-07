@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { useParams, useSearchParams } from 'react-router';
-import { ListChecks, ListPlus } from 'lucide-react';
+import { ListChecks, ListPlus } from '../../components/ui/symbols.jsx';
 import { FilterBar } from '../../components/ui/FilterBar.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { BackLink } from '../../components/ui/BackLink.jsx';
@@ -99,7 +99,7 @@ export function ProjectTasksPage() {
           hasPermission('tasks.create') &&
           project &&
           !project.archived && (
-            <LinkButton to={`/tasks/new?projectId=${id}`} variant="primary" icon={ListPlus}>
+            <LinkButton to={`/tasks/new?projectId=${id}`} variant="ink" icon={ListPlus}>
               New task
             </LinkButton>
           )

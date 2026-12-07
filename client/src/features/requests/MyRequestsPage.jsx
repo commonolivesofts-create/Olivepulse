@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Inbox, Plus, Send } from 'lucide-react';
+import { Inbox, Plus, Send } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';
@@ -36,7 +36,7 @@ export function MyRequestsPage() {
         title="My requests"
         description="Attendance corrections, shift changes, overtime, compensatory off and other HR requests, with your leave. Approved attendance is never changed by you directly."
         actions={
-          <Button icon={Plus} onClick={() => setCreating(true)}>
+          <Button variant="ink" icon={Plus} onClick={() => setCreating(true)}>
             New request
           </Button>
         }

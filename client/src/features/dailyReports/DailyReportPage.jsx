@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { CalendarCog, Paperclip, RefreshCw, Save, Send } from 'lucide-react';
+import { CalendarCog, Paperclip, RefreshCw, Save, Send } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { AttachmentsEditor } from '../../components/ui/Attachments.jsx';
 import { Button } from '../../components/ui/Button.jsx';

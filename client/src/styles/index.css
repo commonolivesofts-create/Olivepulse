@@ -1,6 +1,11 @@
 @import 'tailwindcss';
 
 /*
+ * STAGE 20 (7 Dec 2026): "Olive Pulse v2" replaces Stage 19 (plan: docs/architecture/stage-20-plan.md). The colour
+ * values below are only the first-paint fallback (dark mode, Tasks accent); lib/themes.js holds the real dark and
+ * light sets and lib/brand.js puts them on <html>. Fonts: Geist, Bricolage Grotesque (headings), Geist Mono.
+ * Older notes below describe Stage 19 and are rewritten in 20Z.
+ *
  * OlivePulse design tokens — Stage 19 "Pastel Aurora" (1 Dec 2026; replaces Stage 18 Slate/Aurora Glass, its dark
  * theme and the per-workspace accents). One light design: Cloud White page, frosted white cards, a pastel gradient
  * sidebar and welcome banner, and a soft violet accent. Plus Jakarta Sans for text, JetBrains Mono for codes.
@@ -13,35 +18,34 @@
  */
 @theme static {
   /* Stage 19: Plus Jakarta Sans for all text, JetBrains Mono for codes */
-  --font-sans:
-    'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
-    sans-serif;
-  --font-heading: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  /* Stage 20: Geist for text, Bricolage Grotesque for headings and big numbers, Geist Mono for codes and times */
+  --font-sans: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
   /* Codes (TSK-0001), numbers, tags and small labels */
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
   /* Accent as text: links, icons, the active item and the focus ring (Lavender; 5.4:1 on white) */
-  --color-primary: #6b4ee6;
-  --color-primary-hover: #5b3fd9;
-  --color-primary-press: #4c32bf;
-  --color-primary-soft: #efebfe; /* Background of the active item */
+  --color-primary: #cab4ff;
+  --color-primary-hover: #d5c3ff;
+  --color-primary-press: #ac99d9;
+  --color-primary-soft: #2f2c3a; /* Background of the active item */
   /* Accent as a fill: primary buttons, a checked box, the highlighted chart value — with on-fill text */
-  --color-fill: #6b4ee6;
-  --color-fill-hover: #5b3fd9;
-  --color-fill-press: #4c32bf;
-  --color-on-fill: #ffffff;
+  --color-fill: #c4acff;
+  --color-fill-hover: #cdb8ff;
+  --color-fill-press: #b09be6;
+  --color-on-fill: #0f190c;
   /* The brand pair: chart lines, rings and the logo mark (#7C5CFC soft violet, #76B9F5 sky blue) */
-  --color-grad-from: #7c5cfc;
-  --color-grad-to: #76b9f5;
+  --color-grad-from: #c4acff;
+  --color-grad-to: #8a7db3;
   --color-accent: #f59e0b; /* Small highlights (the "changed" dot), never text */
   /* Slate: secondary data (normal chart bars, progress, balances) */
   --color-teal: #64748b;
   --color-teal-soft: #f1f5f9;
 
   /* Text */
-  --color-ink: #141b34; /* Midnight navy: headings, KPIs and body text */
-  --color-ink-muted: #475569; /* Secondary metadata and labels */
-  --color-ink-faint: #94a3b8; /* Placeholders and timestamps (brief value: 2.56:1 on white, below AA — accepted) */
+  --color-ink: #f4f5f8; /* Midnight navy: headings, KPIs and body text */
+  --color-ink-muted: #a8abb1; /* Secondary metadata and labels */
+  --color-ink-faint: #7d8086; /* Placeholders and timestamps (brief value: 2.56:1 on white, below AA — accepted) */
 
   /* Status pills: translucent tint + 1px border + text (brief rule). *-line is the pill border. */
   --color-success: #059669;
@@ -66,24 +70,24 @@
   --color-info-line: rgb(37 99 235 / 0.2);
 
   /* Surfaces (Cloud White) */
-  --color-app: #f6f7fc; /* App background canvas */
-  --color-surface: #ffffff; /* Elevated cards, tables, dialogs */
-  --color-surface-alt: #f1f2f9; /* Hover rows, table headers, secondary panels */
-  --color-raised: #ffffff; /* Menus, command palette */
-  --color-line: #e8eaf3; /* Hairline borders and dividers */
-  --color-line-strong: #d9dceb; /* Stronger dividers */
-  --color-field: #64748b; /* Input and control borders (4.8:1, WCAG 1.4.11) */
+  --color-app: #0d0e11; /* App background canvas */
+  --color-surface: #16171a; /* Elevated cards, tables, dialogs */
+  --color-surface-alt: #202226; /* Hover rows, table headers, secondary panels */
+  --color-raised: #1b1c20; /* Menus, command palette */
+  --color-line: #24262a; /* Hairline borders and dividers */
+  --color-line-strong: #313337; /* Stronger dividers */
+  --color-field: #7d8086; /* Input and control borders (4.8:1, WCAG 1.4.11) */
   --color-grid-line: rgb(15 23 42 / 0); /* Graph-paper texture: off */
   --color-paper: #ffffff; /* Always white in both themes: only behind the QR code, so phones can scan it */
 
-  --color-scrim: #0f172a; /* Dims the page behind dialogs and the command palette (used at 50%) */
+  --color-scrim: #000000; /* Dims the page behind dialogs and the command palette (used at 50%) */
 
   /* Frosted glass (Stage 19): white cards at 82% with a 16px blur, a light edge and one soft violet shadow */
-  --color-glass: rgb(255 255 255 / 0.82); /* Cards */
+  --color-glass: #16171a; /* Cards */
   --color-glass-strong: rgb(255 255 255 / 0.74); /* Header */
-  --color-glass-line: rgb(255 255 255 / 0.65); /* Card edge */
+  --color-glass-line: #24262a; /* Card edge */
   --color-glass-highlight: rgb(255 255 255 / 0.9); /* 1px light along the top edge */
-  --color-glass-shadow: rgb(76 62 150 / 0.09); /* Soft card shadow (layered, see Stage 19 motion and depth) */
+  --color-glass-shadow: rgb(0 0 0 / 0.45); /* Soft card shadow (layered, see Stage 19 motion and depth) */
   /* Pastel washes: lavender, sky and rose behind the page and in tiles (themes replace them) */
   --color-pastel-1: #ddd6fe; /* lavender */
   --color-pastel-2: #bfdbfe; /* sky */
@@ -99,7 +103,7 @@
   --color-chart-warning: #fb923c;
   --color-chart-danger: #f472b6;
   --color-chart-leave: #a78bfa;
-  --color-chart-track: #eef0f7;
+  --color-chart-track: #202226;
   --color-aurora-3: #2563eb; /* (legacy, unused) */
   --color-aurora-strength: 0.5; /* How strong the background washes are */
   /* The sidebar gradient (top to bottom) and the welcome banner gradient (left to right); themes replace them */
@@ -112,10 +116,10 @@
   --color-hero-4: #ffe9dd;
 
   /* The dark band (header, menu, app chooser): slate-900 in both themes; pulse = the workspace accent on it */
-  --color-rail: #0f172a;
+  --color-rail: #07080b;
   --color-on-rail: #f8fafc;
   --color-on-rail-muted: #94a3b8;
-  --color-pulse: #7c5cfc;
+  --color-pulse: #c4acff;
 
   /* Legacy tokens still read by older Home styles (removed as those components are rebuilt in 18B–18E) */
   --color-hero-from: #0f172a;
@@ -130,12 +134,13 @@
   --color-grad-orange: #ef4444;
 
   /* Shape (Stage 18F): 8px controls, 12px small cards, 16px cards, 20px dialogs and the hero; pills stay pills */
-  --radius-sm: 8px;
-  --radius-md: 8px;
-  --radius-lg: 10px;
-  --radius-xl: 12px;
-  --radius-2xl: 16px;
-  --radius-3xl: 20px;
+  /* Stage 20: controls 10px, small cards 12–14px, cards and dialogs 20px */
+  --radius-sm: 10px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+  --radius-2xl: 20px;
+  --radius-3xl: 22px;
 
   /*
    * Type scale (Stage 5F). Each size carries its own line height (and tracking where needed), so a screen only
@@ -187,7 +192,7 @@
 
   /* Compact controls: 38px (36–40px rule); 44px on small screens for touch. In px, not rem: the root text size is
      14px, so the earlier 2.375rem / 2.75rem were only 33px / 38.5px (found in Stage 5G part 2). */
-  --spacing-control: 32px; /* Grove (16C): compact 32px controls; phones keep 44px (touch) */
+  --spacing-control: 34px; /* Stage 20: 34px controls; phones keep 44px (touch) */
   --spacing-touch: 44px;
   /* Other sizes that must be exact (Stage 5G size audit): Tailwind's numbered sizes follow the 14px root, so h-9 is
      31.5px, not 36px. Use these wherever a size is promised in px. */
@@ -217,6 +222,9 @@
 
 @layer base {
   :root {
+    color-scheme: dark; /* Stage 20: dark is the default; lib/brand.js switches */
+  }
+  :root[data-theme='light'] {
     color-scheme: light;
   }
   /* Black & Gold and Midnight (lib/themes.js) set every colour on <html>; this only switches native controls. */
@@ -315,8 +323,7 @@
     animation: op-rise 0.45s var(--op-ease) backwards;
   }
   /* Safety net: the card holding the focused control (an open dropdown, a date picker) sits above its neighbours. */
-  .op-card:focus-within,
-  .op-kpi-tile:focus-within {
+  .op-card:focus-within {
     position: relative;
     z-index: 20;
   }
@@ -413,14 +420,6 @@
   pulse line,
   vitals {
     animation: op-rise 0.5s var(--op-ease) backwards;
-  }
-
-  @media (forced-colors: active) {
-
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-
   }
 
   /* Vitals: one surface {
@@ -530,13 +529,6 @@
       background-position: -200% 0;
     }
   }
-
-  /* ---------- Today bar ---------- */
-  .op-today {
-    background: var(--color-line);
-    box-shadow: var(--op-elev);
-    animation: op-rise 0.5s var(--op-ease) backwards;
-  }
   .op-today-cell {
     background: transparent;
   }
@@ -564,56 +556,6 @@
       transform: scale(1.12);
     }
   }
-
-  /* ---------- KPI tiles ---------- */
-  .op-tone-blue {
-    --t1: var(--color-fill);
-    --t2: var(--color-grad-violet);
-  }
-  .op-tone-violet {
-    --t1: var(--color-grad-violet);
-    --t2: var(--color-grad-pink);
-  }
-  .op-tone-emerald {
-    --t1: var(--color-grad-emerald);
-    --t2: var(--color-grad-cyan);
-  }
-  .op-tone-pink {
-    --t1: var(--color-grad-pink);
-    --t2: var(--color-grad-orange);
-  }
-  .op-kpi-tile {
-    position: relative;
-    overflow: hidden;
-    isolation: isolate;
-    box-shadow: var(--op-elev);
-    background-image: radial-gradient(
-      120% 90% at 100% 0%,
-      color-mix(in srgb, var(--t1) 10%, transparent),
-      transparent 55%
-    );
-    animation: op-rise 0.5s var(--op-ease) backwards;
-    transition:
-      transform 0.25s var(--op-ease),
-      box-shadow 0.25s var(--op-ease);
-  }
-  .op-kpi-tile::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto;
-    height: 3px;
-    background: linear-gradient(90deg, var(--t1), var(--t2));
-  }
-  .op-kpi-tile:hover {
-    transform: translateY(-2px);
-    box-shadow:
-      var(--op-elev),
-      0 18px 36px -24px color-mix(in srgb, var(--t1) 70%, transparent);
-  }
-  .op-kpi-icon {
-    color: var(--color-on-hero);
-    background: linear-gradient(135deg, var(--t1), var(--t2));
-  }
   .op-arc-track {
     stroke: color-mix(in srgb, var(--color-grad-cyan) 12%, var(--color-surface-alt));
   }
@@ -625,16 +567,6 @@
     from {
       stroke-dashoffset: var(--op-arc-full);
     }
-  }
-  /* An overdue count breathes a soft red halo */
-  .op-alarm::after {
-    content: '';
-    position: absolute;
-    inset: -6px -10px;
-    border-radius: 12px;
-    background: color-mix(in srgb, var(--color-danger) 14%, transparent);
-    z-index: -1;
-    animation: op-breathe-halo 2.4s ease-in-out infinite;
   }
   @keyframes op-breathe-halo {
     50% {
@@ -788,43 +720,6 @@
 }
 
 /* ---------- Profile hero and boards (redesign part 4) ---------- */
-@layer components {
-  /* Boards: one surface, panes divided by hairlines */
-  .op-board {
-    animation: op-rise 0.5s var(--op-ease) backwards;
-  }
-  .op-board-grid {
-    background: var(--color-line);
-    box-shadow: var(--op-elev);
-  }
-  .op-pane {
-    background-color: var(--color-surface);
-    background-image: linear-gradient(
-      180deg,
-      var(--color-surface) 0%,
-      color-mix(in srgb, var(--color-surface) 90%, var(--color-primary-soft)) 100%
-    );
-    transition: background-color 0.25s var(--op-ease);
-  }
-  .op-pane-icon {
-    color: var(--color-primary);
-    background: var(--color-primary-soft);
-  }
-  /* KPI panes keep their tone glow but sit flat inside the board */
-  .op-pane.op-kpi-tile {
-    box-shadow: none;
-    background-image: radial-gradient(
-      120% 90% at 100% 0%,
-      color-mix(in srgb, var(--t1) 10%, transparent),
-      transparent 55%
-    );
-  }
-  .op-pane.op-kpi-tile:hover {
-    transform: none;
-    box-shadow: none;
-    background-color: color-mix(in srgb, var(--t1) 4%, var(--color-surface));
-  }
-}
 
 /* ---------- Profile hero: today, rhythm and continuous motion (redesign part 5) ---------- */
 @layer components {
@@ -914,9 +809,7 @@
 body {
   background-image: none;
 }
-.op-card,
-.op-today,
-.op-kpi-tile {
+.op-card {
   box-shadow: none;
   background-image: none;
 }
@@ -924,7 +817,6 @@ body {
   content: none;
 }
 
-.op-kpi-tile:hover,
 a.op-rtile:hover {
   transform: none;
   box-shadow: none;
@@ -936,33 +828,10 @@ a.op-rtile:hover {
 }
 
 /*
- * On the navy band (Stage 17B): the header, the menu's top bar and the app chooser are drawn on --color-rail in both
- * themes. Inside them the usual tokens get rail values, so shared components (search, bell, account menu, theme
- * switch, buttons) read correctly without copies. Menus that open from the band follow the same dark look.
- * Contrast on the rail: text 15.6 / 16.6:1, muted text 7.4 / 6.4:1, gold 8.0 / 10.1:1 (light / dark theme).
- */
-.op-onrail {
-  color-scheme: dark;
-  --color-ink: var(--color-on-rail);
-  --color-ink-muted: var(--color-on-rail-muted);
-  --color-surface: color-mix(in srgb, var(--color-on-rail) 6%, var(--color-rail));
-  --color-surface-alt: color-mix(in srgb, var(--color-on-rail) 12%, var(--color-rail));
-  --color-raised: color-mix(in srgb, var(--color-on-rail) 6%, var(--color-rail));
-  --color-line: color-mix(in srgb, var(--color-on-rail) 16%, var(--color-rail));
-  --color-line-strong: color-mix(in srgb, var(--color-on-rail) 30%, var(--color-rail));
-  --color-field: var(--color-on-rail-muted);
-  --color-primary: var(--color-pulse);
-  --color-primary-soft: color-mix(in srgb, var(--color-pulse) 18%, var(--color-rail));
-  --color-fill: var(--color-pulse);
-  --color-fill-hover: color-mix(in srgb, var(--color-pulse) 85%, var(--color-surface));
-  --color-fill-press: color-mix(in srgb, var(--color-pulse) 85%, black);
-  --color-on-fill: var(--color-rail);
-}
-
-/*
  * Stage 18C — scroll and card effects. Not prefixed "op-": the legacy rule above switches off every op-* animation.
  *
- * .scroll-reveal: a card fades and rises in as it scrolls into view. Pure CSS (scroll-driven animation), so no
+ * .scroll-reveal: a card rises in as it scrolls into view (Stage 20: no fade — a card at the bottom edge of the
+ * screen stayed half transparent until scrolled, and its text failed contrast). Pure CSS (scroll-driven animation), so no
  * JavaScript and nothing hidden where it is not supported (older browsers just show the card). Cards already on
  * screen when the page opens are fully visible. Off with reduced motion.
  */
@@ -977,24 +846,8 @@ a.op-rtile:hover {
 }
 @keyframes scroll-reveal {
   from {
-    opacity: 0;
     transform: translateY(14px);
   }
-}
-
-/* KPI cards: a faint workspace-colour glow in the top-right corner (the brief's 4% radial mesh) */
-.kpi-mesh {
-  background-image:
-    radial-gradient(
-      120% 90% at 100% 0%,
-      color-mix(in srgb, var(--color-grad-to) var(--color-mesh, 7%), transparent),
-      transparent 60%
-    ),
-    radial-gradient(
-      90% 80% at 0% 100%,
-      color-mix(in srgb, var(--color-grad-from) calc(var(--color-mesh, 7%) * 0.6), transparent),
-      transparent 60%
-    );
 }
 
 /* ======================================================================================================
@@ -1007,6 +860,9 @@ a.op-rtile:hover {
   .glass,
   .glass-strong {
     border: 1px solid var(--color-glass-line);
+  }
+  /* Stage 20: cards are flat panels; only the header keeps a frosted blur. */
+  .glass-strong {
     -webkit-backdrop-filter: blur(16px);
     backdrop-filter: blur(16px);
   }
@@ -1034,44 +890,6 @@ a.op-rtile:hover {
   .glass-strong {
     background-color: var(--color-glass-strong);
   }
-}
-
-/*
- * Stage 19 background: the brief's soft multi-colour wash (lavender, sky, mint, rose), static with no drifting.
- * Three large pastel glows sit behind every page at low strength, so cards keep a calm Cloud White ground.
- */
-.aurora {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-  background:
-    radial-gradient(60vw 45vh at 100% 0%, color-mix(in srgb, var(--color-pastel-1) 45%, transparent), transparent 70%),
-    radial-gradient(50vw 40vh at 10% 100%, color-mix(in srgb, var(--color-pastel-2) 30%, transparent), transparent 70%),
-    radial-gradient(40vw 30vh at 60% 55%, color-mix(in srgb, var(--color-pastel-3) 16%, transparent), transparent 70%);
-}
-.aurora-blob {
-  display: none;
-}
-
-/* Welcome banner (Stage 19): the theme's four-colour pastel gradient, a light edge and the card shadow. */
-.hero-surface {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background-image: linear-gradient(
-    115deg,
-    var(--color-hero-1) 0%,
-    var(--color-hero-2) 32%,
-    var(--color-hero-3) 66%,
-    var(--color-hero-4) 100%
-  );
-  border: 1px solid var(--color-glass-line);
-  box-shadow: 0 8px 24px var(--color-glass-shadow);
-}
-.hero-surface .aurora-blob {
-  display: none;
 }
 
 /* The pastel sidebar (Stage 19): the theme's three-colour gradient, top to bottom. */
@@ -1142,11 +960,9 @@ a.op-rtile:hover {
   initial-value: 0deg;
   inherits: false;
 }
-.glow-border,
 .glow-border-live {
   position: relative;
 }
-.glow-border::before,
 .glow-border-live::before {
   content: '';
   position: absolute;
@@ -1170,11 +986,7 @@ a.op-rtile:hover {
   transition: opacity 0.3s;
   pointer-events: none;
 }
-/* Stage 19: no rotating borders (the brief asks for calm motion); a still accent edge on hover only. */
-.glow-border:hover::before,
-.glow-border:focus-within::before {
-  opacity: 0.6;
-}
+/* Stage 19: no rotating borders (the brief asks for calm motion);
 @keyframes glow-spin {
   to {
     --glow-angle: 360deg;
@@ -1211,10 +1023,6 @@ a.op-rtile:hover {
     stroke-dashoffset: var(--ring-offset);
   }
 }
-.bar-rise {
-  transform-origin: bottom;
-  animation: bar-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
 @keyframes bar-rise {
   from {
     transform: scaleY(0);
@@ -1223,12 +1031,8 @@ a.op-rtile:hover {
 
 /* Off switches: the system setting and "Pause animations". Drawn things show their final state. */
 @media (prefers-reduced-motion: reduce) {
-  .aurora-blob,
-  .hero-shine::after,
   .live-dot::after,
-  .glow-border::before,
-  .glow-border-live::before,
-  .bar-rise {
+.glow-border-live::before {
     animation: none !important;
   }
   .spark-draw,
@@ -1241,12 +1045,8 @@ a.op-rtile:hover {
     opacity: 1;
   }
 }
-:root[data-motion='off'] .aurora-blob,
-:root[data-motion='off'] .hero-shine::after,
 :root[data-motion='off'] .live-dot::after,
-:root[data-motion='off'] .glow-border::before,
 :root[data-motion='off'] .glow-border-live::before,
-:root[data-motion='off'] .bar-rise,
 :root[data-motion='off'] .scroll-reveal {
   animation: none !important;
 }
@@ -1261,7 +1061,8 @@ a.op-rtile:hover {
 }
 
 /* Stage 19: in the dark themes the status tiles take a quieter tint, so they stay calm on black. */
-:root[data-theme='dark'] :is(.tile-success, .tile-warning, .tile-info, .tile-danger) {
+/* Stage 20: the quiet tint in both modes (status colours are strong now, so a 55% wash would hurt contrast). */
+:root :is(.tile-success, .tile-warning, .tile-info, .tile-danger) {
   background-image: linear-gradient(
     135deg,
     color-mix(in srgb, var(--tile-color) 8%, var(--color-surface)),
@@ -1294,17 +1095,8 @@ a.op-rtile:hover {
     0 10px 28px var(--color-glass-shadow),
     0 28px 56px -32px var(--color-glass-shadow);
 }
-.hero-surface {
-  box-shadow:
-    0 2px 6px var(--color-glass-shadow),
-    0 18px 40px -12px var(--color-glass-shadow);
-}
 
 @media (prefers-reduced-motion: no-preference) {
-  :root:not([data-motion='off']) .aurora {
-    background-size: 140% 140%;
-    animation: aurora-drift 40s ease-in-out infinite alternate;
-  }
   /* The banner's pastel gradient flows slowly, and a soft light sweeps across it now and then. */
   :root:not([data-motion='off']) .hero-animated {
     background-size: 220% 220%;
@@ -1467,4 +1259,47 @@ a.op-rtile:hover {
   to {
     transform: translate(-80px, 60px) scale(1.15);
   }
+}
+
+/* Stage 20: the sun/moon icon pops in when the mode changes (mockup "pop"). */
+@keyframes op-icon-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-40deg);
+  }
+}
+.op-icon-pop {
+  animation: op-icon-pop 0.45s cubic-bezier(0.2, 0.8, 0.2, 1.3) both;
+}
+:root[data-motion='off'] .op-icon-pop {
+  animation: none;
+}
+
+/* Stage 20 header (mockup v2): the logo dot pulses; the workspace pill slides with a small overshoot. */
+@keyframes op-logo-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-app) 70%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 9px transparent;
+  }
+}
+.op-logo-pulse {
+  animation: op-logo-pulse 2.2s infinite;
+}
+.op-switch-pill {
+  transition:
+    transform 0.55s cubic-bezier(0.65, 0, 0.25, 1.3),
+    background-color 0.45s ease;
+}
+:root[data-motion='off'] .op-logo-pulse {
+  animation: none;
+}
+:root[data-motion='off'] .op-switch-pill {
+  transition: none;
+}
+
+/* Stage 20 icons (components/ui/Icon.jsx): the Material Symbols ligature comes from data-icon, not from page text. */
+.op-symbol::before {
+  content: attr(data-icon);
 }

@@ -13,7 +13,7 @@ import {
   SunMedium,
   Wallet,
   X,
-} from 'lucide-react';
+} from '../../components/ui/symbols.jsx';
 import { AreaChart } from '../../components/ui/AreaChart.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';

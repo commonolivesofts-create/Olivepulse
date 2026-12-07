@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BellRing, RotateCcw, Save } from 'lucide-react';
+import { BellRing, RotateCcw, Save } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Checkbox } from '../../components/ui/Checkbox.jsx';

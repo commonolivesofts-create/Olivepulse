@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Send, ThumbsDown, UserRoundCog } from 'lucide-react';
+import { Send, ThumbsDown, UserRoundCog } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Dialog } from '../../components/ui/Dialog.jsx';

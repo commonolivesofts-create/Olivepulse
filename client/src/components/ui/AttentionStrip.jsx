@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { motion } from 'framer-motion';
-import { ArrowRight, CircleCheck } from 'lucide-react';
+import { ArrowRight, CircleCheck } from './symbols.jsx';
 import { Skeleton } from './Skeleton.jsx';
 
 const ORDER = { danger: 0, warning: 1, info: 2 };

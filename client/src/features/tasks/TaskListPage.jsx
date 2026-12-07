@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { ListChecks, SlidersHorizontal } from 'lucide-react';
+import { ListChecks, SlidersHorizontal } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
 import { FilterBar } from '../../components/ui/FilterBar.jsx';

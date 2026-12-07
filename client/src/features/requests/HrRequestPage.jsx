@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useLocation, useParams } from 'react-router';
-import { Check, FileText, History, X } from 'lucide-react';
+import { Check, FileText, History, X } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { FileList, FilePicker } from '../../components/ui/Attachments.jsx';
 import { BackLink } from '../../components/ui/BackLink.jsx';

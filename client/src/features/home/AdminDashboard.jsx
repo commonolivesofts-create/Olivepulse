@@ -1,4 +1,4 @@
-import { AlarmClock, CheckCheck, Gauge, ListTodo, Timer } from 'lucide-react';
+import { AlarmClock, CheckCheck, Gauge, ListTodo, Timer } from '../../components/ui/symbols.jsx';
 import { AttentionStrip } from '../../components/ui/AttentionStrip.jsx';
 import { DashboardHero } from '../../components/ui/DashboardHero.jsx';
 import { KpiCard, KpiGrid } from '../../components/ui/KpiCard.jsx';

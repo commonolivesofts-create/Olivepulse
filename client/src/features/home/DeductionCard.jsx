@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { ArrowRight, Wallet } from 'lucide-react';
+import { ArrowRight, Wallet } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { LinkButton } from '../../components/ui/LinkButton.jsx';

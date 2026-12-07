@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft } from './symbols.jsx';
 import { ICON } from './iconSizes.js';
 
 /** "← Employees" link above a page title. */

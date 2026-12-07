@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { CheckSquare, ListFilter } from 'lucide-react';
+import { CheckSquare, ListFilter } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
 import { FilterBar } from '../../components/ui/FilterBar.jsx';

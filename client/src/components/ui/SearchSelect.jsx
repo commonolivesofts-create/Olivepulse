@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, ChevronDown, Search, X } from 'lucide-react';
+import { Check, ChevronDown, Search, X } from './symbols.jsx';
 import { FieldError, FieldHint, inputClassName, labelClassName } from './TextField.jsx';
 import { ICON } from './iconSizes.js';
 import { useFloating } from './floating.js';

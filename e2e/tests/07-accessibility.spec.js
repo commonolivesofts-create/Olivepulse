@@ -4,14 +4,15 @@ import { company, expectAccessible, signIn, welcome } from '../support/helpers.j
 /**
  * Accessibility scan in every CI run (D-91, 5D-2): no serious or critical WCAG 2.2 A/AA problems on the
  * signed-out pages and the main pages of each role. A new page that breaks this fails the build.
- * Every page is scanned in BOTH themes (Amendment 7.2-B): the browser reports a light or dark system setting and
- * nobody has chosen a theme yet, so the app follows it.
+ * Every page is scanned in BOTH modes (Stage 20: dark is the default; light is chosen with the sun/moon button,
+ * saved as op_mode). The mode is set in the browser's storage before each page loads.
  */
 const THEMES = ['light', 'dark'];
+const useMode = (page, theme) => page.addInitScript((mode) => window.localStorage.setItem('op_mode', mode), theme);
 
 for (const theme of THEMES) {
   test(`signed-out pages (${theme})`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme: theme });
+    await useMode(page, theme);
     for (const url of ['/login', '/forgot-password', '/this-page-does-not-exist']) {
       await page.goto(url);
       await expectAccessible(page, `${url} (${theme})`);
@@ -55,7 +56,7 @@ for (const theme of THEMES) {
     test(`main pages as ${who} (${theme})`, async ({ page }) => {
       // Several pages are scanned in one test (the Admin has the most), so it gets more than the usual minute.
       test.setTimeout(180000);
-      await page.emulateMedia({ colorScheme: theme });
+      await useMode(page, theme);
       await signIn(page, company().people[who].email);
       await welcome(page);
       for (const url of urls) {

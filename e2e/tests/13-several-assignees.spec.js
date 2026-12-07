@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { company, expectAccessible, signIn, welcome } from '../support/helpers.js';
+import { company, expectAccessible, signIn, welcome, useMode } from '../support/helpers.js';
 
 /**
  * Several assignees in a real browser (D-115 … D-118): a Manager gives one task to two people with a file; each gets
@@ -41,7 +41,7 @@ test('a Manager gives one task to two people: two linked tasks, each with the fi
   await page.locator('input[type=file]').setInputFiles({ name: 'plan.png', mimeType: 'image/png', buffer: PNG });
   await expect(page.getByText('plan.png')).toBeVisible();
   for (const theme of THEMES) {
-    await page.emulateMedia({ colorScheme: theme });
+    await useMode(page, theme);
     await expectAccessible(page, `new task for two people (${theme})`);
   }
 
@@ -54,7 +54,7 @@ test('a Manager gives one task to two people: two linked tasks, each with the fi
   await expect(also.getByText(people.indirect.name)).toBeVisible();
   await expect(page.getByRole('link', { name: 'plan.png' })).toBeVisible();
   for (const theme of THEMES) {
-    await page.emulateMedia({ colorScheme: theme });
+    await useMode(page, theme);
     await expectAccessible(page, `task with copies (${theme})`);
   }
 

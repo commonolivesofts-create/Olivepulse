@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Navigate, useParams } from 'react-router';
-import { ArrowDown, ArrowUp, Ban, Pencil, Plus, Save, Trash2, UserRoundCheck } from 'lucide-react';
+import { ArrowDown, ArrowUp, Ban, Pencil, Plus, Save, Trash2, UserRoundCheck } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';

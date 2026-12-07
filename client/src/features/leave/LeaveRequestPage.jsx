@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useLocation, useParams } from 'react-router';
-import { CalendarDays, CheckCircle2, History, Paperclip, XCircle } from 'lucide-react';
+import { CalendarDays, CheckCircle2, History, Paperclip, XCircle } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { BackLink } from '../../components/ui/BackLink.jsx';
 import { Button } from '../../components/ui/Button.jsx';

@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { CalendarCheck, CalendarPlus, Trash2 } from 'lucide-react';
+import { CalendarCheck, CalendarPlus, Trash2 } from '../../components/ui/symbols.jsx';
 import { FilterBar } from '../../components/ui/FilterBar.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Avatar } from '../../components/ui/Avatar.jsx';
@@ -71,7 +71,7 @@ export function ExceptionsPage() {
       <PageHeader
         title="Daily updates"
         actions={
-          <Button icon={CalendarPlus} onClick={() => setAdding(true)}>
+          <Button variant="ink" icon={CalendarPlus} onClick={() => setAdding(true)}>
             Excuse days
           </Button>
         }

@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Navigate, useParams } from 'react-router';
-import { Download, FileText } from 'lucide-react';
+import { Download, FileText } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';

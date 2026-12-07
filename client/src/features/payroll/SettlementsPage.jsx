@@ -1,5 +1,15 @@
 import { useCallback, useState } from 'react';
-import { Banknote, Calculator, Check, ChevronDown, ChevronUp, DoorOpen, Plus, RefreshCw, X } from 'lucide-react';
+import {
+  Banknote,
+  Calculator,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  DoorOpen,
+  Plus,
+  RefreshCw,
+  X,
+} from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';
@@ -54,7 +64,7 @@ export function SettlementsPage() {
           <>
             <EntitySwitcher context={context} entityId={entityId} onChange={setEntityId} />
             {hasPermission('final_settlements.manage') && entityId && (
-              <Button icon={Plus} onClick={() => setCreating(true)}>
+              <Button variant="ink" icon={Plus} onClick={() => setCreating(true)}>
                 New settlement
               </Button>
             )}

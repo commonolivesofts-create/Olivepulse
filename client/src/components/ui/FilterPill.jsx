@@ -1,4 +1,4 @@
-import { X } from 'lucide-react';
+import { X } from './symbols.jsx';
 
 /**
  * A filter that is on, shown as a pill above a list (Grove, Stage 16C): "Status  Active  ×". The × removes it.

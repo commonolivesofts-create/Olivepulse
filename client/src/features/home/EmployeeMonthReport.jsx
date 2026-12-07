@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { FileSpreadsheet, TableProperties } from 'lucide-react';
+import { FileSpreadsheet, TableProperties } from '../../components/ui/symbols.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Dialog } from '../../components/ui/Dialog.jsx';
 import { LinkButton } from '../../components/ui/LinkButton.jsx';

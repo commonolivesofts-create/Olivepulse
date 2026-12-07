@@ -46,10 +46,12 @@ test('Admin creates an employee who activates the invitation and signs in', asyn
 
   await signIn(employee, email);
   await welcome(employee);
-  // An employee's sidebar (Stage 18): their own work under Work, no Administration section.
+  // An employee's top menus (Stage 19/20): their own work under Work, no Admin menu.
   const sidebar = employee.getByRole('navigation', { name: 'Main' });
+  await sidebar.getByRole('button', { name: 'Work' }).click();
   await sidebar.getByRole('link', { name: 'Tasks', exact: true }).click();
-  await expect(employee).toHaveURL(/\/tasks$/);
-  await expect(sidebar.getByRole('button', { name: 'Administration' })).toHaveCount(0);
+  // /tasks opens the person's own list (/tasks/mine).
+  await expect(employee).toHaveURL(/\/tasks(\/mine)?$/);
+  await expect(sidebar.getByRole('button', { name: 'Admin' })).toHaveCount(0);
   await expect(sidebar.getByRole('link', { name: 'Settings', exact: true })).toHaveCount(0);
 });

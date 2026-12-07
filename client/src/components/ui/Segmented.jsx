@@ -1,7 +1,9 @@
 import { useId } from 'react';
 import { motion } from 'framer-motion';
+import { renderIcon } from './renderIcon.jsx';
 
 /**
+ * Stage 20 (mockup v2): a panel box with 10px corners; the chosen option is an ink pill with page-coloured text.
  * A choice of two or three views as one pill row, e.g. Cards / Table (Amendment 7.2-B). Real buttons with
  * aria-pressed inside a labelled group, so screen readers hear which one is on. 32px (44px on phones).
  * Stage 18H: the chosen option sits on a white pill that slides between options (Framer Motion; instant with
@@ -16,9 +18,9 @@ export function Segmented({ label, value, onChange, options }) {
     <div
       role="group"
       aria-label={label}
-      className="inline-flex shrink-0 rounded-full border border-line bg-surface-alt p-0.5"
+      className="inline-flex shrink-0 gap-0.5 rounded-[10px] border border-line bg-surface p-[3px]"
     >
-      {options.map(({ value: optionValue, label: optionLabel, icon: Icon }) => {
+      {options.map(({ value: optionValue, label: optionLabel, icon }) => {
         const active = optionValue === value;
         return (
           <button
@@ -26,18 +28,18 @@ export function Segmented({ label, value, onChange, options }) {
             type="button"
             aria-pressed={active}
             onClick={() => onChange(optionValue)}
-            className={`relative flex h-segment items-center gap-1.5 rounded-full px-3 text-small font-medium whitespace-nowrap transition-colors max-sm:h-touch focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary ${
-              active ? 'text-ink' : 'text-ink-muted hover:text-ink'
+            className={`relative flex h-[28px] items-center gap-1.5 rounded-[7px] px-3 text-[12px] font-semibold whitespace-nowrap transition-colors max-sm:h-touch focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary ${
+              active ? 'text-app' : 'text-ink-muted hover:text-ink'
             }`}
           >
             {active && (
               <motion.span
                 layoutId={`segmented-${pillId}`}
                 aria-hidden="true"
-                className="absolute inset-0 rounded-full bg-surface shadow-[0_1px_3px_var(--color-glass-shadow),0_4px_10px_-4px_var(--color-glass-shadow)]"
+                className="absolute inset-0 rounded-[7px] bg-ink"
               />
             )}
-            {Icon && <Icon aria-hidden="true" className="relative size-3.5" />}
+            {icon && <span className="relative flex">{renderIcon(icon, { size: 16 })}</span>}
             <span className="relative">{optionLabel}</span>
           </button>
         );

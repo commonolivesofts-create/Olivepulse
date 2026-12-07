@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CalendarCheck, RefreshCw, Search } from 'lucide-react';
+import { CalendarCheck, RefreshCw, Search } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';

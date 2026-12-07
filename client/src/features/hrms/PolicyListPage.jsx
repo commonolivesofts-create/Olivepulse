@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { Link } from 'react-router';
-import { ListChecks, Plus, Scale } from 'lucide-react';
+import { ListChecks, Plus, Scale } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
@@ -38,7 +38,7 @@ export function PolicyListPage() {
           <>
             <EntitySwitcher context={context} entityId={entityId} onChange={setEntityId} />
             {canManage && entityId && (
-              <LinkButton to={`/hrms/attendance-policies/new?entityId=${entityId}`} variant="primary" icon={Plus}>
+              <LinkButton to={`/hrms/attendance-policies/new?entityId=${entityId}`} variant="ink" icon={Plus}>
                 New policy
               </LinkButton>
             )}

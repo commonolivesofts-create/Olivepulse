@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { CalendarHeart, CircleCheck, Inbox, Wallet } from 'lucide-react';
+import { CalendarHeart, CircleCheck, Inbox, Wallet } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { EvidenceLine } from '../../components/ui/EvidenceLine.jsx';

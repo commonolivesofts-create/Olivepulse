@@ -13,12 +13,7 @@ export function SelectField({ options, placeholder, ...props }) {
   return (
     <TextField {...props}>
       {(controlProps) => (
-        <SelectMenu
-          {...controlProps}
-          className={`${controlProps.className} shadow-[0_1px_2px_var(--color-glass-shadow)]`}
-          options={options}
-          placeholder={placeholder}
-        />
+        <SelectMenu {...controlProps} className={controlProps.className} options={options} placeholder={placeholder} />
       )}
     </TextField>
   );
@@ -40,7 +35,7 @@ export function FilterSelect({ label, options, value, onChange }) {
         value={value}
         onChange={(e) => onChange(e.target.value)}
         options={options}
-        className={`${inputClassName} border-field shadow-[0_1px_2px_var(--color-glass-shadow)] sm:w-auto sm:min-w-[9rem]`}
+        className={`${inputClassName} border-field sm:w-auto sm:min-w-[9rem]`}
       />
     </div>
   );

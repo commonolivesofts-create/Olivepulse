@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { ListChecks, ShieldOff } from 'lucide-react';
+import { ListChecks, ShieldOff } from './symbols.jsx';
 import { NotFoundPage } from '../../features/system/NotFoundPage.jsx';
 import { EmptyState } from './EmptyState.jsx';
 import { StatusMessage } from './StatusMessage.jsx';

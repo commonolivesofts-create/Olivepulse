@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { AlarmClock, CalendarDays, Flag, PartyPopper, Plane, UserX } from 'lucide-react';
+import { AlarmClock, CalendarDays, Flag, PartyPopper, Plane, UserX } from '../../../components/ui/symbols.jsx';
 import { MonthCalendar } from '../../../components/ui/MonthCalendar.jsx';
 import { Panel } from '../../../components/ui/Panel.jsx';
 import { localIso, monthBounds, useMonthOverview, useTaskList } from './overviewData.js';

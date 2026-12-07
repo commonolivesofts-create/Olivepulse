@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Calculator, Layers, Pencil, Plus, Save, Trash2, Wallet } from 'lucide-react';
+import { Calculator, Layers, Pencil, Plus, Save, Trash2, Wallet } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';

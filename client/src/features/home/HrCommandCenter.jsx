@@ -15,7 +15,7 @@ import {
   UserCheck,
   Users,
   Wallet,
-} from 'lucide-react';
+} from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Avatar } from '../../components/ui/Avatar.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';

@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..500,0..1,0&display=block">
+<style>
+body{margin:0;background:#141519}
+a{color:var(--acc-ink);text-decoration:none}a:hover{text-decoration:underline}
+[data-root]{--bg:oklch(0.165 0.006 265);--panel:oklch(0.205 0.007 265);--panel2:oklch(0.25 0.008 265);--line:oklch(1 0 0 / .07);--line2:oklch(1 0 0 / .13);--ink:oklch(0.97 0.004 265);--mute:oklch(0.74 0.01 265);--dim:oklch(0.6 0.01 265);--rail:oklch(0.135 0.006 265);--att:oklch(0.88 0.19 128);--task:oklch(0.8 0.13 295);--att-ink:oklch(0.88 0.19 128);--task-ink:oklch(0.82 0.12 295);--on:oklch(0.2 0.03 140);--red:oklch(0.72 0.17 22);--amber:oklch(0.83 0.14 78);--shadow:oklch(0 0 0 / .45);--pay:oklch(0.82 0.11 215);--pay-ink:oklch(0.82 0.11 215);--acc:var(--att);--acc-ink:var(--att-ink)}
+[data-root][data-theme="light"]{--bg:oklch(0.955 0.007 95);--panel:oklch(0.995 0.002 95);--panel2:oklch(0.935 0.007 95);--line:oklch(0.25 0.01 265 / .09);--line2:oklch(0.25 0.01 265 / .16);--ink:oklch(0.21 0.01 265);--mute:oklch(0.45 0.01 265);--dim:oklch(0.56 0.01 265);--rail:oklch(0.19 0.01 265);--att-ink:oklch(0.5 0.15 135);--task-ink:oklch(0.5 0.15 295);--pay-ink:oklch(0.5 0.12 230);--red:oklch(0.57 0.19 25);--amber:oklch(0.62 0.14 70);--shadow:oklch(0.3 0.02 265 / .14)}
+[data-root][data-app="tasks"]{--acc:var(--task);--acc-ink:var(--task-ink)}
+[data-root][data-app="payroll"]{--acc:var(--pay);--acc-ink:var(--pay-ink)}
+[data-nav]::-webkit-scrollbar{display:none}
+[data-root] *{transition:background-color .35s ease,border-color .35s ease,color .35s ease}
+[data-root][data-motion="off"] *{animation:none !important}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes growx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes ring{from{stroke-dashoffset:var(--ro)}to{stroke-dashoffset:0}}
+@keyframes marquee{to{transform:translateX(-50%)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in oklch,var(--att) 70%,transparent)}100%{box-shadow:0 0 0 9px transparent}}
+@keyframes pop{from{opacity:0;transform:scale(.4) rotate(-40deg)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (max-width:1180px){[data-stack]{grid-template-columns:minmax(0,1fr) !important}[data-kpi]{grid-template-columns:repeat(2,minmax(0,1fr)) !important}[data-search-label]{display:none}[data-search]{width:auto !important}[data-sw-label]{display:none}}
+@container (max-width:620px){[data-tb] > *{display:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes breathe{0%,100%{opacity:.55}50%{opacity:1}}
+</style>
+</helmet>
+<div data-root="" data-theme="{{ theme }}" data-app="{{ appAttr }}" data-motion="{{ motionAttr }}" style="min-height:100vh;background:var(--bg);color:var(--ink);font-family:Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased;background-image:radial-gradient(var(--line) 1px,transparent 1.3px);background-size:24px 24px">
+
+<header style="position:sticky;top:0;z-index:30;background:color-mix(in oklch,var(--bg) 84%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)">
+  <div style="max-width:1560px;margin:0 auto;padding:14px 28px 0;box-sizing:border-box">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:10px;flex:none">
+        <div style="width:32px;height:32px;border-radius:10px;background:var(--acc);display:grid;place-items:center;transition:background .45s"><div style="width:11px;height:11px;border-radius:50%;background:var(--bg);animation:pulse 2.2s infinite"></div></div>
+        <div style="font:700 20px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em;white-space:nowrap">Olive <span style="color:var(--acc-ink);transition:color .45s">Pulse</span></div>
+      </div>
+      <div style="flex:1 1 0;min-width:0;display:flex;justify-content:center">
+        <sc-if value="{{ admin }}" hint-placeholder-val="{{ true }}">
+          <div title="⌥1 · ⌥2 · ⌥3" style="position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;border-radius:14px;background:var(--panel);border:1px solid var(--line);width:520px;max-width:100%;box-sizing:border-box">
+            <div style="position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / 3);border-radius:10px;background:var(--acc);transform:{{ pillX }};transition:transform .55s cubic-bezier(.65,0,.25,1.3),background .45s;box-shadow:0 8px 22px -8px color-mix(in oklch,var(--acc) 70%,transparent)"></div>
+            <button onClick="{{ toAttendance }}" style="position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:7px;height:34px;border:0;background:none;cursor:pointer;color:{{ attBtnColor }};font:600 13px/1 Geist,sans-serif;white-space:nowrap;overflow:hidden"><span style="font:400 19px/1 'Material Symbols Rounded'">fingerprint</span>Attendance</button>
+            <button onClick="{{ toTasks }}" style="position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:7px;height:34px;border:0;background:none;cursor:pointer;color:{{ taskBtnColor }};font:600 13px/1 Geist,sans-serif;white-space:nowrap;overflow:hidden"><span style="font:400 19px/1 'Material Symbols Rounded'">view_kanban</span>Tasks</button>
+            <button onClick="{{ toPayroll }}" style="position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:7px;height:34px;border:0;background:none;cursor:pointer;color:{{ payBtnColor }};font:600 13px/1 Geist,sans-serif;white-space:nowrap;overflow:hidden"><span style="font:400 19px/1 'Material Symbols Rounded'">insights</span>Pay &amp; Perf<span data-sw-label="">ormance</span></button>
+          </div>
+        </sc-if>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex:none">
+        <div data-search="" style="display:flex;align-items:center;gap:10px;width:210px;padding:10px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);color:var(--dim);font:400 13px/1 Geist,sans-serif;box-sizing:border-box">
+          <span style="font:400 18px/1 'Material Symbols Rounded'">search</span><span data-search-label="" style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Search anything…</span><span data-search-label="" style="font:500 10.5px/1 'Geist Mono',monospace;padding:4px 6px;border-radius:6px;border:1px solid var(--line2)">⌘K</span>
+        </div>
+        <button onClick="{{ toggleTheme }}" style="width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:grid;place-items:center" style-hover="border-color:var(--line2)">
+          <sc-if value="{{ isDark }}" hint-placeholder-val="{{ true }}"><span style="font:400 20px/1 'Material Symbols Rounded';animation:pop .45s cubic-bezier(.2,.8,.2,1.3) both">light_mode</span></sc-if>
+          <sc-if value="{{ isLight }}" hint-placeholder-val="{{ false }}"><span style="font:400 20px/1 'Material Symbols Rounded';animation:pop .45s cubic-bezier(.2,.8,.2,1.3) both">dark_mode</span></sc-if>
+        </button>
+        <button style="position:relative;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:grid;place-items:center">
+          <span style="font:400 20px/1 'Material Symbols Rounded'">notifications</span>
+          <span style="position:absolute;top:9px;right:10px;width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--panel)"></span>
+        </button>
+        <div title="{{ userName }} · {{ userRole }}" style="width:40px;height:40px;border-radius:50%;background:{{ userBg }};color:oklch(0.2 0.02 265);display:grid;place-items:center;font:600 13px/1 Geist,sans-serif;box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--acc);transition:box-shadow .45s">{{ userIni }}</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:flex-end;gap:16px;margin-top:8px;flex-wrap:wrap">
+      <sc-if value="{{ admin }}" hint-placeholder-val="{{ true }}"><nav data-nav="" style="display:flex;gap:2px;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none">
+        <sc-for list="{{ nav }}" as="item" hint-placeholder-count="5">
+          <button onClick="{{ item.onClick }}" style="display:flex;align-items:center;gap:8px;padding:10px 12px 12px;border:0;border-bottom:2px solid {{ item.line }};background:none;cursor:pointer;color:{{ item.color }};font:500 13.5px/1 Geist,sans-serif;white-space:nowrap;animation:up .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:{{ item.delay }}" style-hover="color:var(--ink)">
+            <span style="font:400 19px/1 'Material Symbols Rounded';color:{{ item.iconColor }}">{{ item.icon }}</span>{{ item.label }}
+            <sc-if value="{{ item.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="font:500 10.5px/1 'Geist Mono',monospace;padding:3px 6px;border-radius:6px;background:var(--acc);color:var(--on)">{{ item.badge }}</span></sc-if>
+          </button>
+        </sc-for>
+      </nav></sc-if>
+      <div style="display:flex;align-items:center;gap:10px;padding-bottom:8px;margin-left:auto">
+        <sc-if value="{{ isEmp }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;gap:2px;padding:3px;border-radius:10px;background:var(--panel);border:1px solid var(--line)">
+            <sc-for list="{{ viewOpts }}" as="vo" hint-placeholder-count="2"><button onClick="{{ vo.onClick }}" style="display:flex;align-items:center;gap:6px;border:0;border-radius:7px;padding:6px 10px;cursor:pointer;font:600 12px/1 Geist,sans-serif;background:{{ vo.bg }};color:{{ vo.color }}"><span style="font:400 16px/1 'Material Symbols Rounded'">{{ vo.icon }}</span>{{ vo.label }}</button></sc-for>
+          </div>
+        </sc-if>
+        <span style="font:500 10px/1 'Geist Mono',monospace;letter-spacing:.1em;color:var(--dim);white-space:nowrap">PREVIEW AS</span>
+        <div style="display:flex;gap:2px;padding:3px;border-radius:10px;background:var(--panel);border:1px solid var(--line)">
+          <sc-for list="{{ roles }}" as="r" hint-placeholder-count="3"><button onClick="{{ r.onClick }}" style="border:0;border-radius:7px;padding:7px 12px;cursor:pointer;font:600 12px/1 Geist,sans-serif;background:{{ r.bg }};color:{{ r.color }}">{{ r.label }}</button></sc-for>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main style="max-width:1560px;margin:0 auto;box-sizing:border-box;padding:24px 28px 48px;display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap">
+    <div style="flex:1 1 auto;min-width:0">
+      <div style="font:500 11px/1 'Geist Mono',monospace;letter-spacing:.1em;color:var(--dim)">{{ eyebrow }}</div>
+      <div style="display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap">
+        <h1 style="margin:0;font:700 clamp(24px,3vw,32px)/1.15 'Bricolage Grotesque',sans-serif;white-space:nowrap;letter-spacing:-.035em">{{ title }}</h1>
+        <div style="display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;border:1px solid var(--line2);font:500 12px/1 Geist,sans-serif;color:var(--mute)"><span style="width:6px;height:6px;border-radius:50%;background:var(--acc)"></span>{{ scope }}</div>
+      </div>
+    </div>
+    <sc-if value="{{ admin }}" hint-placeholder-val="{{ true }}">
+      <button style="display:flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;font:600 13px/1 Geist,sans-serif;white-space:nowrap" style-hover="transform:translateY(-1px)">
+        <span style="font:400 18px/1 'Material Symbols Rounded'">{{ ctaIcon }}</span>{{ ctaLabel }}
+      </button>
+    </sc-if>
+  </div>
+
+  <!-- ATTENDANCE (HR / Manager) -->
+  <sc-if value="{{ isAttendance }}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;align-items:center;gap:14px;padding:10px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);overflow:hidden;animation:fade .6s both">
+        <div style="display:flex;align-items:center;gap:8px;flex:none;font:500 11px/1 'Geist Mono',monospace;letter-spacing:.1em;color:var(--acc-ink)"><span style="width:8px;height:8px;border-radius:50%;background:var(--att);animation:pulse 1.6s infinite"></span>LIVE</div>
+        <div style="flex:1;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)">
+          <div style="display:flex;gap:36px;width:max-content;animation:marquee 46s linear infinite">
+            <sc-for list="{{ ticker }}" as="t" hint-placeholder-count="8">
+              <div style="display:flex;align-items:center;gap:8px;white-space:nowrap;font:400 13px/1 Geist,sans-serif;color:var(--mute)">
+                <span style="width:6px;height:6px;border-radius:2px;background:{{ t.c }}"></span><span style="color:var(--ink);font-weight:600">{{ t.name }}</span>{{ t.what }}<span style="font:400 11.5px/1 'Geist Mono',monospace;color:var(--dim)">{{ t.time }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+      <div data-kpi="" style="display:grid;grid-template-columns:minmax(0,1.35fr) repeat(3,minmax(0,1fr));gap:16px">
+        <div style="position:relative;overflow:hidden;background:var(--acc);color:var(--on);border-radius:20px;padding:20px 22px;animation:up .7s cubic-bezier(.2,.8,.2,1) both;display:flex;flex-direction:column;gap:14px">
+          <div style="position:absolute;right:-70px;top:-90px;width:240px;height:240px;border-radius:50%;border:1px solid color-mix(in oklch,var(--on) 18%,transparent)"></div>
+          <div style="position:absolute;right:-30px;top:-50px;width:160px;height:160px;border-radius:50%;border:1px solid color-mix(in oklch,var(--on) 18%,transparent)"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;font:600 13px/1 Geist,sans-serif"><span>Present right now</span><span style="font:500 11px/1 'Geist Mono',monospace;padding:5px 8px;border-radius:999px;background:color-mix(in oklch,var(--on) 12%,transparent)">{{ presentPct }}</span></div>
+          <div style="display:flex;align-items:baseline;gap:8px"><span style="font:700 60px/.9 'Bricolage Grotesque',sans-serif;letter-spacing:-.04em">{{ presentN }}</span><span style="font:500 18px/1 'Geist Mono',monospace;opacity:.6">/ {{ totalN }}</span></div>
+          <div style="display:flex;height:10px;border-radius:99px;overflow:hidden;gap:3px">
+            <sc-for list="{{ comp }}" as="c" hint-placeholder-count="4"><div style="width:{{ c.w }};background:{{ c.c }};border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.2,1)"></div></sc-for>
+          </div>
+          <div style="display:flex;gap:14px;flex-wrap:wrap">
+            <sc-for list="{{ comp }}" as="c" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:6px;font:500 11.5px/1 Geist,sans-serif"><span style="width:8px;height:8px;border-radius:3px;background:{{ c.c }}"></span>{{ c.label }}<span style="font-family:'Geist Mono',monospace;opacity:.65">{{ c.v }}</span></div></sc-for>
+          </div>
+        </div>
+        <sc-for list="{{ attKpis }}" as="k" hint-placeholder-count="3">
+          <div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:{{ k.delay }}" style-hover="border-color:var(--line2)">
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <div style="display:flex;align-items:center;gap:10px;font:500 13px/1 Geist,sans-serif;color:var(--mute)"><span style="width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--panel2);color:{{ k.c }};font:400 18px/1 'Material Symbols Rounded'">{{ k.icon }}</span>{{ k.label }}</div>
+            </div>
+            <div style="font:700 44px/.95 'Bricolage Grotesque',sans-serif;letter-spacing:-.04em">{{ k.v }}</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font:400 12px/1.3 Geist,sans-serif;color:var(--mute)"><span>{{ k.note }}</span><span style="font:500 11px/1 'Geist Mono',monospace;color:{{ k.dc }};white-space:nowrap">{{ k.delta }}</span></div>
+          </div>
+        </sc-for>
+      </div>
+
+      <div data-stack="" style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px">
+        <div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 22px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s .15s cubic-bezier(.2,.8,.2,1) both">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:22px">
+            <div><div style="font:600 15px/1.2 Geist,sans-serif">Check-in flow</div><div style="font:400 12.5px/1.4 Geist,sans-serif;color:var(--mute);margin-top:4px">Arrivals per 15 minutes · grace period ends 09:15</div></div>
+            <div style="display:flex;gap:14px;font:500 12px/1 Geist,sans-serif;color:var(--mute)"><span style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:3px;background:var(--acc)"></span>On time</span><span style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:3px;background:var(--amber)"></span>Late</span></div>
+          </div>
+          <div style="position:relative;height:210px;display:flex;align-items:flex-end;gap:7px;background-image:linear-gradient(var(--line) 1px,transparent 1px);background-size:100% 25%;border-bottom:1px solid var(--line2)">
+            <div style="position:absolute;top:-8px;bottom:0;left:{{ cutoff }};border-left:1.5px dashed var(--line2)"><span style="position:absolute;top:-6px;left:6px;font:500 10.5px/1 'Geist Mono',monospace;color:var(--dim);white-space:nowrap">09:15 cutoff</span></div>
+            <sc-for list="{{ flow }}" as="b" hint-placeholder-count="15">
+              <div style="flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px" style-hover="opacity:.85">
+                <span style="font:500 10.5px/1 'Geist Mono',monospace;color:var(--mute)">{{ b.v }}</span>
+                <div style="width:100%;height:{{ b.h }};background:{{ b.c }};border-radius:7px 7px 3px 3px;transform-origin:bottom;animation:grow .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:{{ b.delay }};transition:height .7s cubic-bezier(.2,.8,.2,1)"></div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display:flex;gap:7px;margin-top:10px">
+            <sc-for list="{{ flow }}" as="b" hint-placeholder-count="15"><div style="flex:1;text-align:center;font:400 10.5px/1 'Geist Mono',monospace;color:var(--dim)">{{ b.label }}</div></sc-for>
+          </div>
+        </div>
+
+        <div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 22px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s .22s cubic-bezier(.2,.8,.2,1) both;display:flex;flex-direction:column;gap:18px">
+          <div style="display:flex;align-items:center;gap:18px">
+            <div style="position:relative;width:118px;height:118px;flex:none">
+              <svg viewBox="0 0 120 120" width="118" height="118"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--panel2)" stroke-width="12"></circle><circle cx="60" cy="60" r="50" fill="none" stroke="var(--acc)" stroke-width="12" stroke-linecap="round" pathLength="1" stroke-dasharray="{{ ringDash }}" transform="rotate(-90 60 60)" style="--ro:{{ ringRo }};animation:ring 1.3s .2s cubic-bezier(.2,.8,.2,1) both"></circle></svg>
+              <div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center"><div><div style="font:700 28px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em">{{ rateN }}</div><div style="font:500 10px/1 'Geist Mono',monospace;color:var(--dim);margin-top:4px;letter-spacing:.08em">30-DAY</div></div></div>
+            </div>
+            <div><div style="font:600 15px/1.2 Geist,sans-serif">Attendance rate</div><div style="font:400 12.5px/1.45 Geist,sans-serif;color:var(--mute);margin-top:4px">{{ rateNote }}</div></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <sc-for list="{{ dept }}" as="d" hint-placeholder-count="5">
+              <div style="display:flex;flex-direction:column;gap:6px">
+                <div style="display:flex;justify-content:space-between;font:500 12.5px/1 Geist,sans-serif"><span>{{ d.name }}</span><span style="font-family:'Geist Mono',monospace;color:var(--mute)">{{ d.pct }}</span></div>
+                <div style="height:6px;border-radius:99px;background:var(--panel2);overflow:hidden"><div style="height:100%;width:{{ d.w }};border-radius:99px;background:{{ d.c }}"></div></div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+      <div data-stack="" style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr) minmax(0,1.1fr);gap:16px">
+        <div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 22px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s .28s cubic-bezier(.2,.8,.2,1) both">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <div style="display:flex;align-items:center;gap:8px;font:600 15px/1.2 Geist,sans-serif">Needs your decision<span style="font:500 11px/1 'Geist Mono',monospace;padding:4px 7px;border-radius:6px;background:var(--panel2);color:var(--mute)">{{ pendingCount }}</span></div>
+            <button onClick="{{ approveAll }}" style="border:0;background:none;cursor:pointer;font:600 12.5px/1 Geist,sans-serif;color:var(--acc-ink)">Approve all</button>
+          </div>
+          <div style="display:flex;flex-direction:column">
+            <sc-for list="{{ approvals }}" as="a" hint-placeholder-count="4">
+              <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);animation:up .5s both;animation-delay:{{ a.delay }}">
+                <div style="width:36px;height:36px;border-radius:12px;flex:none;display:grid;place-items:center;background:{{ a.bg }};color:oklch(0.22 0.02 265);font:600 12px/1 Geist,sans-serif">{{ a.ini }}</div>
+                <div style="flex:1;min-width:0">
+                  <div style="display:flex;align-items:center;gap:8px;font:600 13.5px/1.2 Geist,sans-serif">{{ a.name }}<span style="font:500 11px/1 Geist,sans-serif;color:var(--mute);padding:3px 7px;border-radius:6px;border:1px solid var(--line2)">{{ a.type }}</span></div>
+                  <div style="font:400 12px/1.4 Geist,sans-serif;color:var(--mute);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span style="font-family:'Geist Mono',monospace;color:var(--ink)">{{ a.range }}</span> · {{ a.note }}</div>
+                </div>
+                <sc-if value="{{ a.pending }}" hint-placeholder-val="{{ true }}">
+                  <div style="display:flex;gap:6px">
+                    <button onClick="{{ a.reject }}" style="width:34px;height:34px;border-radius:10px;border:1px solid var(--line2);background:transparent;color:var(--mute);cursor:pointer;display:grid;place-items:center" style-hover="color:var(--red);border-color:var(--red)"><span style="font:400 18px/1 'Material Symbols Rounded'">close</span></button>
+                    <button onClick="{{ a.approve }}" style="width:34px;height:34px;border-radius:10px;border:0;background:var(--acc);color:var(--on);cursor:pointer;display:grid;place-items:center" style-hover="transform:scale(1.06)"><span style="font:500 18px/1 'Material Symbols Rounded'">check</span></button>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ a.resolved }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;align-items:center;gap:5px;padding:7px 10px;border-radius:999px;font:600 11.5px/1 Geist,sans-serif;background:{{ a.chipBg }};color:{{ a.chipC }};animation:pop .4s cubic-bezier(.2,.8,.2,1.3) both"><span style="font:500 15px/1 'Material Symbols Rounded'">{{ a.chipIcon }}</span>{{ a.status }}</div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 22px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s .34s cubic-bezier(.2,.8,.2,1) both">
+          <div style="font:600 15px/1.2 Geist,sans-serif;margin-bottom:14px">Out today</div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <sc-for list="{{ outToday }}" as="o" hint-placeholder-count="5">
+              <div style="display:flex;align-items:center;gap:10px">
+                <div style="width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:{{ o.bg }};color:oklch(0.22 0.02 265);font:600 11px/1 Geist,sans-serif">{{ o.ini }}</div>
+                <div style="flex:1;min-width:0;font:500 13px/1.2 Geist,sans-serif">{{ o.name }}<div style="font:400 11.5px/1.3 Geist,sans-serif;color:var(--dim)">{{ o.until }}</div></div>
+                <span style="font:500 11px/1 Geist,sans-serif;padding:5px 8px;border-radius:999px;color:{{ o.c }};background:color-mix(in oklch,{{ o.c }} 14%,transparent)">{{ o.reason }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 22px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s .4s cubic-bezier(.2,.8,.2,1) both;display:flex;flex-direction:column;gap:14px">
+          <div><div style="font:600 15px/1.2 Geist,sans-serif">Attendance density</div><div style="font:400 12.5px/1.4 Geist,sans-serif;color:var(--mute);margin-top:4px">Last 20 weeks · share of people checked in</div></div>
+          <div style="display:flex;gap:8px">
+            <div style="display:grid;grid-template-rows:repeat(7,1fr);gap:4px;font:400 9.5px/1 'Geist Mono',monospace;color:var(--dim)"><span>M</span><span></span><span>W</span><span></span><span>F</span><span></span><span>S</span></div>
+            <div style="flex:1;display:grid;grid-template-rows:repeat(7,13px);grid-auto-flow:column;grid-auto-columns:1fr;gap:4px">
+              <sc-for list="{{ heat }}" as="h" hint-placeholder-count="140"><div style="border-radius:3.5px;background:{{ h.bg }};opacity:{{ h.o }};animation:pop .5s both;animation-delay:{{ h.delay }}"></div></sc-for>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:flex-end;gap:5px;font:400 11px/1 Geist,sans-serif;color:var(--dim)">Less<span style="width:11px;height:11px;border-radius:3px;background:var(--panel2)"></span><span style="width:11px;height:11px;border-radius:3px;background:var(--acc);opacity:.35"></span><span style="width:11px;height:11px;border-radius:3px;background:var(--acc);opacity:.65"></span><span style="width:11px;height:11px;border-radius:3px;background:var(--acc)"></span>More</div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- TASKS (HR / Manager) -->
+  <sc-if value="{{ isTasks }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div data-kpi="" style="display:grid;grid-template-columns:minmax(0,1.35fr) repeat(3,minmax(0,1fr));gap:16px">
+        <div style="position:relative;overflow:hidden;background:var(--acc);color:var(--on);border-radius:20px;padding:20px 22px;animation:up .7s cubic-bezier(.2,.8,.2,1) both;display:flex;flex-direction:column;gap:14px">
+          <div style="position:absolute;right:-60px;bottom:-110px;width:240px;height:240px;border-radius:44px;border:1px solid color-mix(in oklch,var(--on) 18%,transparent);transform:rotate(18deg)"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;font:600 13px/1 Geist,sans-serif"><span>Open tasks</span><span style="font:500 11px/1 'Geist Mono',monospace;padding:5px 8px;border-radius:999px;background:color-mix(in oklch,var(--on) 12%,transparent)">{{ projCount }}</span></div>
+          <div style="font:700 60px/.9 'Bricolage Grotesque',sans-serif;letter-spacing:-.04em">{{ openN }}</div>
+          <div style="display:flex;height:10px;border-radius:99px;overflow:hidden;gap:3px">
+            <sc-for list="{{ tcomp }}" as="c" hint-placeholder-count="4"><div style="width:{{ c.w }};background:{{ c.c }};border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.2,1)"></div></sc-for>
+          </div>
+          <div style="display:flex;gap:14px;flex-wrap:wrap">
+            <sc-for list="{{ tcomp }}" as="c" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:6px;font:500 11.5px/1 Geist,sans-serif"><span style="width:8px;height:8px;border-radius:3px;background:{{ c.c }}"></span>{{ c.label }}<span style="font-family:'Geist Mono',monospace;opacity:.65">{{ c.v }}</span></div></sc-for>
+          </div>
+        </div>
+        <sc-for list="{{ taskKpis }}" as="k" hint-placeholder-count="3">
+          <div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:{{ k.delay }}" style-hover="border-color:var(--line2)">
+            <div style="display:flex;align-items:center;gap:10px;font:500 13px/1 Geist,sans-serif;color:var(--mute)"><span style="width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--panel2);color:{{ k.c }};font:400 18px/1 'Material Symbols Rounded'">{{ k.icon }}</span>{{ k.label }}</div>
+            <div style="font:700 44px/.95 'Bricolage Grotesque',sans-serif;letter-spacing:-.04em">{{ k.v }}</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font:400 12px/1.3 Geist,sans-serif;color:var(--mute)"><span>{{ k.note }}</span><span style="font:500 11px/1 'Geist Mono',monospace;color:{{ k.dc }};white-space:nowrap">{{ k.delta }}</span></div>
+          </div>
+        </sc-for>
+      </div>
+
+      <div data-stack="" style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px">
+        <div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 22px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s .15s cubic-bezier(.2,.8,.2,1) both">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px">
+            <div><div style="font:600 15px/1.2 Geist,sans-serif">Throughput</div><div style="font:400 12.5px/1.4 Geist,sans-serif;color:var(--mute);margin-top:4px">Tasks created vs. completed, last 12 weeks</div></div>
+            <div style="display:flex;gap:14px;font:500 12px/1 Geist,sans-serif;color:var(--mute)"><span style="display:flex;align-items:center;gap:6px"><span style="width:14px;height:3px;border-radius:2px;background:var(--acc)"></span>Completed</span><span style="display:flex;align-items:center;gap:6px"><span style="width:14px;height:0;border-top:2px dashed var(--dim)"></span>Created</span></div>
+          </div>
+          <div style="position:relative;height:220px;background-image:linear-gradient(var(--line) 1px,transparent 1px);background-size:100% 25%">
+            <svg viewBox="0 0 600 220" preserveAspectRatio="none" width="100%" height="220" style="display:block;overflow:visible">
+              <path d="{{ doneArea }}" fill="var(--acc)" opacity=".14" style="animation:fade 1.2s .5s both"></path>
+              <path d="{{ createdPath }}" fill="none" stroke="var(--dim)" stroke-width="2" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"></path>
+              <path d="{{ donePath }}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" pathLength="1" stroke-dasharray="1" style="animation:draw 1.6s .2s cubic-bezier(.4,0,.2,1) both"></path>
+            </svg>
+            <div style="position:absolute;right:0;top:{{ lastY }};transform:translate(50%,-50%);width:12px;height:12px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 5px color-mix(in oklch,var(--acc) 25%,transparent);animation:pop .5s 1.6s both"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:10px;font:400 10.5px/1 'Geist Mono',monospace;color:var(--dim)">
+            <sc-for list="{{ weeks }}" as="w" hint-placeholder-count="12"><span>{{ w }}</span></sc-for>
+          </div>
+        </div>
+
+        <div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 22px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s .22s cubic-bezier(.2,.8,.2,1) both">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px"><div><div style="font:600 15px/1.2 Geist,sans-serif">Workload</div><div style="font:400 12.5px/1.4 Geist,sans-serif;color:var(--mute);margin-top:4px">Assigned hours vs. capacity this sprint</div></div></div>
+          <div style="display:flex;flex-direction:column;gap:13px">
+            <sc-for list="{{ workload }}" as="m" hint-placeholder-count="6">
+              <div style="display:flex;align-items:center;gap:10px">
+                <div style="width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;background:{{ m.bg }};color:oklch(0.22 0.02 265);font:600 10.5px/1 Geist,sans-serif">{{ m.ini }}</div>
+                <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">
+                  <div style="display:flex;justify-content:space-between;font:500 12.5px/1 Geist,sans-serif"><span>{{ m.name }}</span><span style="font-family:'Geist Mono',monospace;color:{{ m.tc }}">{{ m.pct }}</span></div>
+                  <div style="position:relative;height:6px;border-radius:99px;background:var(--panel2)"><div style="height:100%;width:{{ m.w }};border-radius:99px;background:{{ m.c }}"></div><div style="position:absolute;top:-3px;bottom:-3px;left:83.3%;border-left:1.5px solid var(--line2)"></div></div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+      <div data-stack="" style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px">
+        <div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 22px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s .28s cubic-bezier(.2,.8,.2,1) both">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px"><div style="font:600 15px/1.2 Geist,sans-serif">Board snapshot · Sprint 48</div><span style="font:500 12.5px/1 Geist,sans-serif;color:var(--acc-ink)">Open board →</span></div>
+          <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">
+            <sc-for list="{{ kanban }}" as="col" hint-placeholder-count="4">
+              <div style="display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:14px;background:var(--panel2)">
+                <div style="display:flex;align-items:center;gap:7px;padding:2px 4px 4px;font:600 12.5px/1 Geist,sans-serif"><span style="width:8px;height:8px;border-radius:50%;background:{{ col.c }}"></span>{{ col.name }}<span style="margin-left:auto;font:500 11px/1 'Geist Mono',monospace;color:var(--dim)">{{ col.count }}</span></div>
+                <sc-for list="{{ col.cards }}" as="card" hint-placeholder-count="2">
+                  <div style="background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:11px;display:flex;flex-direction:column;gap:9px;cursor:grab;transition:transform .25s,box-shadow .25s;animation:up .5s both;animation-delay:{{ card.delay }}" style-hover="transform:translateY(-3px);box-shadow:0 12px 24px -14px var(--shadow)">
+                    <div style="display:flex;align-items:center;gap:6px;font:500 10.5px/1 Geist,sans-serif;color:var(--mute)"><span style="width:6px;height:6px;border-radius:2px;background:{{ card.dot }}"></span>{{ card.tag }}</div>
+                    <div style="font:500 12.5px/1.35 Geist,sans-serif;text-wrap:pretty">{{ card.title }}</div>
+                    <div style="display:flex;align-items:center;gap:6px;font:400 10.5px/1 'Geist Mono',monospace;color:var(--dim)">
+                      <span style="font:400 13px/1 'Material Symbols Rounded'">event</span>{{ card.due }}
+                      <span style="margin-left:auto;font:500 10px/1 Geist,sans-serif;padding:3px 6px;border-radius:5px;color:{{ card.pc }};background:color-mix(in oklch,{{ card.pc }} 14%,transparent)">{{ card.pri }}</span>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 22px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s .34s cubic-bezier(.2,.8,.2,1) both">
+          <div style="font:600 15px/1.2 Geist,sans-serif;margin-bottom:16px">Projects</div>
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <sc-for list="{{ projects }}" as="pj" hint-placeholder-count="4">
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px"><span style="font:600 13.5px/1.2 Geist,sans-serif">{{ pj.name }}</span><span style="font:700 20px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em">{{ pj.pct }}</span></div>
+                <div style="display:flex;gap:2px;height:8px">
+                  <sc-for list="{{ pj.segs }}" as="sg" hint-placeholder-count="20"><div style="flex:1;border-radius:2px;background:{{ sg.c }};transition:background .3s"></div></sc-for>
+                </div>
+                <div style="font:400 11.5px/1 'Geist Mono',monospace;color:var(--dim)">{{ pj.meta }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- EMPLOYEE -->
+  <sc-if value="{{ isEmployee }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div data-stack="" style="display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px">
+        <div style="position:relative;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px 24px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s cubic-bezier(.2,.8,.2,1) both;display:flex;flex-direction:column;gap:18px">
+          <div style="position:absolute;right:-120px;top:-140px;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,color-mix(in oklch,{{ statusC }} 26%,transparent),transparent 65%);animation:breathe 4s ease-in-out infinite;pointer-events:none"></div>
+          <div style="position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px">
+            <div style="display:flex;align-items:center;gap:8px;padding:7px 11px;border-radius:999px;background:var(--panel2);font:600 12px/1 Geist,sans-serif"><span style="width:8px;height:8px;border-radius:50%;background:{{ statusC }};animation:breathe 1.6s infinite"></span>{{ statusLabel }}</div>
+            <div style="display:flex;align-items:center;gap:5px;font:500 11.5px/1 Geist,sans-serif;color:var(--mute)"><span style="font:400 16px/1 'Material Symbols Rounded';color:var(--att-ink)">location_on</span>HQ Floor 3 · geofence verified</div>
+          </div>
+          <div style="position:relative">
+            <div style="font:500 11px/1 'Geist Mono',monospace;letter-spacing:.1em;color:var(--dim)">WORKED TODAY</div>
+            <div style="font:500 clamp(34px,4.2vw,58px)/1 'Geist Mono',monospace;letter-spacing:-.04em;margin-top:10px;font-variant-numeric:tabular-nums">{{ workedClock }}</div>
+            <div style="font:400 12.5px/1.4 Geist,sans-serif;color:var(--mute);margin-top:8px">Checked in 09:02 · Shift 09:00 – 18:00 · {{ leftLabel }}</div>
+          </div>
+          <div style="position:relative;display:grid;grid-template-columns:repeat(8,1fr);gap:4px">
+            <sc-for list="{{ hourSegs }}" as="hs" hint-placeholder-count="8">
+              <div style="display:flex;flex-direction:column;gap:5px"><div style="height:8px;border-radius:3px;background:var(--panel2);overflow:hidden"><div style="height:100%;width:{{ hs.w }};background:var(--att);transition:width .6s"></div></div><span style="font:400 9.5px/1 'Geist Mono',monospace;color:var(--dim)">{{ hs.label }}</span></div>
+            </sc-for>
+          </div>
+          <div style="position:relative;display:flex;gap:10px">
+            <button onClick="{{ clockAction }}" style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:48px;border-radius:14px;border:0;cursor:pointer;background:{{ clockBg }};color:{{ clockC }};font:600 14px/1 Geist,sans-serif;white-space:nowrap;transition:transform .2s,background .3s" style-hover="transform:translateY(-1px)" style-active="transform:scale(.98)"><span style="font:400 20px/1 'Material Symbols Rounded'">{{ clockIcon }}</span>{{ clockLabel }}</button>
+            <sc-if value="{{ canBreak }}" hint-placeholder-val="{{ true }}">
+              <button onClick="{{ breakAction }}" style="display:flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 18px;border-radius:14px;border:1px solid var(--line2);background:transparent;color:var(--ink);cursor:pointer;font:600 14px/1 Geist,sans-serif;white-space:nowrap" style-hover="background:var(--panel2)"><span style="font:400 20px/1 'Material Symbols Rounded'">{{ breakIcon }}</span>{{ breakLabel }}</button>
+            </sc-if>
+          </div>
+          <div style="position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border-top:1px solid var(--line);padding-top:14px">
+            <sc-for list="{{ miniStats }}" as="ms" hint-placeholder-count="3"><div><div style="font:500 16px/1 'Geist Mono',monospace">{{ ms.v }}</div><div style="font:400 11.5px/1.3 Geist,sans-serif;color:var(--dim);margin-top:5px">{{ ms.label }}</div></div></sc-for>
+          </div>
+        </div>
+
+        <div style="background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px 24px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s .1s cubic-bezier(.2,.8,.2,1) both;display:flex;flex-direction:column;gap:16px">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
+            <div><div style="font:600 15px/1.2 Geist,sans-serif">Your day</div><div style="font:400 12.5px/1.4 Geist,sans-serif;color:var(--mute);margin-top:4px">Attendance and tasks on one timeline</div></div>
+            <div style="display:flex;gap:12px;font:500 11.5px/1 Geist,sans-serif;color:var(--mute);flex-wrap:wrap"><span style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:3px;background:var(--att)"></span>Worked</span><span style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:3px;background:var(--amber)"></span>Break</span><span style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:3px;background:var(--task)"></span>Tasks</span></div>
+          </div>
+          <div style="display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px 14px;align-items:center;flex:1;container-type:inline-size">
+            <span></span>
+            <div style="position:relative;height:14px">
+              <sc-for list="{{ hours }}" as="hr" hint-placeholder-count="12"><span style="position:absolute;left:{{ hr.left }};transform:translateX(-50%);font:400 10.5px/1 'Geist Mono',monospace;color:var(--dim)">{{ hr.label }}</span></sc-for>
+            </div>
+            <span style="font:500 12px/1 Geist,sans-serif;color:var(--mute)">Attendance</span>
+            <div style="position:relative;height:30px;border-radius:9px;background:var(--panel2)">
+              <sc-for list="{{ attSegs }}" as="sg" hint-placeholder-count="3"><div style="position:absolute;top:0;bottom:0;left:{{ sg.left }};width:{{ sg.width }};background:{{ sg.bg }};border-radius:7px;transform-origin:left;animation:growx .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:{{ sg.delay }}"></div></sc-for>
+            </div>
+            <span style="font:500 12px/1 Geist,sans-serif;color:var(--mute)">Focus</span>
+            <div style="position:relative;height:52px">
+              <sc-for list="{{ focusBlocks }}" as="tb" hint-placeholder-count="3">
+                <div style="position:absolute;top:0;bottom:0;left:{{ tb.left }};width:{{ tb.width }};box-sizing:border-box;padding:8px 9px;border-radius:10px;background:{{ tb.bg }};color:{{ tb.c }};border:1px solid {{ tb.bc }};overflow:hidden;animation:up .6s both;animation-delay:{{ tb.delay }}" title="{{ tb.title }} · {{ tb.time }}" data-tb="">
+                  <div style="font:600 11.5px/1.2 Geist,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ tb.title }}</div>
+                  <div style="font:400 10px/1.2 'Geist Mono',monospace;opacity:.75;margin-top:4px;white-space:nowrap">{{ tb.time }}</div>
+                </div>
+              </sc-for>
+            </div>
+            <span style="font:500 12px/1 Geist,sans-serif;color:var(--mute)">Meetings</span>
+            <div style="position:relative;height:52px">
+              <sc-for list="{{ meetBlocks }}" as="tb" hint-placeholder-count="3">
+                <div style="position:absolute;top:0;bottom:0;left:{{ tb.left }};width:{{ tb.width }};box-sizing:border-box;padding:8px 9px;border-radius:10px;background:{{ tb.bg }};color:{{ tb.c }};border:1px solid {{ tb.bc }};overflow:hidden;animation:up .6s both;animation-delay:{{ tb.delay }}" title="{{ tb.title }} · {{ tb.time }}" data-tb="">
+                  <div style="font:600 11.5px/1.2 Geist,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ tb.title }}</div>
+                  <div style="font:400 10px/1.2 'Geist Mono',monospace;opacity:.75;margin-top:4px;white-space:nowrap">{{ tb.time }}</div>
+                </div>
+              </sc-for>
+            </div>
+            <span></span>
+            <div style="position:relative;height:0">
+              <div style="position:absolute;left:{{ nowLeft }};bottom:-4px;height:186px;border-left:2px solid var(--ink);transition:left 1s linear">
+                <span style="position:absolute;top:-10px;left:-1px;transform:translateX(-50%);padding:4px 7px;border-radius:6px;background:var(--ink);color:var(--bg);font:500 10.5px/1 'Geist Mono',monospace;white-space:nowrap">{{ nowLabel }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div data-stack="" style="display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr) minmax(0,3fr);gap:16px">
+        <div style="background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px 22px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s .18s cubic-bezier(.2,.8,.2,1) both">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <div><div style="font:600 15px/1.2 Geist,sans-serif">My tasks</div><div style="font:400 12.5px/1.4 Geist,sans-serif;color:var(--mute);margin-top:4px">{{ taskProgress }}</div></div>
+            <div style="width:110px;height:6px;border-radius:99px;background:var(--panel2);overflow:hidden"><div style="height:100%;width:{{ taskPct }};background:var(--task);border-radius:99px;transition:width .5s cubic-bezier(.2,.8,.2,1)"></div></div>
+          </div>
+          <div style="display:flex;flex-direction:column">
+            <sc-for list="{{ myTasks }}" as="t" hint-placeholder-count="6">
+              <div style="display:flex;align-items:center;gap:12px;padding:10px 8px;margin:0 -8px;border-radius:12px;background:{{ t.rowBg }}" style-hover="background:var(--panel2)">
+                <button onClick="{{ t.toggle }}" style="width:22px;height:22px;flex:none;border-radius:7px;cursor:pointer;display:grid;place-items:center;padding:0;border:1.5px solid {{ t.boxBorder }};background:{{ t.boxBg }};color:var(--on);transition:all .25s cubic-bezier(.2,.8,.2,1.3)">
+                  <sc-if value="{{ t.done }}" hint-placeholder-val="{{ false }}"><span style="font:600 15px/1 'Material Symbols Rounded';animation:pop .35s both">check</span></sc-if>
+                </button>
+                <div style="flex:1;min-width:0">
+                  <div style="font:500 13.5px/1.3 Geist,sans-serif;color:{{ t.tc }};text-decoration:{{ t.deco }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.title }}</div>
+                  <div style="font:400 11.5px/1.3 Geist,sans-serif;color:var(--dim);margin-top:3px">{{ t.project }} · {{ t.due }}</div>
+                </div>
+                <sc-if value="{{ t.tracking }}" hint-placeholder-val="{{ false }}"><span style="font:500 11.5px/1 'Geist Mono',monospace;color:var(--task-ink);display:flex;align-items:center;gap:6px"><span style="width:6px;height:6px;border-radius:50%;background:var(--task);animation:breathe 1.2s infinite"></span>{{ t.tracked }}</span></sc-if>
+                <span style="font:500 10.5px/1 Geist,sans-serif;padding:4px 7px;border-radius:6px;color:{{ t.pc }};background:color-mix(in oklch,{{ t.pc }} 14%,transparent)">{{ t.pri }}</span>
+                <button onClick="{{ t.track }}" style="width:30px;height:30px;flex:none;border-radius:9px;border:1px solid var(--line2);background:{{ t.playBg }};color:{{ t.playC }};cursor:pointer;display:grid;place-items:center"><span style="font:400 18px/1 'Material Symbols Rounded'">{{ t.playIcon }}</span></button>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px 22px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s .24s cubic-bezier(.2,.8,.2,1) both;display:flex;flex-direction:column">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between"><div><div style="font:600 15px/1.2 Geist,sans-serif">This week</div><div style="font:400 12.5px/1.4 Geist,sans-serif;color:var(--mute);margin-top:4px">Target 40h · 8h per day</div></div><div style="font:700 26px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em">{{ weekTotal }}</div></div>
+          <div style="position:relative;flex:1;min-height:170px;margin-top:18px;display:flex;align-items:flex-end;gap:14px;border-bottom:1px solid var(--line2)">
+            <div style="position:absolute;left:0;right:0;bottom:80%;border-top:1.5px dashed var(--line2)"><span style="position:absolute;right:0;top:-16px;font:400 10px/1 'Geist Mono',monospace;color:var(--dim)">8h</span></div>
+            <sc-for list="{{ weekBars }}" as="wb" hint-placeholder-count="5">
+              <div style="flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px">
+                <span style="font:500 10.5px/1 'Geist Mono',monospace;color:var(--mute)">{{ wb.label }}</span>
+                <div style="width:100%;height:{{ wb.h }};background:{{ wb.c }};border-radius:9px 9px 3px 3px;transform-origin:bottom;animation:grow .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:{{ wb.delay }};transition:height .8s"></div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display:flex;gap:14px;margin-top:8px"><sc-for list="{{ weekBars }}" as="wb" hint-placeholder-count="5"><span style="flex:1;text-align:center;font:500 11px/1 Geist,sans-serif;color:{{ wb.dc }}">{{ wb.day }}</span></sc-for></div>
+        </div>
+
+        <div style="background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px 22px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s .3s cubic-bezier(.2,.8,.2,1) both;display:flex;flex-direction:column;gap:16px">
+          <div style="font:600 15px/1.2 Geist,sans-serif">Leave balance</div>
+          <sc-for list="{{ leave }}" as="lv" hint-placeholder-count="3">
+            <div style="display:flex;flex-direction:column;gap:7px">
+              <div style="display:flex;align-items:baseline;justify-content:space-between"><span style="font:500 12.5px/1 Geist,sans-serif;color:var(--mute)">{{ lv.label }}</span><span><span style="font:700 22px/1 'Bricolage Grotesque',sans-serif">{{ lv.left }}</span><span style="font:400 11.5px/1 'Geist Mono',monospace;color:var(--dim)"> / {{ lv.of }}</span></span></div>
+              <div style="height:6px;border-radius:99px;background:var(--panel2);overflow:hidden"><div style="height:100%;width:{{ lv.w }};border-radius:99px;background:{{ lv.c }}"></div></div>
+            </div>
+          </sc-for>
+          <button style="margin-top:auto;display:flex;align-items:center;justify-content:center;gap:8px;height:42px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;font:600 13px/1 Geist,sans-serif" style-hover="transform:translateY(-1px)"><span style="font:400 18px/1 'Material Symbols Rounded'">add</span>Request leave</button>
+        </div>
+      </div>
+      <div data-stack="" style="display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px">
+        <div style="background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px 22px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s .36s cubic-bezier(.2,.8,.2,1) both;display:flex;flex-direction:column;gap:14px">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <div><div style="font:600 15px/1.2 Geist,sans-serif">Pay this month</div><div style="font:400 12.5px/1.4 Geist,sans-serif;color:var(--mute);margin-top:4px">Additions and deductions from your attendance this month</div></div>
+            <div style="display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:var(--panel2);font:500 11.5px/1 Geist,sans-serif;color:var(--mute)"><span style="font:400 15px/1 'Material Symbols Rounded'">lock</span>Salary hidden</div>
+          </div>
+          <div style="display:flex;flex-direction:column">
+            <sc-for list="{{ myPay }}" as="mp" hint-placeholder-count="5">
+              <div style="display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line);animation:up .5s both;animation-delay:{{ mp.delay }}">
+                <span style="width:34px;height:34px;border-radius:10px;flex:none;display:grid;place-items:center;background:color-mix(in oklch,{{ mp.c }} 15%,transparent);color:{{ mp.c }};font:400 18px/1 'Material Symbols Rounded'">{{ mp.icon }}</span>
+                <div style="flex:1;min-width:0"><div style="font:600 13.5px/1.2 Geist,sans-serif">{{ mp.label }}</div><div style="font:400 12px/1.35 Geist,sans-serif;color:var(--mute);margin-top:3px">{{ mp.note }}</div></div>
+                <span style="font:600 13px/1 'Geist Mono',monospace;color:{{ mp.vc }};white-space:nowrap">{{ mp.v }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+            <div style="padding:12px 14px;border-radius:14px;background:color-mix(in oklch,var(--att) 12%,transparent)"><div style="font:500 10.5px/1 'Geist Mono',monospace;letter-spacing:.08em;color:var(--mute)">ADDED</div><div style="font:700 22px/1 'Bricolage Grotesque',sans-serif;color:var(--att-ink);margin-top:8px">+₹1,240</div></div>
+            <div style="padding:12px 14px;border-radius:14px;background:color-mix(in oklch,var(--red) 12%,transparent)"><div style="font:500 10.5px/1 'Geist Mono',monospace;letter-spacing:.08em;color:var(--mute)">DEDUCTED</div><div style="font:700 22px/1 'Bricolage Grotesque',sans-serif;color:var(--red);margin-top:8px">−₹2,505</div></div>
+            <div style="padding:12px 14px;border-radius:14px;background:var(--panel2)"><div style="font:500 10.5px/1 'Geist Mono',monospace;letter-spacing:.08em;color:var(--mute)">NET CHANGE</div><div style="font:700 22px/1 'Bricolage Grotesque',sans-serif;margin-top:8px">−₹1,265</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;margin-top:auto;padding:12px 14px;border-radius:14px;background:var(--panel2)">
+            <span style="font:400 20px/1 'Material Symbols Rounded';color:var(--pay-ink)">receipt_long</span>
+            <div style="flex:1;font:500 12.5px/1.35 Geist,sans-serif">December payslip<div style="font:400 11.5px/1.3 Geist,sans-serif;color:var(--mute)">Ready Dec 31 · opens with your PIN</div></div>
+            <button style="height:34px;padding:0 14px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;font:600 12.5px/1 Geist,sans-serif;white-space:nowrap" style-hover="transform:translateY(-1px)">Open payslip</button>
+          </div>
+        </div>
+        <div style="background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px 22px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s .42s cubic-bezier(.2,.8,.2,1) both;display:flex;flex-direction:column;gap:18px">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px"><div><div style="font:600 15px/1.2 Geist,sans-serif">My performance</div><div style="font:400 12.5px/1.4 Geist,sans-serif;color:var(--mute);margin-top:4px">Pulse score · updated nightly from attendance, tasks and reviews</div></div>
+            <span style="display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;font:600 11.5px/1 Geist,sans-serif;background:color-mix(in oklch,var(--att) 18%,transparent);color:var(--att-ink);white-space:nowrap"><span style="font:400 15px/1 'Material Symbols Rounded'">workspace_premium</span>Bonus eligible</span></div>
+          <div style="display:flex;align-items:center;gap:22px;flex-wrap:wrap">
+            <div><div style="font:700 56px/.9 'Bricolage Grotesque',sans-serif;letter-spacing:-.04em">{{ myScore }}</div><div style="font:400 11.5px/1.3 Geist,sans-serif;color:var(--mute);margin-top:8px">1.4 pts above the 85 threshold</div></div>
+            <div style="flex:1;min-width:180px;display:flex;align-items:flex-end;gap:6px;height:74px">
+              <sc-for list="{{ myTrend }}" as="mt" hint-placeholder-count="6"><div style="flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px"><div style="width:100%;height:{{ mt.h }};border-radius:6px 6px 2px 2px;background:{{ mt.c }};transform-origin:bottom;animation:grow .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:{{ mt.delay }}"></div><span style="font:400 10px/1 'Geist Mono',monospace;color:var(--dim)">{{ mt.m }}</span></div></sc-for>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <sc-for list="{{ myPerf }}" as="pf" hint-placeholder-count="3">
+              <div style="display:grid;grid-template-columns:120px minmax(0,1fr) 34px;align-items:center;gap:12px">
+                <span style="font:500 12.5px/1.2 Geist,sans-serif">{{ pf.label }} <span style="font:400 11px/1 'Geist Mono',monospace;color:var(--dim)">{{ pf.wt }}</span></span>
+                <div style="height:7px;border-radius:99px;background:var(--panel2);overflow:hidden"><div style="height:100%;width:{{ pf.w }};border-radius:99px;background:{{ pf.c }};transition:width .8s cubic-bezier(.2,.8,.2,1)"></div></div>
+                <span style="font:600 12.5px/1 'Geist Mono',monospace;text-align:right">{{ pf.v }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;margin-top:auto;padding:12px 14px;border-radius:14px;border:1px dashed var(--line2)">
+            <span style="font:400 20px/1 'Material Symbols Rounded';color:var(--task-ink)">rate_review</span>
+            <div style="flex:1;font:500 12.5px/1.35 Geist,sans-serif">Q4 self-review<div style="font:400 11.5px/1.3 Geist,sans-serif;color:var(--mute)">Due Dec 12 · takes about 10 minutes</div></div>
+            <button style="height:34px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:transparent;color:var(--ink);cursor:pointer;font:600 12.5px/1 Geist,sans-serif;white-space:nowrap" style-hover="background:var(--panel2)">Start</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- TEAM CALENDAR -->
+  <sc-if value="{{ isCal }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div data-stack="" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">
+        <sc-for list="{{ shifts }}" as="sh" hint-placeholder-count="3">
+          <div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px 20px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:{{ sh.delay }};display:flex;align-items:center;flex-wrap:wrap;gap:14px">
+            <div style="width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;background:color-mix(in oklch,{{ sh.c }} 20%,transparent);color:{{ sh.c }};font:400 23px/1 'Material Symbols Rounded'">{{ sh.icon }}</div>
+            <div style="flex:1;min-width:0"><div style="font:600 14px/1.2 Geist,sans-serif">{{ sh.name }}</div><div style="font:400 12px/1 'Geist Mono',monospace;color:var(--mute);margin-top:6px">{{ sh.time }}</div></div>
+            <div style="text-align:right;margin-left:auto"><div style="font:700 28px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em">{{ sh.n }}</div><div style="font:400 11.5px/1 Geist,sans-serif;color:var(--dim);margin-top:4px">rostered this week</div></div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 22px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s .12s cubic-bezier(.2,.8,.2,1) both">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px">
+          <div style="display:flex;align-items:center;gap:12px">
+            <button style="width:32px;height:32px;border-radius:10px;border:1px solid var(--line2);background:transparent;color:var(--ink);cursor:pointer;display:grid;place-items:center"><span style="font:400 18px/1 'Material Symbols Rounded'">chevron_left</span></button>
+            <div><div style="font:600 15px/1.2 Geist,sans-serif">Roster &amp; attendance</div><div style="font:400 12.5px/1.4 Geist,sans-serif;color:var(--mute);margin-top:3px">Mon 30 Nov – Sun 13 Dec · synced from 14 biometric devices</div></div>
+            <button style="width:32px;height:32px;border-radius:10px;border:1px solid var(--line2);background:transparent;color:var(--ink);cursor:pointer;display:grid;place-items:center"><span style="font:400 18px/1 'Material Symbols Rounded'">chevron_right</span></button>
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <sc-for list="{{ calLegend }}" as="lg" hint-placeholder-count="7"><span style="display:flex;align-items:center;gap:6px;font:500 11.5px/1 Geist,sans-serif;color:var(--mute)"><span style="width:12px;height:12px;border-radius:4px;box-sizing:border-box;background:{{ lg.bg }};border:1.5px solid {{ lg.bc }}"></span>{{ lg.label }}</span></sc-for>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:5px;overflow-x:auto">
+          <div style="display:grid;grid-template-columns:190px repeat(14,minmax(46px,1fr));gap:5px">
+            <span></span>
+            <sc-for list="{{ calDays }}" as="cd" hint-placeholder-count="14"><div style="text-align:center;padding:7px 0;border-radius:10px;background:{{ cd.bg }};color:{{ cd.fg }}"><div style="font:500 9.5px/1 'Geist Mono',monospace;letter-spacing:.08em;opacity:.8">{{ cd.dow }}</div><div style="font:600 14px/1 Geist,sans-serif;margin-top:5px">{{ cd.num }}</div></div></sc-for>
+          </div>
+          <sc-for list="{{ calRows }}" as="row" hint-placeholder-count="8">
+            <div style="display:grid;grid-template-columns:190px repeat(14,minmax(46px,1fr));gap:5px;align-items:center;animation:up .5s both;animation-delay:{{ row.delay }}">
+              <div style="display:flex;align-items:center;gap:9px;min-width:0"><div style="width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;background:{{ row.bg }};color:oklch(0.22 0.02 265);font:600 10.5px/1 Geist,sans-serif">{{ row.ini }}</div><div style="min-width:0"><div style="font:500 13px/1.2 Geist,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ row.name }}</div><div style="font:400 11px/1.3 Geist,sans-serif;color:var(--dim)">{{ row.dept }}</div></div></div>
+              <sc-for list="{{ row.cells }}" as="cl" hint-placeholder-count="14"><div style="height:34px;border-radius:8px;box-sizing:border-box;background:{{ cl.bg }};border:1.5px solid {{ cl.bc }};display:grid;place-items:center;font:500 10px/1 'Geist Mono',monospace;color:{{ cl.fg }};cursor:default;transition:transform .2s cubic-bezier(.2,.8,.2,1.4)" style-hover="transform:scale(1.12)">{{ cl.t }}</div></sc-for>
+            </div>
+          </sc-for>
+          <div style="display:grid;grid-template-columns:190px repeat(14,minmax(46px,1fr));gap:5px;padding-top:8px;margin-top:4px;border-top:1px solid var(--line)">
+            <span style="font:500 12px/1 Geist,sans-serif;color:var(--mute)">Coverage</span>
+            <sc-for list="{{ calCov }}" as="cv" hint-placeholder-count="14"><span style="text-align:center;font:500 11px/1 'Geist Mono',monospace;color:{{ cv.c }}">{{ cv.t }}</span></sc-for>
+          </div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- LEAVE & APPROVALS -->
+  <sc-if value="{{ isLeave }}" hint-placeholder-val="{{ false }}">
+    <div data-stack="" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start">
+      <div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s cubic-bezier(.2,.8,.2,1) both">
+        <div style="display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--panel2);margin-bottom:14px;width:max-content">
+          <sc-for list="{{ leaveTabs }}" as="lt" hint-placeholder-count="2"><button onClick="{{ lt.onClick }}" style="display:flex;align-items:center;gap:7px;border:0;border-radius:9px;padding:8px 14px;cursor:pointer;font:600 12.5px/1 Geist,sans-serif;background:{{ lt.bg }};color:{{ lt.fg }}">{{ lt.label }}<span style="font:500 11px/1 'Geist Mono',monospace;opacity:.65">{{ lt.n }}</span></button></sc-for>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <sc-for list="{{ leaveList }}" as="li" hint-placeholder-count="4">
+            <button onClick="{{ li.onClick }}" style="display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:14px;border:1px solid {{ li.bc }};background:{{ li.bg }};color:var(--ink);cursor:pointer;text-align:left;animation:up .5s both;animation-delay:{{ li.delay }}" style-hover="border-color:var(--line2)">
+              <div style="width:38px;height:38px;border-radius:12px;flex:none;display:grid;place-items:center;background:{{ li.abg }};color:oklch(0.22 0.02 265);font:600 12px/1 Geist,sans-serif">{{ li.ini }}</div>
+              <div style="flex:1;min-width:0"><div style="font:600 13.5px/1.2 Geist,sans-serif">{{ li.name }}</div><div style="font:400 12px/1.3 Geist,sans-serif;color:var(--mute);margin-top:4px">{{ li.type }} · <span style="font-family:'Geist Mono',monospace">{{ li.range }}</span></div></div>
+              <span style="display:flex;align-items:center;gap:6px;font:600 11px/1 Geist,sans-serif;color:{{ li.sc }}"><span style="width:7px;height:7px;border-radius:50%;background:{{ li.sc }}"></span>{{ li.st }}</span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+      <div style="position:sticky;top:20px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px 24px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s .1s cubic-bezier(.2,.8,.2,1) both;display:flex;flex-direction:column;gap:18px">
+        <div style="display:flex;align-items:center;gap:14px">
+          <div style="width:54px;height:54px;border-radius:17px;display:grid;place-items:center;background:{{ selBg }};color:oklch(0.22 0.02 265);font:600 17px/1 Geist,sans-serif">{{ selIni }}</div>
+          <div style="flex:1"><div style="font:700 22px/1.1 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em">{{ selName }}</div><div style="font:400 12.5px/1.3 Geist,sans-serif;color:var(--mute);margin-top:4px">{{ selRole }}</div></div>
+          <span style="font:600 12px/1 Geist,sans-serif;padding:7px 11px;border-radius:999px;background:var(--panel2)">{{ selType }}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+          <sc-for list="{{ selStats }}" as="ss" hint-placeholder-count="3"><div style="padding:12px 14px;border-radius:14px;border:1px solid var(--line)"><div style="font:500 10.5px/1 'Geist Mono',monospace;letter-spacing:.08em;color:var(--dim)">{{ ss.label }}</div><div style="font:600 14px/1.25 Geist,sans-serif;margin-top:8px">{{ ss.v }}</div></div></sc-for>
+        </div>
+        <div style="padding:14px 16px;border-radius:14px;background:var(--panel2);font:400 13.5px/1.5 Geist,sans-serif"><div style="font:500 10.5px/1 'Geist Mono',monospace;letter-spacing:.08em;color:var(--dim);margin-bottom:8px">REASON</div>{{ selNote }}</div>
+        <div>
+          <div style="font:600 13.5px/1.2 Geist,sans-serif;margin-bottom:12px">Team coverage if approved</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <sc-for list="{{ selCov }}" as="sc" hint-placeholder-count="3"><div style="display:grid;grid-template-columns:56px minmax(0,1fr) 40px;align-items:center;gap:12px"><span style="font:500 12px/1 'Geist Mono',monospace;color:var(--mute)">{{ sc.day }}</span><div style="height:8px;border-radius:99px;background:var(--panel2);overflow:hidden"><div style="height:100%;width:{{ sc.w }};border-radius:99px;background:{{ sc.c }};transition:width .6s cubic-bezier(.2,.8,.2,1)"></div></div><span style="font:500 12px/1 'Geist Mono',monospace;text-align:right">{{ sc.pct }}</span></div></sc-for>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:14px;font:400 12.5px/1.4 Geist,sans-serif;color:var(--mute)"><span style="font:400 17px/1 'Material Symbols Rounded'">info</span>{{ selConflict }}</div>
+        </div>
+        <sc-if value="{{ selPending }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;gap:10px">
+            <button onClick="{{ declineSel }}" style="flex:1;height:46px;border-radius:13px;border:1px solid var(--line2);background:transparent;color:var(--ink);cursor:pointer;font:600 13.5px/1 Geist,sans-serif" style-hover="border-color:var(--red);color:var(--red)">Decline</button>
+            <button onClick="{{ approveSel }}" style="flex:2;display:flex;align-items:center;justify-content:center;gap:8px;height:46px;border-radius:13px;border:0;background:var(--acc);color:var(--on);cursor:pointer;font:600 13.5px/1 Geist,sans-serif" style-hover="transform:translateY(-1px)"><span style="font:500 19px/1 'Material Symbols Rounded'">check</span>Approve request</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{ selResolved }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;align-items:center;gap:10px;padding:14px 16px;border-radius:14px;background:{{ selStBg }};color:{{ selStC }};font:600 13.5px/1.3 Geist,sans-serif;animation:pop .45s cubic-bezier(.2,.8,.2,1.3) both"><span style="font:500 20px/1 'Material Symbols Rounded'">{{ selStIcon }}</span>{{ selStText }}</div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- REPORTS -->
+  <sc-if value="{{ isReports }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div style="display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--panel);border:1px solid var(--line)">
+          <sc-for list="{{ rpTabs }}" as="rt" hint-placeholder-count="3"><button onClick="{{ rt.onClick }}" style="border:0;border-radius:9px;padding:8px 16px;cursor:pointer;font:600 12.5px/1 Geist,sans-serif;background:{{ rt.bg }};color:{{ rt.fg }}">{{ rt.label }}</button></sc-for>
+        </div>
+        <span style="font:400 11.5px/1 'Geist Mono',monospace;color:var(--dim)">Refreshed 2 min ago · 14 biometric devices · 3 sites</span>
+      </div>
+      <div data-stack="" style="display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px">
+        <div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 22px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s cubic-bezier(.2,.8,.2,1) both">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px"><div><div style="font:600 15px/1.2 Geist,sans-serif">Attendance rate</div><div style="font:400 12.5px/1.4 Geist,sans-serif;color:var(--mute);margin-top:4px">Target 90% · dashed line</div></div><div style="font:700 30px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em">{{ rpHeadline }}</div></div>
+          <div style="position:relative;height:200px;display:flex;align-items:flex-end;gap:10px;border-bottom:1px solid var(--line2)">
+            <div style="position:absolute;left:0;right:0;bottom:80%;border-top:1.5px dashed var(--line2)"></div>
+            <sc-for list="{{ trend }}" as="tr" hint-placeholder-count="12"><div style="flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px"><span style="font:500 10.5px/1 'Geist Mono',monospace;color:var(--mute)">{{ tr.v }}</span><div style="width:100%;height:{{ tr.h }};background:{{ tr.c }};border-radius:8px 8px 3px 3px;transform-origin:bottom;animation:grow .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:{{ tr.delay }};transition:height .6s"></div></div></sc-for>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:10px"><sc-for list="{{ trend }}" as="tr" hint-placeholder-count="12"><span style="flex:1;text-align:center;font:400 10.5px/1 'Geist Mono',monospace;color:var(--dim)">{{ tr.label }}</span></sc-for></div>
+        </div>
+        <div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 22px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s .08s cubic-bezier(.2,.8,.2,1) both;display:flex;flex-direction:column;gap:18px">
+          <div><div style="font:600 15px/1.2 Geist,sans-serif">Punctuality</div><div style="font:400 12.5px/1.4 Geist,sans-serif;color:var(--mute);margin-top:4px">All check-ins this period</div></div>
+          <div style="display:flex;align-items:center;gap:22px">
+            <div style="position:relative;width:150px;height:150px;flex:none;animation:pop .8s .2s cubic-bezier(.2,.8,.2,1.2) both">
+              <svg viewBox="0 0 120 120" width="150" height="150" style="transform:rotate(-90deg)"><sc-for list="{{ punct }}" as="pu" hint-placeholder-count="3"><circle cx="60" cy="60" r="48" fill="none" stroke="{{ pu.c }}" stroke-width="14" pathLength="100" stroke-dasharray="{{ pu.dash }}" stroke-dashoffset="{{ pu.off }}"></circle></sc-for></svg>
+              <div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center"><div><div style="font:700 30px/1 'Bricolage Grotesque',sans-serif">{{ punctMain }}</div><div style="font:500 10px/1 'Geist Mono',monospace;color:var(--dim);letter-spacing:.08em;margin-top:4px">ON TIME</div></div></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:12px;flex:1"><sc-for list="{{ punct }}" as="pu" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:8px;font:500 12.5px/1.2 Geist,sans-serif"><span style="width:10px;height:10px;border-radius:3px;background:{{ pu.c }}"></span><span style="flex:1">{{ pu.label }}</span><span style="font-family:'Geist Mono',monospace;color:var(--mute)">{{ pu.v }}%</span></div></sc-for></div>
+          </div>
+        </div>
+      </div>
+      <div data-stack="" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px">
+        <div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 22px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s .14s cubic-bezier(.2,.8,.2,1) both">
+          <div style="font:600 15px/1.2 Geist,sans-serif;margin-bottom:4px">Overtime by team</div><div style="font:400 12.5px/1.4 Geist,sans-serif;color:var(--mute);margin-bottom:16px">Approved hours, payable at 1.5×</div>
+          <div style="display:flex;flex-direction:column;gap:13px"><sc-for list="{{ overtime }}" as="ot" hint-placeholder-count="5"><div style="display:grid;grid-template-columns:100px minmax(0,1fr) 52px;align-items:center;gap:12px"><span style="font:500 12.5px/1 Geist,sans-serif">{{ ot.name }}</span><div style="height:22px;border-radius:7px;background:var(--panel2);overflow:hidden"><div style="height:100%;width:{{ ot.w }};border-radius:7px;background:{{ ot.c }}"></div></div><span style="font:500 12px/1 'Geist Mono',monospace;text-align:right">{{ ot.v }}</span></div></sc-for></div>
+        </div>
+        <div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 22px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s .2s cubic-bezier(.2,.8,.2,1) both">
+          <div style="font:600 15px/1.2 Geist,sans-serif;margin-bottom:10px">Export center</div>
+          <sc-for list="{{ exportsList }}" as="ex" hint-placeholder-count="4">
+            <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)">
+              <div style="width:36px;height:36px;border-radius:11px;flex:none;display:grid;place-items:center;background:var(--panel2);color:var(--acc-ink);font:400 19px/1 'Material Symbols Rounded'">{{ ex.icon }}</div>
+              <div style="flex:1;min-width:0"><div style="font:600 13.5px/1.2 Geist,sans-serif">{{ ex.name }}</div><div style="font:400 12px/1.3 Geist,sans-serif;color:var(--mute);margin-top:3px">{{ ex.desc }}</div></div>
+              <div style="display:flex;gap:5px"><sc-for list="{{ ex.fmts }}" as="f" hint-placeholder-count="2"><span style="font:500 10.5px/1 'Geist Mono',monospace;padding:5px 7px;border-radius:6px;border:1px solid var(--line2);color:var(--mute)">{{ f }}</span></sc-for></div>
+              <button style="width:32px;height:32px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;display:grid;place-items:center" style-hover="transform:translateY(-1px)"><span style="font:400 18px/1 'Material Symbols Rounded'">download</span></button>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- SETTINGS -->
+  <sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+    <div data-stack="" style="display:grid;grid-template-columns:214px minmax(0,1fr);gap:16px;align-items:start">
+      <div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:10px;display:flex;flex-direction:column;gap:2px;animation:up .6s both">
+        <sc-for list="{{ setNav }}" as="sn" hint-placeholder-count="6"><div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;background:{{ sn.bg }};color:{{ sn.fg }};font:500 13px/1 Geist,sans-serif;cursor:pointer"><span style="font:400 19px/1 'Material Symbols Rounded'">{{ sn.icon }}</span>{{ sn.label }}</div></sc-for>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 22px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s cubic-bezier(.2,.8,.2,1) both">
+          <div style="font:600 15px/1.2 Geist,sans-serif">Attendance rules</div><div style="font:400 12.5px/1.4 Geist,sans-serif;color:var(--mute);margin:4px 0 8px">Applied to {{ ruleScope }}</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px 0;border-top:1px solid var(--line)">
+            <div><div style="font:500 13.5px/1.2 Geist,sans-serif">Grace period</div><div style="font:400 12px/1.4 Geist,sans-serif;color:var(--mute);margin-top:3px">Check-ins after this are marked late</div></div>
+            <div style="display:flex;align-items:center;gap:14px"><input type="range" min="0" max="30" step="5" value="{{ grace }}" onChange="{{ onGrace }}" style="width:200px;accent-color:var(--acc)"><span style="font:500 13px/1 'Geist Mono',monospace;padding:7px 10px;border-radius:8px;background:var(--panel2);min-width:52px;text-align:center">{{ graceLabel }}</span></div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px 0;border-top:1px solid var(--line)">
+            <div><div style="font:500 13.5px/1.2 Geist,sans-serif">Work week</div><div style="font:400 12px/1.4 Geist,sans-serif;color:var(--mute);margin-top:3px">Days that count toward attendance</div></div>
+            <div style="display:flex;gap:6px"><sc-for list="{{ workWeek }}" as="wd" hint-placeholder-count="7"><button onClick="{{ wd.onClick }}" style="width:38px;height:34px;border-radius:9px;cursor:pointer;font:600 12px/1 Geist,sans-serif;border:1px solid {{ wd.bc }};background:{{ wd.bg }};color:{{ wd.fg }};transition:all .25s cubic-bezier(.2,.8,.2,1.3)">{{ wd.label }}</button></sc-for></div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px 0 4px;border-top:1px solid var(--line)">
+            <div><div style="font:500 13.5px/1.2 Geist,sans-serif">Standard shift &amp; overtime</div><div style="font:400 12px/1.4 Geist,sans-serif;color:var(--mute);margin-top:3px">Overtime starts after the daily threshold</div></div>
+            <div style="display:flex;gap:8px"><span style="font:500 12.5px/1 'Geist Mono',monospace;padding:9px 12px;border-radius:9px;background:var(--panel2)">09:00 – 18:00</span><span style="font:500 12.5px/1 'Geist Mono',monospace;padding:9px 12px;border-radius:9px;background:var(--panel2)">OT after 8h 00m</span></div>
+          </div>
+        </div>
+        <div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 22px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s .08s cubic-bezier(.2,.8,.2,1) both">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><div><div style="font:600 15px/1.2 Geist,sans-serif">Biometric devices</div><div style="font:400 12.5px/1.4 Geist,sans-serif;color:var(--mute);margin-top:4px">Punches sync every 5 minutes</div></div><button style="display:flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:transparent;color:var(--ink);cursor:pointer;font:600 12.5px/1 Geist,sans-serif"><span style="font:400 17px/1 'Material Symbols Rounded'">add</span>Add device</button></div>
+          <sc-for list="{{ devices }}" as="dv" hint-placeholder-count="4">
+            <div style="display:grid;grid-template-columns:40px minmax(0,1.4fr) minmax(0,1fr) 120px 96px 104px;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)">
+              <div style="width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--panel2);color:{{ dv.ic }};font:400 21px/1 'Material Symbols Rounded'">fingerprint</div>
+              <div style="min-width:0"><div style="font:600 13.5px/1.2 Geist,sans-serif">{{ dv.name }}</div><div style="font:400 12px/1.3 Geist,sans-serif;color:var(--mute);margin-top:3px">{{ dv.loc }}</div></div>
+              <span style="font:400 11.5px/1.3 'Geist Mono',monospace;color:var(--dim)">{{ dv.model }}</span>
+              <span style="display:flex;align-items:center;gap:7px;font:600 12px/1 Geist,sans-serif;color:{{ dv.sc }}"><sc-if value="{{ dv.syncing }}" hint-placeholder-val="{{ false }}"><span style="width:11px;height:11px;border-radius:50%;box-sizing:border-box;border:2px solid currentColor;border-top-color:transparent;animation:spin .7s linear infinite"></span></sc-if><sc-if value="{{ dv.idle }}" hint-placeholder-val="{{ true }}"><span style="width:8px;height:8px;border-radius:50%;background:currentColor"></span></sc-if>{{ dv.st }}</span>
+              <span style="font:400 11.5px/1.3 'Geist Mono',monospace;color:var(--dim)">{{ dv.last }}</span>
+              <button onClick="{{ dv.sync }}" style="height:32px;border-radius:9px;border:1px solid var(--line2);background:transparent;color:var(--ink);cursor:pointer;font:600 12px/1 Geist,sans-serif" style-hover="background:var(--panel2)">Sync now</button>
+            </div>
+          </sc-for>
+        </div>
+        <div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 22px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s .14s cubic-bezier(.2,.8,.2,1) both">
+          <div style="font:600 15px/1.2 Geist,sans-serif">Modules</div><div style="font:400 12.5px/1.4 Geist,sans-serif;color:var(--mute);margin:4px 0 14px">Turn features on or off for this workspace</div>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+            <sc-for list="{{ modules }}" as="md" hint-placeholder-count="6">
+              <div style="display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;border:1px solid var(--line)">
+                <span style="width:36px;height:36px;border-radius:11px;flex:none;display:grid;place-items:center;background:var(--panel2);color:{{ md.ic }};font:400 19px/1 'Material Symbols Rounded'">{{ md.icon }}</span>
+                <div style="flex:1;min-width:0"><div style="font:600 13px/1.2 Geist,sans-serif">{{ md.name }}</div><div style="font:400 11.5px/1.35 Geist,sans-serif;color:var(--mute);margin-top:3px">{{ md.desc }}</div></div>
+                <button onClick="{{ md.toggle }}" style="width:44px;height:26px;flex:none;border-radius:99px;border:0;padding:3px;cursor:pointer;background:{{ md.track }};display:flex"><span style="width:20px;height:20px;border-radius:50%;background:{{ md.knob }};box-shadow:0 2px 6px oklch(0 0 0 / .25);transform:{{ md.knobX }};transition:transform .4s cubic-bezier(.3,1.5,.5,1)"></span></button>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- SPRINT BOARD -->
+  <sc-if value="{{ isBoard }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px 20px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .6s both">
+        <div><div style="font:500 10.5px/1 'Geist Mono',monospace;letter-spacing:.1em;color:var(--dim)">SPRINT 48 · DEC 1 – DEC 12</div><div style="font:600 14.5px/1.3 Geist,sans-serif;margin-top:7px">Ship payroll exports and selfie liveness</div></div>
+        <div style="flex:1;min-width:200px"><div style="display:flex;justify-content:space-between;font:500 11.5px/1 Geist,sans-serif;color:var(--mute);margin-bottom:8px"><span>{{ sprintPct }} complete</span><span>6 days left</span></div><div style="height:8px;border-radius:99px;background:var(--panel2);overflow:hidden"><div style="height:100%;width:{{ sprintW }};border-radius:99px;background:var(--acc)"></div></div></div>
+        <div style="display:flex"><sc-for list="{{ teamAvs }}" as="ta" hint-placeholder-count="6"><div style="width:30px;height:30px;border-radius:50%;margin-left:-8px;border:2px solid var(--panel);display:grid;place-items:center;background:{{ ta.bg }};color:oklch(0.22 0.02 265);font:600 10.5px/1 Geist,sans-serif">{{ ta.ini }}</div></sc-for></div>
+        <div style="display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--panel2)"><sc-for list="{{ views }}" as="vw" hint-placeholder-count="3"><button onClick="{{ vw.onClick }}" style="display:flex;align-items:center;gap:6px;border:0;border-radius:9px;padding:7px 12px;cursor:pointer;font:600 12.5px/1 Geist,sans-serif;background:{{ vw.bg }};color:{{ vw.fg }}"><span style="font:400 17px/1 'Material Symbols Rounded'">{{ vw.icon }}</span>{{ vw.label }}</button></sc-for></div>
+      </div>
+      <div data-kpi="" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start">
+        <sc-for list="{{ boardCols }}" as="col" hint-placeholder-count="4">
+          <div style="display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:18px;background:color-mix(in oklch,var(--panel2) 70%,transparent);border:1px solid var(--line)">
+            <div style="display:flex;align-items:center;gap:8px;padding:4px 4px 2px;font:600 13px/1 Geist,sans-serif"><span style="width:9px;height:9px;border-radius:50%;background:{{ col.c }}"></span>{{ col.name }}<span style="font:500 11px/1 'Geist Mono',monospace;color:var(--dim)">{{ col.count }}</span><span style="margin-left:auto;font:400 18px/1 'Material Symbols Rounded';color:var(--dim)">more_horiz</span></div>
+            <sc-for list="{{ col.cards }}" as="cd" hint-placeholder-count="3">
+              <div style="background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px;display:flex;flex-direction:column;gap:11px;cursor:grab;transition:transform .3s cubic-bezier(.2,.8,.2,1.3),box-shadow .3s;animation:up .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:{{ cd.delay }}" style-hover="transform:translateY(-4px) rotate(-1deg);box-shadow:0 18px 30px -16px var(--shadow)">
+                <div style="display:flex;align-items:center;gap:6px;font:500 11px/1 Geist,sans-serif;color:var(--mute)"><span style="width:7px;height:7px;border-radius:2px;background:{{ cd.dot }}"></span>{{ cd.tag }}<span style="margin-left:auto;font:600 10px/1 Geist,sans-serif;padding:4px 7px;border-radius:6px;color:{{ cd.pc }};background:color-mix(in oklch,{{ cd.pc }} 14%,transparent)">{{ cd.pri }}</span></div>
+                <div style="font:500 13.5px/1.35 Geist,sans-serif;text-wrap:pretty">{{ cd.title }}</div>
+                <sc-if value="{{ cd.hasSub }}" hint-placeholder-val="{{ true }}"><div style="display:flex;align-items:center;gap:8px"><div style="flex:1;height:5px;border-radius:99px;background:var(--panel2);overflow:hidden"><div style="height:100%;width:{{ cd.subW }};background:{{ col.c }};border-radius:99px"></div></div><span style="font:500 10.5px/1 'Geist Mono',monospace;color:var(--dim)">{{ cd.subLabel }}</span></div></sc-if>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div style="display:flex;padding-left:6px"><sc-for list="{{ cd.avs }}" as="a" hint-placeholder-count="1"><div style="width:24px;height:24px;margin-left:-6px;border-radius:50%;border:2px solid var(--panel);display:grid;place-items:center;background:{{ a.bg }};color:oklch(0.22 0.02 265);font:600 9px/1 Geist,sans-serif">{{ a.ini }}</div></sc-for></div>
+                  <span style="margin-left:auto;display:flex;align-items:center;gap:4px;font:400 11px/1 'Geist Mono',monospace;color:var(--dim)"><span style="font:400 14px/1 'Material Symbols Rounded'">timer</span>{{ cd.logged }}</span>
+                </div>
+              </div>
+            </sc-for>
+            <button style="height:38px;border-radius:12px;border:1.5px dashed var(--line2);background:transparent;color:var(--mute);cursor:pointer;font:500 12.5px/1 Geist,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px" style-hover="color:var(--ink);border-color:var(--acc)"><span style="font:400 17px/1 'Material Symbols Rounded'">add</span>Add task</button>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- TIMELINE / GANTT -->
+  <sc-if value="{{ isGantt }}" hint-placeholder-val="{{ false }}">
+    <div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s cubic-bezier(.2,.8,.2,1) both;overflow:hidden">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px"><div><div style="font:600 15px/1.2 Geist,sans-serif">Release plan · December</div><div style="font:400 12.5px/1.4 Geist,sans-serif;color:var(--mute);margin-top:4px">Bars fill as work completes</div></div><div style="display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--panel2)"><sc-for list="{{ views }}" as="vw" hint-placeholder-count="3"><button onClick="{{ vw.onClick }}" style="display:flex;align-items:center;gap:6px;border:0;border-radius:9px;padding:7px 12px;cursor:pointer;font:600 12.5px/1 Geist,sans-serif;background:{{ vw.bg }};color:{{ vw.fg }}"><span style="font:400 17px/1 'Material Symbols Rounded'">{{ vw.icon }}</span>{{ vw.label }}</button></sc-for></div></div>
+      <div style="position:relative">
+        <div style="display:grid;grid-template-columns:240px minmax(0,1fr);border-top:1px solid var(--line)">
+          <span></span>
+          <div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr)"><sc-for list="{{ ganttWeeks }}" as="gw" hint-placeholder-count="4"><span style="padding:10px 8px 4px;font:600 12px/1 Geist,sans-serif;border-left:1px solid var(--line)">{{ gw }}</span></sc-for></div>
+            <div style="display:grid;grid-template-columns:repeat(28,1fr);padding-bottom:8px"><sc-for list="{{ ganttDays }}" as="gd" hint-placeholder-count="28"><span style="text-align:center;font:400 10px/1 'Geist Mono',monospace;color:{{ gd.c }}">{{ gd.n }}</span></sc-for></div>
+          </div>
+        </div>
+        <sc-for list="{{ ganttRows }}" as="gr" hint-placeholder-count="12">
+          <div style="display:grid;grid-template-columns:240px minmax(0,1fr);border-top:1px solid var(--line);height:{{ gr.h }}">
+            <div style="display:flex;align-items:center;gap:9px;padding:0 22px;min-width:0">
+              <sc-if value="{{ gr.isGroup }}" hint-placeholder-val="{{ false }}"><span style="width:8px;height:8px;border-radius:3px;background:{{ gr.c }}"></span><span style="font:600 11px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)">{{ gr.name }}</span></sc-if>
+              <sc-if value="{{ gr.isTask }}" hint-placeholder-val="{{ true }}"><div style="width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;background:{{ gr.abg }};color:oklch(0.22 0.02 265);font:600 9px/1 Geist,sans-serif">{{ gr.ini }}</div><span style="font:500 13px/1.2 Geist,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ gr.name }}</span></sc-if>
+              <sc-if value="{{ gr.isMile }}" hint-placeholder-val="{{ false }}"><span style="font:400 17px/1 'Material Symbols Rounded';color:var(--acc-ink)">flag</span><span style="font:600 13px/1.2 Geist,sans-serif">{{ gr.name }}</span></sc-if>
+            </div>
+            <div style="position:relative;background-image:linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:25% 100%">
+              <sc-if value="{{ gr.isTask }}" hint-placeholder-val="{{ true }}"><div style="position:absolute;top:10px;bottom:10px;left:{{ gr.left }};width:{{ gr.width }};border-radius:9px;background:{{ gr.bg }};overflow:hidden;transform-origin:left;animation:growx .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:{{ gr.delay }}" style-hover="filter:brightness(1.08)"><div style="position:absolute;top:0;bottom:0;left:0;width:{{ gr.prog }};background:{{ gr.fill }}"></div><span style="position:absolute;right:8px;top:50%;transform:translateY(-50%);font:600 10.5px/1 'Geist Mono',monospace;color:var(--ink)">{{ gr.pct }}</span></div></sc-if>
+              <sc-if value="{{ gr.isMile }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;top:50%;left:{{ gr.left }};width:16px;height:16px;background:var(--acc);transform:translate(-50%,-50%) rotate(45deg);border-radius:3px;box-shadow:0 0 0 5px color-mix(in oklch,var(--acc) 22%,transparent);animation:pop .6s 1s both"></div><span style="position:absolute;top:50%;left:{{ gr.left }};transform:translate(18px,-50%);font:500 11.5px/1 'Geist Mono',monospace;color:var(--mute);white-space:nowrap">Dec 18</span></sc-if>
+            </div>
+          </div>
+        </sc-for>
+        <div style="position:absolute;top:0;bottom:0;left:calc(240px + (100% - 240px) * {{ todayFrac }});border-left:2px solid var(--red);pointer-events:none"><span style="position:absolute;top:4px;left:-1px;transform:translateX(-50%);padding:4px 7px;border-radius:6px;background:var(--red);color:oklch(0.98 0 0);font:600 10px/1 'Geist Mono',monospace">TODAY</span></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- PAYROLL -->
+  <sc-if value="{{ isPay }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div data-stack="" style="display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px">
+        <div style="position:relative;overflow:hidden;background:var(--acc);color:var(--on);border-radius:22px;padding:22px 24px;display:flex;flex-direction:column;gap:22px;animation:up .7s 0s cubic-bezier(.2,.8,.2,1) both">
+          <div style="position:absolute;right:-80px;top:-120px;width:300px;height:300px;border-radius:50%;border:1px solid color-mix(in oklch,var(--on) 16%,transparent)"></div>
+          <div style="position:absolute;right:-30px;top:-70px;width:200px;height:200px;border-radius:50%;border:1px solid color-mix(in oklch,var(--on) 16%,transparent);animation:spin 40s linear infinite;border-top-color:color-mix(in oklch,var(--on) 50%,transparent)"></div>
+          <div style="position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+            <div style="font:600 13px/1 Geist,sans-serif">December 2026 payroll run</div>
+            <div style="display:flex;align-items:center;gap:6px;font:500 11px/1 'Geist Mono',monospace;padding:6px 9px;border-radius:999px;background:color-mix(in oklch,var(--on) 12%,transparent)"><span style="font:400 14px/1 'Material Symbols Rounded'">bolt</span>AUTO-RUN FROM ATTENDANCE</div>
+          </div>
+          <div style="position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap">
+            <div>
+              <div style="font:500 11px/1 'Geist Mono',monospace;letter-spacing:.1em;opacity:.7">NET PAYOUT</div>
+              <div style="font:700 clamp(44px,5vw,64px)/.95 'Bricolage Grotesque',sans-serif;letter-spacing:-.045em;margin-top:10px;white-space:nowrap">{{ netPay }}</div>
+              <div style="font:500 12.5px/1.4 Geist,sans-serif;opacity:.75;margin-top:8px">{{ paySub }}</div>
+            </div>
+            <button onClick="{{ runPay }}" style="display:flex;align-items:center;gap:8px;height:46px;padding:0 18px;border-radius:14px;border:0;cursor:pointer;background:var(--on);color:var(--acc);font:600 13.5px/1 Geist,sans-serif;white-space:nowrap;transition:transform .2s" style-hover="transform:translateY(-2px)" style-active="transform:scale(.97)"><span style="font:400 20px/1 'Material Symbols Rounded';animation:{{ runAnim }}">{{ runIcon }}</span>{{ runLabel }}</button>
+          </div>
+          <div style="position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0">
+            <sc-for list="{{ paySteps }}" as="ps" hint-placeholder-count="5">
+              <div style="display:flex;flex-direction:column;gap:10px;min-width:0;opacity:{{ ps.op }};transition:opacity .4s">
+                <div style="display:flex;align-items:center">
+                  <div style="width:28px;height:28px;flex:none;border-radius:50%;box-sizing:border-box;border:2px solid {{ ps.bc }};background:{{ ps.bg }};color:{{ ps.fg }};display:grid;place-items:center;transition:all .4s cubic-bezier(.2,.8,.2,1.3)"><span style="font:600 16px/1 'Material Symbols Rounded';animation:{{ ps.anim }}">{{ ps.icon }}</span></div>
+                  <div style="flex:1;height:2px;margin:0 6px;border-radius:2px;background:color-mix(in oklch,var(--on) 20%,transparent);opacity:{{ ps.lineOp }};overflow:hidden"><div style="height:100%;width:{{ ps.fill }};background:var(--on);transition:width .8s cubic-bezier(.65,0,.35,1)"></div></div>
+                </div>
+                <div style="padding-right:10px"><div style="font:600 12.5px/1.25 Geist,sans-serif">{{ ps.name }}</div><div style="font:400 11px/1.35 Geist,sans-serif;opacity:.72;margin-top:4px">{{ ps.meta }}</div></div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 22px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s 0.08s cubic-bezier(.2,.8,.2,1) both;display:flex;flex-direction:column">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+            <div style="display:flex;align-items:center;gap:8px;font:600 15px/1.2 Geist,sans-serif">Flagged before payout<span style="font:500 11px/1 'Geist Mono',monospace;padding:4px 7px;border-radius:6px;background:var(--panel2);color:var(--mute)">{{ flagCount }}</span></div>
+          </div>
+          <sc-for list="{{ flags }}" as="f" hint-placeholder-count="4">
+            <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);animation:up .5s both;animation-delay:{{ f.delay }}">
+              <div style="width:36px;height:36px;border-radius:11px;flex:none;display:grid;place-items:center;background:color-mix(in oklch,{{ f.c }} 16%,transparent);color:{{ f.c }};font:400 19px/1 'Material Symbols Rounded'">{{ f.icon }}</div>
+              <div style="flex:1;min-width:0"><div style="font:600 13.5px/1.2 Geist,sans-serif">{{ f.title }}</div><div style="font:400 12px/1.4 Geist,sans-serif;color:var(--mute);margin-top:3px">{{ f.desc }}</div></div>
+              <sc-if value="{{ f.open }}" hint-placeholder-val="{{ true }}"><button onClick="{{ f.resolve }}" style="height:32px;padding:0 12px;border-radius:9px;border:1px solid var(--line2);background:transparent;color:var(--ink);cursor:pointer;font:600 12px/1 Geist,sans-serif;white-space:nowrap" style-hover="background:var(--panel2)">Resolve</button></sc-if>
+              <sc-if value="{{ f.done }}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:5px;padding:7px 10px;border-radius:999px;font:600 11.5px/1 Geist,sans-serif;background:color-mix(in oklch,var(--att) 18%,transparent);color:var(--att-ink);animation:pop .4s cubic-bezier(.2,.8,.2,1.3) both"><span style="font:500 15px/1 'Material Symbols Rounded'">check</span>Fixed</span></sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div data-kpi="" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px">
+        <sc-for list="{{ payKpis }}" as="k" hint-placeholder-count="3">
+          <div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 22px;box-shadow:0 14px 34px -22px var(--shadow);display:flex;flex-direction:column;gap:12px;animation:up .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:{{ k.delay }}" style-hover="border-color:var(--line2)">
+            <div style="display:flex;align-items:center;gap:10px;font:500 13px/1 Geist,sans-serif;color:var(--mute)"><span style="width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--panel2);color:{{ k.c }};font:400 18px/1 'Material Symbols Rounded'">{{ k.icon }}</span>{{ k.label }}</div>
+            <div style="font:700 40px/.95 'Bricolage Grotesque',sans-serif;letter-spacing:-.04em;white-space:nowrap">{{ k.v }}</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font:400 12px/1.3 Geist,sans-serif;color:var(--mute)"><span>{{ k.note }}</span><span style="font:500 11px/1 'Geist Mono',monospace;color:{{ k.dc }};white-space:nowrap">{{ k.delta }}</span></div>
+          </div>
+        </sc-for>
+      </div>
+
+      <div data-stack="" style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px">
+        <div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 22px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s 0.15s cubic-bezier(.2,.8,.2,1) both">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap">
+            <div><div style="font:600 15px/1.2 Geist,sans-serif">Payroll cost</div><div style="font:400 12.5px/1.4 Geist,sans-serif;color:var(--mute);margin-top:4px">Gross cost per month, 2026</div></div>
+            <div style="display:flex;gap:14px;font:500 12px/1 Geist,sans-serif;color:var(--mute)"><span style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:3px;background:var(--acc)"></span>Base</span><span style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:3px;background:var(--att)"></span>Overtime</span><span style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:3px;background:var(--task)"></span>Bonus</span></div>
+          </div>
+          <div style="height:220px;display:flex;align-items:flex-end;gap:10px;border-bottom:1px solid var(--line2);background-image:linear-gradient(var(--line) 1px,transparent 1px);background-size:100% 25%">
+            <sc-for list="{{ payMonths }}" as="pm" hint-placeholder-count="12">
+              <div style="flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px">
+                <span style="font:500 10px/1 'Geist Mono',monospace;color:var(--mute);white-space:nowrap">{{ pm.v }}</span>
+                <div style="width:100%;height:{{ pm.h }};display:flex;flex-direction:column;border-radius:8px 8px 3px 3px;overflow:hidden;transform-origin:bottom;animation:grow .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:{{ pm.delay }}">
+                  <div style="height:{{ pm.bonus }};background:var(--task)"></div>
+                  <div style="height:{{ pm.ot }};background:var(--att)"></div>
+                  <div style="flex:1;background:{{ pm.base }}"></div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:10px"><sc-for list="{{ payMonths }}" as="pm" hint-placeholder-count="12"><span style="flex:1;text-align:center;font:400 10.5px/1 'Geist Mono',monospace;color:var(--dim)">{{ pm.label }}</span></sc-for></div>
+        </div>
+        <div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 22px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s 0.2s cubic-bezier(.2,.8,.2,1) both">
+          <div style="margin-bottom:16px"><div style="font:600 15px/1.2 Geist,sans-serif">Cost by department</div><div style="font:400 12.5px/1.4 Geist,sans-serif;color:var(--mute);margin-top:4px">December gross · headcount</div></div>
+          <div style="display:flex;flex-direction:column;gap:15px">
+            <sc-for list="{{ deptCost }}" as="dc" hint-placeholder-count="5">
+              <div style="display:flex;flex-direction:column;gap:7px">
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px"><span style="font:500 13px/1 Geist,sans-serif">{{ dc.name }} <span style="font:400 11.5px/1 'Geist Mono',monospace;color:var(--dim)">· {{ dc.heads }}</span></span><span style="font:600 13px/1 'Geist Mono',monospace">{{ dc.v }}</span></div>
+                <div style="height:8px;border-radius:99px;background:var(--panel2);overflow:hidden"><div style="height:100%;width:{{ dc.w }};border-radius:99px;background:{{ dc.c }}"></div></div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 22px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s 0.26s cubic-bezier(.2,.8,.2,1) both">
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap"><div><div style="font:600 15px/1.2 Geist,sans-serif">Automation rules</div><div style="font:400 12.5px/1.4 Geist,sans-serif;color:var(--mute);margin-top:4px">Rules that move data from Attendance and Tasks into payroll</div></div><span style="font:400 11.5px/1 'Geist Mono',monospace;color:var(--dim)">{{ autoCount }}</span></div>
+        <div data-stack="" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+          <sc-for list="{{ autos }}" as="au" hint-placeholder-count="4">
+            <div style="display:flex;align-items:center;gap:14px;padding:14px;border-radius:14px;border:1px solid var(--line);background:{{ au.bg }};transition:background .3s">
+              <span style="width:40px;height:40px;border-radius:12px;flex:none;display:grid;place-items:center;background:var(--panel2);color:{{ au.ic }};font:400 20px/1 'Material Symbols Rounded'">{{ au.icon }}</span>
+              <div style="flex:1;min-width:0"><div style="font:600 13.5px/1.2 Geist,sans-serif">{{ au.name }}</div><div style="font:400 12px/1.4 Geist,sans-serif;color:var(--mute);margin-top:3px">{{ au.desc }}</div><div style="font:400 11px/1 'Geist Mono',monospace;color:var(--dim);margin-top:7px">{{ au.meta }}</div></div>
+              <button onClick="{{ au.toggle }}" style="width:44px;height:26px;flex:none;border-radius:99px;border:0;padding:3px;cursor:pointer;background:{{ au.track }};display:flex"><span style="width:20px;height:20px;border-radius:50%;background:{{ au.knob }};box-shadow:0 2px 6px oklch(0 0 0 / .25);transform:{{ au.knobX }};transition:transform .4s cubic-bezier(.3,1.5,.5,1)"></span></button>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- PERFORMANCE -->
+  <sc-if value="{{ isPerf }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div data-kpi="" style="display:grid;grid-template-columns:minmax(0,1.35fr) repeat(3,minmax(0,1fr));gap:16px">
+        <div style="position:relative;overflow:hidden;background:var(--acc);color:var(--on);border-radius:20px;padding:20px 22px;display:flex;flex-direction:column;gap:14px;animation:up .7s 0s cubic-bezier(.2,.8,.2,1) both">
+          <div style="position:absolute;right:-60px;bottom:-110px;width:240px;height:240px;border-radius:50%;border:1px solid color-mix(in oklch,var(--on) 18%,transparent)"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;font:600 13px/1 Geist,sans-serif"><span>Average Pulse score</span><span style="font:500 11px/1 'Geist Mono',monospace;padding:5px 8px;border-radius:999px;background:color-mix(in oklch,var(--on) 12%,transparent)">+1.8 vs Q3</span></div>
+          <div style="font:700 60px/.9 'Bricolage Grotesque',sans-serif;letter-spacing:-.04em">{{ pulseAvg }}</div>
+          <div style="display:flex;height:10px;gap:3px">
+            <sc-for list="{{ formula }}" as="fm" hint-placeholder-count="3"><div style="width:{{ fm.w }};background:{{ fm.c }};border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.2,1)"></div></sc-for>
+          </div>
+          <div style="display:flex;gap:14px;flex-wrap:wrap">
+            <sc-for list="{{ formula }}" as="fm" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:6px;font:500 11.5px/1 Geist,sans-serif"><span style="width:8px;height:8px;border-radius:3px;background:{{ fm.c }}"></span>{{ fm.label }}<span style="font-family:'Geist Mono',monospace;opacity:.65">{{ fm.v }}</span></div></sc-for>
+          </div>
+        </div>
+        <sc-for list="{{ perfKpis }}" as="k" hint-placeholder-count="3">
+          <div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 22px;box-shadow:0 14px 34px -22px var(--shadow);display:flex;flex-direction:column;gap:12px;animation:up .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:{{ k.delay }}" style-hover="border-color:var(--line2)">
+            <div style="display:flex;align-items:center;gap:10px;font:500 13px/1 Geist,sans-serif;color:var(--mute)"><span style="width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--panel2);color:{{ k.c }};font:400 18px/1 'Material Symbols Rounded'">{{ k.icon }}</span>{{ k.label }}</div>
+            <div style="font:700 40px/.95 'Bricolage Grotesque',sans-serif;letter-spacing:-.04em;white-space:nowrap">{{ k.v }}</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font:400 12px/1.3 Geist,sans-serif;color:var(--mute)"><span>{{ k.note }}</span><span style="font:500 11px/1 'Geist Mono',monospace;color:{{ k.dc }};white-space:nowrap">{{ k.delta }}</span></div>
+          </div>
+        </sc-for>
+      </div>
+
+      <div data-stack="" style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px">
+        <div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 22px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s 0.12s cubic-bezier(.2,.8,.2,1) both">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap">
+            <div><div style="font:600 15px/1.2 Geist,sans-serif">Attendance vs. delivery</div><div style="font:400 12.5px/1.4 Geist,sans-serif;color:var(--mute);margin-top:4px">Each dot is a person · last 90 days</div></div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap"><sc-for list="{{ scatLegend }}" as="sl" hint-placeholder-count="5"><span style="display:flex;align-items:center;gap:6px;font:500 11.5px/1 Geist,sans-serif;color:var(--mute)"><span style="width:8px;height:8px;border-radius:50%;background:{{ sl.c }}"></span>{{ sl.label }}</span></sc-for></div>
+          </div>
+          <div style="display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px">
+            <div style="display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;font:400 10px/1 'Geist Mono',monospace;color:var(--dim);padding-bottom:2px"><span>100</span><span>70</span><span>40</span></div>
+            <div style="position:relative;height:260px;border-left:1px solid var(--line2);border-bottom:1px solid var(--line2);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:100% 25%,16.66% 100%">
+              <div style="position:absolute;left:50%;top:0;bottom:0;border-left:1.5px dashed var(--line2)"></div>
+              <div style="position:absolute;left:0;right:0;top:40%;border-top:1.5px dashed var(--line2)"></div>
+              <span style="position:absolute;right:10px;top:10px;font:600 11px/1 Geist,sans-serif;color:var(--acc-ink)">Reliable &amp; delivering</span>
+              <span style="position:absolute;left:10px;bottom:10px;font:600 11px/1 Geist,sans-serif;color:var(--red)">Needs support</span>
+              <sc-for list="{{ scatter }}" as="pt" hint-placeholder-count="40">
+                <div title="{{ pt.tip }}" style="position:absolute;left:{{ pt.x }};bottom:{{ pt.y }};width:{{ pt.s }};height:{{ pt.s }};margin:0 0 -5px -5px;border-radius:50%;background:{{ pt.c }};box-shadow:0 0 0 2px var(--panel);animation:pop .5s cubic-bezier(.2,.8,.2,1.4) both;animation-delay:{{ pt.delay }};transition:transform .2s;cursor:pointer" style-hover="transform:scale(1.8)"></div>
+              </sc-for>
+            </div>
+            <span></span>
+            <div style="display:flex;justify-content:space-between;font:400 10px/1 'Geist Mono',monospace;color:var(--dim)"><span>70%</span><span>Attendance rate →</span><span>100%</span></div>
+          </div>
+        </div>
+
+        <div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 22px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s 0.18s cubic-bezier(.2,.8,.2,1) both;display:flex;flex-direction:column">
+          <div style="margin-bottom:14px"><div style="font:600 15px/1.2 Geist,sans-serif">Talent grid</div><div style="font:400 12.5px/1.4 Geist,sans-serif;color:var(--mute);margin-top:4px">Performance × potential, from Pulse score and reviews</div></div>
+          <div style="display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;flex:1">
+            <div style="display:flex;align-items:center;justify-content:center"><span style="transform:rotate(-90deg);white-space:nowrap;font:500 10.5px/1 'Geist Mono',monospace;color:var(--dim);letter-spacing:.06em">POTENTIAL →</span></div>
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(78px,1fr));gap:6px">
+              <sc-for list="{{ nineBox }}" as="nb" hint-placeholder-count="9">
+                <div style="border-radius:12px;padding:10px;background:{{ nb.bg }};color:{{ nb.fg }};display:flex;flex-direction:column;justify-content:space-between;gap:6px;animation:pop .5s cubic-bezier(.2,.8,.2,1.2) both;animation-delay:{{ nb.delay }};transition:transform .25s cubic-bezier(.2,.8,.2,1.4);cursor:pointer" style-hover="transform:scale(1.05)">
+                  <div style="font:600 11px/1.2 Geist,sans-serif;opacity:.85">{{ nb.label }}</div>
+                  <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:4px"><span style="font:700 24px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em">{{ nb.n }}</span>
+                    <div style="display:flex;padding-left:6px"><sc-for list="{{ nb.avs }}" as="a" hint-placeholder-count="2"><div style="width:18px;height:18px;margin-left:-6px;border-radius:50%;border:1.5px solid {{ nb.bg }};background:{{ a.bg }};color:oklch(0.22 0.02 265);display:grid;place-items:center;font:600 7.5px/1 Geist,sans-serif">{{ a.ini }}</div></sc-for></div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+            <span></span>
+            <div style="text-align:center;font:500 10.5px/1 'Geist Mono',monospace;color:var(--dim);letter-spacing:.06em">PERFORMANCE →</div>
+          </div>
+        </div>
+      </div>
+
+      <div data-stack="" style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px">
+        <div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 22px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s 0.24s cubic-bezier(.2,.8,.2,1) both">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px"><div><div style="font:600 15px/1.2 Geist,sans-serif">Top Pulse scores</div><div style="font:400 12.5px/1.4 Geist,sans-serif;color:var(--mute);margin-top:4px">A = attendance · D = delivery · R = peer review</div></div></div>
+          <sc-for list="{{ leaders }}" as="ld" hint-placeholder-count="6">
+            <div style="display:grid;grid-template-columns:22px minmax(0,1.3fr) minmax(0,1.6fr) 54px 48px;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line);animation:up .5s both;animation-delay:{{ ld.delay }}">
+              <span style="font:500 12px/1 'Geist Mono',monospace;color:var(--dim)">{{ ld.rank }}</span>
+              <div style="display:flex;align-items:center;gap:10px;min-width:0"><div style="width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;background:{{ ld.bg }};color:oklch(0.22 0.02 265);font:600 11px/1 Geist,sans-serif">{{ ld.ini }}</div><div style="min-width:0"><div style="font:600 13px/1.2 Geist,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ ld.name }}</div><div style="font:400 11.5px/1.3 Geist,sans-serif;color:var(--dim)">{{ ld.dept }}</div></div></div>
+              <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+                <sc-for list="{{ ld.bars }}" as="b" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:5px"><span style="font:500 10px/1 'Geist Mono',monospace;color:var(--dim)">{{ b.l }}</span><div style="flex:1;height:5px;border-radius:99px;background:var(--panel2);overflow:hidden"><div style="height:100%;width:{{ b.w }};border-radius:99px;background:{{ b.c }}"></div></div></div></sc-for>
+              </div>
+              <span style="font:700 22px/1 'Bricolage Grotesque',sans-serif;text-align:right">{{ ld.score }}</span>
+              <span style="font:500 11px/1 'Geist Mono',monospace;text-align:right;color:{{ ld.dc }}">{{ ld.delta }}</span>
+            </div>
+          </sc-for>
+        </div>
+        <div style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 22px;box-shadow:0 14px 34px -22px var(--shadow);animation:up .7s 0.3s cubic-bezier(.2,.8,.2,1) both;display:flex;flex-direction:column">
+          <div><div style="font:600 15px/1.2 Geist,sans-serif">Score distribution</div><div style="font:400 12.5px/1.4 Geist,sans-serif;color:var(--mute);margin-top:4px">Q4 2026 · bonus threshold at 85</div></div>
+          <div style="flex:1;min-height:180px;margin-top:20px;display:flex;align-items:flex-end;gap:10px;border-bottom:1px solid var(--line2)">
+            <sc-for list="{{ scoreHist }}" as="hb" hint-placeholder-count="6">
+              <div style="flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px"><span style="font:500 10.5px/1 'Geist Mono',monospace;color:var(--mute)">{{ hb.n }}</span><div style="width:100%;height:{{ hb.h }};background:{{ hb.c }};border-radius:9px 9px 3px 3px;transform-origin:bottom;animation:grow .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:{{ hb.delay }}"></div></div>
+            </sc-for>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:8px"><sc-for list="{{ scoreHist }}" as="hb" hint-placeholder-count="6"><span style="flex:1;text-align:center;font:400 10.5px/1 'Geist Mono',monospace;color:var(--dim)">{{ hb.label }}</span></sc-for></div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- MOBILE (Employee) -->
+  <sc-if value="{{ isMobile }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;gap:48px;justify-content:center;align-items:flex-start;flex-wrap:wrap;padding:8px 0 20px">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:14px;animation:up .8s cubic-bezier(.2,.8,.2,1) both">
+        <div style="width:360px;height:760px;border-radius:54px;background:oklch(0.12 0.005 265);padding:10px;box-sizing:border-box;box-shadow:0 40px 80px -30px var(--shadow),inset 0 0 0 1.5px oklch(1 0 0 / .1)">
+          <div style="position:relative;height:100%;border-radius:44px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column">
+            <div style="position:absolute;top:10px;left:50%;transform:translateX(-50%);width:108px;height:32px;border-radius:20px;background:#000;z-index:2"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:17px 30px 0;font:600 14px/1 Geist,sans-serif"><span>{{ phoneTime }}</span><span style="display:flex;gap:4px;font:400 16px/1 'Material Symbols Rounded'"><span>signal_cellular_alt</span><span>wifi</span><span>battery_full</span></span></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:18px;padding:30px 20px 0">
+              <div style="display:flex;align-items:center;justify-content:space-between"><div><div style="font:500 10.5px/1 'Geist Mono',monospace;letter-spacing:.1em;color:var(--dim)">FRI 4 DEC</div><div style="font:700 26px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em;margin-top:7px">Hi, Sara</div></div><div style="width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:oklch(0.82 0.08 130);color:oklch(0.22 0.02 265);font:600 13px/1 Geist,sans-serif">SL</div></div>
+              <div style="position:relative;width:236px;height:236px;margin:4px auto 0">
+                <svg viewBox="0 0 240 240" width="236" height="236" style="position:absolute;inset:0;animation:spin 30s linear infinite"><circle cx="120" cy="120" r="116" fill="none" stroke="var(--line2)" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round"></circle></svg>
+                <svg viewBox="0 0 240 240" width="236" height="236" style="position:absolute;inset:0"><circle cx="120" cy="120" r="98" fill="none" stroke="var(--panel2)" stroke-width="16"></circle><circle cx="120" cy="120" r="98" fill="none" stroke="{{ statusC }}" stroke-width="16" stroke-linecap="round" pathLength="1" stroke-dasharray="{{ mobDash }}" transform="rotate(-90 120 120)" style="--ro:{{ mobRo }};animation:ring 1.4s .2s cubic-bezier(.2,.8,.2,1) both;transition:stroke .4s"></circle></svg>
+                <div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center"><div><div style="display:inline-flex;align-items:center;gap:6px;font:600 11px/1 Geist,sans-serif;color:var(--mute)"><span style="width:7px;height:7px;border-radius:50%;background:{{ statusC }};animation:breathe 1.6s infinite"></span>{{ statusLabel }}</div><div style="font:500 34px/1 'Geist Mono',monospace;letter-spacing:-.04em;margin-top:10px">{{ workedClock }}</div><div style="font:400 11.5px/1 Geist,sans-serif;color:var(--dim);margin-top:8px">{{ leftLabel }}</div></div></div>
+              </div>
+              <div style="display:flex;gap:8px">
+                <button onClick="{{ clockAction }}" style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:54px;border-radius:18px;border:0;cursor:pointer;background:{{ clockBg }};color:{{ clockC }};font:600 15px/1 Geist,sans-serif" style-active="transform:scale(.97)"><span style="font:400 20px/1 'Material Symbols Rounded'">{{ clockIcon }}</span>{{ clockLabel }}</button>
+                <sc-if value="{{ canBreak }}" hint-placeholder-val="{{ true }}"><button onClick="{{ breakAction }}" style="width:54px;height:54px;border-radius:18px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);cursor:pointer;display:grid;place-items:center"><span style="font:400 22px/1 'Material Symbols Rounded'">{{ breakIcon }}</span></button></sc-if>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;justify-content:center;font:500 11.5px/1 Geist,sans-serif;color:var(--mute)"><span style="font:400 15px/1 'Material Symbols Rounded';color:var(--att-ink)">location_on</span>HQ Floor 3 · inside geofence</div>
+              <div style="padding:14px;border-radius:18px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;gap:12px"><div style="width:4px;align-self:stretch;border-radius:4px;background:var(--task)"></div><div style="flex:1"><div style="font:500 10px/1 'Geist Mono',monospace;letter-spacing:.1em;color:var(--task-ink)">HAPPENING NOW</div><div style="font:600 14px/1.2 Geist,sans-serif;margin-top:6px">Sprint planning</div><div style="font:400 11.5px/1 'Geist Mono',monospace;color:var(--dim);margin-top:5px">14:00 – 15:00 · Room Fig</div></div><span style="font:400 20px/1 'Material Symbols Rounded';color:var(--dim)">chevron_right</span></div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);padding:10px 14px 26px;border-top:1px solid var(--line);background:var(--panel)"><sc-for list="{{ tabsHome }}" as="tb" hint-placeholder-count="4"><div style="display:flex;flex-direction:column;align-items:center;gap:4px;color:{{ tb.c }};font:500 10.5px/1 Geist,sans-serif"><span style="font:400 22px/1 'Material Symbols Rounded'">{{ tb.icon }}</span>{{ tb.label }}</div></sc-for></div>
+          </div>
+        </div>
+        <span style="font:500 12px/1 'Geist Mono',monospace;color:var(--dim)">01 · Home &amp; clock-in</span>
+      </div>
+
+      <div style="display:flex;flex-direction:column;align-items:center;gap:14px;animation:up .8s .15s cubic-bezier(.2,.8,.2,1) both">
+        <div style="width:360px;height:760px;border-radius:54px;background:oklch(0.12 0.005 265);padding:10px;box-sizing:border-box;box-shadow:0 40px 80px -30px var(--shadow),inset 0 0 0 1.5px oklch(1 0 0 / .1)">
+          <div style="position:relative;height:100%;border-radius:44px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column">
+            <div style="position:absolute;top:10px;left:50%;transform:translateX(-50%);width:108px;height:32px;border-radius:20px;background:#000;z-index:2"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:17px 30px 0;font:600 14px/1 Geist,sans-serif"><span>{{ phoneTime }}</span><span style="display:flex;gap:4px;font:400 16px/1 'Material Symbols Rounded'"><span>signal_cellular_alt</span><span>wifi</span><span>battery_full</span></span></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:14px;padding:30px 20px 0;overflow:hidden">
+              <div><div style="font:700 26px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em">My tasks</div><div style="font:400 12px/1.3 Geist,sans-serif;color:var(--mute);margin-top:6px">{{ taskProgress }}</div></div>
+              <div style="position:relative;overflow:hidden;padding:16px;border-radius:20px;background:var(--task);color:var(--on)">
+                <div style="position:absolute;right:-40px;top:-40px;width:130px;height:130px;border-radius:50%;border:1px solid color-mix(in oklch,var(--on) 20%,transparent)"></div>
+                <div style="font:500 10px/1 'Geist Mono',monospace;letter-spacing:.1em;opacity:.75">TRACKING</div>
+                <div style="font:600 15px/1.25 Geist,sans-serif;margin-top:7px;max-width:240px">{{ activeTitle }}</div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px"><span style="font:500 26px/1 'Geist Mono',monospace;letter-spacing:-.03em">{{ trackedClock }}</span><button onClick="{{ trackToggle }}" style="width:42px;height:42px;border-radius:50%;border:0;background:var(--on);color:var(--task);cursor:pointer;display:grid;place-items:center"><span style="font:500 22px/1 'Material Symbols Rounded'">{{ trackIcon }}</span></button></div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:2px">
+                <sc-for list="{{ myTasks }}" as="t" hint-placeholder-count="6">
+                  <div style="display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid var(--line)">
+                    <button onClick="{{ t.toggle }}" style="width:24px;height:24px;flex:none;border-radius:8px;cursor:pointer;display:grid;place-items:center;padding:0;border:1.5px solid {{ t.boxBorder }};background:{{ t.boxBg }};color:var(--on);transition:all .25s cubic-bezier(.2,.8,.2,1.3)"><sc-if value="{{ t.done }}" hint-placeholder-val="{{ false }}"><span style="font:600 15px/1 'Material Symbols Rounded';animation:pop .35s both">check</span></sc-if></button>
+                    <div style="flex:1;min-width:0"><div style="font:500 13.5px/1.3 Geist,sans-serif;color:{{ t.tc }};text-decoration:{{ t.deco }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.title }}</div><div style="font:400 11px/1.3 Geist,sans-serif;color:var(--dim);margin-top:3px">{{ t.project }} · {{ t.due }}</div></div>
+                    <span style="width:8px;height:8px;border-radius:50%;background:{{ t.pc }}"></span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);padding:10px 14px 26px;border-top:1px solid var(--line);background:var(--panel)"><sc-for list="{{ tabsTasks }}" as="tb" hint-placeholder-count="4"><div style="display:flex;flex-direction:column;align-items:center;gap:4px;color:{{ tb.c }};font:500 10.5px/1 Geist,sans-serif"><span style="font:400 22px/1 'Material Symbols Rounded'">{{ tb.icon }}</span>{{ tb.label }}</div></sc-for></div>
+          </div>
+        </div>
+        <span style="font:500 12px/1 'Geist Mono',monospace;color:var(--dim)">02 · Tasks &amp; time tracking</span>
+      </div>
+    </div>
+  </sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1000},&quot;defaultRole&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;hr&quot;,&quot;manager&quot;,&quot;employee&quot;],&quot;default&quot;:&quot;hr&quot;,&quot;tsType&quot;:&quot;'hr'|'manager'|'employee'&quot;},&quot;defaultTheme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;dark&quot;,&quot;light&quot;],&quot;default&quot;:&quot;dark&quot;,&quot;tsType&quot;:&quot;'dark'|'light'&quot;},&quot;motion&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;}}">
+class Component extends DCLogic {
+  BASE = new Date(2026, 11, 4, 14, 24, 0).getTime();
+  t0 = Date.now();
+  at = (h, m) => new Date(2026, 11, 4, h, m).getTime();
+  state = {
+    role: this.props.defaultRole ?? 'hr',
+    app: 'attendance',
+    theme: this.props.defaultTheme ?? 'dark',
+    nav: null, p: 0, tick: 0, decisions: {},
+    closed: [{ from: this.at(9, 2), to: this.at(13, 0), kind: 'work' }, { from: this.at(13, 0), to: this.at(13, 40), kind: 'break' }],
+    open: { from: this.at(13, 40), kind: 'work' },
+    done: { 1: true, 2: true },
+    active: 3, trackBase: 42 * 60e3 + 10e3, trackSince: this.BASE,
+    sel: 0, leaveTab: 'Pending', rp: 'Month', grace: 15, week: [1, 1, 1, 1, 1, 0, 0], syncing: {}, synced: {},
+    modules: { attendance: true, tasks: true, sprints: true, biometric: true, overtime: true, geofence: false, payroll: true, performance: true },
+    payStep: 3, flags: {}, autos: { overtime: true, unpaid: true, late: true, bonus: false },
+  };
+  syncDevice = i => {
+    this.setState(s => ({ syncing: { ...s.syncing, [i]: true } }));
+    setTimeout(() => this.setState(s => ({ syncing: { ...s.syncing, [i]: false }, synced: { ...s.synced, [i]: true } })), 2200);
+  };
+  mockNow() { return this.BASE + (Date.now() - this.t0); }
+  componentDidMount() {
+    this.iv = setInterval(() => this.setState(s => ({ tick: s.tick + 1 })), 1000);
+    this.onKey = e => { if (!e.altKey) return; if (e.code === 'Digit1') this.setApp('attendance'); if (e.code === 'Digit2') this.setApp('tasks'); if (e.code === 'Digit3') this.setApp('payroll'); };
+    window.addEventListener('keydown', this.onKey);
+    this.animate();
+  }
+  runPay = () => {
+    if (this.state.payStep >= 5 || this.payT) return;
+    this.payT = setInterval(() => this.setState(s => { const n = s.payStep + 1; if (n >= 5) { clearInterval(this.payT); this.payT = null; } return { payStep: n }; }), 1100);
+    this.forceUpdate();
+  };
+  componentWillUnmount() { clearInterval(this.payT); clearInterval(this.iv); window.removeEventListener('keydown', this.onKey); cancelAnimationFrame(this.raf); }
+  animate = () => {
+    cancelAnimationFrame(this.raf);
+    const st = performance.now();
+    const f = t => { const p = Math.min(1, (t - st) / 1100); this.setState({ p }); if (p < 1) this.raf = requestAnimationFrame(f); };
+    this.raf = requestAnimationFrame(f);
+  };
+  setApp = a => { if (a === this.state.app || this.state.role === 'employee') return; this.setState({ app: a, nav: null }, this.animate); };
+  setRole = r => { if (r === this.state.role) return; this.setState({ role: r, nav: null }, this.animate); };
+  punch = kind => {
+    const now = this.mockNow();
+    this.setState(s => {
+      const closed = s.open ? [...s.closed, { ...s.open, to: now }] : s.closed;
+      return { closed, open: kind ? { from: now, kind } : null };
+    });
+  };
+  track = id => {
+    const now = this.mockNow();
+    this.setState(s => {
+      if (s.active === id && s.trackSince) return { trackBase: s.trackBase + (now - s.trackSince), trackSince: null };
+      if (s.active === id) return { trackSince: now };
+      return { active: id, trackBase: 0, trackSince: now };
+    });
+  };
+
+  renderVals() {
+    const s = this.state, role = s.role, admin = role !== 'employee', mgr = role === 'manager';
+    const motion = this.props.motion !== false;
+    const e = motion ? 1 - Math.pow(1 - s.p, 3) : 1;
+    const n = v => Math.round(v * e).toLocaleString('en-US');
+    const now = this.mockNow(), d = new Date(now);
+    const pad = x => String(x).padStart(2, '0');
+    const hms = ms => { const t = Math.floor(Math.max(0, ms) / 1000); return pad(Math.floor(t / 3600)) + ':' + pad(Math.floor(t % 3600 / 60)) + ':' + pad(t % 60); };
+    const hm = ms => { const m = Math.floor(Math.max(0, ms) / 60000); return Math.floor(m / 60) + 'h ' + pad(m % 60) + 'm'; };
+    const clock = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+    const app = admin ? s.app : 'employee';
+    const av = h => `oklch(0.82 0.08 ${h})`;
+    const ini = name => name.split(' ').map(w => w[0]).join('');
+
+    const navSets = {
+      attendance: [['Overview', 'space_dashboard'], ['Live attendance', 'sensors'], ['Shifts & rosters', 'calendar_view_week'], ['Leave & approvals', 'event_available', 4], ['Timesheets', 'schedule'], ['Reports', 'monitoring'], ['Policies', 'policy']],
+      tasks: [['Overview', 'space_dashboard'], ['Projects', 'folder_open'], ['Boards', 'view_kanban', 12], ['Timeline', 'view_timeline'], ['Team workload', 'groups'], ['Reports', 'monitoring'], ['Automations', 'bolt']],
+      employee: [['Today', 'wb_sunny'], ['My tasks', 'task_alt', 4], ['Attendance', 'fingerprint'], ['Leave', 'beach_access'], ['Timesheet', 'schedule'], ['Team', 'groups'], ['Documents', 'description']],
+    };
+    const pend = 4 - Object.keys(s.decisions).length;
+    const navSets2 = {
+      attendance: [['Overview', 'space_dashboard', 'att'], ['Team calendar', 'calendar_month', 'cal'], ['Leave & approvals', 'event_available', 'leave', pend], ['Reports', 'monitoring', 'reports'], ['Devices & policies', 'tune', 'settings']],
+      tasks: [['Overview', 'space_dashboard', 'tasks'], ['Sprint board', 'view_kanban', 'board', 12], ['Timeline', 'view_timeline', 'gantt'], ['Workspace settings', 'tune', 'settings']],
+      payroll: [['Payroll run', 'payments', 'pay', 4 - Object.keys(s.flags).length], ['Performance', 'insights', 'perf'], ['Settings', 'tune', 'settings']],
+      employee: [['Dashboard', 'wb_sunny', 'emp'], ['Mobile app', 'smartphone', 'mobile']],
+    };
+    const curNav = navSets2[app].find(x => x[2] === s.nav) || navSets2[app][0];
+    const screen = curNav[2];
+    const nav = navSets2[app].map(([label, icon, id, badge], i) => {
+      const a = id === screen;
+      return { label, icon, badge: badge || '', hasBadge: !!badge, delay: i * 35 + 'ms', line: a ? 'var(--acc)' : 'transparent', color: a ? 'var(--ink)' : 'var(--mute)', iconColor: a ? 'var(--acc-ink)' : 'var(--dim)', onClick: () => this.setState({ nav: id }, this.animate) };
+    });
+    const roles = [['hr', 'HR'], ['manager', 'Manager'], ['employee', 'Employee']].map(([id, label]) => ({ label, onClick: () => this.setRole(id), bg: id === role ? 'var(--ink)' : 'transparent', color: id === role ? 'var(--bg)' : 'var(--mute)' }));
+    const users = { hr: ['Nadia Rahman', 'People Ops lead', 30], manager: ['Omar Haddad', 'Design manager', 200], employee: ['Sara Lindqvist', 'Product designer', 130] };
+    const u = users[role];
+
+    const scA = mgr ? 'Product Design · 14 people' : 'Company-wide · 468 people', scT = mgr ? 'Product Design · 3 projects' : 'Company-wide · 9 projects';
+    const titles = {
+      att: ['Attendance', scA], cal: ['Team calendar', scA], leave: ['Leave & approvals', scA], reports: ['Reports', scA],
+      settings: ['Settings', mgr ? 'Team configuration' : 'Organisation configuration'],
+      pay: ['Payroll', mgr ? 'Product Design · 14 people' : 'Company-wide · 468 people · 3 banks'], perf: ['Performance analytics', scA],
+      tasks: ['Work & tasks', scT], board: ['Sprint board', scT], gantt: ['Timeline', scT],
+      emp: ['Good afternoon, Sara', 'Product Design · HQ Floor 3'], mobile: ['Mobile app', 'Employee app · iOS & Android'],
+    };
+    const ctas = { att: ['Export', 'download'], cal: ['Publish roster', 'send'], leave: ['New request', 'add'], reports: ['Schedule report', 'schedule_send'], settings: ['Save changes', 'check'], pay: ['Export payslips', 'download'], perf: ['Start review cycle', 'rate_review'], tasks: ['New task', 'add'], board: ['New task', 'add'], gantt: ['Add milestone', 'flag'], emp: ['', ''], mobile: ['', ''] };
+
+    // Attendance
+    const A = mgr
+      ? { ontime: 11, late: 1, leave: 1, absent: 1, total: 14, rate: 86, flow: [0, 1, 1, 2, 3, 3, 1, 0, 1, 0, 0, 0, 0, 0, 0], dept: [['Product UX', 92], ['Visual design', 83], ['Research', 97]] }
+      : { ontime: 412, late: 23, leave: 18, absent: 15, total: 468, rate: 88, flow: [6, 14, 31, 58, 97, 128, 61, 22, 9, 5, 3, 2, 2, 1, 1], dept: [['Engineering', 94], ['Product', 91], ['Operations', 89], ['Sales', 86], ['Support', 79]] };
+    const present = A.ontime + A.late;
+    const comp = [['On time', A.ontime, 'var(--on)'], ['Late', A.late, 'color-mix(in oklch,var(--on) 55%,transparent)'], ['Leave', A.leave, 'color-mix(in oklch,var(--on) 30%,transparent)'], ['Absent', A.absent, 'color-mix(in oklch,var(--on) 14%,transparent)']]
+      .map(([label, v, c]) => ({ label, v, c, w: (v / A.total * 100 * e) + '%' }));
+    const attKpis = [
+      { label: 'Late arrivals', icon: 'schedule', v: n(A.late), note: mgr ? '12 min past grace' : 'Avg. 14 min past grace', delta: mgr ? '−1 vs Thu' : '−4 vs Thu', dc: 'var(--att-ink)', c: 'var(--amber)' },
+      { label: 'On leave', icon: 'beach_access', v: n(A.leave), note: mgr ? '1 planned' : '6 sick · 12 planned', delta: mgr ? 'Ret. Mon' : '+3 vs avg', dc: 'var(--mute)', c: 'var(--task-ink)' },
+      { label: 'Absent', icon: 'person_off', v: n(A.absent), note: 'No check-in, no request', delta: 'Follow up', dc: 'var(--red)', c: 'var(--red)' },
+    ].map((k, i) => ({ ...k, delay: (i + 1) * 70 + 'ms' }));
+    const fmax = Math.max(...A.flow);
+    const flow = A.flow.map((v, i) => {
+      const m = 450 + i * 15;
+      return { v, h: Math.max(2, v / fmax * 88) + '%', c: i >= 8 ? 'var(--amber)' : 'var(--acc)', label: i % 2 === 0 ? pad(Math.floor(m / 60)) + ':' + pad(m % 60) : '', delay: 200 + i * 45 + 'ms' };
+    });
+    const dept = A.dept.map(([name, v]) => ({ name, pct: v + '%', w: v * e + '%', c: v < 82 ? 'var(--amber)' : 'var(--acc)' }));
+    const appr = [
+      ['Meera Iyer', 'Annual leave', 'Dec 9–11 · 3d', 'Family wedding in Pune', 30, 'Product designer', '3 working days', '11 of 20 left', [['Wed 9', 82], ['Thu 10', 76], ['Fri 11', 64]], 'Hana Kim is also off on Dec 9.'],
+      ['Jonas Weber', 'Shift swap', 'Sat ↔ Sun', 'Swapping with R. Costa, both agreed', 220, 'Operations coordinator', '1 shift', 'No balance impact', [['Sat 5', 90], ['Sun 6', 88]], 'No conflicts on either day.'],
+      ['Amara Nwosu', 'Overtime', 'Dec 3 · 2h30', 'Release night for v4.2', 300, 'Backend engineer', '2h 30m', 'Paid at 1.5×', [['Thu 3', 100]], 'Pre-approved verbally by Omar Haddad.'],
+      ['Diego Alvarez', 'Sick leave', 'Dec 4 · 1d', 'Doctor’s note attached', 150, 'Account executive', '1 day', '5 of 8 left', [['Fri 4', 71]], 'Two client calls reassigned to Sofia Rossi.'],
+    ];
+    const approvals = appr.map(([name, type, range, note, h], i) => {
+      const st = s.decisions[i];
+      return {
+        name, type, range, note, ini: ini(name), bg: av(h), delay: 300 + i * 60 + 'ms', pending: !st, resolved: !!st,
+        status: st === 'approved' ? 'Approved' : 'Declined', chipIcon: st === 'approved' ? 'check' : 'close',
+        chipBg: st === 'approved' ? 'color-mix(in oklch,var(--att) 20%,transparent)' : 'color-mix(in oklch,var(--red) 16%,transparent)',
+        chipC: st === 'approved' ? 'var(--att-ink)' : 'var(--red)',
+        approve: () => this.setState(x => ({ decisions: { ...x.decisions, [i]: 'approved' } })),
+        reject: () => this.setState(x => ({ decisions: { ...x.decisions, [i]: 'declined' } })),
+      };
+    });
+    const pendingCount = approvals.filter(a => a.pending).length;
+    const outRaw = mgr
+      ? [['Priya Nair', 'Annual leave', 'Back Mon, Dec 8', 'var(--task-ink)', 40], ['Kenji Sato', 'No check-in', 'Expected 09:00', 'var(--red)', 250]]
+      : [['Priya Nair', 'Annual leave', 'Back Mon, Dec 8', 'var(--task-ink)', 40], ['Tom Hargreaves', 'Sick', 'Since Wed', 'var(--red)', 260], ['Sofia Rossi', 'Remote', 'Lisbon · all day', 'var(--att-ink)', 110], ['Kenji Sato', 'No check-in', 'Expected 09:00', 'var(--red)', 250], ['Hana Kim', 'Conference', 'Back Tue, Dec 9', 'var(--amber)', 330]];
+    const outToday = outRaw.map(([name, reason, until, c, h]) => ({ name, reason, until, c, ini: ini(name), bg: av(h) }));
+    const heat = [];
+    for (let c = 0; c < 20; c++) for (let r = 0; r < 7; r++) {
+      const wk = r > 4, k = c * 7 + r;
+      let v = wk ? (k % 6 === 0 ? 0.3 : 0) : 0.5 + ((k * 13 + r * 29) % 23) / 23 * 0.5;
+      if (!wk && k % 17 === 3) v = 0.25;
+      if (c === 19 && r > 4) v = 0;
+      heat.push({ bg: v === 0 ? 'var(--panel2)' : 'var(--acc)', o: v === 0 ? 1 : v.toFixed(2), delay: 400 + c * 22 + 'ms' });
+    }
+    const tick = [['Aarav Mehta', 'checked in at HQ Floor 3', '08:57', 'var(--att)'], ['Lina Okafor', 'started a break', '13:02', 'var(--amber)'], ['Kenji Sato', 'missed check-in', '09:15', 'var(--red)'], ['Sofia Rossi', 'checked in remotely · Lisbon', '09:04', 'var(--att)'], ['Jonas Weber', 'requested a shift swap', '10:41', 'var(--task)'], ['Meera Iyer', 'submitted annual leave', '11:20', 'var(--task)'], ['Diego Alvarez', 'checked out early', '12:10', 'var(--amber)'], ['Amara Nwosu', 'logged 2h 30m overtime', '12:44', 'var(--task)']]
+      .map(([name, what, time, c]) => ({ name, what, time, c }));
+    const ticker = [...tick, ...tick];
+
+    // Tasks
+    const T = mgr ? { comp: [12, 15, 8, 3], due: 11, overdue: 2, rate: 91, projects: 3, sc: 1 / 6 } : { comp: [96, 112, 54, 22], due: 61, overdue: 12, rate: 87, projects: 9, sc: 1 };
+    const open = T.comp.reduce((a, b) => a + b, 0);
+    const tcomp = [['Backlog', 'color-mix(in oklch,var(--on) 18%,transparent)'], ['In progress', 'var(--on)'], ['Review', 'color-mix(in oklch,var(--on) 55%,transparent)'], ['Blocked', 'oklch(0.55 0.2 25)']]
+      .map(([label, c], i) => ({ label, c, v: T.comp[i], w: T.comp[i] / open * 100 * e + '%' }));
+    const taskKpis = [
+      { label: 'Due this week', icon: 'event_upcoming', v: n(T.due), note: `Across ${T.projects} projects`, delta: '+8 vs last', dc: 'var(--mute)', c: 'var(--task-ink)' },
+      { label: 'Overdue', icon: 'running_with_errors', v: n(T.overdue), note: mgr ? '1 blocked on review' : '4 blocked on review', delta: mgr ? '−1' : '−3 this week', dc: 'var(--att-ink)', c: 'var(--red)' },
+      { label: 'On-time completion', icon: 'verified', v: n(T.rate) + '%', note: 'Sprint 48 · 6 days left', delta: '+2.4 pts', dc: 'var(--att-ink)', c: 'var(--att-ink)' },
+    ].map((k, i) => ({ ...k, delay: (i + 1) * 70 + 'ms' }));
+    const cr = [42, 48, 45, 52, 58, 55, 61, 64, 59, 68, 72, 70].map(v => Math.max(1, Math.round(v * T.sc)));
+    const dn = [38, 44, 47, 49, 55, 57, 58, 63, 62, 66, 71, 74].map(v => Math.max(1, Math.round(v * T.sc)));
+    const vmax = Math.max(...cr, ...dn) * 1.18;
+    const pts = a => a.map((v, i) => [i / (a.length - 1) * 600, 220 - v / vmax * 210]);
+    const smooth = a => { const p = pts(a); let dd = `M${p[0][0]} ${p[0][1].toFixed(1)}`; for (let i = 1; i < p.length; i++) { const [x0, y0] = p[i - 1], [x1, y1] = p[i], mx = (x0 + x1) / 2; dd += ` C${mx} ${y0.toFixed(1)} ${mx} ${y1.toFixed(1)} ${x1} ${y1.toFixed(1)}`; } return dd; };
+    const donePath = smooth(dn);
+    const lastY = ((220 - dn[dn.length - 1] / vmax * 210) / 220 * 100) + '%';
+    const weeks = Array.from({ length: 12 }, (_, i) => 'W' + (37 + i));
+    const wl = (mgr ? [['Sara Lindqvist', 34, 130], ['Lina Okafor', 41, 40], ['Jonas Weber', 30, 220], ['Meera Iyer', 22, 30]] : [['Aarav Mehta', 47, 60], ['Lina Okafor', 41, 40], ['Diego Alvarez', 43, 150], ['Jonas Weber', 30, 220], ['Sara Lindqvist', 34, 130], ['Meera Iyer', 22, 30]]);
+    const workload = wl.map(([name, hrs, h]) => { const pct = Math.round(hrs / 40 * 100); const over = pct > 100; return { name, ini: ini(name), bg: av(h), pct: hrs + 'h', w: Math.min(100, hrs / 48 * 100) * e + '%', c: over ? 'var(--red)' : 'var(--acc)', tc: over ? 'var(--red)' : 'var(--mute)' }; });
+    const P = { High: 'var(--red)', Med: 'var(--amber)', Low: 'var(--dim)' };
+    const tags = { 'Payroll v2': 30, 'Mobile check-in': 130, 'Leave revamp': 295, Rosters: 220, Policies: 70 };
+    const K = [
+      ['Backlog', mgr ? 6 : 24, 'var(--dim)', [['Geofence radius per office', 'Mobile check-in', 'Dec 18', 'Low'], ['Bulk import of shift templates', 'Rosters', 'Dec 20', 'Med']]],
+      ['In progress', mgr ? 9 : 31, 'var(--task)', [['Payroll export to CSV and XLSX', 'Payroll v2', 'Dec 8', 'High'], ['Approval chain for overtime', 'Leave revamp', 'Dec 10', 'Med']]],
+      ['Review', mgr ? 4 : 12, 'var(--amber)', [['Liveness check for selfie check-in', 'Mobile check-in', 'Today', 'High'], ['Carry-over rules for unused leave', 'Leave revamp', 'Dec 9', 'Med']]],
+      ['Done', mgr ? 21 : 87, 'var(--att)', [['Public holiday calendar sync', 'Policies', 'Dec 2', 'Low'], ['Night shift premium calc', 'Payroll v2', 'Dec 3', 'Med']]],
+    ];
+    const kanban = K.map(([name, count, c, cards], ci) => ({ name, count, c, cards: cards.map(([title, tag, due, pri], j) => ({ title, tag, due, pri, pc: P[pri], dot: `oklch(0.75 0.14 ${tags[tag]})`, delay: 350 + ci * 60 + j * 40 + 'ms' })) }));
+    const PR = mgr ? [['Mobile check-in', 48, '22 / 46 tasks · due Jan 30'], ['Leave revamp', 91, '31 / 34 tasks · due Dec 19'], ['Design system v3', 64, '18 / 28 tasks · due Feb 6']] : [['Payroll v2', 72, '42 / 58 tasks · due Jan 12'], ['Mobile check-in', 48, '22 / 46 tasks · due Jan 30'], ['Leave revamp', 91, '31 / 34 tasks · due Dec 19'], ['Q1 onboarding flow', 23, '7 / 30 tasks · due Mar 3']];
+    const projects = PR.map(([name, v, meta]) => ({ name, meta, pct: n(v) + '%', segs: Array.from({ length: 20 }, (_, i) => ({ c: i < Math.round(v * e / 5) ? 'var(--acc)' : 'var(--panel2)' })) }));
+
+    // Employee
+    const segAll = [...s.closed, ...(s.open ? [{ ...s.open, to: now }] : [])];
+    const worked = segAll.filter(x => x.kind === 'work').reduce((a, x) => a + (x.to - x.from), 0);
+    const breakMs = segAll.filter(x => x.kind === 'break').reduce((a, x) => a + (x.to - x.from), 0);
+    const status = s.open ? s.open.kind : 'out';
+    const stat = { work: ['Clocked in', 'var(--att)'], break: ['On break', 'var(--amber)'], out: ['Clocked out', 'var(--dim)'] }[status];
+    const left = 8 * 3600e3 - worked;
+    const D0 = this.at(8, 0), SPAN = 11 * 3600e3;
+    const pct = t => Math.max(0, Math.min(100, (t - D0) / SPAN * 100));
+    const attSegs = segAll.map((x, i) => ({ left: pct(x.from) + '%', width: Math.max(0.3, pct(x.to) - pct(x.from)) + '%', bg: x.kind === 'work' ? 'var(--att)' : 'repeating-linear-gradient(135deg,var(--amber) 0 5px,color-mix(in oklch,var(--amber) 45%,transparent) 5px 10px)', delay: 200 + i * 120 + 'ms' }));
+    const block = ([title, h1, m1, h2, m2], i) => {
+      const a = this.at(h1, m1), b = this.at(h2, m2), past = b < now, cur = a <= now && now < b;
+      return { title, time: `${pad(h1)}:${pad(m1)}–${pad(h2)}:${pad(m2)}`, left: pct(a) + '%', width: `calc(${pct(b) - pct(a)}% - 3px)`, delay: 300 + i * 80 + 'ms',
+        bg: past ? 'color-mix(in oklch,var(--task) 30%,var(--panel))' : cur ? 'var(--task)' : 'repeating-linear-gradient(135deg,color-mix(in oklch,var(--task) 16%,transparent) 0 6px,transparent 6px 12px)',
+        c: cur ? 'var(--on)' : 'var(--ink)', bc: cur ? 'var(--task)' : past ? 'transparent' : 'color-mix(in oklch,var(--task) 45%,transparent)' };
+    };
+    const focusBlocks = [['Payroll export edge cases', 9, 10, 11, 20], ['Geofence false negatives', 11, 30, 13, 0], ['Leave policy copy', 15, 10, 17, 30]].map(block);
+    const meetBlocks = [['Design crit', 11, 45, 12, 30], ['Sprint planning', 14, 0, 15, 0], ['1:1 Lina', 17, 30, 18, 0]].map(block);
+    const hours = Array.from({ length: 12 }, (_, i) => ({ label: pad(8 + i), left: (i / 11 * 100) + '%' }));
+    const hourSegs = Array.from({ length: 8 }, (_, i) => ({ w: Math.max(0, Math.min(1, worked / 3600e3 - i)) * 100 + '%', label: i === 0 ? '0h' : i === 7 ? '8h' : '' }));
+    const clockBtn = status === 'out' ? ['Clock in', 'login', 'var(--att)', 'var(--on)'] : ['Clock out', 'logout', 'var(--ink)', 'var(--bg)'];
+    const taskDefs = [[1, 'Review payroll export edge cases', 'Payroll v2', 'Today', 'High'], [2, 'Fix geofence false negatives at HQ', 'Mobile check-in', 'Today', 'High'], [3, 'Sprint planning notes', 'Team', 'Today', 'Med'], [4, 'Write copy for leave policy page', 'Leave revamp', 'Tomorrow', 'Med'], [5, 'QA overtime approval chain', 'Leave revamp', 'Dec 9', 'Low'], [6, 'Prep notes for 1:1 with Lina', 'Team', 'Dec 9', 'Low']];
+    const trackedMs = s.trackBase + (s.trackSince ? now - s.trackSince : 0);
+    const myTasks = taskDefs.map(([id, title, project, due, pri]) => {
+      const done = !!s.done[id], isA = s.active === id, running = isA && !!s.trackSince;
+      return { title, project, due, pri, pc: P[pri], done, tracking: isA && !done, tracked: hms(trackedMs),
+        tc: done ? 'var(--dim)' : 'var(--ink)', deco: done ? 'line-through' : 'none', boxBg: done ? 'var(--task)' : 'transparent', boxBorder: done ? 'var(--task)' : 'var(--line2)',
+        rowBg: isA && !done ? 'color-mix(in oklch,var(--task) 9%,transparent)' : 'transparent',
+        playIcon: running ? 'pause' : 'play_arrow', playBg: running ? 'var(--task)' : 'transparent', playC: running ? 'var(--on)' : 'var(--mute)',
+        toggle: () => this.setState(x => ({ done: { ...x.done, [id]: !x.done[id] } })), track: () => this.track(id) };
+    });
+    const doneCount = myTasks.filter(t => t.done).length;
+    const wkH = [['Mon', 8.4], ['Tue', 7.8], ['Wed', 8.9], ['Thu', 8.1], ['Fri', worked / 3600e3]];
+    const weekBars = wkH.map(([day, v], i) => ({ day, label: v.toFixed(1) + 'h', h: Math.min(100, v / 10 * 100) * e + '%', delay: 250 + i * 70 + 'ms', c: i === 4 ? 'var(--att)' : 'color-mix(in oklch,var(--att) 32%,var(--panel2))', dc: i === 4 ? 'var(--ink)' : 'var(--dim)' }));
+    const weekTotal = hm(wkH.reduce((a, [, v]) => a + v, 0) * 3600e3);
+    const leave = [['Annual leave', 14, 20, 'var(--att)'], ['Sick leave', 6, 8, 'var(--amber)'], ['Work from home', 3, 4, 'var(--task)']].map(([label, l, of, c]) => ({ label, left: l, of, c, w: l / of * 100 * e + '%' }));
+
+    // Team calendar
+    const people = mgr
+      ? [['Sara Lindqvist', 'Product designer', 130], ['Lina Okafor', 'UX researcher', 40], ['Jonas Weber', 'Visual designer', 220], ['Meera Iyer', 'Product designer', 30], ['Priya Nair', 'Design ops', 90], ['Kenji Sato', 'UX writer', 250], ['Amara Nwosu', 'Motion designer', 300]]
+      : [['Aarav Mehta', 'Engineering', 60], ['Lina Okafor', 'Engineering', 40], ['Diego Alvarez', 'Sales', 150], ['Meera Iyer', 'Product', 30], ['Jonas Weber', 'Operations', 220], ['Priya Nair', 'Product', 90], ['Kenji Sato', 'Support', 250], ['Sofia Rossi', 'Sales', 110], ['Hana Kim', 'Product', 330], ['Tom Hargreaves', 'Support', 260]];
+    const ovr = { 'Priya Nair': { 4: 'V', 7: 'V' }, 'Tom Hargreaves': { 2: 'K', 3: 'K', 4: 'K' }, 'Hana Kim': { 4: 'C', 7: 'C', 8: 'C' }, 'Kenji Sato': { 4: 'A' }, 'Sofia Rossi': { 3: 'R', 4: 'R' }, 'Meera Iyer': { 9: 'V', 10: 'V', 11: 'V' }, 'Diego Alvarez': { 4: 'K' } };
+    const mix = (c, p) => `color-mix(in oklch,${c} ${p}%,var(--panel2))`;
+    const CS = {
+      P: [mix('var(--att)', 24), 'transparent', 'var(--ink)'], L: [mix('var(--amber)', 32), 'transparent', 'var(--ink)'],
+      V: [mix('var(--task)', 34), 'transparent', 'var(--ink)', 'Leave'], C: [mix('var(--task)', 34), 'transparent', 'var(--ink)', 'Conf'],
+      K: [mix('var(--red)', 26), 'transparent', 'var(--ink)', 'Sick'], A: ['transparent', 'var(--red)', 'var(--red)', 'Absent'],
+      R: ['transparent', 'var(--att-ink)', 'var(--att-ink)', 'Remote'], W: ['transparent', 'transparent', 'var(--dim)', '·'],
+      S: ['repeating-linear-gradient(135deg,var(--panel2) 0 4px,transparent 4px 8px)', 'var(--line)', 'var(--dim)', '9–6'],
+    };
+    const TD = 4;
+    const kOf = (name, r, c) => (ovr[name] || {})[c] || (c % 7 >= 5 ? 'W' : c > TD ? 'S' : ((r * 5 + c * 3) % 11 === 0 ? 'L' : 'P'));
+    const calRows = people.map(([name, dept, h], r) => ({ name, dept, ini: ini(name), bg: av(h), delay: 120 + r * 45 + 'ms', cells: Array.from({ length: 14 }, (_, c) => {
+      const k = kOf(name, r, c), [bg, bc, fg, t] = CS[k];
+      return { bg, bc, fg, t: t || (k === 'P' ? '08:' + pad(40 + (r * 7 + c * 11) % 20) : '09:' + pad(16 + (r * 3 + c) % 30)) };
+    }) }));
+    const DOW = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+    const calDays = Array.from({ length: 14 }, (_, c) => ({ dow: DOW[c % 7], num: c === 0 ? 30 : c, bg: c === TD ? 'var(--acc)' : 'transparent', fg: c === TD ? 'var(--on)' : c % 7 >= 5 ? 'var(--dim)' : 'var(--ink)' }));
+    const calCov = Array.from({ length: 14 }, (_, c) => {
+      if (c % 7 >= 5) return { t: '—', c: 'var(--dim)' };
+      const ok = people.filter(([nm], r) => 'PLRS'.includes(kOf(nm, r, c))).length, v = Math.round(ok / people.length * 100);
+      return { t: v + '%', c: v < 75 ? 'var(--red)' : v < 90 ? 'var(--amber)' : 'var(--mute)' };
+    });
+    const calLegend = [['Present', 'P'], ['Late', 'L'], ['Leave', 'V'], ['Sick', 'K'], ['Absent', 'A'], ['Remote', 'R'], ['Scheduled', 'S']].map(([label, k]) => ({ label, bg: CS[k][0], bc: CS[k][1] === 'transparent' ? CS[k][0] : CS[k][1] }));
+    const shifts = [['Morning shift', '09:00 – 18:00', mgr ? 10 : 312, 'var(--att-ink)', 'wb_sunny'], ['Early shift', '07:00 – 16:00', mgr ? 4 : 84, 'var(--amber)', 'wb_twilight'], ['Night shift', '22:00 – 07:00', mgr ? 0 : 36, 'var(--task-ink)', 'bedtime']]
+      .map(([name, time, v, c, icon], i) => ({ name, time, n: n(v), c, icon, delay: i * 70 + 'ms' }));
+
+    // Leave detail
+    const hist = [
+      ['Priya Nair', 'Annual leave', 'Dec 4–7 · 2d', 'Visiting family in Kochi', 90, 'Design ops', '2 working days', '8 of 20 left', [['Fri 4', 84], ['Mon 7', 86]], 'No conflicts.', 'approved'],
+      ['Tom Hargreaves', 'Sick leave', 'Dec 2–4 · 3d', 'Flu, note to follow', 260, 'Support lead', '3 days', '4 of 8 left', [['Wed 2', 80], ['Thu 3', 79], ['Fri 4', 78]], 'Shifts covered by Kenji Sato.', 'approved'],
+      ['Kenji Sato', 'Work from home', 'Nov 28 · 1d', 'Internet installation at home', 250, 'Support agent', '1 day', '—', [['Fri 28', 90]], 'Declined: on-site coverage was needed.', 'declined'],
+    ];
+    const allReq = [...appr.map((x, i) => ({ x, i, st: s.decisions[i] || 'pending' })), ...hist.map((x, j) => ({ x, i: 4 + j, st: x[10] }))];
+    const stMeta = { pending: ['Pending', 'var(--amber)'], approved: ['Approved', 'var(--att-ink)'], declined: ['Declined', 'var(--red)'] };
+    const shown = s.leaveTab === 'Pending' ? allReq.filter(a => a.i < 4) : allReq;
+    const leaveTabs = [['Pending', 4], ['All', allReq.length]].map(([label, c]) => ({ label, n: c, bg: s.leaveTab === label ? 'var(--panel)' : 'transparent', fg: s.leaveTab === label ? 'var(--ink)' : 'var(--mute)', onClick: () => this.setState({ leaveTab: label }) }));
+    const leaveList = shown.map((a, k) => ({ name: a.x[0], type: a.x[1], range: a.x[2], ini: ini(a.x[0]), abg: av(a.x[4]), st: stMeta[a.st][0], sc: stMeta[a.st][1], delay: k * 50 + 'ms',
+      bg: a.i === s.sel ? 'var(--panel2)' : 'transparent', bc: a.i === s.sel ? 'var(--line2)' : 'transparent', onClick: () => this.setState({ sel: a.i }) }));
+    const selR = allReq.find(a => a.i === s.sel) || allReq[0], sx = selR.x;
+    const decide = v => () => { if (selR.i < 4) this.setState(x => ({ decisions: { ...x.decisions, [selR.i]: v } })); };
+
+    // Reports
+    const RP = { Month: [['J', 86], ['F', 87], ['M', 85], ['A', 88], ['M', 89], ['J', 87], ['J', 86], ['A', 88], ['S', 90], ['O', 89], ['N', 87], ['D', 88]], Quarter: [['Q1', 86], ['Q2', 88], ['Q3', 88], ['Q4', 88]], Year: [['2022', 82], ['2023', 84], ['2024', 86], ['2025', 87], ['2026', 88]] }[s.rp];
+    const trend = RP.map(([label, v], i) => ({ label, v: (mgr ? v - 2 : v) + '%', h: ((mgr ? v - 2 : v) - 70) / 25 * 100 * e + '%', delay: i * 50 + 'ms', c: i === RP.length - 1 ? 'var(--acc)' : 'color-mix(in oklch,var(--acc) 35%,var(--panel2))' }));
+    const rpTabs = ['Month', 'Quarter', 'Year'].map(label => ({ label, bg: s.rp === label ? 'var(--ink)' : 'transparent', fg: s.rp === label ? 'var(--bg)' : 'var(--mute)', onClick: () => this.setState({ rp: label }, this.animate) }));
+    const pv = mgr ? [79, 15, 6] : [82, 12, 6];
+    let cum = 0;
+    const punct = [['On time', 'var(--acc)'], ['Late < 15 min', 'var(--amber)'], ['Late > 15 min', 'var(--red)']].map(([label, c], i) => { const o = { label, c, v: pv[i], dash: `${pv[i] - 1.2} 100`, off: -cum }; cum += pv[i]; return o; });
+    const OT = mgr ? [['Product UX', 22], ['Visual', 14], ['Research', 6]] : [['Engineering', 184], ['Operations', 142], ['Support', 96], ['Sales', 61], ['Product', 48]];
+    const otMax = Math.max(...OT.map(x => x[1]));
+    const overtime = OT.map(([name, v], i) => ({ name, v: v + 'h', w: v / otMax * 100 * e + '%', c: i === 0 ? 'var(--acc)' : 'color-mix(in oklch,var(--acc) 45%,var(--panel2))' }));
+    const exportsList = [['Monthly attendance summary', 'All employees · Nov 2026', ['PDF', 'XLSX'], 'summarize'], ['Overtime & payroll export', 'Ready for payroll · Nov 2026', ['CSV', 'XLSX'], 'payments'], ['Late & absence log', 'Flagged entries · last 30 days', ['PDF'], 'warning'], ['Device punch audit', 'Raw biometric logs', ['CSV'], 'fingerprint']]
+      .map(([name, desc, fmts, icon]) => ({ name, desc, fmts, icon }));
+
+    // Settings
+    const setNav = [['General', 'tune'], ['Attendance rules', 'rule'], ['Biometric devices', 'fingerprint'], ['Modules', 'extension'], ['Notifications', 'notifications'], ['Roles & access', 'admin_panel_settings']]
+      .map(([label, icon], i) => ({ label, icon, bg: i === 1 ? 'var(--panel2)' : 'transparent', fg: i === 1 ? 'var(--ink)' : 'var(--mute)' }));
+    const workWeek = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((label, i) => { const on = !!s.week[i]; return { label, bg: on ? 'var(--acc)' : 'transparent', fg: on ? 'var(--on)' : 'var(--mute)', bc: on ? 'var(--acc)' : 'var(--line2)', onClick: () => this.setState(x => { const w = [...x.week]; w[i] = w[i] ? 0 : 1; return { week: w }; }) }; });
+    const DV = [['Main entrance', 'HQ · Ground floor', 'FaceTerminal F5', 'online', '2 min ago'], ['Floor 3 east', 'HQ · Floor 3', 'FaceTerminal F5', 'online', '2 min ago'], ['Warehouse gate', 'Pune distribution centre', 'BioPalm P2', 'offline', '3 h ago'], ['Lisbon office', 'Lisbon · Floor 1', 'BioPalm P2', 'online', '6 min ago']];
+    const devices = DV.map(([name, loc, model, st0, last0], i) => {
+      const sy = !!s.syncing[i], done = !!s.synced[i], st = sy ? 'syncing' : done ? 'online' : st0;
+      return { name, loc, model, syncing: sy, idle: !sy, st: { online: 'Online', offline: 'Offline', syncing: 'Syncing' }[st], sc: { online: 'var(--att-ink)', offline: 'var(--red)', syncing: 'var(--amber)' }[st], ic: st === 'offline' ? 'var(--red)' : 'var(--acc-ink)', last: done && !sy ? 'Just now' : last0, sync: () => this.syncDevice(i) };
+    });
+    const MD = [['attendance', 'Attendance', 'Clock-in, rosters, leave', 'fingerprint'], ['tasks', 'Task management', 'Projects, boards, timelines', 'view_kanban'], ['sprints', 'Sprints', 'Time-boxed planning for teams', 'sprint'], ['biometric', 'Biometric sync', 'Pull punches from devices', 'sensors'], ['overtime', 'Overtime rules', 'Auto-calculate OT pay', 'more_time'], ['geofence', 'Geofencing', 'Restrict mobile check-in by location', 'location_on'], ['payroll', 'Payroll automation', 'Pay runs built from attendance data', 'payments'], ['performance', 'Performance analytics', 'Pulse score, talent grid, reviews', 'insights']];
+    const modules = MD.map(([k, name, desc, icon]) => { const on = !!s.modules[k]; return { name, desc, icon, ic: on ? 'var(--acc-ink)' : 'var(--dim)', track: on ? 'var(--acc)' : 'var(--line2)', knob: on ? 'var(--on)' : 'oklch(0.98 0 0)', knobX: on ? 'translateX(18px)' : 'translateX(0)', toggle: () => this.setState(x => ({ modules: { ...x.modules, [k]: !x.modules[k] } })) }; });
+
+    // Sprint board
+    const PH = { AM: 60, LO: 40, DA: 150, JW: 220, SL: 130, MI: 30, AN: 300 };
+    const avs = list => list.map(k => ({ ini: k, bg: av(PH[k]) }));
+    const BC = [
+      ['To do', 'var(--dim)', [['Bulk import of shift templates', 'Rosters', 'Med', [0, 4], '0h', 'JW'], ['Geofence radius per office', 'Mobile check-in', 'Low', null, '0h', 'SL'], ['Holiday pay multipliers', 'Payroll v2', 'Med', [0, 3], '0h', 'DA']]],
+      ['In progress', 'var(--task)', [['Payroll export to CSV and XLSX', 'Payroll v2', 'High', [3, 5], '6h 20m', 'AM LO'], ['Approval chain for overtime', 'Leave revamp', 'Med', [2, 6], '3h 05m', 'MI'], ['Offline punch queue', 'Mobile check-in', 'High', [1, 4], '2h 40m', 'AN']]],
+      ['In review', 'var(--amber)', [['Liveness check for selfie check-in', 'Mobile check-in', 'High', [5, 5], '9h 10m', 'SL AN'], ['Carry-over rules for unused leave', 'Leave revamp', 'Med', [4, 4], '4h 30m', 'MI']]],
+      ['Done', 'var(--att)', [['Public holiday calendar sync', 'Policies', 'Low', [3, 3], '2h 15m', 'JW'], ['Night shift premium calc', 'Payroll v2', 'Med', [6, 6], '7h 40m', 'DA'], ['Device punch audit log', 'Rosters', 'Low', null, '1h 50m', 'LO']]],
+    ];
+    const boardCols = BC.map(([name, c, cards], ci) => ({ name, c, count: mgr ? cards.length : [18, 24, 8, 61][ci], cards: cards.map(([title, tag, pri, sub, logged, who], j) => ({ title, tag, pri, pc: P[pri], dot: `oklch(0.75 0.14 ${tags[tag]})`, hasSub: !!sub, subLabel: sub ? sub[0] + '/' + sub[1] : '', subW: sub ? sub[0] / sub[1] * 100 * e + '%' : '0%', logged, avs: avs(who.split(' ')), delay: 150 + ci * 80 + j * 60 + 'ms' })) }));
+    const teamAvs = avs(['AM', 'LO', 'DA', 'JW', 'SL', 'MI']);
+    const views = [['Board', 'view_kanban', 'board'], ['Timeline', 'view_timeline', 'gantt']].map(([label, icon, id]) => ({ label, icon, bg: screen === id ? 'var(--panel)' : 'transparent', fg: screen === id ? 'var(--ink)' : 'var(--mute)', onClick: () => this.setState({ nav: id }, this.animate) }));
+
+    // Gantt
+    const G = [['Payroll v2', 30, [['Export formats', 1, 8, 100, 'AM'], ['Night shift premium', 4, 9, 45, 'DA'], ['Payroll QA & sign-off', 13, 8, 0, 'LO']]], ['Mobile check-in', 130, [['Selfie liveness', 2, 10, 72, 'SL'], ['Offline punch queue', 7, 9, 20, 'AN'], ['Geofence radius', 15, 7, 0, 'JW']]], ['Leave revamp', 295, [['Overtime approval chain', 0, 8, 88, 'MI'], ['Carry-over rules', 5, 6, 60, 'MI'], ['Policy page copy', 9, 5, 10, 'SL']]]];
+    const ganttRows = [];
+    G.forEach(([g, h, ts], gi) => {
+      const col = `oklch(0.75 0.14 ${h})`;
+      ganttRows.push({ isGroup: true, isTask: false, isMile: false, name: g, c: col, h: '38px' });
+      ts.forEach(([name, st, len, pr, who], ti) => ganttRows.push({ isGroup: false, isTask: true, isMile: false, name, ini: who, abg: av(PH[who]), left: st / 28 * 100 + '%', width: len / 28 * 100 + '%', prog: pr * e + '%', pct: pr + '%', bg: `color-mix(in oklch,${col} 22%,var(--panel2))`, fill: col, h: '46px', delay: 200 + gi * 140 + ti * 70 + 'ms' }));
+    });
+    ganttRows.push({ isGroup: false, isTask: false, isMile: true, name: 'Release v4.3', left: 18 / 28 * 100 + '%', h: '46px' });
+    const ganttDays = Array.from({ length: 28 }, (_, i) => ({ n: i === 0 ? 30 : i, c: i === TD ? 'var(--red)' : i % 7 >= 5 ? 'var(--dim)' : 'var(--mute)' }));
+
+    // Mobile
+    const mobFrac = Math.min(1, worked / (8 * 3600e3));
+    const activeT = taskDefs.find(t => t[0] === s.active);
+    const tab = (active) => [['Home', 'home'], ['Tasks', 'task_alt'], ['Leave', 'beach_access'], ['Me', 'person']].map(([label, icon], i) => ({ label, icon, c: i === active ? 'var(--acc-ink)' : 'var(--dim)' }));
+
+    // Payroll
+    const PS = mgr ? 14 / 468 : 1, heads = mgr ? 14 : 468;
+    const mK = v => '$' + (v >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : Math.round(v / 1e3) + 'k');
+    const gross = 2846200 * PS, ded = 697880 * PS, net = gross - ded, otPay = 84310 * PS;
+    const stepDefs = [['Timesheets locked', heads + ' timesheets · Nov 30'], ['Overtime & leave', mgr ? '38 OT hours applied' : '1,212 OT hours · 18 unpaid days'], ['Tax & deductions', 'Auto-calculated · 0 errors'], ['Approval', s.payStep > 3 ? 'Approved by ' + u[0] : 'Waiting on you'], ['Disbursement', s.payStep > 4 ? 'Sent to 3 banks' : 'Scheduled Dec 31']];
+    const paySteps = stepDefs.map(([name, meta], i) => { const done = i < s.payStep, cur = i === s.payStep; return { name, meta, icon: done ? 'check' : cur ? 'more_horiz' : '', bg: done ? 'var(--on)' : 'transparent', fg: done ? 'var(--acc)' : 'var(--on)', bc: done || cur ? 'var(--on)' : 'color-mix(in oklch,var(--on) 30%,transparent)', anim: cur ? 'breathe 1.2s infinite' : 'none', fill: done ? '100%' : '0%', lineOp: i === 4 ? 0 : 1, op: done || cur ? 1 : .55 }; });
+    const payDone = s.payStep >= 5, payRun = !!this.payT;
+    const FL = [['bolt', 'var(--amber)', 'Overtime spike', 'Aarav Mehta logged 47h OT, 180% above his average'], ['account_balance', 'var(--red)', 'Missing bank details', mgr ? '1 employee cannot be paid yet' : '2 new joiners cannot be paid yet'], ['event_busy', 'var(--amber)', 'Leave over balance', 'Tom Hargreaves took 1 sick day beyond his allowance'], ['trending_up', 'var(--task-ink)', 'Salary revision pending', '3 raises effective Dec 1 are not applied yet']];
+    const flags = FL.map(([icon, c, title, desc], i) => ({ icon, c, title, desc, open: !s.flags[i], done: !!s.flags[i], delay: 200 + i * 60 + 'ms', resolve: () => this.setState(x => ({ flags: { ...x.flags, [i]: true } })) }));
+    const payKpis = [
+      { label: 'Gross pay', icon: 'account_balance_wallet', v: mK(gross * e), note: 'Before tax and deductions', delta: '+2.1% vs Nov', dc: 'var(--mute)', c: 'var(--acc-ink)' },
+      { label: 'Tax & deductions', icon: 'receipt_long', v: mK(ded * e), note: 'Income tax, pension, insurance', delta: '24.5%', dc: 'var(--mute)', c: 'var(--amber)' },
+      { label: 'Overtime pay', icon: 'more_time', v: mK(otPay * e), note: 'Pulled from Attendance', delta: '+12% vs Nov', dc: 'var(--red)', c: 'var(--att-ink)' },
+      { label: 'Cost per head', icon: 'person', v: '$' + n(gross / heads), note: heads + ' people on this run', delta: '+0.8%', dc: 'var(--mute)', c: 'var(--task-ink)' },
+    ].map((k, i) => ({ ...k, delay: 100 + i * 60 + 'ms' }));
+    const MB = [[2.61, .07, 0], [2.62, .06, 0], [2.64, .08, 0], [2.66, .07, 0], [2.68, .09, 0], [2.69, .08, .32], [2.70, .07, 0], [2.72, .09, 0], [2.73, .10, 0], [2.74, .08, 0], [2.75, .09, 0], [2.76, .084, .41]];
+    const payMonths = MB.map(([b, o, bo], i) => { const t = b + o + bo; return { label: 'JFMAMJJASOND'[i], v: mgr ? '$' + Math.round(t * PS * 1000) + 'k' : t.toFixed(1) + 'M', h: t / 3.3 * 100 + '%', bonus: bo / t * 100 + '%', ot: o / t * 100 + '%', base: i === 11 ? 'var(--acc)' : 'color-mix(in oklch,var(--acc) 38%,var(--panel2))', delay: 150 + i * 45 + 'ms' }; });
+    const DCS = mgr ? [['Product UX', 6, 52e3], ['Visual design', 5, 41e3], ['Research', 3, 25.4e3]] : [['Engineering', 168, 1.21e6], ['Sales', 84, .52e6], ['Operations', 96, .48e6], ['Product', 48, .35e6], ['Support', 72, .29e6]];
+    const dcMax = DCS[0][2];
+    const deptCost = DCS.map(([name, hd, v], i) => ({ name, heads: hd, v: mK(v), w: v / dcMax * 100 * e + '%', c: i === 0 ? 'var(--acc)' : 'color-mix(in oklch,var(--acc) 50%,var(--panel2))' }));
+    const AU = [['overtime', 'more_time', 'Overtime → payroll', 'Approved overtime from Attendance is paid at 1.5×', 'Ran 2h ago · 1,212 hours'], ['unpaid', 'event_busy', 'Unpaid leave deductions', 'Leave beyond balance is deducted per day', 'Ran 2h ago · 18 days'], ['late', 'schedule', 'Lateness policy', '3+ late arrivals in a month notify HR, no deduction', 'Ran today · 23 flagged'], ['bonus', 'workspace_premium', 'Performance bonus', 'Pulse score of 85+ adds a 5% bonus in December', 'Next run Dec 28 · 42 eligible']];
+    const autos = AU.map(([k, icon, name, desc, meta]) => { const on = !!s.autos[k]; return { name, desc, icon, meta: on ? meta : 'Paused', bg: on ? 'transparent' : 'var(--panel2)', ic: on ? 'var(--acc-ink)' : 'var(--dim)', track: on ? 'var(--acc)' : 'var(--line2)', knob: on ? 'var(--on)' : 'oklch(0.98 0 0)', knobX: on ? 'translateX(18px)' : 'translateX(0)', toggle: () => this.setState(x => ({ autos: { ...x.autos, [k]: !x.autos[k] } })) }; });
+
+    // Performance
+    const PF = mgr ? { avg: 76.8, cycle: 71, top: 3, risk: 1 } : { avg: 78.4, cycle: 64, top: 42, risk: 9 };
+    const perfKpis = [
+      { label: 'Review cycle', icon: 'rate_review', v: n(PF.cycle) + '%', note: 'Q4 reviews close Dec 19', delta: mgr ? '10 of 14' : '300 of 468', dc: 'var(--mute)', c: 'var(--acc-ink)' },
+      { label: 'Top performers', icon: 'workspace_premium', v: n(PF.top), note: 'Pulse score 85 or higher', delta: '+6 vs Q3', dc: 'var(--att-ink)', c: 'var(--amber)' },
+      { label: 'Flight risk', icon: 'trending_down', v: n(PF.risk), note: 'Score falling 3 months running', delta: 'Review', dc: 'var(--red)', c: 'var(--red)' },
+    ].map((k, i) => ({ ...k, delay: (i + 1) * 70 + 'ms' }));
+    const formula = [['Attendance', 30, 'var(--on)'], ['Delivery', 50, 'color-mix(in oklch,var(--on) 55%,transparent)'], ['Peer review', 20, 'color-mix(in oklch,var(--on) 25%,transparent)']].map(([label, v, c]) => ({ label, v: v + '%', c, w: v * e + '%' }));
+    const DEP = mgr ? { 'Product Design': 'var(--acc)' } : { Engineering: 'var(--att)', Product: 'var(--task)', Sales: 'var(--amber)', Support: 'var(--red)', Operations: 'oklch(0.75 0.12 215)' };
+    const depN = Object.keys(DEP);
+    const NAMES = ['Aarav Mehta', 'Lina Okafor', 'Diego Alvarez', 'Meera Iyer', 'Jonas Weber', 'Priya Nair', 'Kenji Sato', 'Sofia Rossi', 'Hana Kim', 'Tom Hargreaves', 'Sara Lindqvist', 'Amara Nwosu'];
+    const rnd = i => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
+    const scatter = Array.from({ length: mgr ? 14 : 64 }, (_, i) => {
+      const ax = 71 + rnd(i) * 28, dy = Math.max(44, Math.min(99, ax * 1.1 - 22 + (rnd(i + 99) - .5) * 34)), dp = depN[i % depN.length];
+      return { x: (ax - 70) / 30 * 100 + '%', y: (dy - 40) / 60 * 100 + '%', c: DEP[dp], s: mgr ? '12px' : '10px', delay: 300 + i * 18 + 'ms', tip: NAMES[i % NAMES.length] + ' · ' + dp + ' · attendance ' + Math.round(ax) + '% · delivery ' + Math.round(dy) + '%' };
+    });
+    const scatLegend = depN.map(label => ({ label, c: DEP[label] }));
+    const NBL = [['Rough diamond', 'Future star', 'Star'], ['Inconsistent', 'Core player', 'High performer'], ['At risk', 'Effective', 'Trusted pro']];
+    const NBC = mgr ? [[0, 2, 2], [1, 5, 2], [0, 1, 1]] : [[12, 38, 42], [21, 164, 71], [9, 77, 34]];
+    const NBI = [[16, 34, 72], [9, 22, 42], [0, 9, 18]];
+    const nineBox = [];
+    NBL.forEach((row, r) => row.forEach((label, c) => { const x = NBI[r][c], risk = r === 2 && c === 0; nineBox.push({ label, n: n(NBC[r][c]), bg: risk ? 'color-mix(in oklch,var(--red) 22%,var(--panel2))' : 'color-mix(in oklch,var(--acc) ' + x + '%,var(--panel2))', fg: x >= 40 ? 'var(--on)' : 'var(--ink)', delay: 300 + (r * 3 + c) * 50 + 'ms', avs: NBC[r][c] ? [0, 1].slice(0, Math.min(2, NBC[r][c])).map(j => { const nm = NAMES[(r * 3 + c + j * 5) % NAMES.length]; return { ini: ini(nm), bg: av((r * 3 + c + j) * 41 % 360) }; }) : [] }); }));
+    const LB = mgr
+      ? [['Sara Lindqvist', 'Product designer', 130, 92, 98, 90, 88, '+2'], ['Lina Okafor', 'UX researcher', 40, 90, 97, 89, 86, '+4'], ['Jonas Weber', 'Visual designer', 220, 85, 95, 80, 84, '+3'], ['Meera Iyer', 'Product designer', 30, 84, 91, 82, 81, '−1'], ['Amara Nwosu', 'Motion designer', 300, 82, 88, 81, 79, '+1'], ['Priya Nair', 'Design ops', 90, 80, 93, 74, 80, '−2']]
+      : [['Lina Okafor', 'Engineering', 40, 94, 97, 92, 91, '+4'], ['Sara Lindqvist', 'Product', 130, 92, 98, 90, 88, '+2'], ['Aarav Mehta', 'Engineering', 60, 90, 99, 88, 85, '+6'], ['Sofia Rossi', 'Sales', 110, 88, 93, 87, 86, '+1'], ['Meera Iyer', 'Product', 30, 87, 91, 86, 84, '−1'], ['Jonas Weber', 'Operations', 220, 85, 95, 80, 84, '+3']];
+    const leaders = LB.map(([name, dept, hu, sc, a, dl, rv, dt], i) => ({ rank: pad(i + 1), name, dept, ini: ini(name), bg: av(hu), score: n(sc), delta: dt, dc: dt[0] === '+' ? 'var(--att-ink)' : 'var(--red)', delay: 300 + i * 50 + 'ms',
+      bars: [['A', a, 'var(--att)'], ['D', dl, 'var(--task)'], ['R', rv, 'var(--amber)']].map(([l, v, c]) => ({ l, w: v * e + '%', c })) }));
+    const HC = mgr ? [0, 1, 2, 5, 4, 2] : [8, 26, 71, 168, 153, 42];
+    const hMax = Math.max(...HC);
+    const scoreHist = ['<50', '50s', '60s', '70s', '80s', '90+'].map((label, i) => ({ label, n: HC[i], h: Math.max(1.5, HC[i] / hMax * 88) + '%', delay: 300 + i * 60 + 'ms', c: i === 5 ? 'var(--acc)' : i === 4 ? 'color-mix(in oklch,var(--acc) 60%,var(--panel2))' : 'color-mix(in oklch,var(--acc) 25%,var(--panel2))' }));
+
+    const viewOpts = [['Desktop', 'desktop_windows', 'emp'], ['Mobile', 'smartphone', 'mobile']].map(([label, icon, id]) => ({ label, icon, bg: screen === id ? 'var(--ink)' : 'transparent', color: screen === id ? 'var(--bg)' : 'var(--mute)', onClick: () => this.setState({ nav: id }, this.animate) }));
+    const myPay = [
+      ['more_time', 'var(--att-ink)', 'Overtime', '3h 20m approved this month · paid at 1.5×', '+₹1,240', 'var(--att-ink)'],
+      ['schedule', 'var(--red)', 'Late coming', '2 late arrivals · Dec 1 (22 min), Dec 3 (31 min)', '−₹400', 'var(--red)'],
+      ['logout', 'var(--red)', 'Early going', '1 early check-out · Nov 28, left 17:12', '−₹255', 'var(--red)'],
+      ['event_busy', 'var(--red)', 'Unpaid leave', '1 day beyond balance · Nov 21', '−₹1,850', 'var(--red)'],
+      ['receipt_long', 'var(--mute)', 'Tax & insurance', 'Deducted automatically at payroll', 'Auto', 'var(--mute)'],
+      ['workspace_premium', 'var(--task-ink)', 'Performance bonus', '5% bonus added in December if your score stays at 85+', 'On track', 'var(--task-ink)'],
+    ].map(([icon, c, label, note, v, vc], i) => ({ icon, c, label, note, v, vc, delay: 400 + i * 50 + 'ms' }));
+    const myPerf = [['Attendance', '30%', 98, 'var(--att)'], ['Delivery', '50%', 84, 'var(--task)'], ['Peer review', '20%', 80, 'var(--amber)']].map(([label, wt, v, c]) => ({ label, wt, v, c, w: v * e + '%' }));
+    const myTrend = [['Jul', 79], ['Aug', 81], ['Sep', 80], ['Oct', 83], ['Nov', 85], ['Dec', 86.4]].map(([m, v], i) => ({ m, h: (v - 70) / 20 * 100 + '%', c: i === 5 ? 'var(--acc)' : 'color-mix(in oklch,var(--acc) 35%,var(--panel2))', delay: 450 + i * 50 + 'ms' }));
+
+    return {
+      isEmp: !admin, viewOpts, myPay, myPerf, myTrend, myScore: (86.4 * e).toFixed(1),
+      paySteps, netPay: mK(net * e), paySub: heads + ' employees · gross ' + mK(gross) + ' · pays Dec 31',
+      runPay: this.runPay, runLabel: payDone ? 'Disbursed' : payRun ? 'Processing…' : 'Approve & disburse', runIcon: payDone ? 'check_circle' : payRun ? 'progress_activity' : 'send', runAnim: payRun ? 'spin 1s linear infinite' : 'none',
+      flags, flagCount: flags.filter(f => f.open).length + ' open', payKpis, payMonths, deptCost, autos, autoCount: Object.values(s.autos).filter(Boolean).length + ' of 4 active',
+      perfKpis, formula, pulseAvg: (PF.avg * e).toFixed(1), scatter, scatLegend, nineBox, leaders, scoreHist,
+      calRows, calDays, calCov, calLegend, shifts,
+      leaveTabs, leaveList, selName: sx[0], selIni: ini(sx[0]), selBg: av(sx[4]), selRole: sx[5], selType: sx[1],
+      selStats: [{ label: 'DATES', v: sx[2] }, { label: 'DURATION', v: sx[6] }, { label: 'BALANCE AFTER', v: sx[7] }], selNote: sx[3],
+      selCov: sx[8].map(([day, v]) => ({ day, pct: v + '%', w: v + '%', c: v < 70 ? 'var(--red)' : v < 80 ? 'var(--amber)' : 'var(--acc)' })), selConflict: sx[9],
+      selPending: selR.st === 'pending', selResolved: selR.st !== 'pending', approveSel: decide('approved'), declineSel: decide('declined'),
+      selStText: selR.st === 'approved' ? 'Approved · employee notified and calendar updated' : 'Declined · employee notified', selStIcon: selR.st === 'approved' ? 'check_circle' : 'cancel',
+      selStBg: selR.st === 'approved' ? 'color-mix(in oklch,var(--att) 18%,transparent)' : 'color-mix(in oklch,var(--red) 14%,transparent)', selStC: selR.st === 'approved' ? 'var(--att-ink)' : 'var(--red)',
+      rpTabs, trend, rpHeadline: trend[trend.length - 1].v, punct, punctMain: pv[0] + '%', overtime, exportsList,
+      setNav, ruleScope: mgr ? 'Product Design team' : 'all 468 employees · 3 sites', grace: s.grace, graceLabel: s.grace + ' min', onGrace: ev => this.setState({ grace: +ev.target.value }), workWeek, devices, modules,
+      boardCols, teamAvs, views, sprintPct: Math.round(58 * e) + '%', sprintW: 58 * e + '%',
+      ganttRows, ganttDays, ganttWeeks: ['Nov 30', 'Dec 7', 'Dec 14', 'Dec 21'], todayFrac: ((TD + 0.6) / 28).toFixed(4),
+      phoneTime: pad(d.getHours()) + ':' + pad(d.getMinutes()), mobDash: `${mobFrac} 1`, mobRo: mobFrac,
+      activeTitle: activeT ? activeT[1] : '', trackedClock: hms(trackedMs), trackIcon: s.trackSince ? 'pause' : 'play_arrow', trackToggle: () => this.track(s.active),
+      tabsHome: tab(0), tabsTasks: tab(1),
+      theme: s.theme, isDark: s.theme === 'dark', isLight: s.theme !== 'dark', appAttr: app === 'employee' ? 'attendance' : app, motionAttr: motion ? 'on' : 'off',
+      toggleTheme: () => this.setState(x => ({ theme: x.theme === 'dark' ? 'light' : 'dark' })),
+      admin, roleTag: { hr: 'HR', manager: 'MGR', employee: 'ME' }[role],
+      pillX: 'translateX(' + ['attendance', 'tasks', 'payroll'].indexOf(s.app) * 100 + '%)',
+      attBtnColor: s.app === 'attendance' ? 'var(--on)' : 'var(--mute)', taskBtnColor: s.app === 'tasks' ? 'var(--on)' : 'var(--mute)',
+      toAttendance: () => this.setApp('attendance'), toTasks: () => this.setApp('tasks'), toPayroll: () => this.setApp('payroll'), payBtnColor: s.app === 'payroll' ? 'var(--on)' : 'var(--mute)',
+      nav, roles, userName: u[0], userRole: u[1], userIni: ini(u[0]), userBg: av(u[2]),
+      eyebrow: 'FRI 04 DEC 2026 · ' + clock, title: titles[screen][0], scope: titles[screen][1],
+      ctaLabel: ctas[screen][0], ctaIcon: ctas[screen][1],
+      isAttendance: screen === 'att', isTasks: screen === 'tasks', isEmployee: screen === 'emp',
+      isCal: screen === 'cal', isLeave: screen === 'leave', isReports: screen === 'reports', isSettings: screen === 'settings', isBoard: screen === 'board', isGantt: screen === 'gantt', isMobile: screen === 'mobile', isPay: screen === 'pay', isPerf: screen === 'perf',
+      ticker, comp, presentN: n(present), totalN: A.total.toLocaleString('en-US'), presentPct: Math.round(present / A.total * 100) + '% of roster', attKpis,
+      flow, cutoff: (8 / 15 * 100) + '%', ringDash: `${A.rate / 100} 1`, ringRo: A.rate / 100, rateN: n(A.rate) + '%',
+      rateNote: mgr ? '2 pts below company average. Late arrivals cluster on Mondays.' : 'Up 1.2 pts from November. Support is trending below target.',
+      dept, approvals, pendingCount, approveAll: () => this.setState({ decisions: { 0: 'approved', 1: 'approved', 2: 'approved', 3: 'approved' } }), outToday, heat,
+      openN: n(open), projCount: T.projects + ' projects', tcomp, taskKpis, donePath, doneArea: donePath + ' L600 220 L0 220 Z', createdPath: smooth(cr), lastY, weeks, workload, kanban, projects,
+      statusLabel: stat[0], statusC: stat[1], workedClock: hms(worked), leftLabel: left > 0 ? hm(left) + ' to go' : 'Target reached',
+      hourSegs, clockLabel: clockBtn[0], clockIcon: clockBtn[1], clockBg: clockBtn[2], clockC: clockBtn[3],
+      clockAction: () => this.punch(status === 'out' ? 'work' : null),
+      canBreak: status !== 'out', breakLabel: status === 'break' ? 'Resume' : 'Break', breakIcon: status === 'break' ? 'play_arrow' : 'coffee',
+      breakAction: () => this.punch(status === 'break' ? 'work' : 'break'),
+      miniStats: [{ v: hm(breakMs), label: 'Break taken' }, { v: hm(Math.max(0, -left)), label: 'Overtime' }, { v: '98%', label: 'On-time this month' }],
+      hours, attSegs, focusBlocks, meetBlocks, nowLeft: pct(now) + '%', nowLabel: 'Now ' + pad(d.getHours()) + ':' + pad(d.getMinutes()),
+      myTasks, taskProgress: `${doneCount} of ${myTasks.length} done · 3 due today`, taskPct: doneCount / myTasks.length * 100 + '%', weekBars, weekTotal, leave,
+    };
+  }
+}
+</script>
+</body>
+</html>

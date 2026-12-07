@@ -1,5 +1,13 @@
 import { Link } from 'react-router';
-import { CalendarCheck, ClipboardList, FileSpreadsheet, Fingerprint, HandCoins, Plane, Users } from 'lucide-react';
+import {
+  CalendarCheck,
+  ClipboardList,
+  FileSpreadsheet,
+  Fingerprint,
+  HandCoins,
+  Plane,
+  Users,
+} from '../../components/ui/symbols.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';

@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { ChevronDown, ChevronRight, Network } from 'lucide-react';
+import { ChevronDown, ChevronRight, Network } from '../../components/ui/symbols.jsx';
 import { BackLink } from '../../components/ui/BackLink.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';

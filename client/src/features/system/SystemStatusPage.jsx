@@ -1,4 +1,4 @@
-import { Activity, Cog, Database, Mail, Monitor, RefreshCw, Server } from 'lucide-react';
+import { Activity, Cog, Database, Mail, Monitor, RefreshCw, Server } from '../../components/ui/symbols.jsx';
 import { StatusRow } from '../../components/StatusRow.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';

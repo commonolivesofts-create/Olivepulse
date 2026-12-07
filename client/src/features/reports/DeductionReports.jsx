@@ -1,5 +1,5 @@
 import { Fragment, useState } from 'react';
-import { CalendarX, ChevronDown, ChevronUp, Clock, Search, Wallet } from 'lucide-react';
+import { CalendarX, ChevronDown, ChevronUp, Clock, Search, Wallet } from '../../components/ui/symbols.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';

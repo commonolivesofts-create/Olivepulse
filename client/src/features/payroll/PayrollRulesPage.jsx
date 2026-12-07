@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { CalendarCog, Gavel, Landmark, Pencil, Plus, Receipt, Save, Trash2 } from 'lucide-react';
+import { CalendarCog, Gavel, Landmark, Pencil, Plus, Receipt, Save, Trash2 } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';

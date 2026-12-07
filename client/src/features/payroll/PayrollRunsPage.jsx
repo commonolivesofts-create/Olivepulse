@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { CalendarPlus, Calculator, Save } from 'lucide-react';
+import { CalendarPlus, Calculator, Save } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';
@@ -37,7 +37,7 @@ export function PayrollRunsPage() {
           <>
             <EntitySwitcher context={context} entityId={entityId} onChange={setEntityId} />
             {hasPermission('payroll_runs.process') && entityId && (
-              <Button icon={CalendarPlus} onClick={() => setCreating(true)}>
+              <Button variant="ink" icon={CalendarPlus} onClick={() => setCreating(true)}>
                 New payroll month
               </Button>
             )}

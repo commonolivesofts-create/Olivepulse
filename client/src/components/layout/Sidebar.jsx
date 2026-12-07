@@ -1,7 +1,8 @@
 import { useId, useState } from 'react';
 import { Link } from 'react-router';
 import { motion } from 'framer-motion';
-import { ChevronDown, LayoutDashboard, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
+import { ChevronDown, PanelLeftClose, PanelLeftOpen, X } from '../ui/symbols.jsx';
+import { Icon as Symbol } from '../ui/Icon.jsx';
 import { ICON } from '../ui/iconSizes.js';
 import { Brand } from './Brand.jsx';
 import { MENU_ICONS } from './menuIcons.js';
@@ -59,10 +60,11 @@ export function Sidebar({ collapsed = false, onToggleCollapse, onExpand, onClose
         <Link
           to="/"
           onClick={onNavigate}
-          aria-label="Home"
+          // No aria-label: the spoken name is the visible logo text plus "home" (WCAG 2.5.3).
           className="min-w-0 flex-1 rounded-xl p-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <Brand compact={collapsed} tagline />
+          <span className="sr-only">, home</span>
         </Link>
         {onClose ? (
           <button type="button" onClick={onClose} aria-label="Close menu" className={sideButton}>
@@ -94,7 +96,7 @@ export function Sidebar({ collapsed = false, onToggleCollapse, onExpand, onClose
       >
         <ul className="flex flex-col gap-0.5">
           {menus.map((menu) => {
-            const Icon = MENU_ICONS[menu.key] ?? LayoutDashboard;
+            const iconName = MENU_ICONS[menu.key] ?? 'space_dashboard';
             const isActive = menu.key === menuKey;
             const single = menu.items.length === 1;
             if (single) {
@@ -112,7 +114,12 @@ export function Sidebar({ collapsed = false, onToggleCollapse, onExpand, onClose
                     }`}
                   >
                     {isActive && <ActivePill id={markerId} />}
-                    <Icon size={ICON.nav} aria-hidden="true" className={`relative ${isActive ? 'text-primary' : ''}`} />
+                    <Symbol
+                      name={iconName}
+                      size={20}
+                      fill={isActive}
+                      className={`relative ${isActive ? 'text-primary' : ''}`}
+                    />
                     {!collapsed && <span className="relative truncate">{menu.label}</span>}
                   </Link>
                 </li>
@@ -139,7 +146,12 @@ export function Sidebar({ collapsed = false, onToggleCollapse, onExpand, onClose
                   }`}
                 >
                   {isActive && collapsed && <ActivePill id={markerId} />}
-                  <Icon size={ICON.nav} aria-hidden="true" className={`relative ${isActive ? 'text-primary' : ''}`} />
+                  <Symbol
+                    name={iconName}
+                    size={20}
+                    fill={isActive}
+                    className={`relative ${isActive ? 'text-primary' : ''}`}
+                  />
                   {!collapsed && (
                     <>
                       <span className={`relative flex-1 truncate text-left ${isActive ? 'font-semibold' : ''}`}>

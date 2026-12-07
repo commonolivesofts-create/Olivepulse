@@ -19,6 +19,9 @@ function LiveClock() {
 }
 
 /**
+ * Stage 20 (mockup v2): a flat panel (20px corners, hairline, deep soft shadow) with a mono uppercase eyebrow line
+ * (live dot, date, clock) and the greeting in Bricolage Grotesque; no washes.
+ *
  * The first block of a dashboard (Stage 18E, light since 18F): a bright card with soft pastel washes drifting
  * inside, a faint dot grid and a light sweep, a live clock with a pulsing dot, the greeting, one headline sentence built
  * from real numbers, small stats and a ring that fills to the main percentage. `actions` holds controls (entity
@@ -33,15 +36,11 @@ export function DashboardHero({ eyebrow, title, subtitle, headline, stats = [], 
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       aria-label="Overview"
-      className="hero-surface hero-shine rounded-3xl p-5 text-ink sm:p-7"
+      className="rounded-[20px] border border-line bg-surface p-5 text-ink shadow-[0_14px_34px_-22px_var(--color-glass-shadow)] sm:p-7"
     >
-      <div className="aurora-blob" aria-hidden="true" />
-      <div className="aurora-blob" aria-hidden="true" />
-      <div className="aurora-blob" aria-hidden="true" />
-
       <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0">
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-caption font-medium text-ink-muted">
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] font-medium tracking-[0.1em] text-ink-faint uppercase">
             <span className="inline-flex items-center gap-2">
               <span className="live-dot" aria-hidden="true" />
               Live
@@ -49,16 +48,15 @@ export function DashboardHero({ eyebrow, title, subtitle, headline, stats = [], 
             <span>{eyebrow}</span>
             <LiveClock />
           </p>
-          <h1 className="mt-2 text-[26px] leading-tight font-bold tracking-tight text-ink sm:text-[30px]">{title}</h1>
+          <h1 className="mt-2.5 font-heading text-[clamp(24px,3vw,32px)] leading-[1.15] font-bold tracking-[-0.035em] text-ink">
+            {title}
+          </h1>
           {subtitle && <p className="mt-1 text-small text-ink-muted">{subtitle}</p>}
           {headline && <p className="mt-3 max-w-[62ch] text-body font-medium text-ink">{headline}</p>}
           {stats.length > 0 && (
             <dl className="mt-4 flex flex-wrap gap-2">
               {stats.map((stat) => (
-                <div
-                  key={stat.label}
-                  className="rounded-xl border border-glass-line bg-surface/70 px-3 py-1.5 backdrop-blur-sm"
-                >
+                <div key={stat.label} className="rounded-[12px] border border-line bg-surface-alt px-3 py-1.5">
                   <dt className="text-overline font-medium tracking-wider text-ink-muted uppercase">{stat.label}</dt>
                   <dd className="font-mono text-body font-semibold text-ink">{stat.value}</dd>
                 </div>

@@ -21,7 +21,9 @@ export async function signIn(page, email, password = PASSWORD) {
  * (Stage 17B/18I); this picks Task Operations there, so every test starts on the Tasks Home as before.
  */
 export async function welcome(page) {
-  const greeting = page.locator('main').getByRole('heading', { level: 1, name: /^(Welcome|Good (morning|afternoon|evening))/ });
+  const greeting = page
+    .locator('main')
+    .getByRole('heading', { level: 1, name: /^(Welcome|Good (morning|afternoon|evening))/ });
   await expect(greeting).toBeVisible();
   if (page.url().includes('/choose-app')) {
     await page.getByRole('button', { name: /Task Operations/ }).click();
@@ -111,4 +113,24 @@ export async function expectAccessible(page, name) {
     .filter((v) => ['serious', 'critical'].includes(v.impact))
     .map((v) => `${v.id}: ${v.help} (${v.nodes[0]?.target?.join(' ')})`);
   expect(serious, `${name} has accessibility problems`).toEqual([]);
+}
+
+/**
+ * Stage 20: puts the app in dark or light mode with the header's sun/moon button. Clicked from inside the page
+ * (a plain click, no pointer-down), so an open menu stays open for the scan. On pages without the header (signed
+ * out) it sets the remembered mode and reloads.
+ */
+export async function useMode(page, mode) {
+  const switched = await page.evaluate((wanted) => {
+    if (document.documentElement.dataset.theme === wanted) return true;
+    const button = document.querySelector(`button[aria-label="Switch to ${wanted} mode"]`);
+    if (!button) return false;
+    button.click();
+    return true;
+  }, mode);
+  if (!switched) {
+    await page.evaluate((wanted) => window.localStorage.setItem('op_mode', wanted), mode);
+    await page.reload();
+  }
+  await page.waitForFunction((wanted) => document.documentElement.dataset.theme === wanted, mode);
 }

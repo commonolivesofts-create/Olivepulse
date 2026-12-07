@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react';
-import { Download, FileImage, FileText, Paperclip, Trash2 } from 'lucide-react';
+import { Download, FileImage, FileText, Paperclip, Trash2 } from './symbols.jsx';
 import { formatDateTime } from '../../utils/format.js';
 import { Alert } from './Alert.jsx';
 import { Button } from './Button.jsx';

@@ -1,8 +1,7 @@
 /**
- * Icon scale (lucide-react). Every icon uses strokeWidth 1.75 (set once by LucideProvider in App.jsx).
- * Pass `size={ICON.nav}` etc. only when an icon is not the default 16px.
+ * Icon scale (Stage 20: Material Symbols Rounded, components/ui/Icon.jsx and symbols.jsx). The default is 16px;
+ * pass `size={ICON.nav}` etc. only when an icon should be another size.
  */
-export const ICON_DEFAULTS = { size: 16, strokeWidth: 1.75 };
 
 export const ICON = {
   inline: 14, // next to small text links, e.g. "← Employees", "Change"

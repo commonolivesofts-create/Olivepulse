@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Download, FileSpreadsheet, Wallet } from 'lucide-react';
+import { Download, FileSpreadsheet, Wallet } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';

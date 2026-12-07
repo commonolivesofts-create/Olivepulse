@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { Building2, Plus } from 'lucide-react';
+import { Building2, Plus } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
@@ -30,7 +30,7 @@ export function EntityListPage() {
         description="The organisations of the group. Shifts, holidays and attendance are kept separately for each."
         actions={
           hasPermission('entities.manage') && (
-            <LinkButton to="/hrms/entities/new" variant="primary" icon={Plus}>
+            <LinkButton to="/hrms/entities/new" variant="ink" icon={Plus}>
               New entity
             </LinkButton>
           )

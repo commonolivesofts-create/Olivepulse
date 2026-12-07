@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Hand, RefreshCw, Save, ShieldCheck } from 'lucide-react';
+import { Hand, RefreshCw, Save, ShieldCheck } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';

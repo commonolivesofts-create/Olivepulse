@@ -1,4 +1,4 @@
-import { CircleCheck, Play } from 'lucide-react';
+import { CircleCheck, Play } from '../../components/ui/symbols.jsx';
 
 /** Logic of the unified user panel (Stage 18G), kept apart from the components so it can be tested on its own. */
 

@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { Eye, Network, UserCheck, UserPlus, UserX, Users } from 'lucide-react';
+import { Eye, Network, UserCheck, UserPlus, UserX, Users } from '../../components/ui/symbols.jsx';
 import { FilterBar } from '../../components/ui/FilterBar.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Avatar } from '../../components/ui/Avatar.jsx';
@@ -142,7 +142,7 @@ export function EmployeeListPage() {
               </LinkButton>
             )}
             {hasPermission('employees.create') && (
-              <LinkButton to="/employees/new" variant="primary" icon={UserPlus}>
+              <LinkButton to="/employees/new" variant="ink" icon={UserPlus}>
                 New employee
               </LinkButton>
             )}

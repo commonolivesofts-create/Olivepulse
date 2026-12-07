@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { THEMES, themeByKey } from './themes.js';
+import { THEMES, mix, tokens } from './themes.js';
 
 const luminance = (hex) => {
   const [r, g, b] = [1, 3, 5]
@@ -12,37 +12,55 @@ const contrast = (a, b) => {
   return (hi + 0.05) / (lo + 0.05);
 };
 
-describe('Stage 19 themes', () => {
-  it('has five light themes and two dark ones, Lavender first', () => {
-    expect(THEMES.map((t) => t.key)).toEqual(['lavender', 'ocean', 'mint', 'rose', 'sunset', 'noir-gold', 'midnight']);
-    expect(THEMES.filter((t) => t.mode === 'dark').map((t) => t.name)).toEqual(['Black & Gold', 'Midnight']);
-    expect(themeByKey('galaxy')).toBeNull();
+describe('Stage 20 colours', () => {
+  it('has dark and light, each with a lime (HR) and violet (Tasks) accent', () => {
+    expect(THEMES.map((t) => t.key)).toEqual(['dark-hrms', 'dark-tasks', 'light-hrms', 'light-tasks']);
+    expect(tokens('dark', 'hrms')['--color-fill']).toBe('#b3ee55');
+    expect(tokens('dark', 'tasks')['--color-fill']).toBe('#c4acff');
+    // Unknown values fall back to dark + tasks
+    expect(tokens('x', 'y')).toEqual(tokens('dark', 'tasks'));
   });
 
-  it('every theme sets the same complete list of colours (cards, text, status, frame)', () => {
+  it('every combination sets the same complete list of colours', () => {
     const keys = Object.keys(THEMES[0].light).sort();
     for (const t of THEMES) expect(Object.keys(t.light).sort()).toEqual(keys);
-    expect(keys).toEqual(
-      expect.arrayContaining(['--color-surface', '--color-glass', '--color-ink', '--color-success-text']),
-    );
   });
 
-  it.each(THEMES.map((t) => [t.name, t.light]))('%s meets WCAG AA', (_name, set) => {
-    const card = set['--color-surface'];
-    expect(contrast(set['--color-ink'], card)).toBeGreaterThanOrEqual(7);
-    expect(contrast(set['--color-ink-muted'], card)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(set['--color-primary'], card)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(set['--color-primary'], set['--color-app'])).toBeGreaterThanOrEqual(4.5);
+  it.each(THEMES.map((t) => [t.key, t.light]))('%s meets WCAG AA', (_key, set) => {
+    for (const bg of ['--color-surface', '--color-app', '--color-surface-alt']) {
+      expect(contrast(set['--color-ink'], set[bg])).toBeGreaterThanOrEqual(7);
+      expect(contrast(set['--color-ink-muted'], set[bg])).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(set['--color-primary'], set[bg])).toBeGreaterThanOrEqual(4.5);
+      for (const key of ['--color-success-text', '--color-warning-text', '--color-danger-text', '--color-info']) {
+        expect(contrast(set[key], set[bg])).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+    expect(contrast(set['--color-ink-faint'], set['--color-surface'])).toBeGreaterThanOrEqual(4.5);
     expect(contrast(set['--color-primary'], set['--color-primary-soft'])).toBeGreaterThanOrEqual(4.5);
-    for (const fill of ['--color-fill', '--color-fill-hover']) {
+    for (const fill of ['--color-fill', '--color-fill-hover', '--color-fill-press']) {
       expect(contrast(set['--color-on-fill'], set[fill])).toBeGreaterThanOrEqual(4.5);
     }
-    for (const i of [1, 2, 3]) expect(contrast(set['--color-ink'], set[`--color-side-${i}`])).toBeGreaterThanOrEqual(7);
-    for (const i of [1, 2, 3, 4]) {
-      expect(contrast(set['--color-ink-muted'], set[`--color-hero-${i}`])).toBeGreaterThanOrEqual(4.5);
+    // Status text on its own tint (badges at 10–12%, tiles at 18%) over every surface a badge can sit on
+    const pairs = [
+      ['--color-success-text', '--color-success'],
+      ['--color-warning-text', '--color-warning'],
+      ['--color-danger-text', '--color-danger'],
+      ['--color-info', '--color-info'],
+      ['--color-neutral-text', '--color-ink-muted'],
+      ['--color-primary', '--color-primary'],
+    ];
+    for (const [text, tone] of pairs) {
+      for (const bg of ['--color-surface', '--color-surface-alt', '--color-app', '--color-primary-soft']) {
+        for (const share of [0.12, 0.18]) {
+          const tint = mix(set[bg], set[tone], share);
+          expect(contrast(set[text], tint), `${text} on ${share * 100}% ${tone} over ${bg}`).toBeGreaterThanOrEqual(
+            4.5,
+          );
+        }
+      }
     }
-    for (const key of ['--color-success-text', '--color-warning-text', '--color-danger-text', '--color-info']) {
-      expect(contrast(set[key], card)).toBeGreaterThanOrEqual(4.5);
-    }
+    expect(contrast(set['--color-ink-faint'], set['--color-surface-alt'])).toBeGreaterThanOrEqual(4.5);
+    // Borders of inputs are visible (WCAG 1.4.11, 3:1)
+    expect(contrast(set['--color-field'], set['--color-surface'])).toBeGreaterThanOrEqual(3);
   });
 });

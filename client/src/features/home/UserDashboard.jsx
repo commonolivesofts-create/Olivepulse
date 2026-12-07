@@ -14,7 +14,7 @@ import {
   Star,
   Target,
   Timer,
-} from 'lucide-react';
+} from '../../components/ui/symbols.jsx';
 import { DashboardHero } from '../../components/ui/DashboardHero.jsx';
 import { KpiCard, KpiGrid } from '../../components/ui/KpiCard.jsx';
 import { Spinner } from '../../components/ui/Spinner.jsx';
@@ -359,7 +359,6 @@ function AttendancePulse({ month, today }) {
       aria-label="Attendance today"
       className="glass lift scroll-reveal relative overflow-hidden rounded-2xl p-5"
     >
-      <div className="kpi-mesh pointer-events-none absolute inset-0" aria-hidden="true" />
       <div className="relative flex items-start justify-between gap-3">
         <div>
           <p className="text-caption font-medium text-ink-muted">Attendance today</p>
@@ -376,7 +375,7 @@ function AttendancePulse({ month, today }) {
         {atWork && (
           <div>
             <p className="text-overline font-medium tracking-wider text-ink-muted uppercase">Time at work</p>
-            <p className="text-[28px] leading-none font-semibold text-ink">
+            <p className="font-heading text-[32px] leading-none font-bold tracking-[-0.03em] text-ink tabular-nums">
               <Elapsed fromIso={day.effectiveInAt} />
             </p>
           </div>
@@ -456,7 +455,6 @@ function UrgentFocus({ loading, task, canMove, myId, onMoved }) {
   if (loading) return <Skeleton className="h-[176px] rounded-2xl" />;
   return (
     <section aria-label="Urgent focus" className="glass lift scroll-reveal relative overflow-hidden rounded-2xl p-5">
-      <div className="kpi-mesh pointer-events-none absolute inset-0" aria-hidden="true" />
       <div className="relative flex items-start justify-between gap-3">
         <p className="text-caption font-medium text-ink-muted">Urgent focus</p>
         <span className="flex size-[36px] items-center justify-center rounded-xl border border-primary/15 bg-primary-soft text-primary">

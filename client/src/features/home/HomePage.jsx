@@ -1,4 +1,4 @@
-import { NotebookPen } from 'lucide-react';
+import { NotebookPen } from '../../components/ui/symbols.jsx';
 import { Panel } from '../../components/ui/Panel.jsx';
 import { useAuth } from '../auth/authContext.js';
 import { useHomeData } from './homeData.js';

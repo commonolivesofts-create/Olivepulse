@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router';
-import { History, IdCard, Lock, PauseCircle, PlayCircle, Plus, Save, Wallet } from 'lucide-react';
+import { History, IdCard, Lock, PauseCircle, PlayCircle, Plus, Save, Wallet } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { BackLink } from '../../components/ui/BackLink.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';

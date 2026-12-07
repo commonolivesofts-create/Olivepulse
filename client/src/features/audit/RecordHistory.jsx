@@ -1,4 +1,4 @@
-import { FileClock } from 'lucide-react';
+import { FileClock } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { LinkButton } from '../../components/ui/LinkButton.jsx';

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { IdCard, Save, UserRound } from 'lucide-react';
+import { IdCard, Save, UserRound } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';

@@ -15,11 +15,11 @@ test('controls, menu items, tabs and the checkbox have their promised sizes', as
   await page.goto('/style-guide');
   await page.getByRole('heading', { name: 'Style guide' }).waitFor();
 
-  // Desktop (Stage 18): 32px controls and tabs, 26px segments, 40px comfortable / 32px compact table rows
-  expect(await heightOf(page.getByRole('button', { name: 'Primary' }))).toBe(32);
-  expect(await heightOf(page.getByRole('textbox', { name: 'Display name' }))).toBe(32);
-  expect(await heightOf(page.getByRole('navigation', { name: 'Example tabs' }).getByRole('link'))).toBe(32);
-  expect(await heightOf(page.getByRole('button', { name: 'Cards' }))).toBe(26);
+  // Desktop (Stage 20): 34px controls, 38px underlined tabs, 28px segments, 40px comfortable / 32px compact rows
+  expect(await heightOf(page.getByRole('button', { name: 'Primary' }))).toBe(34);
+  expect(await heightOf(page.getByRole('textbox', { name: 'Display name' }))).toBe(34);
+  expect(await heightOf(page.getByRole('navigation', { name: 'Example tabs' }).getByRole('link'))).toBe(38);
+  expect(await heightOf(page.getByRole('button', { name: 'Cards' }))).toBe(28);
   const box = page.getByRole('checkbox', { name: 'Checkbox', exact: true });
   expect(await heightOf(box)).toBe(20);
   expect(await widthOf(box)).toBe(20);
@@ -28,9 +28,9 @@ test('controls, menu items, tabs and the checkbox have their promised sizes', as
   await page.getByRole('button', { name: 'Compact' }).click();
   expect(await heightOf(dataRow)).toBe(32);
   await page.getByRole('button', { name: 'Comfortable' }).click();
-  // Stage 18I shell: 32px top-menu items in a 44px row under the 56px header row
+  // Stage 20 shell: underlined tabs in the header's second row (icon line + 10px above + 12px below)
   expect(await heightOf(page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Admin' }))).toBe(
-    32,
+    38.3,
   );
 
   // Phone: every tap target at least 44px

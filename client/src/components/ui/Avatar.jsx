@@ -3,6 +3,7 @@ import { initialsOf } from '../../utils/initials.js';
 const SIZES = {
   sm: 'size-7 text-overline',
   md: 'size-8 text-caption',
+  header: 'size-full text-[13px]', // Stage 20: fills the 40px header account button
   lg: 'size-[48px] text-[17px]',
   xl: 'size-20 text-[26px]',
 };

@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, ChevronDown } from 'lucide-react';
+import { Check, ChevronDown } from './symbols.jsx';
 import { useFloating } from './floating.js';
 
 const valueSetter = () => Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;

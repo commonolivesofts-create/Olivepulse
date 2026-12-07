@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { MessageSquare, Pencil, Send, Trash2 } from 'lucide-react';
+import { MessageSquare, Pencil, Send, Trash2 } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Avatar } from '../../components/ui/Avatar.jsx';
 import { Button } from '../../components/ui/Button.jsx';

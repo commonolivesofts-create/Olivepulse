@@ -9,7 +9,7 @@ import {
   Save,
   SlidersHorizontal,
   Wallet,
-} from 'lucide-react';
+} from '../../components/ui/symbols.jsx';
 import { LinkButton } from '../../components/ui/LinkButton.jsx';
 import { RequestTable } from './LeaveRequestParts.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
@@ -58,7 +58,7 @@ export function MyLeavePage() {
           <>
             <EntitySwitcher context={context} entityId={entityId} onChange={setEntityId} />
             {hasPermission('leave_requests.apply') && entityId && (
-              <LinkButton to="/hrms/leave/apply" variant="primary" icon={CalendarPlus}>
+              <LinkButton to="/hrms/leave/apply" variant="ink" icon={CalendarPlus}>
                 Apply for leave
               </LinkButton>
             )}

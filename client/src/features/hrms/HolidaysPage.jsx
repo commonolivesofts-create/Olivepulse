@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { CalendarPlus, PartyPopper, Pencil, Save, Trash2 } from 'lucide-react';
+import { CalendarPlus, PartyPopper, Pencil, Save, Trash2 } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';
@@ -42,7 +42,7 @@ export function HolidaysPage() {
           <>
             <EntitySwitcher context={context} entityId={entityId} onChange={setEntityId} />
             {entityId && (
-              <Button icon={CalendarPlus} onClick={() => setEditing('new')}>
+              <Button variant="ink" icon={CalendarPlus} onClick={() => setEditing('new')}>
                 Add holiday
               </Button>
             )}

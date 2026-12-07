@@ -1,5 +1,5 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
-import { RotateCw, ServerCrash, ShieldOff } from 'lucide-react';
+import { RotateCw, ServerCrash, ShieldOff } from '../../components/ui/symbols.jsx';
 import { FullPageSpinner } from '../../components/ui/Spinner.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { StatusMessage } from '../../components/ui/StatusMessage.jsx';

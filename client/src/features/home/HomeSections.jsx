@@ -15,7 +15,7 @@ import {
   Users,
   UsersRound,
   Waves,
-} from 'lucide-react';
+} from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { ComboChart } from '../../components/ui/ComboChart.jsx';
 import { LinkButton } from '../../components/ui/LinkButton.jsx';
@@ -388,6 +388,50 @@ export function TeamsCard({ className = '' }) {
   );
 }
 
+/** "Waiting for your approval" (D-127): tasks created by Employees that wait for this person, oldest first. */
+function ApprovalsPane({ approvals }) {
+  if (!approvals || approvals.total === 0) return null;
+  return (
+    <Pane
+      title="Waiting for your approval"
+      description={`${approvals.total === 1 ? '1 task' : `${approvals.total} tasks`} created by Employees, oldest first`}
+      icon={ClipboardCheck}
+      className="h-full"
+      actions={<MoreLink to="/tasks/approvals">Open the list</MoreLink>}
+    >
+      <ul className="divide-y divide-line">
+        {approvals.items.map((task) => (
+          <li key={task.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 first:pt-0 last:pb-0">
+            <Link
+              to={`/tasks/${task.id}`}
+              className="min-w-0 flex-1 truncate text-small font-medium text-ink hover:text-primary hover:underline"
+            >
+              {task.title}
+            </Link>
+            <span className="text-caption text-ink-muted">
+              {task.assignee?.displayName} · {formatDateTime(task.createdAt)}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Pane>
+  );
+}
+
+/**
+ * Stage 20: the approvals panel on its own, for the Task Operations dashboard (D-127). Shows nothing while loading or
+ * when nothing waits; real data from the same home endpoint as before.
+ */
+export function WaitingForApproval() {
+  const state = useHomeData('tasks');
+  if (!state.data?.approvals?.total) return null;
+  return (
+    <section aria-label="Waiting for your approval">
+      <ApprovalsPane approvals={state.data.approvals} />
+    </section>
+  );
+}
+
 /** Team tasks and, when something waits for this person's decision, the approvals list (D-43, D-127). */
 export function TeamTasksCards() {
   const state = useHomeData('tasks');
@@ -395,31 +439,7 @@ export function TeamTasksCards() {
     <Load state={state} label="task information">
       {({ team, approvals }) => (
         <>
-          {approvals.total > 0 && (
-            <Pane
-              title="Waiting for your approval"
-              description={`${approvals.total === 1 ? '1 task' : `${approvals.total} tasks`} created by Employees, oldest first`}
-              icon={ClipboardCheck}
-              className="h-full"
-              actions={<MoreLink to="/tasks/approvals">Open the list</MoreLink>}
-            >
-              <ul className="divide-y divide-line">
-                {approvals.items.map((task) => (
-                  <li key={task.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 first:pt-0 last:pb-0">
-                    <Link
-                      to={`/tasks/${task.id}`}
-                      className="min-w-0 flex-1 truncate text-small font-medium text-ink hover:text-primary hover:underline"
-                    >
-                      {task.title}
-                    </Link>
-                    <span className="text-caption text-ink-muted">
-                      {task.assignee?.displayName} · {formatDateTime(task.createdAt)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </Pane>
-          )}
+          <ApprovalsPane approvals={approvals} />
           {team && (
             <Pane
               title="Team tasks"

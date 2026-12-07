@@ -1,4 +1,4 @@
-import { History } from 'lucide-react';
+import { History } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Panel } from '../../components/ui/Panel.jsx';

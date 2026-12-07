@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { FolderKanban, FolderPlus } from 'lucide-react';
+import { FolderKanban, FolderPlus } from '../../components/ui/symbols.jsx';
 import { FilterBar } from '../../components/ui/FilterBar.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Avatar } from '../../components/ui/Avatar.jsx';
@@ -69,7 +69,7 @@ export function ProjectListPage() {
         description="Projects you own or take part in, and those of your team."
         actions={
           hasPermission('projects.create') && (
-            <LinkButton to="/projects/new" variant="primary" icon={FolderPlus}>
+            <LinkButton to="/projects/new" variant="ink" icon={FolderPlus}>
               New project
             </LinkButton>
           )

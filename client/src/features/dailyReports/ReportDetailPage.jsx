@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useLocation, useParams } from 'react-router';
-import { FileClock, FileText, Paperclip, ShieldCheck } from 'lucide-react';
+import { FileClock, FileText, Paperclip, ShieldCheck } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { AttachmentsEditor } from '../../components/ui/Attachments.jsx';
 import { BackLink } from '../../components/ui/BackLink.jsx';

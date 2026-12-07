@@ -1,5 +1,14 @@
 import { expect, test } from '@playwright/test';
-import { api, company, expectAccessible, signIn, welcome, workerOnce, nativeSelect } from '../support/helpers.js';
+import {
+  api,
+  company,
+  expectAccessible,
+  signIn,
+  welcome,
+  workerOnce,
+  nativeSelect,
+  useMode,
+} from '../support/helpers.js';
 
 /**
  * Stage 6 in a real browser: an Employee who leads a project gives a task to a Manager from another team, who is
@@ -61,7 +70,7 @@ test('a project Lead gives a task with a file to a Manager outside the project',
   await page.locator('input[type=file]').setInputFiles({ name: 'copy.png', mimeType: 'image/png', buffer: PNG });
   await expect(page.getByText('copy.png')).toBeVisible();
   for (const theme of ['light', 'dark']) {
-    await page.emulateMedia({ colorScheme: theme });
+    await useMode(page, theme);
     await expectAccessible(page, `new task with a Lead's choice (${theme})`);
   }
   // The search inside the list (D-113), by keyboard only, scanned while the list is open (the person chosen above
@@ -76,7 +85,7 @@ test('a project Lead gives a task with a file to a Manager outside the project',
   const listbox = page.getByRole('listbox', { name: 'Assignees' });
   await expect(listbox.getByRole('option').filter({ hasText: people.peerManager.name })).toBeVisible();
   for (const theme of ['light', 'dark']) {
-    await page.emulateMedia({ colorScheme: theme });
+    await useMode(page, theme);
     await expectAccessible(page, `assignee list open (${theme})`);
   }
   await page.keyboard.press('Escape');
@@ -95,7 +104,7 @@ test('a project Lead gives a task with a file to a Manager outside the project',
   expect(await file.body()).toEqual(PNG);
   expect(file.headers()['x-content-type-options']).toBe('nosniff');
   for (const theme of ['light', 'dark']) {
-    await page.emulateMedia({ colorScheme: theme });
+    await useMode(page, theme);
     await expectAccessible(page, `task with a file (${theme})`);
   }
 
@@ -118,7 +127,7 @@ test('a sub-project led by someone from another team, and a file on the daily up
     page.getByRole('list', { name: 'Leads: chosen' }).getByText(people.peerReport.name, { exact: true }),
   ).toBeVisible();
   for (const theme of ['light', 'dark']) {
-    await page.emulateMedia({ colorScheme: theme });
+    await useMode(page, theme);
     await expectAccessible(page, `new sub-project (${theme})`);
   }
   await page.getByRole('button', { name: 'Create sub-project' }).click();
@@ -139,7 +148,7 @@ test('a sub-project led by someone from another team, and a file on the daily up
   });
   await expect(page.getByRole('link', { name: 'notes.txt' })).toBeVisible();
   for (const theme of ['light', 'dark']) {
-    await page.emulateMedia({ colorScheme: theme });
+    await useMode(page, theme);
     await expectAccessible(page, `daily update with a file (${theme})`);
   }
 });

@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
-import { ListPlus, Save } from 'lucide-react';
+import { ListPlus, Save } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { FileList, FilePicker } from '../../components/ui/Attachments.jsx';
 import { checkLocalFile } from '../../components/ui/attachmentRules.js';

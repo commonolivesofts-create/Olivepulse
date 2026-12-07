@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { api, company, expectAccessible, signIn, welcome } from '../support/helpers.js';
+import { api, company, expectAccessible, signIn, welcome, useMode } from '../support/helpers.js';
 
 /**
  * Cards / Table switch on the task lists (Stage 5G part 4): the same tasks as cards, the choice remembered after
@@ -31,7 +31,7 @@ test('tasks can be shown as cards, and the choice is remembered', async ({ page 
   await expect(page.getByRole('link', { name: task.title })).toBeVisible();
 
   for (const theme of ['light', 'dark']) {
-    await page.emulateMedia({ colorScheme: theme });
+    await useMode(page, theme);
     await expectAccessible(page, `task cards (${theme})`);
   }
 

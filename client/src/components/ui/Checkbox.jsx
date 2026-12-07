@@ -1,4 +1,4 @@
-import { Check, Lock } from 'lucide-react';
+import { Check, Lock } from './symbols.jsx';
 import { ICON } from './iconSizes.js';
 
 /**

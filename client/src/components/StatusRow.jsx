@@ -1,4 +1,4 @@
-import { CircleCheck, CircleX, CircleHelp, LoaderCircle } from 'lucide-react';
+import { CircleCheck, CircleX, CircleHelp, LoaderCircle } from './ui/symbols.jsx';
 import { ICON } from './ui/iconSizes.js';
 
 const STATUS_STYLES = {

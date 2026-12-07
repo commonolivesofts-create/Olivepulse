@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from '../../components/ui/symbols.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { monthLabel, shiftMonth } from './hrmsLabels.js';
 
