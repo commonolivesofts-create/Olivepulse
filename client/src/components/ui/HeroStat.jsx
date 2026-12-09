@@ -49,7 +49,7 @@ export function HeroStat({ label, chip, value, total, to, parts = [] }) {
           </span>
         )}
         {total !== null && total !== undefined && value !== null && value !== undefined && (
-          <span className="font-mono text-[18px] font-medium tabular-nums opacity-60">/ {total}</span>
+          <span className="font-mono text-[18px] font-medium tabular-nums opacity-80">/ {total}</span>
         )}
       </p>
       {sum > 0 && (
@@ -77,7 +77,7 @@ export function HeroStat({ label, chip, value, total, to, parts = [] }) {
                   style={{ background: `color-mix(in srgb, var(--color-on-fill) ${p.shade}%, transparent)` }}
                 />
                 {p.label}
-                <span className="font-mono tabular-nums opacity-70">{p.value}</span>
+                <span className="font-mono tabular-nums opacity-80">{p.value}</span>
               </li>
             ))}
           </ul>
@@ -90,7 +90,7 @@ export function HeroStat({ label, chip, value, total, to, parts = [] }) {
 /** The dashboard KPI row (mockup): the hero a little wider, then three cards; 2 columns below 1180px, 1 on phones. */
 export function HeroKpiRow({ children }) {
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 min-[1180px]:grid-cols-[minmax(0,1.35fr)_repeat(3,minmax(0,1fr))]">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.35fr)_repeat(3,minmax(0,1fr))]">
       {children}
     </div>
   );

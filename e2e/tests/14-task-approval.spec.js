@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { api, company, expectAccessible, signIn, welcome, nativeSelect, useMode } from '../support/helpers.js';
+import { api, company, expectAccessible, signIn, welcome, useMode } from '../support/helpers.js';
 
 /**
  * Approval for tasks created by Employees in a real browser (D-119 … D-131): the Employee chooses "Assigned by", the
@@ -104,11 +104,13 @@ test('an Admin switches approval off and on in Settings (D-129)', async ({ page 
   await signIn(page, people.admin.email);
   await welcome(page);
   await page.goto('/admin/settings');
-  const field = nativeSelect(page.getByLabel('Tasks created by Employees need approval'));
-  await expect(field).toHaveValue('true');
+  // Stage 21F: an on/off switch
+  const field = page.getByRole('switch', { name: 'Tasks created by Employees need approval' });
+  await expect(field).toHaveAttribute('aria-checked', 'true');
   await scan(page, 'settings with task approval');
   try {
-    await field.selectOption('false', { force: true });
+    await field.click();
+    await expect(field).toHaveAttribute('aria-checked', 'false');
     await page.getByRole('button', { name: 'Save task settings' }).click();
     await expect(page.getByText('Task settings saved.')).toBeVisible();
 

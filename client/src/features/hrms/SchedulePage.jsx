@@ -1,12 +1,14 @@
 import { useCallback, useState } from 'react';
-import { CalendarDays, ChevronLeft, ChevronRight } from '../../components/ui/symbols.jsx';
+import { ChevronLeft, ChevronRight } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';
-import { EmptyState } from '../../components/ui/EmptyState.jsx';
 import { FilterBar } from '../../components/ui/FilterBar.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
 import { Panel } from '../../components/ui/Panel.jsx';
+import { RosterGrid } from '../../components/ui/RosterGrid.jsx';
+import { Skeleton } from '../../components/ui/Skeleton.jsx';
+import { Icon } from '../../components/ui/Icon.jsx';
 import { Segmented } from '../../components/ui/Segmented.jsx';
 import { Spinner } from '../../components/ui/Spinner.jsx';
 import { useApiData } from '../../hooks/useApiData.js';
@@ -14,12 +16,14 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { formatDate } from '../../utils/format.js';
 import { useAuth } from '../auth/authContext.js';
 import { EntitySwitcher } from './EntitySwitcher.jsx';
-import { fetchSchedule, fetchTeamSchedule } from './hrmsApi.js';
+import { fetchSchedule, fetchTeamSchedule, listShifts } from './hrmsApi.js';
+import { scheduleCell, scheduleCoverage, shiftCards } from './rosterData.js';
 import {
   DAY_TYPES,
   WEEKDAY_SHORT,
   holidayTypeLabel,
   isoWeekday,
+  localToday,
   monthLabel,
   shiftMonth,
   thisMonth,
@@ -47,9 +51,9 @@ export function SchedulePage() {
       {error && <Alert tone="error">{error.message}</Alert>}
       {context && !entityId && <Alert tone="info">You are not assigned to an entity yet.</Alert>}
       {entityId && (
-        <Panel bodyClassName="">
-          <FilterBar>
-            {canTeam && canOwn && (
+        <>
+          {canTeam && canOwn && (
+            <div className="mb-4">
               <Segmented
                 label="Whose calendar"
                 value={view}
@@ -59,33 +63,37 @@ export function SchedulePage() {
                   { value: 'team', label: 'Team' },
                 ]}
               />
-            )}
-            <span className="flex items-center gap-1">
-              <Button
-                variant="ghost"
-                icon={ChevronLeft}
-                iconOnly
-                label="Previous month"
-                onClick={() => setMonth((m) => shiftMonth(m, -1))}
-              />
-              <span className="min-w-36 text-center font-medium text-ink" aria-live="polite">
-                {monthLabel(month)}
-              </span>
-              <Button
-                variant="ghost"
-                icon={ChevronRight}
-                iconOnly
-                label="Next month"
-                onClick={() => setMonth((m) => shiftMonth(m, 1))}
-              />
-            </span>
-          </FilterBar>
-          {view === 'mine' ? (
-            <MyMonth key={`${entityId}-${month}`} entityId={entityId} month={month} />
-          ) : (
-            <TeamMonth key={`${entityId}-${month}`} entityId={entityId} month={month} />
+            </div>
           )}
-        </Panel>
+          {view === 'mine' ? (
+            <Panel bodyClassName="">
+              <FilterBar>
+                <span className="flex items-center gap-1">
+                  <Button
+                    variant="ghost"
+                    icon={ChevronLeft}
+                    iconOnly
+                    label="Previous month"
+                    onClick={() => setMonth((m) => shiftMonth(m, -1))}
+                  />
+                  <span className="min-w-36 text-center font-medium text-ink" aria-live="polite">
+                    {monthLabel(month)}
+                  </span>
+                  <Button
+                    variant="ghost"
+                    icon={ChevronRight}
+                    iconOnly
+                    label="Next month"
+                    onClick={() => setMonth((m) => shiftMonth(m, 1))}
+                  />
+                </span>
+              </FilterBar>
+              <MyMonth key={`${entityId}-${month}`} entityId={entityId} month={month} />
+            </Panel>
+          ) : (
+            <TeamMonth key={entityId} entityId={entityId} month={month} setMonth={setMonth} />
+          )}
+        </>
       )}
     </>
   );
@@ -179,85 +187,68 @@ function Legend() {
   );
 }
 
-function TeamMonth({ entityId, month }) {
+function TeamMonth({ entityId, month, setMonth }) {
   const load = useCallback((signal) => fetchTeamSchedule({ entityId, month }, signal), [entityId, month]);
   const { data, error, loading } = useApiData(load);
-  if (loading && !data) return <Spinner className="p-4" />;
-  if (error)
-    return (
-      <Alert tone="error" className="m-3">
-        {error.message}
-      </Alert>
-    );
+  const loadShifts = useCallback((signal) => listShifts(entityId, signal), [entityId]);
+  const shifts = useApiData(loadShifts);
+  if (loading && !data) return <Skeleton className="h-[420px] w-full rounded-[20px]" />;
+  if (error) return <Alert tone="error">{error.message}</Alert>;
   if (!data) return null;
-  if (data.rows.length === 0) {
-    return (
-      <EmptyState icon={CalendarDays} title="Nobody to show">
-        Nobody in your team is assigned to this entity in this month.
-      </EmptyState>
-    );
-  }
-
+  const today = localToday();
+  const cards = shiftCards(shifts.data ?? [], data.rows, today);
   return (
-    <div className="flex flex-col gap-4 p-4">
-      <div className="glass relative overflow-x-auto rounded-2xl">
-        <table className="w-full text-left">
-          <caption className="sr-only">Shift calendar of the team for {monthLabel(month)}</caption>
-          <thead className="bg-surface-alt/60 font-mono text-overline tracking-wider text-ink-muted uppercase">
-            <tr>
-              <th scope="col" className="sticky left-0 z-10 bg-surface-alt px-3 py-2 font-medium">
-                Person
-              </th>
-              {data.dates.map((date) => (
-                <th key={date} scope="col" className="px-1 py-2 text-center font-medium">
-                  <span className="block">{WEEKDAY_SHORT[isoWeekday(date) - 1].slice(0, 2)}</span>
-                  <span className="block text-ink tabular-nums">{Number(date.slice(8))}</span>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line">
-            {data.rows.map((row) => (
-              <tr key={row.employee.id}>
-                <th
-                  scope="row"
-                  className="sticky left-0 z-10 bg-surface px-3 py-2 text-left font-medium whitespace-nowrap text-ink"
-                >
-                  {row.employee.displayName}
-                </th>
-                {row.days.map((day) => {
-                  const kind = DAY_TYPES[day.dayType];
-                  const text = day.dayType === 'WORKDAY' ? day.shiftCode : kind.short;
-                  return (
-                    <td
-                      key={day.date}
-                      title={`${formatDate(day.date)}: ${kind.label}${day.shiftCode ? ` · ${day.shiftCode}` : ''}`}
-                      className={`px-1 py-2 text-center font-mono text-caption whitespace-nowrap ${
-                        day.dayType !== 'WORKDAY'
-                          ? 'bg-surface-alt/60 text-ink-muted'
-                          : day.source === 'TEMPORARY'
-                            ? 'font-semibold text-primary underline'
-                            : 'text-ink'
-                      }`}
-                    >
-                      {text || <span className="sr-only">{kind.label}</span>}
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {data.holidays.length > 0 && (
-        <p className="text-small text-ink-muted">
-          Holidays: {data.holidays.map((h) => `${formatDate(h.date)} ${h.name}`).join(' · ')}
-        </p>
+    <div className="flex flex-col gap-4">
+      {cards.length > 0 && (
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3" aria-label="Shifts this week">
+          {cards.map((c, i) => (
+            <li
+              key={c.id}
+              className="op-up flex flex-wrap items-center gap-3.5 rounded-[20px] border border-line bg-surface px-5 py-[18px] shadow-[0_14px_34px_-22px_var(--color-glass-shadow)]"
+              style={{ animationDelay: `${i * 70}ms` }}
+            >
+              <span className="flex size-[46px] shrink-0 items-center justify-center rounded-[14px] bg-primary-soft text-primary">
+                <Icon name={c.icon} size={23} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[14px] font-semibold text-ink">{c.name}</span>
+                <span className="mt-1.5 block font-mono text-[12px] text-ink-muted">{c.time}</span>
+              </span>
+              <span className="ml-auto text-right">
+                <span className="block font-heading text-[28px] leading-none font-bold tracking-[-0.03em] tabular-nums">
+                  {c.count}
+                </span>
+                <span className="mt-1 block text-[11.5px] text-ink-faint">rostered this week</span>
+              </span>
+            </li>
+          ))}
+        </ul>
       )}
-      <p className="text-small text-ink-muted">
-        Underlined shift codes are temporary shifts. Off = weekly off, Hol = holiday, — = no shift, empty = not in this
-        entity.
-      </p>
+      <RosterGrid
+        title="Team shifts"
+        subtitle={`${monthLabel(month)} · ${data.rows.length === 1 ? '1 person' : `${data.rows.length} people`}`}
+        onPrev={() => setMonth(shiftMonth(month, -1))}
+        onNext={() => setMonth(shiftMonth(month, 1))}
+        legend={['scheduled', 'temporary', 'off', 'holiday']}
+        dates={data.dates}
+        today={today}
+        caption={`Shift calendar of the team for ${monthLabel(month)}`}
+        rows={data.rows.map((row) => ({
+          id: row.employee.id,
+          name: row.employee.displayName,
+          sub: row.employee.employeeCode,
+          cells: row.days.map(scheduleCell),
+        }))}
+        coverage={scheduleCoverage(data.rows, data.dates)}
+        coverageLabel="Rostered"
+        footer={
+          data.rows.length === 0
+            ? 'Nobody in your team is assigned to this entity in this month.'
+            : data.holidays.length > 0
+              ? `Holidays: ${data.holidays.map((h) => `${formatDate(h.date)} ${h.name}`).join(' · ')}`
+              : 'Cells show the shift code; outlined codes are temporary shifts; — = no shift.'
+        }
+      />
     </div>
   );
 }

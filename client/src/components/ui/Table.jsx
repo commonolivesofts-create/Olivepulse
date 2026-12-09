@@ -24,7 +24,8 @@ const TableContext = createContext({ stack: false, columns: [], density: 'comfor
 const HEAD_CELL =
   'border-b border-line px-3 py-2.5 font-mono text-[10.5px] font-medium tracking-[0.1em] whitespace-nowrap uppercase';
 
-const ROW_HEIGHT = { comfortable: 'h-[40px]', compact: 'h-[32px]' };
+// Stage 21H: comfortable rows have the mockup's room for an avatar and a second line.
+const ROW_HEIGHT = { comfortable: 'h-[48px]', compact: 'h-[32px]' };
 const CELL_PADDING = { comfortable: 'py-1.5', compact: 'py-0.5' };
 
 /** The column names, read from the <TableHead> among the table's children (for the phone card labels). */
@@ -104,7 +105,7 @@ export function Tr({ children }) {
   return (
     <tr
       role={stack ? 'row' : undefined}
-      className={`group/row ${ROW_HEIGHT[density]} transition-colors duration-150 hover:bg-surface-alt max-sm:h-touch ${
+      className={`op-row group/row ${ROW_HEIGHT[density]} transition-colors duration-150 hover:bg-surface-alt max-sm:h-touch ${
         stack
           ? 'max-sm:flex max-sm:h-auto max-sm:flex-col max-sm:gap-1.5 max-sm:border-b max-sm:border-line/70 max-sm:px-4 max-sm:py-3'
           : ''

@@ -173,6 +173,8 @@ export async function countedDays(entity, people, from, countedTo, deductionByDa
         calculated: Boolean(day),
         punchIn: clock(day?.effectiveInAt, entity.timezone, date),
         punchOut: clock(day?.effectiveOutAt, entity.timezone, date),
+        // Stage 21E: minutes past the grace period (punctuality on the report centre); 0 when on time.
+        lateMinutes: day ? Number(day.lateApplicableMinutes ?? 0) : 0,
         counts: c,
       });
     }

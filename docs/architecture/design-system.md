@@ -82,7 +82,7 @@ Geist 600 15px with a 12.5px muted description. `td`, `dd`, `time` and `font-mon
 - **Radius:** controls 10px (`rounded-sm`/`-md`) · small cards 12–14px (`rounded-lg`/`-xl`) · panels, KPI cards and
   the hero 20px (`rounded-2xl`) · dialogs 22px (`rounded-3xl`) · pills and initials round.
 - **Sizes:** the root text size is 14px, so use the px tokens: `h-control` 34px (buttons, inputs) · header buttons
-  40px · `h-touch` 44px on phones (`max-sm:`) · `size-check` 20px · table rows 40 / 32px.
+  40px · `h-touch` 44px on phones (`max-sm:`) · `size-check` 20px · table rows 48 / 32px.
 - **Panels:** `border-line bg-surface` with `shadow-[0_14px_34px_-22px_var(--color-glass-shadow)]`; the border
   brightens to `line-strong` on hover. No glass blur except the header.
 - **Motion:** Framer Motion inside `MotionConfig reducedMotion="user"` (spring 400 / 30): the sliding tab underline,
@@ -133,6 +133,13 @@ Geist 600 15px with a 12.5px muted description. `td`, `dd`, `time` and `font-mon
 | Charts: TrendBars, ComboChart, AreaChart, DonutChart, StackedBar, ProgressBar, ProgressRing, Sparkline | `ui/*` | No chart library; every point links to its report |
 | Alert, EmptyState, StatusMessage, Spinner, Skeleton | `ui/*` | Messages and loading (skeletons, never spinners for page loads) |
 | SelectMenu / FilterSelect / SearchSelect | `ui/*` | Never a bare `<select>`; lists float in a portal (`ui/floating.js`) |
+| MasterDetail, MasterTabs, MasterRow, DetailHead, DetailStats, DetailSection, CoverageBars, DetailNote, DecisionBar, DetailEmpty | `ui/MasterDetail.jsx` | Stage 21C list + detail pattern (mockup "Leave & approvals"): tabs with counts, rows with avatar / name / line / status pill (chosen row: accent edge + tint), detail pane with stat tiles, mono labels, coverage bars, notes and the 46px Decline / Approve bar. Use it for every "look at one, act on it" list |
+| RosterGrid (+ `rosterKinds.js`) | `ui/RosterGrid.jsx` | Stage 21D roster (mockup "Roster & attendance"): people × days table, ‹ › month navigation in the title, legend, today in the accent, 34px cells by kind (present / late with the check-in time, leave, waiting leave, absent, missing, to check, scheduled with the shift code, temporary, off, holiday), Coverage row, scrollable with the keyboard. Use it for every people-by-day calendar |
+| SettingsLayout, SettingsSection, SettingRow | `ui/SettingsLayout.jsx` | Stage 21F settings pages (mockup "Settings"): a 214px sticky section menu that follows the scroll (chips on phones) and the sections on the right; each section is an anchor with a heading and a size container |
+| Switch | `ui/Switch.jsx` | Stage 21F on/off setting (`role="switch"`), 44 × 26 track in the accent; label + description; optional icon tile. Use instead of a Yes / No select |
+| RangeField | `ui/RangeField.jsx` | Stage 21F slider with the value in a mono pill (grace periods); the range grows to fit a saved value |
+| Board, BoardColumn, BoardCard | `ui/Board.jsx` | Stage 21G (mockup "Sprint board"): columns without a box (status dot via `dot`, name, mono count), cards as flat 14px panels that lift on hover and rise in (`index` staggers) |
+| PersonCell | `ui/PersonCell.jsx` | Stage 21H: a person in a list — avatar, name (link with `to`), mono second line (code, e-mail, role); muted when inactive. Use in every column that names a person |
 | Icon, symbols, renderIcon | `ui/Icon.jsx`, `ui/symbols.jsx`, `ui/renderIcon.jsx` | See **Icons** |
 
 ## Built-in accessibility of the shared components
@@ -157,6 +164,6 @@ Geist 600 15px with a 12.5px muted description. `td`, `dd`, `time` and `font-mon
 - **Forms** (`<form className="op-form">`): from 1280px the cards sit two per row, the first takes the whole row; the
   Save bar stays at the bottom of the screen.
 - **Fields** inside a card: `FormGrid`, columns follow the card's width (1 → 2 → 3 → 4).
-- **Dashboards:** PageHeader → HeroKpiRow → detail cards in a 2 : 1 grid (1 column below 1180px).
+- **Dashboards:** PageHeader → HeroKpiRow → detail cards in a 2 : 1 grid (1 column below 1280px).
 - **View pages:** `DetailList` label-over-value tiles in 1–4 columns by card width; `wide: true` for long text.
 - Tables scroll sideways inside their card on phones.

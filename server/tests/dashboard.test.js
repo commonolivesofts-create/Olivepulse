@@ -77,6 +77,34 @@ describe('weeks for the trends', () => {
   });
 });
 
+describe('throughput for the Task Operations dashboard (Stage 21B)', () => {
+  it('counts tasks created, completed and completed on time per week for 12 weeks', async () => {
+    await someWork(); // 4 tasks created this week, 1 completed without a due date
+    const report = await signIn(app, { user: c.report.user });
+    const finish = async (dueAt) => {
+      let t = (
+        await send(admin, 'post', '/api/v1/tasks').send({ title: 'Due', assigneeEmployeeId: eid(c.report), dueAt })
+      ).body.data;
+      for (const toStatus of ['IN_PROGRESS', 'COMPLETED']) {
+        t = (
+          await send(report, 'post', `/api/v1/tasks/${t.id}/transition`).send({ toStatus, rowVersion: t.rowVersion })
+        ).body.data;
+      }
+    };
+    await finish(new Date(Date.now() + 24 * HOUR).toISOString()); // on time
+    await finish(new Date(Date.now() - HOUR).toISOString()); // late
+
+    const { data } = await get(admin, '/dashboard');
+    expect(data.throughput).toHaveLength(12);
+    expect(data.throughput.at(-1)).toMatchObject({ to: today(), created: 6, completed: 3, withDue: 2, onTime: 1 });
+    expect(data.throughput.slice(0, -1).every((w) => w.created === 0 && w.completed === 0)).toBe(true);
+
+    // Only people who see others get it (like the task overview)
+    const employee = await signIn(app, { user: c.indirect.user });
+    expect((await get(employee, '/dashboard')).data.throughput).toBeNull();
+  });
+});
+
 describe('dashboard numbers equal their reports (D-86, AC-12)', () => {
   async function reconcile(session) {
     const { data } = await get(session, '/dashboard');

@@ -45,6 +45,17 @@ const PAGES = {
     '/admin/audit',
     '/system/status',
     '/me/two-step',
+    // Stage 21C: the approval workspaces
+    '/tasks/approvals',
+    '/hrms/approvals',
+    '/hrms/leave/approvals',
+    // Stage 21D: the roster grids
+    '/hrms/attendance/month',
+    '/hrms/leave/calendar',
+    // Stage 21E: report centre analytics and export centre
+    '/hrms/reports',
+    // Stage 21F: settings layouts
+    '/hrms/biometric',
   ],
   manager: ['/', '/tasks/team', '/daily-updates/team/period', '/reports/daily-compliance'],
   // The last one is the "no access" page: an Employee may not open the settings.
@@ -66,4 +77,33 @@ for (const theme of THEMES) {
       }
     });
   }
+}
+
+// Stage 21A: the Attendance & HR dashboard (Home in that workspace), in both modes.
+for (const theme of THEMES) {
+  test(`attendance dashboard (${theme})`, async ({ page }) => {
+    await useMode(page, theme);
+    await page.addInitScript(() => window.localStorage.setItem('olivepulse.app', 'hrms'));
+    await signIn(page, company().people.admin.email);
+    await welcome(page);
+    await page.goto('/');
+    await page.getByRole('heading', { name: 'Check-in flow' }).waitFor();
+    await page.waitForLoadState('networkidle');
+    await expectAccessible(page, `attendance dashboard (${theme})`);
+  });
+}
+
+// Stage 21D: the team shift roster (Schedule → Team), in both modes.
+for (const theme of THEMES) {
+  test(`team shift roster (${theme})`, async ({ page }) => {
+    await useMode(page, theme);
+    await page.addInitScript(() => window.localStorage.setItem('olivepulse.app', 'hrms'));
+    await signIn(page, company().people.admin.email);
+    await welcome(page);
+    await page.goto('/hrms/calendar');
+    await page.getByRole('button', { name: 'Team', exact: true }).click();
+    await page.getByRole('heading', { name: 'Team shifts' }).waitFor();
+    await page.waitForLoadState('networkidle');
+    await expectAccessible(page, `team shift roster (${theme})`);
+  });
 }

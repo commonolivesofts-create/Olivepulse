@@ -12,8 +12,9 @@ import { Alert } from '../../components/ui/Alert.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { LinkButton } from '../../components/ui/LinkButton.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
-import { Panel } from '../../components/ui/Panel.jsx';
-import { SelectField } from '../../components/ui/SelectField.jsx';
+import { RangeField } from '../../components/ui/RangeField.jsx';
+import { SettingsLayout, SettingsSection } from '../../components/ui/SettingsLayout.jsx';
+import { Switch } from '../../components/ui/Switch.jsx';
 import { Spinner } from '../../components/ui/Spinner.jsx';
 import { TextField } from '../../components/ui/TextField.jsx';
 import { useApiData } from '../../hooks/useApiData.js';
@@ -30,10 +31,6 @@ const loadTaskSettings = (signal) => fetchTaskSettings(signal);
 const loadReportSettings = (signal) => fetchReportSettings(signal);
 const loadHistory = (signal) =>
   fetchAudit({ resourceType: 'setting', resourceId: 'reporting_policy', limit: LATEST }, signal);
-const YES_NO = [
-  { value: 'true', label: 'Yes' },
-  { value: 'false', label: 'No' },
-];
 
 /** /admin/settings — the daily reporting policy (DAY-001, decision D-46) and task approval (D-129). */
 export function SettingsPage() {
@@ -46,7 +43,7 @@ export function SettingsPage() {
     <>
       <PageHeader
         title="Settings"
-        description="Company-wide rules for daily updates, tasks and reports, and the company colour."
+        description="Company-wide rules for daily updates, tasks and reports."
         actions={
           hasPermission('work_calendar.configure') && (
             <LinkButton to="/admin/work-calendar" icon={CalendarCog}>
@@ -58,7 +55,14 @@ export function SettingsPage() {
       {loading && !policy && <Spinner />}
       {error && <Alert tone="error">{error.message}</Alert>}
       {policy && (
-        <div className="op-page">
+        <SettingsLayout
+          sections={[
+            { id: 'daily-updates', label: 'Daily updates', icon: 'edit_note' },
+            { id: 'tasks', label: 'Tasks', icon: 'task_alt' },
+            { id: 'reports', label: 'Reports', icon: 'mail' },
+            ...(hasPermission('audit.view') ? [{ id: 'history', label: 'History', icon: 'history' }] : []),
+          ]}
+        >
           <PolicyForm
             policy={policy}
             canEdit={hasPermission('settings.configure')}
@@ -70,13 +74,15 @@ export function SettingsPage() {
           <TaskSettingsForm canEdit={hasPermission('settings.configure')} />
           <ReportSettingsForm canEdit={hasPermission('settings.configure')} />
           {hasPermission('audit.view') && (
-            <RecordHistory
-              key={historyVersion}
-              load={loadHistory}
-              fullHistoryTo="/admin/audit?resourceType=setting&resourceId=reporting_policy"
-            />
+            <div id="history" tabIndex={-1} className="scroll-mt-[130px] outline-none">
+              <RecordHistory
+                key={historyVersion}
+                load={loadHistory}
+                fullHistoryTo="/admin/audit?resourceType=setting&resourceId=reporting_policy"
+              />
+            </div>
           )}
-        </div>
+        </SettingsLayout>
       )}
     </>
   );
@@ -101,6 +107,7 @@ function PolicyForm({ policy, canEdit, onSaved }) {
   const [flash, setFlash] = useState(null);
   const [saving, setSaving] = useState(false);
   const set = (field) => (e) => setValues((prev) => ({ ...prev, [field]: e.target.value }));
+  const toggle = (field) => (on) => setValues((prev) => ({ ...prev, [field]: String(on) }));
 
   const save = async (event) => {
     event.preventDefault();
@@ -129,25 +136,32 @@ function PolicyForm({ policy, canEdit, onSaved }) {
 
   return (
     <form onSubmit={save} noValidate>
-      <Panel title="Daily reporting policy" icon={SlidersHorizontal}>
+      <SettingsSection id="daily-updates" title="Daily reporting policy" icon={SlidersHorizontal}>
         <div className="flex flex-col gap-4">
           {flash && <Alert tone={flash.tone}>{flash.message}</Alert>}
-          <div className="op-fields grid grid-cols-1 gap-x-4 gap-y-3 @lg:grid-cols-2 @3xl:grid-cols-3 @5xl:grid-cols-4">
-            <SelectField
+          <div className="flex flex-col gap-3.5">
+            <Switch
               label="Employees must report by default"
-              value={values.defaultRequired}
-              onChange={set('defaultRequired')}
-              options={YES_NO}
+              description="Each employee can still be set to Required or Exempt."
+              checked={values.defaultRequired === 'true'}
+              onChange={toggle('defaultRequired')}
               disabled={!canEdit}
-              hint="Each employee can still be set to Required or Exempt."
             />
-            <SelectField
+            <Switch
               label="Time spent on each entry is required"
-              value={values.requireMinutes}
-              onChange={set('requireMinutes')}
-              options={YES_NO}
+              checked={values.requireMinutes === 'true'}
+              onChange={toggle('requireMinutes')}
               disabled={!canEdit}
             />
+            <Switch
+              label="Submit filled reports automatically at the deadline"
+              description="Empty reports are not submitted: the day stays Missing."
+              checked={values.autoSubmitEnabled === 'true'}
+              onChange={toggle('autoSubmitEnabled')}
+              disabled={!canEdit}
+            />
+          </div>
+          <div className="grid grid-cols-1 gap-x-4 gap-y-3 border-t border-line pt-4 @lg:grid-cols-2 @3xl:grid-cols-3">
             <TextField
               label="Daily deadline (optional)"
               type="time"
@@ -157,16 +171,14 @@ function PolicyForm({ policy, canEdit, onSaved }) {
               disabled={!canEdit}
               hint="In the company time zone. Empty = end of the day, and no reminders."
             />
-            <TextField
-              label="Grace period in minutes"
-              type="number"
-              inputMode="numeric"
-              min={0}
-              max={720}
+            <RangeField
+              label="Grace period"
               value={values.graceMinutes}
               onChange={set('graceMinutes')}
               error={errors.graceMinutes}
               disabled={!canEdit}
+              max={120}
+              step={5}
               hint="Reports are late only after the deadline plus this time."
             />
             <TextField
@@ -190,14 +202,6 @@ function PolicyForm({ policy, canEdit, onSaved }) {
               disabled={!canEdit}
               hint="Must be before the deadline. Needs a deadline to run."
             />
-            <SelectField
-              label="Submit filled reports automatically at the deadline"
-              value={values.autoSubmitEnabled}
-              onChange={set('autoSubmitEnabled')}
-              options={YES_NO}
-              disabled={!canEdit}
-              hint="Empty reports are not submitted: the day stays Missing."
-            />
             <TextField
               label="Normal workday in hours"
               type="number"
@@ -220,7 +224,7 @@ function PolicyForm({ policy, canEdit, onSaved }) {
             </div>
           )}
         </div>
-      </Panel>
+      </SettingsSection>
     </form>
   );
 }
@@ -253,19 +257,17 @@ function TaskSettingsForm({ canEdit }) {
 
   return (
     <form onSubmit={save} noValidate>
-      <Panel title="Tasks" icon={ClipboardCheck}>
+      <SettingsSection id="tasks" title="Tasks" icon={ClipboardCheck}>
         <div className="flex flex-col gap-4">
           {(flash || error) && <Alert tone={flash?.tone ?? 'error'}>{flash?.message ?? error.message}</Alert>}
           {!settings && !error && <Spinner />}
           {settings && (
-            <SelectField
+            <Switch
               label="Tasks created by Employees need approval"
-              value={current}
-              onChange={(e) => setValue(e.target.value)}
-              options={YES_NO}
+              checked={current === 'true'}
+              onChange={(on) => setValue(String(on))}
               disabled={!canEdit}
-              hint="Yes: Employees see “Assigned by” on New task, with “Self (no approval needed)” chosen. If they choose a manager or a project Lead instead, the task waits for that person’s approval. No: the field is hidden and every Employee task starts at once. Tasks already waiting still need a decision."
-              className="max-w-md"
+              description="On: Employees see Assigned by on New task, with Self (no approval needed) chosen. If they choose a manager or a project Lead instead, the task waits for that person's approval. Off: the field is hidden and every Employee task starts at once. Tasks already waiting still need a decision."
             />
           )}
           {canEdit && settings && (
@@ -276,7 +278,7 @@ function TaskSettingsForm({ canEdit }) {
             </div>
           )}
         </div>
-      </Panel>
+      </SettingsSection>
     </form>
   );
 }
@@ -323,7 +325,8 @@ function ReportSettingsForm({ canEdit }) {
 
   return (
     <form onSubmit={save} noValidate>
-      <Panel
+      <SettingsSection
+        id="reports"
         title="Reports"
         description="Who “Email report” can send to. People with the right to download reports see the button."
         icon={Mail}
@@ -400,7 +403,7 @@ function ReportSettingsForm({ canEdit }) {
             </>
           )}
         </div>
-      </Panel>
+      </SettingsSection>
     </form>
   );
 }

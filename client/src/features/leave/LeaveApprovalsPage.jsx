@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { CheckSquare, ListFilter } from '../../components/ui/symbols.jsx';
+import { ListFilter } from '../../components/ui/symbols.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
 import { FilterBar } from '../../components/ui/FilterBar.jsx';
@@ -13,8 +13,9 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { useAuth } from '../auth/authContext.js';
 import { EntitySwitcher } from '../hrms/EntitySwitcher.jsx';
 import { useActiveEntity } from '../hrms/useActiveEntity.js';
+import { ApprovalWorkspace } from '../requests/ApprovalWorkspace.jsx';
 import { RequestTable } from './LeaveRequestParts.jsx';
-import { listLeaveApprovals, listTeamLeaveRequests } from './leaveApi.js';
+import { listTeamLeaveRequests } from './leaveApi.js';
 
 const STATUS_OPTIONS = [
   { value: '', label: 'All statuses' },
@@ -41,34 +42,18 @@ export function LeaveApprovalsPage() {
       <PageHeader
         eyebrow="HRMS · Leave"
         title="Leave approvals"
-        description="Open a request to approve or reject it. Approved leave is taken from the balance."
+        description="Choose a request to see it and decide. Approved leave is taken from the balance."
         actions={<EntitySwitcher context={context} entityId={entityId} onChange={setEntityId} />}
       />
       {error && <Alert tone="error">{error.message}</Alert>}
       {entityId && (
-        <div className="op-page">
-          {canDecide && <Waiting key={`w-${entityId}`} entityId={entityId} />}
+        <div className="flex flex-col gap-4">
+          {/* Stage 21C: waiting requests in the master-detail workspace (leave only). */}
+          {canDecide && <ApprovalWorkspace key={`w-${entityId}`} onlyKind="LEAVE" entityId={entityId} />}
           {canTeam && <Team key={`t-${entityId}`} entityId={entityId} />}
         </div>
       )}
     </>
-  );
-}
-
-function Waiting({ entityId }) {
-  const load = useCallback((signal) => listLeaveApprovals(entityId, signal), [entityId]);
-  const { data: rows, error, loading } = useApiData(load);
-  return (
-    <Panel title="Waiting for you" icon={CheckSquare} bodyClassName="">
-      {error && (
-        <Alert tone="error" className="m-3">
-          {error.message}
-        </Alert>
-      )}
-      {loading && !rows && <Spinner className="p-4" />}
-      {rows && rows.length === 0 && <EmptyState icon={CheckSquare} title="Nothing waiting for you" />}
-      {rows && rows.length > 0 && <RequestTable rows={rows} showPerson />}
-    </Panel>
   );
 }
 

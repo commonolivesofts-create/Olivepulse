@@ -194,6 +194,25 @@ describe('visibility (rows 86, 87, 132)', () => {
     expect(mine).toMatchObject({ schedule: { dayType: 'WORKDAY' }, day: { statusCode: 'PRESENT' } });
     const grid = await manager.agent.get(`/api/v1/attendance/team-month?entityId=${oes.id}&month=2026-11`);
     expect(grid.body.data.rows).toHaveLength(2);
+    // Stage 21D: the check-in time (local) and the late flag for the roster cells
+    const cell = grid.body.data.rows
+      .find((r) => r.employee.id === Number(c.report.employee.id))
+      .days.find((d) => d.date === DATE);
+    expect(cell).toMatchObject({ statusCode: 'PRESENT', inTime: '09:00', late: false });
     expect((await day(manager, c.peerReport)).status).toBe(404);
+  });
+
+  it('marks a day late in the month grid when the check-in is past the grace period (Stage 21D)', async () => {
+    await setPunches(admin, {
+      punches: [
+        { time: '09:20', type: 'IN' },
+        { time: '17:30', type: 'OUT' },
+      ],
+    });
+    const grid = await admin.agent.get(`/api/v1/attendance/team-month?entityId=${oes.id}&month=2026-11`);
+    const cell = grid.body.data.rows
+      .find((r) => r.employee.id === Number(c.report.employee.id))
+      .days.find((d) => d.date === DATE);
+    expect(cell).toMatchObject({ inTime: '09:20', late: true });
   });
 });

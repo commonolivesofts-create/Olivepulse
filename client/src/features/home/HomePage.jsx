@@ -2,7 +2,8 @@ import { NotebookPen } from '../../components/ui/symbols.jsx';
 import { Panel } from '../../components/ui/Panel.jsx';
 import { useAuth } from '../auth/authContext.js';
 import { useHomeData } from './homeData.js';
-import { AttendanceOverview, TasksOverview } from './overview/OverviewDashboard.jsx';
+import { AttendanceDashboard } from './attendance/AttendanceDashboard.jsx';
+import { TaskDashboard } from './tasks/TaskDashboard.jsx';
 import { useAppPanel } from '../../components/layout/useAppPanel.js';
 import { UserDashboard } from './UserDashboard.jsx';
 import { Rhythm, TodayUpdate } from './TodayParts.jsx';
@@ -30,7 +31,7 @@ export function HomePage() {
 
   return (
     <>
-      {mode === 'tasks' ? <TasksOverview /> : <AttendanceOverview />}
+      {mode === 'tasks' ? <TaskDashboard /> : <AttendanceDashboard />}
       {canSubmit && mode === 'tasks' && (
         <div className="mt-4">
           <YourDay />

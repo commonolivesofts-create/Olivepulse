@@ -15,7 +15,7 @@ test('controls, menu items, tabs and the checkbox have their promised sizes', as
   await page.goto('/style-guide');
   await page.getByRole('heading', { name: 'Style guide' }).waitFor();
 
-  // Desktop (Stage 20): 34px controls, 38px underlined tabs, 28px segments, 40px comfortable / 32px compact rows
+  // Desktop (Stage 20): 34px controls, 38px underlined tabs, 28px segments, 48px comfortable / 32px compact rows
   expect(await heightOf(page.getByRole('button', { name: 'Primary' }))).toBe(34);
   expect(await heightOf(page.getByRole('textbox', { name: 'Display name' }))).toBe(34);
   expect(await heightOf(page.getByRole('navigation', { name: 'Example tabs' }).getByRole('link'))).toBe(38);
@@ -24,7 +24,7 @@ test('controls, menu items, tabs and the checkbox have their promised sizes', as
   expect(await heightOf(box)).toBe(20);
   expect(await widthOf(box)).toBe(20);
   const dataRow = page.getByRole('row', { name: /Test Person/ });
-  expect(await heightOf(dataRow)).toBe(40);
+  expect(await heightOf(dataRow)).toBe(48); // Stage 21H: room for an avatar and a second line
   await page.getByRole('button', { name: 'Compact' }).click();
   expect(await heightOf(dataRow)).toBe(32);
   await page.getByRole('button', { name: 'Comfortable' }).click();

@@ -1,6 +1,5 @@
 import { Link } from 'react-router';
 import { ListPlus } from '../../components/ui/symbols.jsx';
-import { Avatar } from '../../components/ui/Avatar.jsx';
 import { LinkButton } from '../../components/ui/LinkButton.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
 import { CodeChip, Table, TableBody, TableHead, Td, Th, Tr } from '../../components/ui/Table.jsx';
@@ -9,6 +8,7 @@ import { useAuth } from '../auth/authContext.js';
 import { PriorityBadge } from '../projects/ProjectBadges.jsx';
 import { OverdueBadge, TaskStatusBadge } from './TaskBadges.jsx';
 import { approvalLine, formatDue } from './taskLabels.js';
+import { PersonCell } from '../../components/ui/PersonCell.jsx';
 
 /** Rows of tasks: title with number and project, assignee, status, priority and due date. */
 export function TaskTable({ rows, busy, showAssignee = true, showProject = true }) {
@@ -36,10 +36,11 @@ export function TaskTable({ rows, busy, showAssignee = true, showProject = true 
             </Td>
             {showAssignee && (
               <Td>
-                <span className="flex items-center gap-2">
-                  <Avatar name={task.assignee?.displayName} muted={task.assignee?.status === 'INACTIVE'} />
-                  <span className="text-ink">{task.assignee?.displayName ?? '—'}</span>
-                </span>
+                <PersonCell
+                  name={task.assignee?.displayName ?? '—'}
+                  sub={task.assignee?.employeeCode}
+                  muted={task.assignee?.status === 'INACTIVE'}
+                />
               </Td>
             )}
             <Td>

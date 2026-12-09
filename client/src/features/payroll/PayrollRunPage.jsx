@@ -40,6 +40,7 @@ import {
 import { RUN_STATUS, monthLabel } from './payrollLabels.js';
 import { PayslipsPanel } from './PayslipsPanel.jsx';
 import { BankExportPanel, ReconciliationPanel } from './BankReconcilePanels.jsx';
+import { PersonCell } from '../../components/ui/PersonCell.jsx';
 
 /** /hrms/payroll/runs/:id — one payroll month: readiness, calculation and everyone's pay (rows 151–154, 161). */
 export function PayrollRunPage() {
@@ -344,8 +345,7 @@ function Compare({ runId }) {
             {data.rows.map((r) => (
               <Tr key={r.employee.id}>
                 <Td>
-                  <span className="font-medium text-ink">{r.employee.displayName}</span>{' '}
-                  <CodeChip>{r.employee.employeeCode}</CodeChip>
+                  <PersonCell name={r.employee.displayName} sub={r.employee.employeeCode} />
                 </Td>
                 <Td className="text-right font-mono tabular-nums text-ink-muted">{formatMoney(r.previousNet)}</Td>
                 <Td className="text-right font-mono tabular-nums">{formatMoney(r.netPay)}</Td>
@@ -414,8 +414,7 @@ function Readiness({ runId }) {
                   .map((p) => (
                     <Tr key={p.employee.id}>
                       <Td>
-                        <span className="font-medium text-ink">{p.employee.displayName}</span>{' '}
-                        <CodeChip>{p.employee.employeeCode}</CodeChip>
+                        <PersonCell name={p.employee.displayName} sub={p.employee.employeeCode} />
                       </Td>
                       <Td>
                         <ul className="flex flex-col gap-1 text-small">

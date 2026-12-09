@@ -3,7 +3,6 @@ import { Link, useSearchParams } from 'react-router';
 import { FolderKanban, FolderPlus } from '../../components/ui/symbols.jsx';
 import { FilterBar } from '../../components/ui/FilterBar.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
-import { Avatar } from '../../components/ui/Avatar.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
 import { LinkButton } from '../../components/ui/LinkButton.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
@@ -20,6 +19,7 @@ import { useAuth } from '../auth/authContext.js';
 import { PriorityBadge, ProjectStatusBadge } from './ProjectBadges.jsx';
 import { PROJECT_STATUSES, memberRoleLabel } from './projectLabels.js';
 import { listProjects } from './projectsApi.js';
+import { PersonCell } from '../../components/ui/PersonCell.jsx';
 
 const PAGE_SIZE = 20;
 const ARCHIVE_OPTIONS = [
@@ -143,10 +143,7 @@ export function ProjectListPage() {
                       </span>
                     </Td>
                     <Td>
-                      <span className="flex items-center gap-2">
-                        <Avatar name={project.owner?.displayName} />
-                        <span className="text-ink">{project.owner?.displayName ?? '—'}</span>
-                      </span>
+                      <PersonCell name={project.owner?.displayName ?? '—'} sub="Owner" />
                     </Td>
                     <Td>
                       <ProjectStatusBadge status={project.status} archived={project.archived} />

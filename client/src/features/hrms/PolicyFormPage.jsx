@@ -9,6 +9,7 @@ import { Checkbox } from '../../components/ui/Checkbox.jsx';
 import { FormGrid } from '../../components/ui/FormGrid.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
 import { DetailList, Panel } from '../../components/ui/Panel.jsx';
+import { RangeField } from '../../components/ui/RangeField.jsx';
 import { SearchSelect } from '../../components/ui/SearchSelect.jsx';
 import { SelectField } from '../../components/ui/SelectField.jsx';
 import { Spinner } from '../../components/ui/Spinner.jsx';
@@ -291,22 +292,21 @@ function RulesPanel({ values, set, errors }) {
           error={errors.halfDayMinutes}
           hint="Empty = half of the full day. Less is absent."
         />
-        <TextField
-          label="Grace for late arrival (minutes)"
-          type="number"
-          min={0}
+        {/* Stage 21F: sliders like the mockup's grace period (the range grows to a saved value above 60). */}
+        <RangeField
+          label="Grace for late arrival"
           value={values.graceInMinutes}
           onChange={set('graceInMinutes')}
           error={errors.graceInMinutes}
+          max={60}
           hint="Later than this, all late minutes count."
         />
-        <TextField
-          label="Grace for early leaving (minutes)"
-          type="number"
-          min={0}
+        <RangeField
+          label="Grace for early leaving"
           value={values.graceOutMinutes}
           onChange={set('graceOutMinutes')}
           error={errors.graceOutMinutes}
+          max={60}
         />
         <TextField
           label="Punch window (minutes)"

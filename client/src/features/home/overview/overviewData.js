@@ -148,6 +148,33 @@ function cached(url, signal) {
     : promise;
 }
 
+/** Forgets shared answers whose URL starts with `prefix` (after a change, so the next load is fresh). */
+export function forgetCached(prefix) {
+  for (const url of [...cache.keys()]) if (url.startsWith(prefix)) cache.delete(url);
+}
+
+/**
+ * Stage 21A: /hrms/dashboard/month for the `count` months up to today's (oldest first), for the density heatmap.
+ * Returns { data: { byDate: [...all months' dates] } } once all have loaded.
+ */
+export function useMonthsByDate(entityId, today, count) {
+  const load = useCallback(
+    (signal) => {
+      if (!entityId) return skip();
+      const y = Number(today.slice(0, 4));
+      const m = Number(today.slice(5, 7));
+      const months = Array.from({ length: count }, (_, i) => shiftMonth({ year: y, month: m }, i - count + 1));
+      return Promise.all(
+        months.map((mo) =>
+          cached(`/hrms/dashboard/month?entityId=${entityId}&year=${mo.year}&month=${mo.month}`, signal),
+        ),
+      ).then((answers) => ({ data: { byDate: answers.flatMap((a) => a.data?.byDate ?? []) } }));
+    },
+    [entityId, today, count],
+  );
+  return useApiData(load);
+}
+
 /** /hrms/dashboard for an entity (null without an entity). */
 export function useHrDashboard(entityId) {
   const load = useCallback(

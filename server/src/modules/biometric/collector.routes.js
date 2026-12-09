@@ -6,6 +6,7 @@ import { AppError } from '../../utils/AppError.js';
 import { sendSuccess } from '../../utils/response.js';
 import { intake, requireCollector } from './biometricIntake.service.js';
 import { finishRecovery, heartbeat, startRecovery } from './biometricMonitor.service.js';
+import { employeeSyncSignal, listEmployeesForCollector, MAX_LIMIT } from './employeeSync.service.js';
 
 export const MAX_RECORDS = 500;
 const key = (max) =>
@@ -92,7 +93,32 @@ export function createCollectorRouter({ limit = 120 } = {}) {
         .strict(),
     }),
     async (req, res) => {
-      sendSuccess(res, { data: await heartbeat(req.collector, req.validated.body) });
+      const data = await heartbeat(req.collector, req.validated.body);
+      // Added field only: tells the collector when employee data in its scope last changed (pull trigger).
+      data.employeeSync = await employeeSyncSignal(req.collector);
+      sendSuccess(res, { data });
+    },
+  );
+  // Employee sync: full snapshot without a cursor, then only changes after the cursor it was given.
+  router.get(
+    '/collector/v1/employees',
+    requireCollector,
+    perCollector,
+    validate({
+      query: z
+        .object({
+          cursor: z
+            .string()
+            .max(200)
+            .regex(/^[A-Za-z0-9_-]+$/, 'The cursor must be the value from meta.nextCursor.')
+            .optional(),
+          limit: z.coerce.number().int().min(1).max(MAX_LIMIT).optional(),
+        })
+        .strict(),
+    }),
+    async (req, res) => {
+      const { data, meta } = await listEmployeesForCollector(req.collector, req.validated.query);
+      sendSuccess(res, { data, meta });
     },
   );
   const recoveryId = { params: z.object({ id: z.coerce.number().int().positive() }) };

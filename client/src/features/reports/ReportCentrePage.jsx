@@ -1,4 +1,3 @@
-import { Link } from 'react-router';
 import {
   CalendarCheck,
   ClipboardList,
@@ -8,12 +7,15 @@ import {
   Plane,
   Users,
 } from '../../components/ui/symbols.jsx';
-import { Badge } from '../../components/ui/Badge.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
+import { LinkButton } from '../../components/ui/LinkButton.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
 import { Panel } from '../../components/ui/Panel.jsx';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { useAuth } from '../auth/authContext.js';
+import { EntitySwitcher } from '../hrms/EntitySwitcher.jsx';
+import { useActiveEntity } from '../hrms/useActiveEntity.js';
+import { ReportAnalytics } from './ReportAnalytics.jsx';
 
 /**
  * Every HRMS report in one place (Stage 14C, rows 170–182): grouped, with what it shows, the formats it downloads
@@ -170,10 +172,16 @@ const GROUPS = [
   },
 ];
 
-/** /hrms/reports — the report centre. */
+/**
+ * /hrms/reports — the report centre. Stage 21E (mockup "Reports"): analytics on top for people who look after
+ * attendance (ReportAnalytics.jsx), then the **export centre**: every report this person may open as a row with
+ * what it shows, the formats it downloads in and Open.
+ */
 export function ReportCentrePage() {
   useDocumentTitle('HRMS reports');
   const { hasPermission } = useAuth();
+  const canAnalytics = hasPermission('attendance.view_team');
+  const { context, entityId, setEntityId } = useActiveEntity(canAnalytics);
   const groups = GROUPS.map((g) => ({
     ...g,
     reports: g.reports.filter((r) => r.any.some((p) => hasPermission(p))),
@@ -183,35 +191,68 @@ export function ReportCentrePage() {
       <PageHeader
         eyebrow="HRMS · Reports"
         title="Reports"
-        description="Every HRMS report you may open, in one place. Each opens with its own filters; downloads respect the same access."
+        description="Trends for your people, and every report you may open. Downloads respect the same access."
+        actions={
+          canAnalytics &&
+          context?.entities?.length > 1 && (
+            <EntitySwitcher context={context} entityId={entityId} onChange={setEntityId} />
+          )
+        }
       />
-      {groups.length === 0 ? (
-        <EmptyState icon={FileSpreadsheet} title="No reports for you">
-          Reports appear here when you are given access to them.
-        </EmptyState>
-      ) : (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {groups.map((g) => (
-            <Panel key={g.title} title={g.title} icon={g.icon} bodyClassName="">
-              <ul className="divide-y divide-line">
-                {g.reports.map((r) => (
-                  <li key={r.title} className="flex flex-col gap-1 px-4 py-3">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Link to={r.to} className="font-medium text-primary hover:underline">
-                        {r.title}
-                      </Link>
-                      {r.formats.map((f) => (
-                        <Badge key={f}>{f}</Badge>
-                      ))}
-                    </div>
-                    <p className="text-small text-ink-muted">{r.text}</p>
-                  </li>
-                ))}
-              </ul>
-            </Panel>
-          ))}
-        </div>
-      )}
+      <div className="flex flex-col gap-4">
+        {canAnalytics && entityId && <ReportAnalytics key={entityId} entityId={entityId} />}
+        {groups.length === 0 ? (
+          <EmptyState icon={FileSpreadsheet} title="No reports for you">
+            Reports appear here when you are given access to them.
+          </EmptyState>
+        ) : (
+          <Panel
+            className="op-up"
+            title="Export centre"
+            description="Open a report to choose its filters and download it."
+          >
+            <div className="flex flex-col gap-5">
+              {groups.map((g) => (
+                <section key={g.title} aria-label={g.title}>
+                  <h3 className="mb-1 font-mono text-[10.5px] font-medium tracking-[0.1em] text-ink-faint uppercase">
+                    {g.title}
+                  </h3>
+                  <ul className="divide-y divide-line">
+                    {g.reports.map((r, i) => (
+                      <li
+                        key={r.title}
+                        className="op-up flex flex-wrap items-center gap-3 py-3"
+                        style={{ animationDelay: `${i * 40}ms` }}
+                      >
+                        <span className="flex size-[38px] shrink-0 items-center justify-center rounded-[11px] bg-surface-alt text-primary">
+                          <g.icon size={18} />
+                        </span>
+                        <div className="min-w-0 flex-1 basis-60">
+                          <p className="text-[13.5px] font-semibold text-ink">{r.title}</p>
+                          <p className="text-[12px] text-ink-muted">{r.text}</p>
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {r.formats.map((f) => (
+                            <span
+                              key={f}
+                              className="rounded-[6px] border border-line-strong px-1.5 py-0.5 font-mono text-[10.5px] text-ink-muted"
+                            >
+                              {f === 'Excel' ? 'XLSX' : f}
+                            </span>
+                          ))}
+                        </div>
+                        <LinkButton to={r.to} variant="secondary" icon="arrow_forward" aria-label={`Open ${r.title}`}>
+                          Open
+                        </LinkButton>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          </Panel>
+        )}
+      </div>
     </>
   );
 }

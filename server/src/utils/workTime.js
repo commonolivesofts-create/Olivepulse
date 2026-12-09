@@ -54,6 +54,12 @@ export function localDate(instant, timeZone) {
   return `${p.year}-${pad(p.month)}-${pad(p.day)}`;
 }
 
+/** 'HH:MM' (24-hour) of an instant in the time zone. */
+export function localTime(instant, timeZone) {
+  const p = zonedParts(instant, timeZone);
+  return `${pad(p.hour % 24)}:${pad(p.minute)}`;
+}
+
 /** How far the time zone is ahead of UTC at that instant, in milliseconds. */
 function offsetAt(instantMs, timeZone) {
   const p = zonedParts(new Date(instantMs), timeZone);

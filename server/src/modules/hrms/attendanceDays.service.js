@@ -11,7 +11,7 @@ import {
 import { auditContext, recordAudit } from '../../services/audit.service.js';
 import { getEmployeeScope, isInScope } from '../../services/scope.service.js';
 import { AppError } from '../../utils/AppError.js';
-import { addDays, datesBetween, daysBetween, localDate, zonedToUtc } from '../../utils/workTime.js';
+import { addDays, datesBetween, daysBetween, localDate, localTime, zonedToUtc } from '../../utils/workTime.js';
 import { DERIVED, presentDay, recalculateDay } from './attendance.service.js';
 import { requireEntityAccess } from './hrms.service.js';
 import { assertMonthOpen } from './monthLock.js';
@@ -407,7 +407,10 @@ export async function getMonth(auth, { entityId, month, employeeId }) {
   };
 }
 
-/** The monthly team calendar (row 87): people × days with the status, or the plan for days not calculated. */
+/**
+ * The monthly team calendar (row 87): people × days with the status, or the plan for days not calculated. Stage 21D:
+ * each day also has `inTime` ('HH:MM' local, or null) and `late` (past the grace period).
+ */
 export async function getTeamMonth(auth, { entityId, month }) {
   const entity = await requireEntityAccess(auth, entityId);
   const { from, to } = monthRange(month);
@@ -417,7 +420,14 @@ export async function getTeamMonth(auth, { entityId, month }) {
   const days = ids.length
     ? await AttendanceDay.findAll({
         where: { entityId: entity.id, employeeId: ids, attendanceDate: { [Op.between]: [from, to] } },
-        attributes: ['employeeId', 'attendanceDate', 'statusCode', 'needsReview'],
+        attributes: [
+          'employeeId',
+          'attendanceDate',
+          'statusCode',
+          'needsReview',
+          'effectiveInAt',
+          'lateApplicableMinutes',
+        ],
       })
     : [];
   const key = (e, d) => `${e}|${d}`;
@@ -438,6 +448,9 @@ export async function getTeamMonth(auth, { entityId, month }) {
           dayType: resolveDay(data, employee.id, date).dayType,
           statusCode: day?.statusCode ?? null,
           needsReview: day?.needsReview ?? false,
+          // Stage 21D (roster cells): first check-in in the entity's local time, and late past the grace period.
+          inTime: day?.effectiveInAt ? localTime(new Date(day.effectiveInAt), entity.timezone) : null,
+          late: Boolean(day && day.lateApplicableMinutes > 0),
         };
       }),
     })),

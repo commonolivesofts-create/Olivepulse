@@ -9,7 +9,7 @@ import { Segmented } from '../../components/ui/Segmented.jsx';
 import { FilterSelect } from '../../components/ui/SelectField.jsx';
 import { Spinner } from '../../components/ui/Spinner.jsx';
 import { StatGrid } from '../../components/ui/StatGrid.jsx';
-import { CodeChip, Table, TableBody, TableHead, Td, Th, Tr } from '../../components/ui/Table.jsx';
+import { Table, TableBody, TableHead, Td, Th, Tr } from '../../components/ui/Table.jsx';
 import { TextField } from '../../components/ui/TextField.jsx';
 import { useApiData } from '../../hooks/useApiData.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
@@ -19,6 +19,7 @@ import { useActiveEntity } from '../hrms/useActiveEntity.js';
 import { RequestTable } from './MyRequestsPage.jsx';
 import { fetchOvertimeReport, listAllRequests } from './requestsApi.js';
 import { REQUEST_STATUS } from './requestLabels.js';
+import { PersonCell } from '../../components/ui/PersonCell.jsx';
 
 const hours = (minutes) => `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, '0')}m`;
 
@@ -116,7 +117,7 @@ function Overtime({ entityId }) {
             {data.people.map((p) => (
               <Tr key={p.employee.id}>
                 <Td>
-                  {p.employee.displayName} <CodeChip>{p.employee.employeeCode}</CodeChip>
+                  <PersonCell name={p.employee.displayName} sub={p.employee.employeeCode} />
                 </Td>
                 <Td className="font-mono">{hours(p.minutes)}</Td>
                 <Td className="text-ink-muted">

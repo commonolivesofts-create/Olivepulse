@@ -37,6 +37,8 @@ export async function monthOverview(auth, { entityId, year, month }) {
   const totals = { workingDays: 0, present: 0, absent: 0, leave: 0, review: 0, lateDays: 0, missedMinutes: 0 };
   const byDate = new Map();
   const arrivals = {};
+  // Stage 21E: check-ins on time, up to 15 minutes late and more than 15 minutes late (past the grace period).
+  const punctuality = { onTime: 0, lateUnder15: 0, lateOver15: 0 };
   const perPerson = [];
   for (const { employee } of people) {
     const id = Number(employee.id);
@@ -47,6 +49,11 @@ export async function monthOverview(auth, { entityId, year, month }) {
       if (d.punchIn && !d.punchIn.includes('+')) {
         const key = `${isoWeekday(d.date)}|${Number(d.punchIn.slice(0, 2))}`;
         arrivals[key] = (arrivals[key] ?? 0) + 1;
+      }
+      if (d.punchIn) {
+        if (d.lateMinutes <= 0) punctuality.onTime += 1;
+        else if (d.lateMinutes <= 15) punctuality.lateUnder15 += 1;
+        else punctuality.lateOver15 += 1;
       }
       const c = d.counts;
       for (const k of Object.keys(totals)) totals[k] = round2(totals[k] + (c[k] ?? 0));
@@ -201,6 +208,7 @@ export async function monthOverview(auth, { entityId, year, month }) {
     employees,
     totals,
     attendanceRate: totals.workingDays ? Math.round((totals.present / totals.workingDays) * 100) : null,
+    punctuality,
     byDate: [...byDate.values()].sort((a, b) => (a.date < b.date ? -1 : 1)),
     topAbsent: top('absent'),
     topLate: top('lateDays'),

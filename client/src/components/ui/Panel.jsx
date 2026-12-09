@@ -19,9 +19,11 @@ export function Panel({
   children,
   className = '',
   bodyClassName = 'px-[22px] pt-4 pb-5',
+  style,
 }) {
   return (
     <section
+      style={style}
       className={`op-card scroll-reveal rounded-[20px] border border-line bg-surface shadow-[0_14px_34px_-22px_var(--color-glass-shadow)] transition-colors hover:border-line-strong ${className}`}
     >
       {(title || actions) && (

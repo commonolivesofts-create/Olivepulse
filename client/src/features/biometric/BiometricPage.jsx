@@ -20,6 +20,7 @@ import { Dialog } from '../../components/ui/Dialog.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
 import { FormGrid } from '../../components/ui/FormGrid.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
+import { SettingsLayout } from '../../components/ui/SettingsLayout.jsx';
 import { Panel } from '../../components/ui/Panel.jsx';
 import { SearchSelect } from '../../components/ui/SearchSelect.jsx';
 import { SelectField } from '../../components/ui/SelectField.jsx';
@@ -37,6 +38,7 @@ import { localToday } from '../hrms/hrmsLabels.js';
 import { useActiveEntity } from '../hrms/useActiveEntity.js';
 import {
   createCollector,
+  fetchBiometricHealth,
   createDevice,
   createMapping,
   endMapping,
@@ -60,6 +62,23 @@ const toLocalInput = (iso) => {
 };
 
 /** /hrms/biometric — collectors, devices and employee device IDs (spreadsheet rows 32, 59, 60, 85). */
+/** Stage 21F: device states as the mockup shows them (dot + word), from /biometric/health. */
+const DEVICE_STATE = {
+  CONNECTED: { label: 'Connected', dot: 'bg-success', text: 'text-success-text', icon: 'text-primary' },
+  DISCONNECTED: { label: 'Disconnected', dot: 'bg-danger', text: 'text-danger-text', icon: 'text-danger-text' },
+  UNKNOWN: { label: 'Collector offline', dot: 'bg-warning', text: 'text-warning-text', icon: 'text-ink-muted' },
+  INACTIVE: { label: 'Inactive', dot: 'bg-ink-faint', text: 'text-ink-muted', icon: 'text-ink-faint' },
+};
+
+/** A settings-layout anchor around a panel, so the section menu can jump to it. */
+function Anchor({ id, children }) {
+  return (
+    <div id={id} tabIndex={-1} className="scroll-mt-[130px] outline-none">
+      {children}
+    </div>
+  );
+}
+
 export function BiometricPage() {
   useDocumentTitle('Biometric devices');
   const { hasPermission } = useAuth();
@@ -78,23 +97,44 @@ export function BiometricPage() {
         actions={<EntitySwitcher context={context} entityId={entityId} onChange={setEntityId} />}
       />
       {error && <Alert tone="error">{error.message}</Alert>}
-      <div className="op-page">
-        <Collectors rows={collectors} canManage={canManage} onChanged={reloadCollectors} />
+      <SettingsLayout
+        sections={[
+          { id: 'collectors', label: 'Collectors', icon: 'dns' },
+          ...(entityId
+            ? [
+                { id: 'devices', label: 'Devices', icon: 'fingerprint' },
+                { id: 'mappings', label: 'Mappings', icon: 'badge' },
+                ...(canViewRaw ? [{ id: 'raw-punches', label: 'Raw punches', icon: 'receipt_long' }] : []),
+              ]
+            : []),
+        ]}
+      >
+        <Anchor id="collectors">
+          <Collectors rows={collectors} canManage={canManage} onChanged={reloadCollectors} />
+        </Anchor>
         {entityId && (
           <>
-            <Devices
-              key={`d-${entityId}-${version}`}
-              entityId={entityId}
-              entities={context?.entities ?? []}
-              collectors={collectors ?? []}
-              canManage={canManage}
-              onChanged={() => setVersion((v) => v + 1)}
-            />
-            <Mappings key={`m-${entityId}-${version}`} entityId={entityId} canManage={canManage} />
-            {canViewRaw && <RawPunchesPanel key={`r-${entityId}`} entityId={entityId} canManage={canManage} />}
+            <Anchor id="devices">
+              <Devices
+                key={`d-${entityId}-${version}`}
+                entityId={entityId}
+                entities={context?.entities ?? []}
+                collectors={collectors ?? []}
+                canManage={canManage}
+                onChanged={() => setVersion((v) => v + 1)}
+              />
+            </Anchor>
+            <Anchor id="mappings">
+              <Mappings key={`m-${entityId}-${version}`} entityId={entityId} canManage={canManage} />
+            </Anchor>
+            {canViewRaw && (
+              <Anchor id="raw-punches">
+                <RawPunchesPanel key={`r-${entityId}`} entityId={entityId} canManage={canManage} />
+              </Anchor>
+            )}
           </>
         )}
-      </div>
+      </SettingsLayout>
     </>
   );
 }
@@ -301,6 +341,9 @@ function NewCollectorDialog({ onClose, onCreated }) {
 function Devices({ entityId, entities, collectors, canManage, onChanged }) {
   const load = useCallback((signal) => listDevices(entityId, signal), [entityId]);
   const { data: rows, error, loading } = useApiData(load);
+  const loadHealth = useCallback((signal) => fetchBiometricHealth(entityId, signal), [entityId]);
+  const health = useApiData(loadHealth);
+  const stateOf = (id) => health.data?.devices?.find((h) => h.id === Number(id)) ?? null;
   const [editing, setEditing] = useState(null);
   const [sharing, setSharing] = useState(null);
   const [flash, setFlash] = useState(null);
@@ -339,58 +382,54 @@ function Devices({ entityId, entities, collectors, canManage, onChanged }) {
         </EmptyState>
       )}
       {rows && rows.length > 0 && (
-        <Table stack>
-          <TableHead>
-            <Th>Device</Th>
-            <Th>Model</Th>
-            <Th>Address</Th>
-            <Th>Collector</Th>
-            <Th>Entities</Th>
-            <Th>Go-live</Th>
-            <Th>Status</Th>
-            {canManage && <Th>Edit</Th>}
-          </TableHead>
-          <TableBody>
-            {rows.map((d) => (
-              <Tr key={d.id}>
-                <Td>
-                  <span className="font-medium text-ink">{d.name}</span> <CodeChip>{d.code}</CodeChip>
-                  {d.locationLabel && <span className="block text-caption text-ink-muted">{d.locationLabel}</span>}
-                </Td>
-                <Td className="text-ink-muted">{d.model}</Td>
-                <Td className="font-mono text-ink-muted">
-                  {d.ipAddress}:{d.port}
-                </Td>
-                <Td className="font-mono text-ink-muted">{d.collector?.code}</Td>
-                <Td>
-                  <span className="flex flex-wrap gap-1">
-                    {(d.entities ?? []).map((e) => (
-                      <Badge key={e.id} tone={e.owner ? 'info' : 'neutral'}>
-                        {e.code}
-                        {e.owner && (d.entities?.length ?? 0) > 1 ? ' · owner' : ''}
-                      </Badge>
-                    ))}
-                  </span>
-                </Td>
-                <Td className="text-ink-muted">
-                  {d.goLiveAt ? formatDateTime(d.goLiveAt) : <Badge tone="warning">Not live</Badge>}
-                </Td>
-                <Td>
-                  <Badge tone={d.status === 'ACTIVE' ? 'success' : 'neutral'}>
-                    {d.status === 'ACTIVE' ? 'Active' : 'Inactive'}
-                  </Badge>
-                </Td>
+        <ul className="px-[22px] pb-2">
+          {rows.map((d, i) => {
+            const h = stateOf(d.id);
+            const state = d.status !== 'ACTIVE' ? 'INACTIVE' : (h?.state ?? 'UNKNOWN');
+            const look = DEVICE_STATE[state];
+            const last = h?.lastConnectedAt ?? h?.lastEventAt ?? null;
+            return (
+              <li
+                key={d.id}
+                className="op-up grid grid-cols-[40px_minmax(0,1fr)] items-center gap-x-3.5 gap-y-2 border-t border-line py-3 first:border-t-0 md:grid-cols-[40px_minmax(0,1.4fr)_minmax(0,1fr)_130px_minmax(0,1fr)_auto]"
+                style={{ animationDelay: `${i * 50}ms` }}
+              >
+                <span className={`flex size-10 items-center justify-center rounded-[12px] bg-surface-alt ${look.icon}`}>
+                  <Fingerprint size={21} />
+                </span>
+                <div className="min-w-0">
+                  <p className="flex flex-wrap items-center gap-2 text-[13.5px] font-semibold text-ink">
+                    {d.name} <CodeChip>{d.code}</CodeChip>
+                  </p>
+                  <p className="mt-0.5 truncate text-[12px] text-ink-muted">
+                    {d.locationLabel || `${d.ipAddress}:${d.port}`}
+                    {(d.entities?.length ?? 0) > 1 && ` · serves ${d.entities.map((e) => e.code).join(', ')}`}
+                  </p>
+                </div>
+                <span className="col-start-2 font-mono text-[11.5px] text-ink-faint md:col-start-auto">
+                  {d.model} · {d.collector?.code}
+                </span>
+                <span
+                  className={`col-start-2 flex items-center gap-2 text-[12px] font-semibold md:col-start-auto ${look.text}`}
+                >
+                  <span aria-hidden="true" className={`size-2 rounded-full ${look.dot}`} />
+                  {look.label}
+                </span>
+                <span className="col-start-2 font-mono text-[11.5px] text-ink-faint md:col-start-auto">
+                  {d.goLiveAt ? (last ? `Last contact ${formatDateTime(last)}` : 'No contact yet') : 'Not live yet'}
+                </span>
                 {canManage && (
-                  <Td>
+                  <span className="col-start-2 flex gap-1 md:col-start-auto">
                     {isOwner(d) ? (
-                      <span className="flex gap-1">
+                      <>
                         <Button
-                          variant="ghost"
+                          variant="secondary"
                           icon={Pencil}
-                          iconOnly
-                          label={`Edit ${d.name}`}
                           onClick={() => setEditing(d)}
-                        />
+                          aria-label={`Edit ${d.name}`}
+                        >
+                          Edit
+                        </Button>
                         <Button
                           variant="ghost"
                           icon={Building2}
@@ -398,18 +437,21 @@ function Devices({ entityId, entities, collectors, canManage, onChanged }) {
                           label={`Entities served by ${d.name}`}
                           onClick={() => setSharing(d)}
                         />
-                      </span>
+                      </>
                     ) : (
                       <span className="text-caption text-ink-muted">
                         Shared by {d.entities?.find((e) => e.owner)?.code ?? 'another entity'}
                       </span>
                     )}
-                  </Td>
+                  </span>
                 )}
-              </Tr>
-            ))}
-          </TableBody>
-        </Table>
+                {h?.warnings?.length > 0 && state !== 'INACTIVE' && (
+                  <p className="col-span-full text-[12px] text-warning-text md:col-start-2">{h.warnings[0]}</p>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       )}
       {editing && (
         <DeviceDialog

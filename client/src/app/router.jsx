@@ -32,6 +32,7 @@ const NewSubProjectPage = lazyPage(() => import('../features/projects/SubProject
 const EditProjectPage = lazyPage(() => import('../features/projects/ProjectFormPage.jsx'), 'EditProjectPage');
 const NewProjectPage = lazyPage(() => import('../features/projects/ProjectFormPage.jsx'), 'NewProjectPage');
 const TaskListPage = lazyPage(() => import('../features/tasks/TaskListPage.jsx'), 'TaskListPage');
+const TaskApprovalsPage = lazyPage(() => import('../features/tasks/TaskApprovalsPage.jsx'), 'TaskApprovalsPage');
 const TaskDetailPage = lazyPage(() => import('../features/tasks/TaskDetailPage.jsx'), 'TaskDetailPage');
 const EditTaskPage = lazyPage(() => import('../features/tasks/TaskFormPage.jsx'), 'EditTaskPage');
 const NewTaskPage = lazyPage(() => import('../features/tasks/TaskFormPage.jsx'), 'NewTaskPage');
@@ -199,7 +200,7 @@ export const router = createBrowserRouter([
             { path: 'tasks', element: <TasksIndexPage /> },
             { path: 'tasks/mine', element: <TaskListPage key="mine" view="mine" /> },
             { path: 'tasks/team', element: <TaskListPage key="team" view="team" /> },
-            { path: 'tasks/approvals', element: <TaskListPage key="approvals" view="approvals" /> },
+            { path: 'tasks/approvals', element: <TaskApprovalsPage /> },
             { path: 'tasks/board', element: <TaskBoardPage /> },
             { path: 'tasks/:id', element: <TaskDetailPage /> },
           ]),

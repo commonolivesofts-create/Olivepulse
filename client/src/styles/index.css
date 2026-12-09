@@ -821,8 +821,27 @@ a.op-rtile:hover {
   transform: none;
   box-shadow: none;
 }
-[class*='op-']:not(.op-menu, .op-skeleton),
-[class*='op-']::before,
+/*
+ * Legacy (Stage 18): switches off the old op-* card effects. Stage 20/21 motion classes are exempt — this rule had
+ * been silently stopping them (the LIVE marquee, rise-ins, bars, chart drawing, rings, the live dot, row stagger).
+ * They still stop with reduced motion and with "Pause animations" (data-motion="off").
+ */
+[class*='op-']:not(
+  .op-menu,
+  .op-skeleton,
+  .op-up,
+  .op-marquee,
+  .op-live-dot,
+  .op-fade-in,
+  .op-draw,
+  .op-ring-fill,
+  .op-row,
+  .op-logo-pulse,
+  .op-icon-pop,
+  .op-grow-x,
+  .op-grow-y
+),
+[class*='op-']:not(.op-logo-pulse)::before,
 [class*='op-']::after {
   animation: none !important;
 }
@@ -1032,7 +1051,7 @@ a.op-rtile:hover {
 /* Off switches: the system setting and "Pause animations". Drawn things show their final state. */
 @media (prefers-reduced-motion: reduce) {
   .live-dot::after,
-.glow-border-live::before {
+  .glow-border-live::before {
     animation: none !important;
   }
   .spark-draw,
@@ -1302,4 +1321,120 @@ a.op-rtile:hover {
 /* Stage 20 icons (components/ui/Icon.jsx): the Material Symbols ligature comes from data-icon, not from page text. */
 .op-symbol::before {
   content: attr(data-icon);
+}
+
+/*
+ * Stage 21A dashboard motion (mockup v2): cards rise in with a stagger (set animation-delay inline), the LIVE
+ * marquee scrolls (pauses on hover or keyboard focus), the live dot pulses, heatmap cells fade in, chart lines
+ * draw. All off with reduced motion (rule in @layer base) and with "Pause animations" (data-motion="off").
+ */
+@keyframes op-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+.op-up {
+  animation: op-up 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes op-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.op-marquee {
+  animation: op-marquee 46s linear infinite;
+}
+.op-marquee-box:hover .op-marquee,
+.op-marquee-box:focus-within .op-marquee {
+  animation-play-state: paused;
+}
+.op-marquee-mask {
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+@keyframes op-live-dot {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-fill) 70%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 9px transparent;
+  }
+}
+.op-live-dot {
+  animation: op-live-dot 1.6s infinite;
+}
+@keyframes op-fade {
+  from {
+    opacity: 0;
+  }
+}
+.op-fade-in {
+  animation: op-fade 0.6s ease both;
+}
+@keyframes op-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.op-draw {
+  stroke-dasharray: 1;
+  animation: op-draw 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s both;
+}
+@keyframes op-ring-fill {
+  from {
+    stroke-dashoffset: var(--op-ring-from, 1);
+  }
+}
+.op-ring-fill {
+  animation: op-ring-fill 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s both;
+}
+:root[data-motion='off'] :is(.op-up, .op-marquee, .op-live-dot, .op-fade-in, .op-draw, .op-ring-fill) {
+  animation: none !important;
+}
+
+/* Stage 21H: table rows rise in with a short stagger (the first 12; later rows appear at once). Movement only, no
+   fade, so text is never shown at partial contrast. */
+@keyframes op-row-in {
+  from {
+    transform: translateY(8px);
+  }
+}
+.op-row {
+  animation: op-row-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.op-row:nth-child(2) {
+  animation-delay: 30ms;
+}
+.op-row:nth-child(3) {
+  animation-delay: 60ms;
+}
+.op-row:nth-child(4) {
+  animation-delay: 90ms;
+}
+.op-row:nth-child(5) {
+  animation-delay: 120ms;
+}
+.op-row:nth-child(6) {
+  animation-delay: 150ms;
+}
+.op-row:nth-child(7) {
+  animation-delay: 180ms;
+}
+.op-row:nth-child(8) {
+  animation-delay: 210ms;
+}
+.op-row:nth-child(9) {
+  animation-delay: 240ms;
+}
+.op-row:nth-child(10) {
+  animation-delay: 270ms;
+}
+.op-row:nth-child(11) {
+  animation-delay: 300ms;
+}
+.op-row:nth-child(n + 12) {
+  animation: none;
+}
+:root[data-motion='off'] .op-row {
+  animation: none !important;
 }

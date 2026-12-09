@@ -19,6 +19,7 @@ import { EntitySwitcher } from '../hrms/EntitySwitcher.jsx';
 import { useActiveEntity } from '../hrms/useActiveEntity.js';
 import { decideSalary, listPendingSalaries, listSalaries } from './payrollApi.js';
 import { changeLabel } from './payrollLabels.js';
+import { PersonCell } from '../../components/ui/PersonCell.jsx';
 
 /** /hrms/payroll/salaries — everyone's current salary and the changes waiting for approval (rows 142, 143). */
 export function SalariesPage() {
@@ -82,9 +83,8 @@ function Pending({ entityId, canApprove, onSaved }) {
             {rows.map((r) => (
               <Tr key={r.id}>
                 <Td>
-                  <span className="font-medium text-ink">{r.employee.displayName}</span>{' '}
-                  <CodeChip>{r.employee.employeeCode}</CodeChip>
-                  <span className="block text-caption text-ink-muted">
+                  <PersonCell name={r.employee.displayName} sub={r.employee.employeeCode} />
+                  <span className="mt-1 block text-caption text-ink-muted">
                     Proposed by {r.createdBy?.displayName ?? '—'}
                   </span>
                 </Td>

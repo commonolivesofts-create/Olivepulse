@@ -21,6 +21,7 @@ badge
 balance
 bar_chart
 beach_access
+bedtime
 block
 calculate
 calendar_add_on
@@ -63,6 +64,7 @@ event
 event_available
 event_busy
 event_note
+event_upcoming
 expand_less
 expand_more
 extension
@@ -132,6 +134,7 @@ refresh
 remove_moderator
 reply
 restart_alt
+running_with_errors
 save
 schedule
 science
@@ -165,6 +168,7 @@ unarchive
 undo
 upload
 upload_file
+verified
 verified_user
 view_column
 view_kanban
@@ -174,6 +178,7 @@ volunteer_activism
 warning
 waves
 wb_sunny
+wb_twilight
 web
 widgets
 work

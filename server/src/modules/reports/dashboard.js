@@ -173,6 +173,46 @@ async function taskOverview(auth) {
 }
 
 /**
+ * Stage 21A/B — throughput for the Task Operations dashboard: the last 12 weeks (Monday–Sunday, the last one up to
+ * today), per week the tasks CREATED, the tasks COMPLETED (each task once, by its completion time) and, of the
+ * completed ones with a due date, how many were completed ON TIME (completed at or before the due time). Same
+ * visibility as the task overview (reported tasks the viewer may see). Two read-only queries.
+ */
+export const THROUGHPUT_WEEKS = 12;
+async function throughput(auth, today, calendar) {
+  const scope = await getTaskScope(auth);
+  const visible = reportedTasks(scope, auth.employee.id);
+  const weeks = lastWeeks(today, THROUGHPUT_WEEKS).map((w) => ({
+    ...w,
+    ...resolvePeriod(calendar, { period: 'custom', ...w }),
+  }));
+  const replacements = { ...visible.replacements, startAt: weeks[0].startAt, endAt: weeks.at(-1).endAt };
+  const select = (sql) => sequelize.query(sql, { replacements, type: QueryTypes.SELECT });
+  const [created, completed] = await Promise.all([
+    select(
+      `SELECT t.created_at AS at FROM tasks t WHERE ${visible.sql} AND t.created_at >= :startAt AND t.created_at < :endAt`,
+    ),
+    select(
+      `SELECT t.completed_at AS at, t.due_at AS dueAt FROM tasks t
+       WHERE ${visible.sql} AND t.status = 'COMPLETED' AND t.completed_at >= :startAt AND t.completed_at < :endAt`,
+    ),
+  ]);
+  const inWeek = (week) => (row) => new Date(row.at) >= week.startAt && new Date(row.at) < week.endAt;
+  return weeks.map((week) => {
+    const done = completed.filter(inWeek(week));
+    const withDue = done.filter((r) => r.dueAt);
+    return {
+      from: week.from,
+      to: week.to,
+      created: created.filter(inWeek(week)).length,
+      completed: done.length,
+      withDue: withDue.length,
+      onTime: withDue.filter((r) => new Date(r.at) <= new Date(r.dueAt)).length,
+    };
+  });
+}
+
+/**
  * Active projects the caller may see, the ones needing attention first — counted in the database with the
  * same rules as project progress (only visible tasks; completion = completed ÷ not cancelled).
  */
@@ -235,10 +275,11 @@ export async function dashboard(auth) {
       span,
     ),
   ]);
-  const [projectBlock, taskBlock, teamRows] = await Promise.all([
+  const [projectBlock, taskBlock, teamRows, throughputWeeks] = await Promise.all([
     projects(auth),
     seesOthers ? taskOverview(auth) : null,
     seesOthers ? teams(auth, people, daysByPerson, month) : [],
+    seesOthers ? throughput(auth, today, calendar) : null,
   ]);
   const weekly = trends(weeks, people, daysByPerson, events, calendar);
   return {
@@ -250,5 +291,6 @@ export async function dashboard(auth) {
     projects: projectBlock,
     tasks: taskBlock,
     teams: teamRows,
+    throughput: throughputWeeks,
   };
 }

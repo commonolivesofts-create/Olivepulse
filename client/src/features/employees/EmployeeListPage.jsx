@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
 import { Eye, Network, UserCheck, UserPlus, UserX, Users } from '../../components/ui/symbols.jsx';
 import { FilterBar } from '../../components/ui/FilterBar.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
@@ -26,6 +26,7 @@ import { EmployeeStatusBadge, RoleBadge } from './EmployeeBadges.jsx';
 import { StatusDialog } from './EmployeeDialogs.jsx';
 import { fetchEmployee, listEmployees } from './employeesApi.js';
 import { usePeopleFilter } from './usePeopleFilter.js';
+import { PersonCell } from '../../components/ui/PersonCell.jsx';
 
 // Until the workspace's entity is known nothing is shown (the request waits).
 const waiting = () => new Promise(() => {});
@@ -305,15 +306,12 @@ function EmployeeTable({ rows, loading, isShown, onLook, onStatus }) {
         {rows.map((row) => (
           <Tr key={row.id}>
             <Td>
-              <span className="flex items-center gap-2.5">
-                <Avatar name={row.displayName} muted={row.status === 'INACTIVE'} />
-                <span className="min-w-0">
-                  <Link to={`/employees/${row.id}`} className="font-medium text-ink hover:text-primary hover:underline">
-                    {row.displayName}
-                  </Link>
-                  <span className="block truncate text-caption text-ink-muted">{row.email}</span>
-                </span>
-              </span>
+              <PersonCell
+                name={row.displayName}
+                to={`/employees/${row.id}`}
+                sub={row.email}
+                muted={row.status === 'INACTIVE'}
+              />
             </Td>
             {isShown('code') && (
               <Td>

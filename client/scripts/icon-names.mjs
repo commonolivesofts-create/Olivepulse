@@ -19,6 +19,7 @@ const MAP_FILES = [
   'src/components/layout/ThemeMenu.jsx',
   'src/components/ui/KpiCard.jsx',
   'src/features/styleGuide/StyleGuidePage.jsx',
+  'src/features/hrms/rosterData.js',
 ];
 const NAME = /^[a-z][a-z0-9_]*$/;
 
@@ -48,7 +49,7 @@ export function collectIconNames() {
   }
   // Icon maps: quoted names with an underscore, or one of the short single-word names those files use
   const SHORT =
-    /^(add|search|menu|group|event|person|settings|fingerprint|monitoring|notifications|payments|check|close)$/;
+    /^(add|search|menu|group|event|person|settings|fingerprint|monitoring|notifications|payments|check|close|bedtime)$/;
   for (const file of MAP_FILES) {
     for (const m of readFileSync(file, 'utf8').matchAll(/'([a-z][a-z0-9_]{2,})'/g)) {
       if (NAME.test(m[1]) && (m[1].includes('_') || SHORT.test(m[1]))) names.add(m[1]);
